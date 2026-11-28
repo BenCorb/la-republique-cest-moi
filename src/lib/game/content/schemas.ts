@@ -311,8 +311,9 @@ export const actionSchema: z.ZodType<ActionDefinition> = z
 		id: contentId,
 		label: frenchText,
 		description: frenchText,
-		timeCost: positiveInt,
+		timeCost: nonNegativeInt,
 		maxPerTurn: positiveInt,
+		procedure: z.literal(true).optional(),
 		costs: z.array(resourceAmountSchema),
 		requires: conditionSchema.optional(),
 		unavailableReason: frenchText.optional(),
@@ -348,7 +349,12 @@ export const actionSchema: z.ZodType<ActionDefinition> = z
 			message: '« requires » et « unavailableReason » vont ensemble',
 			path: ['unavailableReason']
 		}
-	);
+	)
+	// Démarche (B-05, D-02) : sans temps ; une activité coûte au moins un point.
+	.refine((action) => (action.procedure === true) === (action.timeCost === 0), {
+		message: 'une démarche (« procedure ») coûte 0 point de temps, une activité au moins 1',
+		path: ['timeCost']
+	});
 
 export const actionCatalogSchema = z.strictObject({
 	/** Thèmes de l'agenda, dans l'ordre d'affichage. */

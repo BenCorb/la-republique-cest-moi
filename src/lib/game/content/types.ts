@@ -910,6 +910,11 @@ export interface ActionDefinition {
 	readonly timeCost: number;
 	/** Nombre maximal d'occurrences dans un même plan. */
 	readonly maxPerTurn: number;
+	/**
+	 * Démarche (B-05, D-02) : sans temps (`timeCost` 0), signée depuis la fiche de
+	 * l'objet, appliquée avant les activités, jamais épinglée ni reconduite.
+	 */
+	readonly procedure?: true | undefined;
 	/** Coûts certains, payés avant les effets. */
 	readonly costs: readonly ResourceAmount[];
 	/** Prérequis évalué au moment de l'action dans le plan. */

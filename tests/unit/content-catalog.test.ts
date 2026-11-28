@@ -86,6 +86,9 @@ describe('validation des catalogues', () => {
 		['identifiant en double', (a) => (a.id = 'test.random'), 'en double'],
 		['libellé vide', (a) => (a.label = '  '), 'label'],
 		['temps nul', (a) => (a.timeCost = 0), 'timeCost'],
+		// Démarche (B-05) : toujours sans temps.
+		['démarche avec du temps', (a) => (a.procedure = true), 'timeCost'],
+		['démarche mal marquée', (a) => ((a.procedure = false), (a.timeCost = 0)), 'procedure'],
 		['temps décimal', (a) => (a.timeCost = 12.5), 'timeCost'],
 		['temps supérieur au budget', (a) => (a.timeCost = 101), 'supérieur au budget'],
 		['répétition nulle', (a) => (a.maxPerTurn = 0), 'maxPerTurn'],

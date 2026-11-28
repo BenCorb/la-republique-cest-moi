@@ -1321,6 +1321,17 @@ export const fixtureActions = {
 			maxPerTurn: 1,
 			costs: [],
 			effects: [{ op: 'addResource', resource: 'influence', value: 1 }]
+		},
+		{
+			// Démarche (B-05) : sans temps, appliquée avant les activités.
+			id: 'test.procedure',
+			label: 'Démarche de financement',
+			description: 'Transfère de l’argent personnel vers le budget, sans temps.',
+			timeCost: 0,
+			maxPerTurn: 1,
+			procedure: true,
+			costs: [{ resource: 'personalCashCents', amount: 50_000 }],
+			effects: [{ op: 'addResource', resource: 'politicalBudgetCents', value: 50_000 }]
 		}
 	]
 };
