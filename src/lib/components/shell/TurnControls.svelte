@@ -50,12 +50,18 @@
 	const repeatText = $derived.by(() => {
 		if (!view) return '';
 		const total = view.plan.steps.length;
-		if (total === 0) return 'Aucune activité prévue';
+		const signed = view.plan.procedures.length;
+		// Démarches signées (B-05) : jamais répétées, comptées à part.
+		const procedures =
+			signed > 0
+				? ` · ${signed} démarche${signed > 1 ? 's' : ''} signée${signed > 1 ? 's' : ''}`
+				: '';
+		if (total === 0) return `Aucune activité prévue${procedures}`;
 		const activities = `${total} activité${total > 1 ? 's' : ''} ce trimestre`;
 		const pinned = view.plan.pinnedCount;
-		if (pinned === 0) return `${activities}, aucune répétée ensuite`;
-		if (pinned === total) return `${activities}, toutes répétées ensuite`;
-		return `${activities}, dont ${pinned} répétée${pinned > 1 ? 's' : ''} ensuite`;
+		if (pinned === 0) return `${activities}, aucune répétée ensuite${procedures}`;
+		if (pinned === total) return `${activities}, toutes répétées ensuite${procedures}`;
+		return `${activities}, dont ${pinned} répétée${pinned > 1 ? 's' : ''} ensuite${procedures}`;
 	});
 
 	let confirmRetire: HTMLDialogElement | undefined = $state();

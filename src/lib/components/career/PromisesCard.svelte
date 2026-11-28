@@ -1,13 +1,14 @@
 <script lang="ts">
 	import { Hammer, ScrollText } from '@lucide/svelte';
+	import ProcedureButton from '#lib/components/common/ProcedureButton.svelte';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
 	import type { PromisesView } from '#lib/game/app/view-model.ts';
 
 	/**
 	 * Promesses (P3-04, P3-22) : engagements possibles, sous chaque candidature en
 	 * cours (scrutin, territoire, fonction visée et levier de chaque promesse), puis registre
-	 * des promesses avec leur état, leur avancement et leur échéance. Engagements et
-	 * réformes s'ajoutent au plan du trimestre.
+	 * des promesses avec leur état, leur avancement et leur échéance. Annoncer une
+	 * promesse est une démarche (B-05, D-06) ; préparer une réforme reste une activité.
 	 */
 	interface Props {
 		session: GameSession;
@@ -43,7 +44,6 @@
 			{:else}
 				<ul class="flex flex-col gap-2">
 					{#each campaign.offers as offer (offer.target)}
-						{@const reasonId = `offer-reason-${campaign.campaignId}-${offer.promiseId}`}
 						<li class="rounded bg-sidebar px-3 py-2 text-sm" data-testid="offer-{offer.target}">
 							<div class="flex items-baseline justify-between gap-3">
 								<span class="font-medium">{offer.label}</span>
@@ -54,33 +54,25 @@
 							{#if offer.effects.length > 0}
 								<p class="text-xs">À l’annonce : {offer.effects.join(' · ')}</p>
 							{/if}
-							<div class="mt-1 flex flex-wrap items-center justify-end gap-2">
-								{#if offer.planned}
-									<span class="text-xs text-muted">Engagement prévu ce trimestre.</span>
-								{:else}
-									{#if offer.reason}
-										<span class="text-xs text-warning" id={reasonId}>
-											{offer.reason}
-										</span>
-									{/if}
-									<button
-										type="button"
-										class="btn-secondary btn-small"
-										disabled={!offer.addable}
-										aria-label="Promettre : {offer.label} ({campaign.title})"
-										aria-describedby={offer.reason ? reasonId : undefined}
-										onclick={() =>
-											promises.pledgeActionId &&
-											session.controller.addStep({
-												kind: 'action',
-												id: promises.pledgeActionId,
-												target: offer.target
-											})}
-									>
-										S’engager
-									</button>
-								{/if}
-							</div>
+							{#if promises.pledgeActionId}
+								{@const pledgeStep = {
+									kind: 'action',
+									id: promises.pledgeActionId,
+									target: offer.target
+								} as const}
+								<div class="mt-1 flex justify-end">
+									<ProcedureButton
+										label="S’engager"
+										ariaLabel="Promettre : {offer.label} ({campaign.title})"
+										subject="promesse, {offer.label} ({campaign.title})"
+										signed={offer.planned}
+										addable={offer.addable}
+										reason={offer.reason}
+										onsign={() => session.controller.addStep(pledgeStep)}
+										oncancel={() => session.controller.cancelStep(pledgeStep)}
+									/>
+								</div>
+							{/if}
 						</li>
 					{/each}
 				</ul>

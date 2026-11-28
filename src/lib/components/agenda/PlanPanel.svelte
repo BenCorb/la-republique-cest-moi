@@ -87,7 +87,7 @@
 			</p>
 		{:else}
 			<ol class="flex flex-col gap-1.5" aria-label="Étapes du plan">
-				{#each plan.steps as step (step.index)}
+				{#each plan.steps as step, position (step.index)}
 					{@const identity = categoryIdentity(step.category ?? 'other')}
 					<li
 						class="flex overflow-hidden rounded border bg-surface {step.issues.length > 0
@@ -96,7 +96,7 @@
 					>
 						<span class="w-1 shrink-0" style:background={identity.color} aria-hidden="true"></span>
 						<div class="flex min-w-0 flex-1 items-start gap-2 px-2.5 py-1.5">
-							<span class="mt-0.5 text-xs text-muted tabular-nums">{step.index + 1}.</span>
+							<span class="mt-0.5 text-xs text-muted tabular-nums">{position + 1}.</span>
 							<div class="min-w-0 flex-1">
 								<p class="text-sm font-semibold">
 									{step.kind === 'purchase' ? 'Achat : ' : ''}{step.label}
@@ -138,7 +138,7 @@
 									type="button"
 									class="btn-secondary btn-small"
 									aria-label="Monter « {step.label} »"
-									disabled={locked || step.index === 0}
+									disabled={locked || position === 0}
 									onclick={() => session.controller.moveStep(step.index, -1)}
 								>
 									<ArrowUp class="size-3.5" aria-hidden="true" />
@@ -147,7 +147,7 @@
 									type="button"
 									class="btn-secondary btn-small"
 									aria-label="Descendre « {step.label} »"
-									disabled={locked || step.index === plan.steps.length - 1}
+									disabled={locked || position === plan.steps.length - 1}
 									onclick={() => session.controller.moveStep(step.index, 1)}
 								>
 									<ArrowDown class="size-3.5" aria-hidden="true" />
@@ -174,6 +174,51 @@
 			>
 				Vider le plan
 			</button>
+		{/if}
+
+		{#if plan.procedures.length > 0}
+			<div class="flex flex-col gap-1.5" data-testid="sheet-procedures">
+				<h3 class="text-xs font-bold tracking-wider text-muted uppercase">
+					Démarches signées · {plan.procedures.length}
+				</h3>
+				<ul class="flex flex-col gap-1.5" aria-label="Démarches signées">
+					{#each plan.procedures as step (step.index)}
+						<li
+							class="flex items-start gap-2 rounded border bg-surface px-2.5 py-1.5 {step.issues
+								.length > 0
+								? 'border-danger'
+								: 'border-line'}"
+						>
+							<div class="min-w-0 flex-1">
+								<p class="text-sm font-semibold">{step.label}</p>
+								{#if step.chips.length > 0}
+									<div class="mt-0.5 flex flex-wrap gap-1">
+										{#each step.chips as chip, chipIndex (chipIndex)}
+											<EffectChip {chip} />
+										{/each}
+									</div>
+								{/if}
+								{#each step.issues as issue, issueIndex (issueIndex)}
+									<p class="mt-1 text-xs font-medium text-danger">Erreur : {issue}</p>
+								{/each}
+							</div>
+							<button
+								type="button"
+								class="btn-secondary btn-small"
+								aria-label="Annuler « {step.label} »"
+								disabled={locked}
+								onclick={() => session.controller.removeStep(step.index)}
+							>
+								Annuler
+							</button>
+						</li>
+					{/each}
+				</ul>
+				<p class="text-xs text-muted">
+					Sans temps ; appliquées à la résolution du trimestre, avant les activités. Jamais
+					reconduites.
+				</p>
+			</div>
 		{/if}
 
 		{#each plan.issues as issue, index (index)}

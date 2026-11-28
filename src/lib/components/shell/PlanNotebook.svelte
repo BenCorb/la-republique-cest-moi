@@ -5,18 +5,21 @@
 		Pencil,
 		Pin,
 		Plus,
+		Stamp as StampIcon,
 		TriangleExclamationPoint,
 		WandSparkles,
 		X
 	} from '@lucide/svelte';
 	import TimeBar from '#lib/components/agenda/TimeBar.svelte';
+	import EffectChip from '#lib/components/common/EffectChip.svelte';
 	import { categoryIdentity } from '#lib/components/common/identity.ts';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
 
 	/**
 	 * Carnet du trimestre (P3-13, PT-P3-09-012) : sommaire opérationnel du plan,
 	 * présent dans tous les onglets. Ordre, nom, temps, épingle et retrait par
-	 * ligne, erreurs sur la ligne concernée, temps restant annoncé. Le détail
+	 * ligne, erreurs sur la ligne concernée, temps restant annoncé ; puis les
+	 * « Démarches signées » (B-05), sans temps ni épingle, annulables. Le détail
 	 * (ordre, prévisions, ajout) s'ouvre dans le panneau « Modifier le plan ».
 	 */
 	interface Props {
@@ -83,7 +86,7 @@
 			</div>
 		{:else}
 			<ol class="flex flex-col gap-1" aria-label="Activités du trimestre">
-				{#each plan.steps as step (step.index)}
+				{#each plan.steps as step, position (step.index)}
 					{@const identity = categoryIdentity(step.category ?? 'other')}
 					{@const error = step.issues[0]}
 					<li
@@ -95,7 +98,7 @@
 						<span class="w-1 shrink-0" style:background={identity.color} aria-hidden="true"></span>
 						<div class="min-w-0 flex-1 py-1 pr-1 pl-2">
 							<div class="flex items-center gap-1.5">
-								<span class="text-xs text-muted tabular-nums">{step.index + 1}.</span>
+								<span class="text-xs text-muted tabular-nums">{position + 1}.</span>
 								<span class="min-w-0 flex-1 truncate text-sm font-medium" title={step.label}>
 									{step.kind === 'purchase' ? 'Achat : ' : ''}{step.label}
 								</span>
@@ -143,6 +146,59 @@
 				{/each}
 			</ol>
 		{/if}
+
+		<section
+			class="flex flex-col gap-1 border-t border-dashed border-line pt-2"
+			aria-labelledby="demarches-title"
+			data-testid="plan-procedures"
+		>
+			<h3 id="demarches-title" class="flex items-center gap-1.5 text-xs font-semibold uppercase">
+				<StampIcon class="size-3.5" aria-hidden="true" /> Démarches signées · {plan.procedures
+					.length}
+			</h3>
+			{#if plan.procedures.length === 0}
+				<p class="text-xs text-muted">Aucune ce trimestre.</p>
+			{:else}
+				<ul class="flex flex-col gap-1" aria-label="Démarches signées">
+					{#each plan.procedures as step (step.index)}
+						{@const error = step.issues[0]}
+						<li
+							class="rounded border bg-surface px-2 py-1 {error ? 'border-danger' : 'border-line'}"
+							data-testid="notebook-procedure"
+						>
+							<div class="flex items-center gap-1.5">
+								<span class="min-w-0 flex-1 truncate text-sm" title={step.label}>{step.label}</span>
+								<button
+									type="button"
+									class="text-xs font-medium text-primary underline underline-offset-2 hover:no-underline disabled:opacity-50"
+									aria-label="Annuler « {step.label} »"
+									disabled={locked}
+									onclick={() => session.controller.removeStep(step.index)}
+								>
+									Annuler
+								</button>
+							</div>
+							{#if step.chips.length > 0}
+								<div class="flex flex-wrap gap-1 pt-0.5">
+									{#each step.chips.slice(0, 3) as chip, index (index)}
+										<EffectChip {chip} />
+									{/each}
+								</div>
+							{/if}
+							{#if error}
+								<p class="flex items-start gap-1 pb-0.5 text-xs text-danger">
+									<OctagonExclamationPoint class="mt-0.5 size-3 shrink-0" aria-hidden="true" />
+									{error}
+								</p>
+							{/if}
+						</li>
+					{/each}
+				</ul>
+			{/if}
+			<p class="text-xs text-muted">
+				Sans temps. Elles s’appliquent à la résolution du trimestre, avant les activités.
+			</p>
+		</section>
 
 		{#each plan.issues as issue, index (index)}
 			<p class="text-xs font-medium text-danger">Erreur : {issue}</p>
