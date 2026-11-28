@@ -148,3 +148,11 @@ Aussi : `organization.release` (se séparer d’un élément de l’organisation
   - Créateur : champ déclaratif `procedure` du catalogue ; carnet « Démarches signées » ; bouton de démarche puis « Signé · Annuler » dans les fiches ; motions dans Politique › Parti, dons dans Mon réseau › Organisation et financement, démission de Matignon dans Politique › Mandats.
   - Délégué par le créateur, provisoire : « Soutenir la motion de la direction », « Remettre sa démission » (Matignon), « Se séparer d’un élément » et l’avance de campagne deviennent aussi des démarches (même nature que motion, démission, licenciement, vente et don).
 - [x] Mise en œuvre, tests et fiche à jour (B-05, PR #55)
+- [x] Audit B-11 (agenda en cartes) : écart avec D-02, correspondance des thèmes, classement par type (ci-dessus)
+- Décisions du créateur, 28 novembre 2026 (B-11, ROADMAP §5) :
+  - Opportunités : le type « Ce trimestre » est créé dès B-11 (schéma, badge, jamais épinglable), sans contenu ; B-16b écrit les opportunités.
+  - Pas de recherche de secours : « Modifier le plan » ne couvre que les cartes du trimestre ; une action de rotation non tirée ce trimestre n’est pas planifiable.
+  - Place : « toujours là » et « contexte » ne quittent jamais l’agenda ; la rotation ne remplit que les emplacements libres ; au-delà de cinq cartes, une deuxième rangée.
+  - Actions ciblées (interview, déjeuner de rédaction, recherches, entretien, vérification) : des cartes, avec choix de la cible dans le panneau de détail ; elles restent aussi dans leur fiche.
+- [ ] Plan de consolidation B-11 validé par le créateur
+- [ ] Mise en œuvre, tests et fiche à jour (B-11)
