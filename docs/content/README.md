@@ -135,7 +135,7 @@ for (const [name, texts] of Object.entries(sets)) {
 
 | Fiche | Type de contenu | Livrée avec | D’ici là |
 | --- | --- | --- | --- |
-| `actions.md` | Actions d’agenda (cartes, formats, types, rotation) | B-11 | Déduire le format de trois actions voisines dans `actions.json` |
+| [`actions.md`](actions.md) | Actions d’agenda (cartes, formats, types, rotation) | B-11 (livrée) | — |
 | `promesses.md` | Promesses et déclinaisons par thème, scrutin et couleur | B-14 | Trois promesses voisines dans `promises.json` |
 | `emplois.md` | Offres d’emploi par parcours, emplois de complaisance | B-10, puis B-16c | Pas de format existant : attendre B-10 |
 | `origines.md` | Événements et textes propres à une origine | B-13, puis B-16c | Trois événements voisins ; `profiles.json` pour les origines |

@@ -14,8 +14,8 @@ Contraintes : `AGENTS.md`. Sauvegardes : non conservées pendant la beta, sans m
 
 ## 2. État
 
-**Chantier en cours :** B-11 (agenda en cartes) ; B-05, B-04, B-03 et B-06 fusionnés (PR #55, #54, #52, #51) ; B-02 dépouillé (décisions D-01 à D-12).
-**Prochaine étape :** B-11 (agenda en cartes), qui achève avec B-04 et B-05 la refonte visuelle. En parallèle : B-16a (vague 1 de contenu) et B-07 (fichiers distincts).
+**Chantier en cours :** B-11 (agenda en cartes) fait, en revue ; B-05, B-04, B-03 et B-06 fusionnés (PR #55, #54, #52, #51) ; B-02 dépouillé (décisions D-01 à D-12).
+**Prochaine étape :** B-08 (montants réalistes). En parallèle : B-16a (vague 1 de contenu) et B-07 (fichiers distincts).
 
 | ID | Chantier | Fiche(s) | Décisions | Dépend de | Critère de fin | État |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -26,7 +26,7 @@ Contraintes : `AGENTS.md`. Sauvegardes : non conservées pendant la beta, sans m
 | B-03 | Sauvegardes de beta | sauvegarde | 0002 | — | Une sauvegarde d’ancienne version est refusée avec message, export et nouvelle partie, sans écriture ; tests de persistance à jour | fait (PR #52) |
 | B-04 | Coque à six onglets et tour par tour | interface-coque, tour-et-acceleration | D-02 (coque), D-07, D-08 (bouton) | B-03 | Six onglets ; carnet permanent ; « Fixe ce trimestre » ; résumé puis détail ; « Accélérer » et « Année suivante » retirés de l’interface (moteur conservé pour la simulation) ; bouton de retraite ; GDD §2 et §2.3 réécrits ; e2e à jour | fait (PR #54) |
 | B-05 | Démarches sans temps | agenda, tour-et-acceleration | D-02 (démarches), D-08 | B-04 | Liste des démarches sortie de l’agenda ; application à la résolution dans l’ordre du tour ; annulation avant le tour ; « Démarches signées » au carnet ; retraite en démarche | fait (PR #55) |
-| B-11 | Agenda en cartes | agenda | D-02 (cartes, épingles) | B-05 | Sept thèmes, cinq cartes au gabarit unique, panneau de détail, icône par action, types (toujours là, contexte, rotation, ce trimestre), rotation seedée, règles d’épinglage ; `docs/content/actions.md` | à faire |
+| B-11 | Agenda en cartes | agenda | D-02 (cartes, épingles) | B-05 | Sept thèmes, cinq cartes au gabarit unique, panneau de détail, icône par action, types (toujours là, contexte, rotation, ce trimestre), rotation seedée, règles d’épinglage ; `docs/content/actions.md` | fait, en revue |
 | B-06 | Guide commun de contenu et modèle de commande | evenements-et-contenu | D-12 | — | `docs/content/README.md` (ton, langue, interdits, longueurs, procédure, relecture par échantillon) ; `docs/content/BRIEF.md` révisé pour y renvoyer | fait (PR #51) |
 | B-07 | Nom du personnage et diversité des noms | creation-et-profil, personnages-et-relations | D-09 | B-03 | Prénom, nom et accord à la création, tirage seedé ; catalogue élargi et diversifié ; exclusion des personnalités réelles validée ; textes à la 3ᵉ personne accordés | à faire |
 | **Lot 2 — Économie** | | | | | | |
@@ -70,7 +70,6 @@ Ajouts du dépouillement B-02 : montages financiers élaborés (association écr
 ## 5. Décisions attendues du créateur
 
 - Validation de l’ordre des chantiers B-03 à B-18 (§2).
-- Agenda (D-02) : opportunités « ce trimestre seulement » dès B-11 ? Recherche de secours « toutes les actions » ?
 - Accès à Matignon (décision provisoire du protocole B-02, à trancher en B-17).
 - Version affichée de la beta (`package.json` est encore en `0.0.1`) ; proposition : `0.2.0` au terme de la beta v2.
 - Déplacement du dépôt local hors de `~/Documents` (iCloud) : des copies « nom 2.ext » apparaissent encore dans `build/`.
