@@ -46,14 +46,14 @@ Audit B-05 (28 novembre 2026), tiré du code (`engine/plan.ts`, `app/view-model.
 
 ### Actions qui deviennent des démarches (D-02, D-08)
 
-Inventaire du catalogue, à valider par le créateur. Temps actuel entre parenthèses ; les autres coûts sont conservés.
+Inventaire du catalogue, validé par le créateur le 28 novembre 2026. Temps avant B-05 entre parenthèses ; les autres coûts sont conservés.
 
 | Démarche (D-02) | Action(s) | Lancée aujourd’hui depuis |
 | --- | --- | --- |
 | Adhérer | `party.join` (10, 30 €) | La France › Partis |
 | Quitter un parti | `party.leave` (5) | Politique › Parti, et agenda |
-| Déposer une motion | `party.motion_dissident` (15) ; à trancher : `party.motion_loyal` (10) | agenda (Parti) |
-| Se déclarer candidat | `campaign.declare` (10, 50 €) | Politique › Élections — **en attente de la décision du créateur** |
+| Déposer une motion | `party.motion_dissident` (15), `party.motion_loyal` (10) | agenda (Parti) |
+| Se déclarer candidat | `campaign.declare` (10, 50 €) | Politique › Élections (décision du créateur : démarche sans temps) |
 | Rejoindre une liste | `campaign.join_list` (5) | Politique › Élections |
 | Demander l’investiture | `campaign.request_investiture` (5) | Politique › Élections |
 | Offre d’embauche | `staff.hire_low`, `staff.hire`, `staff.hire_generous` (10), `staff.hire_counter` (5) | Mon réseau › Équipe |
@@ -61,11 +61,11 @@ Inventaire du catalogue, à valider par le créateur. Temps actuel entre parenth
 | Train de vie | `lifestyle.adopt_modest`, `_comfortable`, `_lavish` (5) | Vie privée › Patrimoine, et agenda |
 | Vendre | `wealth.sell` (5) | Vie privée › Patrimoine |
 | Donner | famille `family.donation` : `personal.donate`, `_sustained` (5), `_major` (10) | agenda (Finances politiques) |
-| Démissionner | `mandate.resign` (5) ; à trancher : `matignon.resign` (10) | Politique › Mandats ; agenda (Mandats) |
+| Démissionner | `mandate.resign` (5), `matignon.resign` (10) | Politique › Mandats ; agenda (Mandats) |
 | Annoncer une promesse | `campaign.pledge` (10) ; « Préparer une réforme » (`mandate.prepare_reform`) reste une action (D-06) | Politique › Élections |
 | Retraite | `personal.retire` (5) | barre du bas (B-04) |
 
-À trancher aussi : `organization.release` (se séparer d’un élément de l’organisation, 2) et la famille `family.campaign_advance` (avancer des fonds à sa campagne, 5 à 10), proches de « licenciement », « vente » et « don ». Restent des actions : recherches, entretiens et vérifications de candidats, briguer la direction du parti, solliciter des ralliements, interviews et déjeuners de presse, réformes. Emploi et prêt : avec B-10 et B-09.
+Aussi : `organization.release` (se séparer d’un élément de l’organisation, 2) et la famille `family.campaign_advance` (avancer des fonds à sa campagne, 5 à 10), cousins de « licenciement », « vente » et « don ». Restent des actions : recherches, entretiens et vérifications de candidats, briguer la direction du parti, solliciter des ralliements, interviews et déjeuners de presse, réformes. Emploi et prêt : avec B-10 et B-09.
 
 ### Problèmes relevés
 
@@ -76,7 +76,6 @@ Inventaire du catalogue, à valider par le créateur. Temps actuel entre parenth
 ## Décisions provisoires à confirmer
 
 - D-02, délégué : une démarche s’applique à la résolution du trimestre, dans l’ordre du tour, et s’annule tant que le trimestre n’est pas joué ; le carnet liste les « démarches signées » à part des activités.
-- D-02, ouvert : la déclaration de candidature devient-elle une démarche sans temps (ROADMAP §5) ?
 - D-08, délégué : retraite à gauche de la barre du bas, confirmée, effet à la fin du trimestre, annulable jusqu’au passage du tour ; elle devient une démarche sans temps avec B-05.
 
 ## Limites connues
@@ -88,5 +87,9 @@ Inventaire du catalogue, à valider par le créateur. Temps actuel entre parenth
 - Décisions du [dépouillement B-02](../playtests/2026-11-28-b-02-reference.md#décisions-par-retour) : D-02 (démarches, agenda en cartes, épingles) → B-05, B-11 ; D-03 (effets incertains) → B-12 ; référence visuelle : [maquette de la coque](../maquettes/2026-11-28-coque-beta-v2.html), onglet Trimestre.
 - [x] Audit (B-05) : règles en vigueur condensées ci-dessus, décisions provisoires listées ; partie jouée : playtest B-02
 - [ ] Problèmes UX/UI relevés (captures, retours de playtest)
-- [ ] Plan de consolidation validé par le créateur
+- [x] Plan de consolidation validé par le créateur (28 novembre 2026, B-05) :
+  - Créateur : la déclaration de candidature devient une démarche sans temps (ROADMAP §5).
+  - Créateur : les démarches signées s’appliquent à l’étape 2 du tour, **avant les activités**, dans l’ordre de signature.
+  - Créateur : champ déclaratif `procedure` du catalogue ; carnet « Démarches signées » ; bouton de démarche puis « Signé · Annuler » dans les fiches ; motions dans Politique › Parti, dons dans Mon réseau › Organisation et financement, démission de Matignon dans Politique › Mandats.
+  - Délégué par le créateur, provisoire : « Soutenir la motion de la direction », « Remettre sa démission » (Matignon), « Se séparer d’un élément » et l’avance de campagne deviennent aussi des démarches (même nature que motion, démission, licenciement, vente et don).
 - [ ] Mise en œuvre, tests et fiche à jour

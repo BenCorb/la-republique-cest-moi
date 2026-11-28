@@ -70,7 +70,7 @@ Ajouts du dépouillement B-02 : montages financiers élaborés (association écr
 ## 5. Décisions attendues du créateur
 
 - Validation de l’ordre des chantiers B-03 à B-18 (§2).
-- Agenda (D-02) : la déclaration de candidature devient-elle une démarche sans temps ? Opportunités « ce trimestre seulement » dès B-11 ? Recherche de secours « toutes les actions » ?
+- Agenda (D-02) : opportunités « ce trimestre seulement » dès B-11 ? Recherche de secours « toutes les actions » ?
 - Accès à Matignon (décision provisoire du protocole B-02, à trancher en B-17).
 - Version affichée de la beta (`package.json` est encore en `0.0.1`) ; proposition : `0.2.0` au terme de la beta v2.
 - Déplacement du dépôt local hors de `~/Documents` (iCloud) : des copies « nom 2.ext » apparaissent encore dans `build/`.
