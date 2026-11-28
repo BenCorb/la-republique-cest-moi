@@ -274,7 +274,26 @@ export function buildAgenda(
 	const themes: AgendaThemeView[] = [];
 	const outOfReach: ActionGroupView[] = [];
 	for (const theme of content.agendaThemes) {
-		const cards = (drawn.get(theme.id) ?? []).flatMap((id): AgendaCardView[] => {
+		const members = items.filter(
+			(item) => agendaThemeOf(content.actions[item.id], content) === theme.id
+		);
+		const draft = drawn.get(theme.id) ?? [];
+		// Une carte « toujours là » ou de contexte débloquée par une démarche signée ce
+		// trimestre (adhésion…) apparaît aussitôt, avant la rotation, sans lui prendre de place.
+		const unlocked = members
+			.filter(
+				(item) =>
+					!item.outOfReach &&
+					!draft.includes(item.id) &&
+					!isDrawnCard(content.actions[item.id]?.card)
+			)
+			.map((item) => item.id);
+		const firstDrawn = draft.findIndex((id) => isDrawnCard(content.actions[id]?.card));
+		const order =
+			firstDrawn < 0
+				? [...draft, ...unlocked]
+				: [...draft.slice(0, firstDrawn), ...unlocked, ...draft.slice(firstDrawn)];
+		const cards = order.flatMap((id): AgendaCardView[] => {
 			const definition = content.actions[id];
 			const item = itemOf.get(id);
 			if (!definition?.card || !definition.icon || !item || withoutTarget(item)) return [];
@@ -292,9 +311,6 @@ export function buildAgenda(
 				}
 			];
 		});
-		const members = items.filter(
-			(item) => agendaThemeOf(content.actions[item.id], content) === theme.id
-		);
 		const missing = members.filter(
 			(item) =>
 				(item.outOfReach || withoutTarget(item)) &&

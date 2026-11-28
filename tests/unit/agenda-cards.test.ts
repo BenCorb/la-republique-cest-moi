@@ -92,6 +92,18 @@ describe('thèmes de l’agenda', () => {
 		);
 	});
 
+	it('montre aussitôt une carte débloquée par une démarche signée ce trimestre', () => {
+		const state = createGame({ seed: 'agenda' }, content);
+		const party = Object.keys(content.parties)[0]!;
+		const join: PlanStep = { kind: 'action', id: 'party.join', target: party };
+		const view = projectView(state, [join], content);
+		const cards = view.agenda.themes.find((theme) => theme.id === 'party')?.cards ?? [];
+		expect(cards.map((card) => card.id)).toContain('party.section_meeting');
+		expect(previewPlan(state, { steps: [join, act('party.section_meeting')] }, content).valid).toBe(
+			true
+		);
+	});
+
 	it('ne propose aucune démarche ni la retraite', () => {
 		const view = projectView(createGame({ seed: 'agenda' }, content), [], content);
 		for (const theme of view.agenda.themes)

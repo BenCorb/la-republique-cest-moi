@@ -115,8 +115,17 @@
 {/snippet}
 
 {#snippet outRow(action: CatalogItemView)}
-	<li class="flex flex-col gap-0.5 border-t border-line px-3 py-2 first:border-t-0">
-		<span class="text-sm font-semibold text-muted">{action.label}</span>
+	<li
+		class="flex flex-col gap-0.5 border-t border-line px-3 py-2 first:border-t-0"
+		data-testid="action-{action.id}"
+	>
+		<span class="flex flex-wrap items-center gap-x-2 gap-y-1">
+			<span class="text-sm font-semibold text-muted">{action.label}</span>
+			<TimeChip points={action.timeCost} />
+			{#each action.costChips as chip, index (index)}
+				<EffectChip {chip} />
+			{/each}
+		</span>
 		{#if action.reason}
 			<span class="flex items-center gap-1 text-xs text-warning">
 				<Lock class="size-3 shrink-0" aria-hidden="true" />
@@ -178,7 +187,7 @@
 		{#if theme}
 			{@const identity = themeIdentity(theme.id)}
 			<ul
-				class="grid grid-cols-2 gap-2 @lg:grid-cols-3 @3xl:grid-cols-5"
+				class="grid grid-cols-2 gap-2 @lg:grid-cols-3 @2xl:grid-cols-5"
 				aria-label="Cartes du thème {theme.label}"
 				data-testid="cards-{theme.id}"
 			>
