@@ -2,8 +2,11 @@ import type { ActionDefinition, ActionFamilyDefinition, Content } from '../conte
 import { RESOURCE_IDS } from '../content/types.ts';
 import type { GameState, PlanStep } from '../engine/index.ts';
 import {
+	AGENDA_SLOTS,
 	accelerationAlerts,
 	activistTier,
+	agendaDraw,
+	agendaThemeOf,
 	ageAt,
 	describePendingEvent,
 	effectRange,
@@ -14,6 +17,7 @@ import {
 	fieldworkEffects,
 	formatTurn,
 	isProcedure,
+	pinnableAction,
 	previewPlan
 } from '../engine/index.ts';
 import type { GaugeDescription } from './format.ts';
@@ -27,12 +31,13 @@ import {
 import type {
 	ActionFormatView,
 	ActionGroupView,
+	AgendaView,
 	CatalogItemView,
 	PlanStepView,
 	PlanView,
 	UpgradeView
 } from './view/agenda.ts';
-import { addability, groupActions } from './view/agenda.ts';
+import { addability, agendaTargets, buildAgenda, groupActions } from './view/agenda.ts';
 import type { CareerView } from './view/career.ts';
 import { ballotReportView, buildCareer } from './view/career.ts';
 import type { FirstStepsView, TerritoryView } from './view/creation.ts';
@@ -53,7 +58,7 @@ import { buildJustice } from './view/justice.ts';
 import type { SummaryView } from './view/legacy.ts';
 import { ambitionText, buildSummary } from './view/legacy.ts';
 import type { PressItemView } from './view/media.ts';
-import { buildNews, buildPress } from './view/media.ts';
+import { buildMedia, buildNews, buildPress } from './view/media.ts';
 import type { OutcomeView, QuarterNoteView } from './view/note.ts';
 import { buildOutcome, buildQuarterNote } from './view/note.ts';
 import type { ActivistsView, OrganisationGroupView, ProducerView } from './view/organisation.ts';
@@ -83,6 +88,10 @@ import { buildWorld } from './view/world.ts';
 export type {
 	ActionFormatView,
 	ActionGroupView,
+	AgendaCardView,
+	AgendaTargetView,
+	AgendaThemeView,
+	AgendaView,
 	CatalogItemView,
 	PlanStepView,
 	PlanView,
@@ -186,8 +195,13 @@ export interface PlayerView {
 	readonly plan: PlanView;
 	/** Activités de l'agenda (sans cible, hors démarches). */
 	readonly actions: readonly CatalogItemView[];
-	/** Actions de l'agenda regroupées par thème, dans l'ordre du catalogue ; groupes vides omis. */
+	/** Actions de l'agenda regroupées par catégorie du catalogue ; groupes vides omis. */
 	readonly actionGroups: readonly ActionGroupView[];
+	/**
+	 * Agenda en cartes (B-11, D-02) : sept thèmes au plus, cinq cartes par thème
+	 * (classiques, contexte, rotation seedée), emplacements libres ; thème vide omis.
+	 */
+	readonly agenda: AgendaView;
 	/**
 	 * Démarches sans cible (B-05, D-02 : motions, dons, train de vie, démission de
 	 * Matignon), par thème du catalogue, signées depuis leur fiche ; hors retraite.
@@ -298,10 +312,20 @@ export function projectView(
 				const source = plan[step.index];
 				return source !== undefined && isProcedure(source, content);
 			})(),
-			category:
-				(step.kind ?? 'action') === 'action' && step.id
-					? (content.actions[step.id]?.category ?? null)
-					: null
+			...(() => {
+				const definition =
+					(step.kind ?? 'action') === 'action' && step.id ? content.actions[step.id] : undefined;
+				const source = plan[step.index];
+				return {
+					category: definition?.category ?? null,
+					theme: agendaThemeOf(definition, content),
+					pinnable:
+						source?.kind === 'action' &&
+						!isProcedure(source, content) &&
+						pinnableAction(definition),
+					contextual: definition?.card === 'context'
+				};
+			})()
 		};
 	});
 
@@ -338,12 +362,39 @@ export function projectView(
 		};
 	};
 
+	// Carte ciblée (B-11) : ajoutable si une cible l'est ; hors de portée si sa condition manque.
+	const NO_TARGET: Readonly<Record<string, string>> = {
+		media: 'Aucun média ne vous reçoit pour le moment.',
+		search: 'Aucun poste à pourvoir sans recherche en cours.',
+		candidate: 'Aucun candidat à rencontrer : lancez d’abord une recherche.'
+	};
+	const targetedRow = (id: string) => {
+		const targets = agendaTargets(id, state, plan, content, targetSources);
+		const reachable = addability(state, plan, { kind: 'action', id, target: '' }, content);
+		const open = targets.find((target) => target.addable);
+		return {
+			targets,
+			addable: open !== undefined,
+			reason: open
+				? null
+				: reachable.outOfReach
+					? (content.actions[id]?.unavailableReason ?? reachable.reason)
+					: (targets.find((target) => target.reason)?.reason ??
+						(targets.length === 0 ? (NO_TARGET[content.actions[id]?.target ?? ''] ?? null) : null)),
+			outOfReach: reachable.outOfReach
+		};
+	};
+
 	// Les actions ciblées se planifient depuis les onglets Politique et La France ;
 	// les démarches (B-05) depuis leur fiche, jamais depuis l'agenda.
+	const entourage = buildEntourage(state, plan, content);
+	const targetSources = { media: buildMedia(state, plan, content), entourage };
 	const catalogItems: CatalogItemView[] = content.actionIds.flatMap((id) => {
 		const action = content.actions[id]!;
-		// Une action d'une époque à venir reste invisible (P3-07).
-		if (action.target || !eraReached(action.fromEra, state.turn, content)) return [];
+		// Une action d'une époque à venir reste invisible (P3-07). Une action ciblée ne
+		// figure à l'agenda que si elle y a sa carte (B-11), cible choisie dans le détail.
+		if ((action.target && !action.card) || !eraReached(action.fromEra, state.turn, content))
+			return [];
 		// La retraite s'annonce depuis la barre du bas (D-08), pas depuis l'agenda.
 		if (isRetirement(id, content)) return [];
 		// Famille à l'échelle (P3-23) : une seule ligne, portée par le format modeste.
@@ -375,7 +426,9 @@ export function projectView(
 						: null,
 			category: action.category ?? null,
 			planned: planned('action', id),
-			...addability(state, plan, { kind: 'action', id }, content),
+			...(action.target
+				? targetedRow(id)
+				: addability(state, plan, { kind: 'action', id }, content)),
 			...(family ? familyRow(family, action) : {})
 		} satisfies CatalogItemView;
 	});
@@ -595,6 +648,7 @@ export function projectView(
 		},
 		actions,
 		actionGroups: groupActions(actions, content),
+		agenda: buildAgenda(agendaDraw(state, content), actions, AGENDA_SLOTS, content),
 		procedureGroups: groupActions(procedures, content),
 		wealth: buildWealth(state, plan, procedures, assetOffers, content),
 		upgrades,
@@ -614,7 +668,7 @@ export function projectView(
 		people: buildPeople(state, content),
 		career: buildCareer(state, plan, content),
 		supports: buildSupports(state, content),
-		entourage: buildEntourage(state, plan, content),
+		entourage,
 		firstSteps: buildFirstSteps(state, content),
 		profile: {
 			origin: content.origins[state.player.origin]?.label ?? state.player.origin,

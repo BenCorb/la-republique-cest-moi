@@ -1,0 +1,99 @@
+# Fiche de commande : actions d’agenda
+
+Format des **actions de l’agenda en cartes** (B-11, D-02), pour préparer la vague de contenu B-16b (rotation et opportunités). Le [guide commun](README.md) s’applique (ton, langue, interdits, procédure, relecture) ; cette fiche précise le format et prime sur lui pour ce type. Règles du système : [fiche agenda](../features/agenda.md).
+
+## 1. Ce qu’est une carte
+
+Chaque thème de l’agenda montre **cinq cartes** chaque trimestre :
+
+1. les cartes **« Toujours là »** (`always`) dont la condition est remplie ;
+2. les cartes **de contexte** (`context`) dont la condition est remplie ;
+3. dans les emplacements restants, les cartes **de rotation** (`rotation`) et les **opportunités** (`opportunity`, « Ce trimestre »), tirées chaque trimestre à partir de la graine de la partie.
+
+Les deux premiers types ne quittent jamais l’agenda : au-delà de cinq, ils débordent sur une deuxième rangée (décision du créateur). Seuls ces deux types s’épinglent ; une carte de contexte épinglée sort du plan quand sa condition tombe. Une carte tirée n’est planifiable que le trimestre où elle est tirée.
+
+| Type | Quand l’employer | Condition (`requires`) | Exemples |
+| --- | --- | --- | --- |
+| `always` | Geste de base du thème, ou action durable d’un rôle (mandat, adhésion, engagement, rang au parti). Le joueur doit pouvoir compter dessus. | Aucune, ou condition durable | `activism.leaflets`, `personal.rest`, `mandate.mayor_budget` |
+| `context` | Liée à une situation temporaire : campagne, saison, congrès, affaire, nomination. | Obligatoire, temporaire | `campaign.canvass`, `activism.agricultural_show`, `justice.prepare_defense` |
+| `rotation` | Variante, sortie, coup de com’ : agréable à voir revenir, sans être indispensable. | Facultative | `activism.sunday_market`, `personal.vacation`, `mandate.mayor_twinning` |
+| `opportunity` | Occasion datée : une invitation, un sponsor, un plateau. Rare. | Facultative | aucune au catalogue (B-16b) |
+
+Repères pour B-16b : au plus **deux « toujours là » par rôle** (un mandat, un engagement) et par thème hors rôle, pour que le cumul tienne dans cinq cartes ; **au moins cinq cartes de rotation ou d’opportunité par thème**, hors classiques (ROADMAP, B-16b).
+
+## 2. Thèmes
+
+Le thème d’une action est celui de sa **catégorie** (`categories[].theme`). Ne pas créer de catégorie sans chantier.
+
+| Thème (`themes[].id`) | Libellé | Catégories | Cartes au catalogue (toujours là / contexte / rotation) |
+| --- | --- | --- | --- |
+| `field` | Terrain | `activism`, `campaign` | 2 / 3 / 5 |
+| `party` | Parti | `party` | 3 / 4 / 0 |
+| `media` | Médias | `media` | 2 / 0 / 2 |
+| `mandate` | Mandat | `mandate` | 27 / 2 / 8 (deux par mandat à la fois) |
+| `network` | Réseau et argent | `network`, `political_finance`, `wealth` | 2 / 0 / 2 |
+| `personal` | Vie perso | `personal`, `work`, `justice` | 14 / 1 / 2 (un seul engagement à la fois) |
+| `team` | Équipe | `organisation` | 5 / 0 / 0 |
+
+Une famille à l’échelle (trois formats) compte pour une carte. Besoins les plus nets pour B-16b : rotation de Parti, Médias, Réseau et argent, Vie perso et Équipe.
+
+## 3. Format JSON
+
+Champs d’une action d’agenda dans `actions.json`, en plus des champs habituels (`id`, `label`, `description`, `timeCost` ≥ 1, `maxPerTurn`, `costs`, `effects`, `requires` et `unavailableReason` ensemble) :
+
+| Champ | Obligatoire | Règle |
+| --- | --- | --- |
+| `category` | oui | Catégorie existante, rattachée à un thème |
+| `card` | oui | `always`, `context`, `rotation` ou `opportunity` |
+| `icon` | oui | Nom Lucide de la **liste fermée** `ACTION_ICONS` (`src/lib/game/content/icons.ts`) |
+| `contextNote` | carte `context` seulement | Situation qui fait apparaître la carte, 48 caractères au plus |
+| `target` | non | Seulement `media`, `search` ou `candidate` : la cible se choisit dans le panneau de détail |
+
+La validation refuse : une activité sans cible sans `card` ; une `card` sans `icon` (et inversement) ; une icône hors liste ; une `contextNote` hors carte de contexte ou une carte de contexte sans elle ; une carte sur une démarche (`procedure`) ; une carte ciblée sur une autre cible. Les trois formats d’une famille partagent `card`, `icon` et `contextNote`.
+
+```json
+{
+	"id": "activism.sunday_market",
+	"category": "activism",
+	"card": "rotation",
+	"icon": "shopping-basket",
+	"label": "Faire le marché du dimanche",
+	"description": "…",
+	"timeCost": 10,
+	"maxPerTurn": 1,
+	"costs": [],
+	"effects": [{ "op": "addSupport", "group": "support.working_class", "value": 1 }]
+}
+```
+
+```json
+{
+	"id": "campaign.canvass",
+	"category": "campaign",
+	"card": "context",
+	"icon": "door-open",
+	"contextNote": "Pendant votre campagne",
+	"requires": { "op": "gte", "stat": "player.campaigning", "value": 1 },
+	"unavailableReason": "…"
+}
+```
+
+## 4. Icônes
+
+- Une icône **propre à l’action** : l’objet ou le geste (`door-open` pour le porte-à-porte, `tractor` pour le comice), pas le thème (le bandeau de couleur dit déjà le thème). Deux cartes d’un même thème visibles ensemble évitent la même icône.
+- Choisir d’abord dans `ACTION_ICONS`. Pour en ajouter une : vérifier le nom sur lucide.dev, l’ajouter à `ACTION_ICONS` **et** à `src/lib/components/common/action-icons.ts` (le typage refuse l’oubli), dans la même pull request ; signaler l’ajout.
+- Aucune icône de marque, de drapeau réel ou de symbole religieux.
+
+## 5. Longueurs
+
+Mêmes normes que le [guide](README.md#5-longueurs) pour `label` (médiane 29, maximum 48) et `description` (médiane 133, maximum 292). Sur la carte, le titre est coupé à deux lignes (≈ 40 caractères) : viser 30. `contextNote` : 22 à 38 caractères au catalogue, 48 au plus, sans point final (« Pendant votre campagne », « Saison des comices (3ᵉ trimestre) »).
+
+## 6. Effets et rendement
+
+- Barème des actions voisines du même thème (guide §6) ; une carte de rotation n’est jamais la plus rentable de son thème, puisqu’on ne peut ni l’épingler ni compter sur elle.
+- Une opportunité peut être plus généreuse ou plus risquée : elle ne passe qu’une fois.
+- Montants au barème actuel : B-08 recale tout le catalogue, B-12 transforme les effets en fourchettes. Ne pas l’anticiper.
+
+## 7. Contrôle avant pull request
+
+`npm run content:validate`, `npm run test`, `npm run lint`. Dans la pull request : liste des cartes par thème et par type, icônes ajoutées, échantillon de relecture (guide §8).

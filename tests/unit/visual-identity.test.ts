@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
-	CATEGORY_IDENTITY,
 	RESOURCE_IDENTITY,
 	SUPPORT_IDENTITY,
-	categoryIdentity,
-	identityOf
+	THEME_IDENTITY,
+	identityOf,
+	themeIdentity
 } from '../../src/lib/components/common/identity.ts';
 import { loadContentFromFiles } from '../../src/lib/game/content/load-node.ts';
 import {
@@ -26,8 +26,7 @@ describe('table d’identité', () => {
 		for (const id of RESOURCE_IDS) expect(identityOf(id)).not.toBeNull();
 		for (const id of GAUGE_IDS) expect(identityOf(id)).not.toBeNull();
 		for (const id of content.supportGroupIds) expect(SUPPORT_IDENTITY[id]).toBeDefined();
-		for (const category of content.actionCategories)
-			expect(CATEGORY_IDENTITY[category.id]).toBeDefined();
+		for (const theme of content.agendaThemes) expect(THEME_IDENTITY[theme.id]).toBeDefined();
 	});
 
 	it('attribue une icône distincte à chaque ressource et jauge', () => {
@@ -38,7 +37,8 @@ describe('table d’identité', () => {
 	it('se replie sans erreur sur un identifiant inconnu', () => {
 		expect(identityOf('support.inconnu')).toBeNull();
 		expect(identityOf(null)).toBeNull();
-		expect(categoryIdentity('inconnue').label).toBe('Autres actions');
+		expect(themeIdentity('inconnue').label).toBe('Autres actions');
+		expect(themeIdentity(null).label).toBe('Autres actions');
 	});
 });
 

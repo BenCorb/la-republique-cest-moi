@@ -5,6 +5,10 @@
  * contre ces définitions pour qu'un écart soit détecté à la compilation.
  */
 
+import type { ActionIcon } from './icons.ts';
+
+export { ACTION_ICONS, type ActionIcon } from './icons.ts';
+
 /** Ressources accumulables (GDD §4.1). L'argent est exprimé en centimes entiers. */
 export const RESOURCE_IDS = ['influence', 'politicalBudgetCents', 'personalCashCents'] as const;
 export type ResourceId = (typeof RESOURCE_IDS)[number];
@@ -869,11 +873,34 @@ export interface ResourceAmount {
 	readonly amount: number;
 }
 
-/** Thème d'actions de l'agenda (militantisme, campagne, finances…), dans l'ordre d'affichage. */
+/** Catégorie d'actions du catalogue (militantisme, campagne, finances…), dans l'ordre du catalogue. */
 export interface ActionCategory {
 	readonly id: string;
 	readonly label: string;
+	/** Thème de l'agenda qui présente ses actions (B-11, identifiant d'`AgendaTheme`). */
+	readonly theme?: string | undefined;
 }
+
+/** Thème de l'agenda (B-11, D-02) : sept au catalogue, dans l'ordre d'affichage. */
+export interface AgendaTheme {
+	readonly id: string;
+	readonly label: string;
+}
+
+/**
+ * Type de carte de l'agenda (B-11, D-02) : `always` (« Toujours là », tant que sa
+ * condition est remplie), `context` (liée à une situation temporaire, prioritaire),
+ * `rotation` (tirée chaque trimestre dans les emplacements libres), `opportunity`
+ * (« Ce trimestre », tirée comme la rotation ; contenu à venir en B-16b).
+ */
+export const AGENDA_CARD_KINDS = ['always', 'context', 'rotation', 'opportunity'] as const;
+export type AgendaCardKind = (typeof AGENDA_CARD_KINDS)[number];
+
+/**
+ * Cibles qu'une carte de l'agenda sait proposer dans son panneau de détail
+ * (B-11, décision du créateur) : un média, un poste à pourvoir, un candidat.
+ */
+export const AGENDA_TARGETS: readonly string[] = ['media', 'search', 'candidate'];
 
 /**
  * Formats d'une action à l'échelle (P3-23), du plus petit au plus grand :
@@ -921,8 +948,17 @@ export interface ActionDefinition {
 	readonly requires?: Condition | undefined;
 	/** Explication affichée lorsque le prérequis n'est pas rempli. */
 	readonly unavailableReason?: string | undefined;
-	/** Thème de l'agenda (identifiant d'`ActionCategory`) ; absent : « Autres actions ». */
+	/** Catégorie du catalogue (identifiant d'`ActionCategory`) ; absent : « Autres actions ». */
 	readonly category?: string | undefined;
+	/**
+	 * Carte de l'agenda (B-11) : présente, l'action est proposée dans l'agenda, au
+	 * thème de sa catégorie ; absente, elle se planifie depuis sa fiche (ou c'est une démarche).
+	 */
+	readonly card?: AgendaCardKind | undefined;
+	/** Icône de la carte, dans la liste fermée `ACTION_ICONS` (B-11). */
+	readonly icon?: ActionIcon | undefined;
+	/** Carte de contexte : situation qui la fait apparaître, en quelques mots (B-11). */
+	readonly contextNote?: string | undefined;
 	/** Époque d'apparition (P3-07) : invisible et indisponible avant elle. */
 	readonly fromEra?: string | undefined;
 	readonly effects: readonly Effect[];
@@ -2112,8 +2148,10 @@ export interface Content {
 	readonly actions: Readonly<Record<string, ActionDefinition>>;
 	/** Ordre de présentation du catalogue. */
 	readonly actionIds: readonly string[];
-	/** Thèmes de l'agenda, dans l'ordre d'affichage (vide : un seul groupe). */
+	/** Catégories du catalogue, dans l'ordre du catalogue (vide : un seul groupe). */
 	readonly actionCategories: readonly ActionCategory[];
+	/** Thèmes de l'agenda (B-11), dans l'ordre d'affichage ; vide : pas de cartes. */
+	readonly agendaThemes: readonly AgendaTheme[];
 	/** Familles d'actions à l'échelle, par identifiant, dans l'ordre du catalogue (P3-23). */
 	readonly actionFamilies: Readonly<Record<string, ActionFamilyDefinition>>;
 	readonly actionFamilyIds: readonly string[];

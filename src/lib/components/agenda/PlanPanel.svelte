@@ -1,11 +1,12 @@
 <script lang="ts">
-	import { ArrowDown, ArrowUp, ClipboardList, Pin, WandSparkles, X } from '@lucide/svelte';
+	import { ArrowDown, ArrowUp, ClipboardList, Pin, PinOff, WandSparkles, X } from '@lucide/svelte';
 	import EffectChip from '#lib/components/common/EffectChip.svelte';
 	import HelpTip from '#lib/components/common/HelpTip.svelte';
 	import ResourceIcon from '#lib/components/common/ResourceIcon.svelte';
 	import StatBar from '#lib/components/common/StatBar.svelte';
 	import TimeChip from '#lib/components/common/TimeChip.svelte';
-	import { categoryIdentity } from '#lib/components/common/identity.ts';
+	import { themeIdentity } from '#lib/components/common/identity.ts';
+	import { pinLabel } from '#lib/components/agenda/plan-segments.ts';
 	import TimeBar from './TimeBar.svelte';
 	import { describeHealth } from '#lib/game/app/format.ts';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
@@ -88,7 +89,7 @@
 		{:else}
 			<ol class="flex flex-col gap-1.5" aria-label="Étapes du plan">
 				{#each plan.steps as step, position (step.index)}
-					{@const identity = categoryIdentity(step.category ?? 'other')}
+					{@const identity = themeIdentity(step.theme)}
 					<li
 						class="flex overflow-hidden rounded border bg-surface {step.issues.length > 0
 							? 'border-danger'
@@ -115,24 +116,28 @@
 								{/each}
 							</div>
 							<div class="flex gap-1">
-								{#if step.kind === 'action'}
+								{#if step.kind === 'action' && step.pinnable}
 									<button
 										type="button"
 										class="btn-secondary btn-small {step.pinned
 											? 'border-primary text-primary'
 											: 'text-muted opacity-70'}"
-										aria-label={step.pinned
-											? `« ${step.label} » épinglée : répétée chaque trimestre`
-											: `Épingler « ${step.label} » : répéter chaque trimestre`}
+										aria-label={pinLabel(step).aria}
 										aria-pressed={step.pinned}
-										title={step.pinned
-											? 'Épinglée : répétée chaque trimestre'
-											: 'Épingler : répéter chaque trimestre'}
+										title={pinLabel(step).title}
 										disabled={locked}
 										onclick={() => session.controller.togglePin(step.index)}
 									>
 										<Pin class="size-3.5 {step.pinned ? 'fill-current' : ''}" aria-hidden="true" />
 									</button>
+								{:else if step.kind === 'action'}
+									<span
+										class="btn-secondary btn-small cursor-default text-muted opacity-50"
+										title={pinLabel(step).title}
+									>
+										<PinOff class="size-3.5" aria-hidden="true" />
+										<span class="sr-only">{pinLabel(step).aria}</span>
+									</span>
 								{/if}
 								<button
 									type="button"

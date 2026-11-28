@@ -5,7 +5,6 @@
  * seulement : aucune règle de jeu, aucune information absente de `PlayerView`.
  */
 import {
-	Briefcase,
 	BriefcaseBusiness,
 	Building,
 	ClipboardCheck,
@@ -17,7 +16,6 @@ import {
 	Footprints,
 	Gavel,
 	Gem,
-	Handshake,
 	HardHat,
 	HeartPulse,
 	Hourglass,
@@ -26,7 +24,6 @@ import {
 	Megaphone,
 	Newspaper,
 	PiggyBank,
-	Scale,
 	Shield,
 	ThumbsUp,
 	Users,
@@ -91,20 +88,18 @@ export const SUPPORT_IDENTITY: Readonly<Record<string, Identity>> = {
 	}
 };
 
-/** Thèmes de l'agenda (`actionCategories` du catalogue), en six familles de couleur. */
-export const CATEGORY_IDENTITY: Readonly<Record<string, Identity>> = {
-	activism: { icon: Footprints, color: cat('field'), label: 'Militantisme' },
-	campaign: { icon: ClipboardCheck, color: cat('field'), label: 'Campagne' },
+/**
+ * Thèmes de l'agenda (B-11, `agendaThemes` du catalogue) : icône et couleur du
+ * bandeau de famille, des cartes et de la barre de temps.
+ */
+export const THEME_IDENTITY: Readonly<Record<string, Identity>> = {
+	field: { icon: Footprints, color: cat('field'), label: 'Terrain' },
 	party: { icon: Vote, color: cat('party'), label: 'Parti' },
-	network: { icon: Handshake, color: cat('party'), label: 'Réseau et influence' },
 	media: { icon: Newspaper, color: cat('media'), label: 'Médias' },
-	political_finance: { icon: PiggyBank, color: cat('money'), label: 'Finances politiques' },
-	work: { icon: Briefcase, color: cat('money'), label: 'Métier et revenus' },
-	wealth: { icon: Coins, color: cat('money'), label: 'Patrimoine et train de vie' },
-	personal: { icon: Coffee, color: cat('personal'), label: 'Vie personnelle' },
-	organisation: { icon: Users, color: cat('institution'), label: 'Organisation et entourage' },
-	mandate: { icon: Landmark, color: cat('institution'), label: 'Mandats' },
-	justice: { icon: Scale, color: cat('justice'), label: 'Justice' }
+	mandate: { icon: Landmark, color: cat('institution'), label: 'Mandat' },
+	network: { icon: Coins, color: cat('money'), label: 'Réseau et argent' },
+	personal: { icon: Coffee, color: cat('personal'), label: 'Vie perso' },
+	team: { icon: Users, color: cat('justice'), label: 'Équipe' }
 };
 
 const OTHER_CATEGORY: Identity = { icon: Ellipsis, color: cat('other'), label: 'Autres actions' };
@@ -118,6 +113,6 @@ export function identityOf(id: string | null | undefined): Identity | null {
 }
 
 /** Identité d'un thème de l'agenda ; « Autres actions » par défaut. */
-export function categoryIdentity(id: string): Identity {
-	return CATEGORY_IDENTITY[id] ?? OTHER_CATEGORY;
+export function themeIdentity(id: string | null | undefined): Identity {
+	return (id ? THEME_IDENTITY[id] : undefined) ?? OTHER_CATEGORY;
 }

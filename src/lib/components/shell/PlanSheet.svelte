@@ -3,14 +3,14 @@
 	import PlanPanel from '#lib/components/agenda/PlanPanel.svelte';
 	import EffectChip from '#lib/components/common/EffectChip.svelte';
 	import TimeChip from '#lib/components/common/TimeChip.svelte';
-	import { categoryIdentity } from '#lib/components/common/identity.ts';
+	import { themeIdentity } from '#lib/components/common/identity.ts';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
 
 	/**
 	 * Panneau « Modifier le plan » (P3-13) : feuille latérale modale (`<dialog>`)
 	 * superposée à l'onglet courant, qui n'est ni changé ni défilé. Plan détaillé
-	 * (ordre, épingles, prévisions) et ajout d'une activité générique par recherche
-	 * dans le catalogue groupé. Échap ou « Fermer » rendent le contexte précédent.
+	 * (ordre, épingles, prévisions) et ajout d'une activité par recherche dans les
+	 * cartes de l'agenda du trimestre (B-11). Échap ou « Fermer » rendent le contexte précédent.
 	 */
 	interface Props {
 		session: GameSession;
@@ -36,15 +36,20 @@
 
 	const groups = $derived.by(() => {
 		const needle = fold(query.trim());
-		return (view?.actionGroups ?? [])
+		// Cartes du trimestre seulement (B-11, décision du créateur : pas de recherche de
+		// secours) ; les cartes ciblées se planifient depuis leur détail dans l'agenda.
+		return (view?.agenda.themes ?? [])
 			.map((group) => ({
 				...group,
-				matches: group.actions.filter(
-					(action) =>
-						needle === '' ||
-						fold(action.label).includes(needle) ||
-						fold(group.label).includes(needle)
-				)
+				matches: group.cards
+					.map((card) => card.item)
+					.filter(
+						(action) =>
+							!action.targets &&
+							(needle === '' ||
+								fold(action.label).includes(needle) ||
+								fold(group.label).includes(needle))
+					)
 			}))
 			.filter((group) => group.matches.length > 0);
 	});
@@ -107,13 +112,14 @@
 						/>
 					</label>
 					<p class="mt-1 text-xs text-muted">
-						Candidatures, promesses, recrues et biens s’ajoutent depuis leur écran.
+						Cartes de l’agenda de ce trimestre. Interviews et recrutement : depuis la carte dans
+						l’agenda ; candidatures, promesses et biens : depuis leur écran.
 					</p>
 					{#if groups.length === 0}
 						<p class="mt-3 text-sm text-muted">Aucune activité ne correspond.</p>
 					{/if}
 					{#each groups as group (group.id)}
-						{@const identity = categoryIdentity(group.id)}
+						{@const identity = themeIdentity(group.id)}
 						<h4
 							class="mt-3 flex items-center gap-1.5 text-xs font-bold tracking-wide uppercase"
 							style:color={identity.color}

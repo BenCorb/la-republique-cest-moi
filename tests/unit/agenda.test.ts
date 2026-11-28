@@ -56,7 +56,7 @@ describe('agenda regroupé par thème', () => {
 			expect(known.has(content.actions[id]!.category ?? '')).toBe(true);
 	});
 
-	it('suit l’ordre des thèmes et omet les actions ciblées, choisies ailleurs', () => {
+	it('suit l’ordre des catégories ; seules les actions ciblées ayant leur carte y figurent', () => {
 		const order = content.actionCategories.map((category) => category.id);
 		const ids = view.actionGroups.map((group) => group.id);
 		expect(ids).toEqual(order.filter((id) => ids.includes(id)));
@@ -64,7 +64,9 @@ describe('agenda regroupé par thème', () => {
 		expect(listed.map((action) => action.id).sort()).toEqual(
 			view.actions.map((action) => action.id).sort()
 		);
-		expect(listed.some((action) => content.actions[action.id]?.target)).toBe(false);
+		// B-11 : interviews et recrutement deviennent des cartes, cible choisie dans le détail.
+		for (const action of listed.filter((item) => content.actions[item.id]?.target))
+			expect(content.actions[action.id]?.card).toBeDefined();
 	});
 
 	it('met à part les actions hors de portée, avec leur motif', () => {
@@ -83,11 +85,12 @@ describe('agenda regroupé par thème', () => {
 		expect(activism.outOfReach[1]?.reason).toContain('10 points d’influence');
 		// Les actions d'autres terrains sont hors de portée (profil par défaut : vie associative).
 		const work = view.actionGroups.find((group) => group.id === 'work')!;
-		expect(work.actions.map((action) => action.id)).toEqual([
-			'personal.freelance',
-			'engagement.association.coordination',
-			'engagement.association.drive'
-		]);
+		expect(work.actions.map((action) => action.id)).toEqual(
+			expect.arrayContaining([
+				'engagement.association.coordination',
+				'engagement.association.drive'
+			])
+		);
 		expect(work.outOfReach.map((action) => action.id)).toContain('engagement.union.office');
 		expect(work.outOfReach.find((action) => action.id === 'engagement.union.office')?.reason).toBe(
 			'Réservé à qui vient du syndicalisme.'

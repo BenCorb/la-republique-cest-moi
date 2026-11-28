@@ -251,12 +251,15 @@ describe('scénario : catalogue réel', { timeout: LONG_SCENARIO_TIMEOUT }, () =
 	});
 
 	it('atteint chaque événement du catalogue au fil de carrières simulées', () => {
+		// Revenu stable : le free-lance est une carte de rotation (B-11), absente certains
+		// trimestres ; l'activité payée du terrain d'engagement par défaut reste à l'agenda.
+		const INCOME = 'engagement.association.coordination';
 		const strategies: PlanStep[][] = [
 			[
 				buy('wealth.local_media'),
 				act('network.meet_officials'),
 				act('organization.fundraising'),
-				act('personal.freelance'),
+				act(INCOME),
 				act('personal.rest')
 			],
 			[
@@ -266,14 +269,14 @@ describe('scénario : catalogue réel', { timeout: LONG_SCENARIO_TIMEOUT }, () =
 				buy('organization.local_office'),
 				act('organization.fundraising'),
 				act('network.meet_officials'),
-				act('personal.freelance')
+				act(INCOME)
 			],
 			[
 				act('activism.public_meeting'),
 				act('organization.fundraising'),
 				act('network.meet_officials'),
 				act('activism.leaflets'),
-				act('personal.freelance')
+				act(INCOME)
 			],
 			// Militant encarté au parti du gouvernement de départ (P2-01), candidat (P2-03).
 			[
@@ -292,7 +295,7 @@ describe('scénario : catalogue réel', { timeout: LONG_SCENARIO_TIMEOUT }, () =
 				act('party.arbitrate'),
 				act('network.meet_officials'),
 				act('organization.fundraising'),
-				act('personal.freelance'),
+				act(INCOME),
 				act('personal.rest')
 			],
 			// Candidat sans étiquette, proche des milieux d'affaires : les faveurs d'un
@@ -305,7 +308,7 @@ describe('scénario : catalogue réel', { timeout: LONG_SCENARIO_TIMEOUT }, () =
 				act('campaign.canvass'),
 				act('organization.fundraising'),
 				act('network.meet_officials'),
-				act('personal.freelance')
+				act(INCOME)
 			]
 		];
 		const seen = new Set<string>();

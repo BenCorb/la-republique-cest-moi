@@ -28,6 +28,7 @@ import {
 	carryOverPlan,
 	chooseEventCommand,
 	isProcedure,
+	pinnableAction,
 	previewPlan,
 	prunePlan,
 	commitTurn,
@@ -371,8 +372,9 @@ export class GameController {
 	/** Épingle (répète chaque trimestre) ou rend ponctuelle une action du plan (P3-11). */
 	togglePin(index: number): void {
 		const step = this.plan[index];
-		// Ni achat ni démarche (B-05) : seules les activités s'épinglent.
-		if (!step || step.kind !== 'action' || isProcedure(step, this.deps.content)) return;
+		// Ni achat, ni démarche (B-05), ni carte tirée (B-11, rotation, opportunité).
+		if (!step || step.kind !== 'action' || !pinnableAction(this.deps.content.actions[step.id]))
+			return;
 		const base: PlanStep =
 			step.target === undefined
 				? { kind: 'action', id: step.id }

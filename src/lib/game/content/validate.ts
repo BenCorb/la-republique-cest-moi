@@ -42,7 +42,9 @@ import {
 	TREASURY_IDS,
 	WORLD_TEMPLATE_VARIABLES,
 	ACTION_FORMATS,
+	type ActionCategory,
 	type ActionDefinition,
+	type AgendaTheme,
 	type ActionFamilyDefinition,
 	type CandidateProfileDefinition,
 	type EntourageBalance,
@@ -1821,6 +1823,8 @@ export function validateContent(raw: RawContent): ContentValidation {
 			});
 		}
 	});
+	const agendaThemes = actionCatalog.data.themes ?? [];
+	issues.push(...crossCheckAgenda(actionList, actionCategories, agendaThemes));
 	const actionFamilyList = actionCatalog.data.families ?? [];
 	issues.push(...crossCheckActionFamilies(actionList, actionFamilyList));
 	const knownIds = new Set([
@@ -2046,6 +2050,7 @@ export function validateContent(raw: RawContent): ContentValidation {
 			actions,
 			actionIds: actionList.map((action) => action.id),
 			actionCategories,
+			agendaThemes,
 			actionFamilies: Object.fromEntries(actionFamilyList.map((family) => [family.id, family])),
 			actionFamilyIds: actionFamilyList.map((family) => family.id),
 			upgrades,
@@ -2468,6 +2473,72 @@ function cashCost(action: ActionDefinition): number {
 }
 
 /**
+ * Agenda en cartes (B-11, D-02) : thèmes uniques, chaque catégorie rattachée à un
+ * thème connu, et chaque activité sans cible présentée par une carte d'un thème.
+ * Sans thèmes déclarés (catalogue de test), l'agenda n'a pas de cartes.
+ */
+function crossCheckAgenda(
+	actions: readonly ActionDefinition[],
+	categories: readonly ActionCategory[],
+	themes: readonly AgendaTheme[]
+): ContentIssue[] {
+	const source = 'actions.json';
+	const issues: ContentIssue[] = [];
+	const themeIds = new Set(themes.map((theme) => theme.id));
+	if (themeIds.size !== themes.length) {
+		issues.push({ source, path: 'themes', message: 'thème de l’agenda en double' });
+	}
+	const themeOf = new Map<string, string | undefined>();
+	categories.forEach((category, index) => {
+		themeOf.set(category.id, category.theme);
+		if (themes.length === 0) {
+			if (category.theme !== undefined) {
+				issues.push({
+					source,
+					path: `categories[${index}].theme`,
+					message: 'thème déclaré sans liste « themes »'
+				});
+			}
+			return;
+		}
+		if (category.theme === undefined || !themeIds.has(category.theme)) {
+			issues.push({
+				source,
+				path: `categories[${index}].theme`,
+				message: `catégorie sans thème de l’agenda connu : ${category.theme ?? '(absent)'}`
+			});
+		}
+	});
+	actions.forEach((action, index) => {
+		const path = `actions[${index}]`;
+		if (action.card === undefined) {
+			// Une activité sans cible ne se planifie que depuis l'agenda : elle y a sa carte.
+			if (themes.length > 0 && action.procedure !== true && action.target === undefined) {
+				issues.push({
+					source,
+					path: `${path}.card`,
+					message: `activité sans cible absente de l’agenda : ${action.id} (ajouter « card » et « icon »)`
+				});
+			}
+			return;
+		}
+		if (themes.length === 0) {
+			issues.push({ source, path: `${path}.card`, message: 'carte sans liste « themes »' });
+			return;
+		}
+		const theme = action.category === undefined ? undefined : themeOf.get(action.category);
+		if (theme === undefined || !themeIds.has(theme)) {
+			issues.push({
+				source,
+				path: `${path}.category`,
+				message: `une carte appartient à une catégorie rattachée à un thème : ${action.id}`
+			});
+		}
+	});
+	return issues;
+}
+
+/**
  * Familles d'actions à l'échelle (P3-23) : identifiants uniques ; chaque action
  * à l'échelle appartient à une famille connue ; chaque famille a exactement un
  * format modeste, soutenu et majeur, de même thème, cible et époque, limités à
@@ -2533,13 +2604,16 @@ function crossCheckActionFamilies(
 				(action) =>
 					action.category !== modest.category ||
 					action.target !== modest.target ||
-					action.fromEra !== modest.fromEra
+					action.fromEra !== modest.fromEra ||
+					action.card !== modest.card ||
+					action.icon !== modest.icon ||
+					action.contextNote !== modest.contextNote
 			)
 		) {
 			issues.push({
 				source,
 				path,
-				message: 'les formats d’une famille partagent thème, cible et époque'
+				message: 'les formats d’une famille partagent catégorie, cible, époque, carte et icône'
 			});
 		}
 		if (formats.some((action) => action.maxPerTurn !== 1)) {

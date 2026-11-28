@@ -12,6 +12,9 @@
 import { z } from 'zod';
 import {
 	ACTION_FORMATS,
+	ACTION_ICONS,
+	AGENDA_CARD_KINDS,
+	AGENDA_TARGETS,
 	HIRE_OFFERS,
 	PARTY_POSTURES,
 	ARTICLE_TONES,
@@ -341,7 +344,10 @@ export const actionSchema: z.ZodType<ActionDefinition> = z
 		category: z
 			.string()
 			.regex(/^[a-z][a-z0-9_]*$/, 'identifiant en minuscules (a-z, 0-9, _)')
-			.optional()
+			.optional(),
+		card: z.enum(AGENDA_CARD_KINDS).optional(),
+		icon: z.enum(ACTION_ICONS).optional(),
+		contextNote: frenchText.max(48, 'mention de contexte : 48 caractères au plus').optional()
 	})
 	.refine(
 		(action) => (action.requires === undefined) === (action.unavailableReason === undefined),
@@ -354,15 +360,51 @@ export const actionSchema: z.ZodType<ActionDefinition> = z
 	.refine((action) => (action.procedure === true) === (action.timeCost === 0), {
 		message: 'une démarche (« procedure ») coûte 0 point de temps, une activité au moins 1',
 		path: ['timeCost']
-	});
+	})
+	// Carte de l'agenda (B-11) : une icône, et une mention pour une carte de contexte seulement.
+	.refine((action) => (action.card === undefined) === (action.icon === undefined), {
+		message: '« card » et « icon » vont ensemble',
+		path: ['icon']
+	})
+	.refine((action) => (action.card === 'context') === (action.contextNote !== undefined), {
+		message: 'une carte de contexte (et elle seule) porte une « contextNote »',
+		path: ['contextNote']
+	})
+	.refine((action) => !(action.procedure === true && action.card !== undefined), {
+		message: 'une démarche ne figure pas dans l’agenda (pas de « card »)',
+		path: ['card']
+	})
+	.refine(
+		(action) =>
+			action.card === undefined ||
+			action.target === undefined ||
+			AGENDA_TARGETS.includes(action.target),
+		{
+			message: `une carte ciblée choisit sa cible dans le détail : ${AGENDA_TARGETS.join(', ')}`,
+			path: ['target']
+		}
+	);
 
 export const actionCatalogSchema = z.strictObject({
-	/** Thèmes de l'agenda, dans l'ordre d'affichage. */
+	/** Thèmes de l'agenda (B-11), dans l'ordre d'affichage. */
+	themes: z
+		.array(
+			z.strictObject({
+				id: z.string().regex(/^[a-z][a-z0-9_]*$/, 'identifiant en minuscules (a-z, 0-9, _)'),
+				label: frenchText.max(20, 'nom de thème : 20 caractères au plus')
+			})
+		)
+		.optional(),
+	/** Catégories du catalogue, rattachées chacune à un thème de l'agenda. */
 	categories: z
 		.array(
 			z.strictObject({
 				id: z.string().regex(/^[a-z][a-z0-9_]*$/, 'identifiant en minuscules (a-z, 0-9, _)'),
-				label: frenchText
+				label: frenchText,
+				theme: z
+					.string()
+					.regex(/^[a-z][a-z0-9_]*$/, 'identifiant en minuscules (a-z, 0-9, _)')
+					.optional()
 			})
 		)
 		.optional(),

@@ -19,6 +19,21 @@ async function startCareer(page: Page, seed = 'e2e'): Promise<void> {
  * Ouvre un onglet de la coque (D-02) et déplie les sections demandées
  * (identifiants de `SectionId` : situation, elections, team…).
  */
+/**
+ * Ajoute une activité depuis l'agenda en cartes (B-11) : thème, carte, puis
+ * « Ajouter au trimestre » dans le panneau de détail.
+ */
+async function addFromAgenda(
+	page: Page,
+	theme: string,
+	card: string,
+	label: string
+): Promise<void> {
+	await page.getByTestId(`theme-${theme}`).click();
+	await page.getByTestId(`card-${card}`).click();
+	await page.getByRole('button', { name: `Ajouter « ${label} » au plan` }).click();
+}
+
 async function openTab(page: Page, tab: string, ...sections: string[]): Promise<void> {
 	await page
 		.getByRole('navigation', { name: 'Écrans de la partie' })
@@ -92,17 +107,18 @@ test.describe('parcours de jeu', () => {
 		await startCareer(page);
 
 		await expect(page.getByTestId('save-status')).toContainText('Sauvegardé');
-		await page
-			.getByRole('button', { name: 'Ajouter « Rencontrer des élus locaux » au plan' })
-			.click();
-		await page
-			.getByRole('button', { name: 'Ajouter « Accepter des missions en free-lance » au plan' })
-			.click();
+		// Agenda en cartes (B-11) : thème, carte, détail ; compteur d'occurrences par thème.
+		await addFromAgenda(page, 'network', 'network.meet_officials', 'Rencontrer des élus locaux');
+		await addFromAgenda(
+			page,
+			'personal',
+			'personal.freelance',
+			'Accepter des missions en free-lance'
+		);
 		await expect(page.getByTestId('time-used')).toHaveText('50/100');
-
-		// Actions regroupées par thème ; compteur d'occurrences au plan.
-		await expect(page.getByTestId('group-network')).toContainText('1 au plan');
-		await page.getByRole('button', { name: 'Ajouter « Distribuer des tracts » au plan' }).click();
+		await expect(page.getByTestId('theme-network')).toContainText('1 au plan');
+		await expect(page.getByTestId('cards-personal').getByTestId('empty-slot')).toHaveCount(0);
+		await addFromAgenda(page, 'field', 'activism.leaflets', 'Distribuer des tracts');
 		await page
 			.getByRole('button', { name: 'Retirer une occurrence de « Distribuer des tracts » du plan' })
 			.click();
@@ -176,7 +192,10 @@ test.describe('parcours de jeu', () => {
 		await page.getByRole('button', { name: 'Commencer la carrière' }).click();
 		await openTab(page, 'Trimestre', 'situation');
 		await expect(page.getByText(/· Syndicalisme ·/u)).toBeVisible();
-		await expect(page.getByText('Tenir la permanence syndicale').first()).toBeVisible();
+		await page.getByTestId('theme-personal').click();
+		await expect(page.getByTestId('card-engagement.union.office')).toContainText(
+			'Tenir la permanence syndicale'
+		);
 	});
 
 	test('affiche le calendrier électoral et la fonction principale', async ({ page }) => {
@@ -316,20 +335,16 @@ test.describe('parcours de jeu', () => {
 		page
 	}) => {
 		await startCareer(page, 'e2e-interface');
-		await page
-			.getByRole('button', { name: 'Ajouter « Rencontrer des élus locaux » au plan' })
-			.click();
-		await page
-			.getByRole('button', { name: 'Ajouter « Accepter des missions en free-lance » au plan' })
-			.click();
+		await addFromAgenda(page, 'network', 'network.meet_officials', 'Rencontrer des élus locaux');
+		await addFromAgenda(page, 'personal', 'personal.rest', 'Prendre du repos');
 		// Ponctuelles par défaut (P3-11) ; seule la première est épinglée.
 		await expect(page.getByTestId('plan-repeat')).toHaveText(
 			'2 activités ce trimestre, aucune répétée ensuite'
 		);
-		const freelance = page.getByRole('button', {
-			name: 'Épingler « Accepter des missions en free-lance » : répéter chaque trimestre'
+		const rest = page.getByRole('button', {
+			name: 'Épingler « Prendre du repos » : répéter chaque trimestre'
 		});
-		await expect(freelance).toHaveAttribute('aria-pressed', 'false');
+		await expect(rest).toHaveAttribute('aria-pressed', 'false');
 		await page
 			.getByRole('button', {
 				name: 'Épingler « Rencontrer des élus locaux » : répéter chaque trimestre'
@@ -432,6 +447,7 @@ test.describe('parcours de jeu', () => {
 	}) => {
 		await startCareer(page, 'e2e-terrain-militant');
 		await openTab(page, 'Trimestre');
+		await page.getByTestId('card-activism.leaflets').click();
 		await expect(page.getByTestId('field-bonus-activism.leaflets')).toContainText(
 			'Action de terrain : bonus à partir du palier « Noyau »'
 		);
@@ -739,7 +755,8 @@ test.describe('parcours de jeu', () => {
 
 			// Agenda : coûts et effets en pastilles, phrase complète gardée pour l'accessibilité.
 			await openTab(page, 'Trimestre');
-			const row = page.getByTestId('action-network.meet_officials');
+			await page.getByTestId('theme-network').click();
+			const row = page.getByTestId('card-network.meet_officials');
 			await expect(row.locator('[data-sense="gain"]').first()).toBeVisible();
 			await expect(row).toContainText('points de temps');
 			await expect(page.getByRole('meter', { name: 'Temps utilisé' })).toBeVisible();
@@ -842,9 +859,7 @@ test.describe('plan permanent (P3-13)', () => {
 		{ tag: '@layout' },
 		async ({ page }) => {
 			await startCareer(page, 'e2e-carnet');
-			await page
-				.getByRole('button', { name: 'Ajouter « Rencontrer des élus locaux » au plan' })
-				.click();
+			await addFromAgenda(page, 'network', 'network.meet_officials', 'Rencontrer des élus locaux');
 			const notebook = page.getByTestId('plan-notebook');
 			for (const tab of [
 				'Trimestre',
@@ -1003,9 +1018,7 @@ test.describe('plan permanent (P3-13)', () => {
 		await expect(page.getByTestId('plan-notebook')).toBeHidden();
 		const compact = page.getByTestId('plan-compact');
 		await expect(compact).toContainText('Plan · 0 activité · 0/100');
-		await page
-			.getByRole('button', { name: 'Ajouter « Rencontrer des élus locaux » au plan' })
-			.click();
+		await addFromAgenda(page, 'network', 'network.meet_officials', 'Rencontrer des élus locaux');
 		await expect(compact).toContainText('Plan · 1 activité · 20/100');
 		await compact.click();
 		await expect(page.getByRole('dialog', { name: 'Modifier le plan' })).toBeVisible();
@@ -1193,5 +1206,61 @@ test.describe('livraison (P3-10)', () => {
 			);
 			expect(overflow, name).toBeLessThanOrEqual(0);
 		}
+	});
+});
+
+test.describe('agenda en cartes (B-11)', () => {
+	test('montre thèmes, cartes, emplacements libres et détail ; la rotation ne s’épingle pas', async ({
+		page
+	}) => {
+		await startCareer(page);
+		const themes = page.getByRole('group', { name: 'Thèmes de l’agenda' });
+		// Thèmes vides masqués : ni Parti ni Mandat sans adhésion ni mandat.
+		await expect(themes.getByRole('button')).toHaveText([
+			'Terrain',
+			'Médias',
+			'Réseau et argent',
+			'Vie perso'
+		]);
+		const field = page.getByTestId('cards-field');
+		await expect(field.getByRole('button')).toHaveCount(3);
+		await expect(field.getByTestId('empty-slot')).toHaveCount(2);
+		await expect(page.getByTestId('card-activism.leaflets')).toContainText('Toujours là');
+		const rotation = page.getByTestId('card-activism.football_club');
+		await expect(rotation).toContainText('Rotation');
+
+		// Panneau de détail : description, pastilles, ajout.
+		await rotation.click();
+		const detail = page.getByTestId('card-detail');
+		await expect(detail).toContainText('Soutenir le club de football local');
+		await expect(detail).toContainText('elle ne s’épingle pas');
+		await detail
+			.getByRole('button', { name: 'Ajouter « Soutenir le club de football local » au plan' })
+			.click();
+		const notebook = page.getByTestId('plan-notebook');
+		await expect(notebook.getByTestId('notebook-step')).toHaveCount(1);
+		await expect(notebook.getByTestId('pin-off-0')).toBeVisible();
+		await expect(
+			notebook.getByRole('button', { name: /Épingler « Soutenir le club de football local »/u })
+		).toHaveCount(0);
+
+		// Famille à l'échelle : trois formats dans le détail.
+		await page.getByTestId('theme-network').click();
+		await page.getByTestId('card-organization.fundraising').click();
+		await expect(page.getByTestId('card-organization.fundraising')).toContainText('3 formats');
+		await expect(detail.getByRole('group', { name: 'Formats' }).getByRole('button')).toHaveCount(3);
+
+		// Carte ciblée : la cible se choisit dans le détail.
+		await page.getByTestId('theme-media').click();
+		await page.getByTestId('card-media.interview').click();
+		await expect(
+			detail.getByRole('list', { name: /Cibles/u }).getByRole('listitem')
+		).not.toHaveCount(0);
+
+		// « Modifier le plan » ne cherche que dans les cartes du trimestre.
+		await page.getByRole('button', { name: 'Modifier le plan' }).click();
+		const sheet = page.getByRole('dialog', { name: 'Modifier le plan' });
+		await sheet.getByRole('searchbox', { name: 'Rechercher une activité' }).fill('vacances');
+		await expect(sheet.getByText('Aucune activité ne correspond.')).toBeVisible();
 	});
 });
