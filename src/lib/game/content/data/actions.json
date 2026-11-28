@@ -1,52 +1,73 @@
 {
+	"themes": [
+		{ "id": "field", "label": "Terrain" },
+		{ "id": "party", "label": "Parti" },
+		{ "id": "media", "label": "Médias" },
+		{ "id": "mandate", "label": "Mandat" },
+		{ "id": "network", "label": "Réseau et argent" },
+		{ "id": "personal", "label": "Vie perso" },
+		{ "id": "team", "label": "Équipe" }
+	],
 	"categories": [
 		{
 			"id": "activism",
-			"label": "Militantisme"
+			"label": "Militantisme",
+			"theme": "field"
 		},
 		{
 			"id": "party",
-			"label": "Parti"
+			"label": "Parti",
+			"theme": "party"
 		},
 		{
 			"id": "campaign",
-			"label": "Campagne"
+			"label": "Campagne",
+			"theme": "field"
 		},
 		{
 			"id": "network",
-			"label": "Réseau et influence"
+			"label": "Réseau et influence",
+			"theme": "network"
 		},
 		{
 			"id": "media",
-			"label": "Médias"
+			"label": "Médias",
+			"theme": "media"
 		},
 		{
 			"id": "political_finance",
-			"label": "Finances politiques"
+			"label": "Finances politiques",
+			"theme": "network"
 		},
 		{
 			"id": "work",
-			"label": "Métier et revenus"
+			"label": "Métier et revenus",
+			"theme": "personal"
 		},
 		{
 			"id": "personal",
-			"label": "Vie personnelle"
+			"label": "Vie personnelle",
+			"theme": "personal"
 		},
 		{
 			"id": "organisation",
-			"label": "Organisation et entourage"
+			"label": "Organisation et entourage",
+			"theme": "team"
 		},
 		{
 			"id": "mandate",
-			"label": "Mandats"
+			"label": "Mandats",
+			"theme": "mandate"
 		},
 		{
 			"id": "justice",
-			"label": "Justice"
+			"label": "Justice",
+			"theme": "personal"
 		},
 		{
 			"id": "wealth",
-			"label": "Patrimoine et train de vie"
+			"label": "Patrimoine et train de vie",
+			"theme": "network"
 		}
 	],
 	"families": [
@@ -79,6 +100,8 @@
 		{
 			"id": "mandate.council_question",
 			"category": "mandate",
+			"card": "always",
+			"icon": "message-circle-question-mark",
 			"label": "Interpeller le maire en conseil",
 			"description": "Une question écrite, trois photocopies du budget et un sourire en coin au moment de la poser. Le maire répond à côté ; la presse locale, elle, retient la question.",
 			"timeCost": 10,
@@ -101,6 +124,8 @@
 		{
 			"id": "mandate.council_tribune",
 			"category": "mandate",
+			"card": "always",
+			"icon": "pen-line",
 			"label": "Publier la tribune de l’opposition",
 			"description": "Mille cinq cents signes dans le bulletin municipal, relus par le cabinet du maire qui y cherche la diffamation. Il n’en trouve pas, de justesse.",
 			"timeCost": 5,
@@ -122,6 +147,8 @@
 		{
 			"id": "mandate.mayor_budget",
 			"category": "mandate",
+			"card": "always",
+			"icon": "calculator",
 			"label": "Voter le budget communal",
 			"description": "Une nuit de commission des finances, une hausse de la taxe foncière « contenue » et un investissement pour l’école. Les uns applaudissent, les autres font leurs comptes.",
 			"timeCost": 15,
@@ -139,6 +166,8 @@
 		{
 			"id": "mandate.mayor_inaugurate",
 			"category": "mandate",
+			"card": "always",
+			"icon": "scissors",
 			"label": "Inaugurer un équipement",
 			"description": "Un rond-point, le troisième du mandat, orné d’une sculpture que personne n’a demandée. Le ruban est coupé, la photo est belle, le carrefour reste bouché.",
 			"timeCost": 10,
@@ -155,6 +184,8 @@
 		{
 			"id": "mandate.mayor_grant",
 			"category": "mandate",
+			"card": "rotation",
+			"icon": "hand-coins",
 			"label": "Accorder une subvention à une association",
 			"description": "Le club de pétanque, la chorale ou l’amicale des anciens : chacune a son dossier, et ses électeurs.",
 			"timeCost": 5,
@@ -171,6 +202,8 @@
 		{
 			"id": "mandate.mayor_twinning",
 			"category": "mandate",
+			"card": "rotation",
+			"icon": "globe",
 			"label": "Jumeler la commune",
 			"description": "Une ville bavaroise, une délégation, un échange de fanions et une rue rebaptisée. Les voyages forment la jeunesse et le conseil municipal.",
 			"timeCost": 15,
@@ -187,6 +220,8 @@
 		{
 			"id": "mandate.region_file",
 			"category": "mandate",
+			"card": "always",
+			"icon": "folder-open",
 			"label": "Défendre un dossier de sa commune à la région",
 			"description": "Une rocade, une gare ou un lycée : vous plaidez en commission, le président de région note, et votre commune attend.",
 			"timeCost": 15,
@@ -202,6 +237,8 @@
 		{
 			"id": "mandate.region_transport",
 			"category": "mandate",
+			"card": "rotation",
+			"icon": "train-front",
 			"label": "Siéger à la commission des transports",
 			"description": "Horaires des TER, matériel roulant et tarifs étudiants : la commission la plus ennuyeuse, et celle que les électeurs regardent le plus.",
 			"timeCost": 15,
@@ -217,6 +254,8 @@
 		{
 			"id": "mandate.deputy_question",
 			"category": "mandate",
+			"card": "always",
+			"icon": "message-square",
 			"label": "Poser une question au gouvernement",
 			"description": "Deux minutes à l’Assemblée le mardi, une question préparée pour les caméras et une réponse ministérielle lue sans lever les yeux.",
 			"timeCost": 10,
@@ -232,6 +271,8 @@
 		{
 			"id": "mandate.deputy_amendment",
 			"category": "mandate",
+			"card": "rotation",
+			"icon": "file-pen-line",
 			"label": "Déposer un amendement",
 			"description": "Une virgule déplacée dans un projet de loi, et une ligne dans votre bilan de mandat. Les lobbies, eux, avaient déjà rédigé l’exposé des motifs.",
 			"timeCost": 15,
@@ -248,6 +289,8 @@
 		{
 			"id": "mandate.deputy_district",
 			"category": "mandate",
+			"card": "always",
+			"icon": "map-pin",
 			"label": "Labourer sa circonscription",
 			"description": "Marchés, comices, kermesses et permanence du samedi : la circonscription se cultive comme un jardin, et elle se souvient des absents.",
 			"timeCost": 20,
@@ -264,6 +307,8 @@
 		{
 			"id": "mandate.deputy_reserve",
 			"category": "mandate",
+			"card": "rotation",
+			"icon": "piggy-bank",
 			"label": "Distribuer la réserve parlementaire",
 			"description": "Quelques milliers d’euros pour l’église qui prend l’eau et le club de foot qui perd ses buts. Une pratique tolérée jusqu’en 2017, et appréciée par les maires.",
 			"timeCost": 10,
@@ -286,6 +331,8 @@
 		{
 			"id": "mandate.senator_mayors",
 			"category": "mandate",
+			"card": "always",
+			"icon": "users",
 			"label": "Recevoir les maires du département",
 			"description": "Un déjeuner au Sénat, un dossier de dotation et beaucoup d’écoute. Les grands électeurs ont la mémoire longue, et l’appétit aussi.",
 			"timeCost": 15,
@@ -301,6 +348,8 @@
 		{
 			"id": "mandate.senator_report",
 			"category": "mandate",
+			"card": "rotation",
+			"icon": "notebook-pen",
 			"label": "Rédiger un rapport d’information",
 			"description": "Deux cents pages sur « l’avenir des territoires ruraux », trente auditions et une conférence de presse devant quatre journalistes. Le rapport sera cité, parfois lu.",
 			"timeCost": 20,
@@ -316,6 +365,8 @@
 		{
 			"id": "activism.sunday_market",
 			"category": "activism",
+			"card": "rotation",
+			"icon": "shopping-basket",
 			"label": "Faire le marché du dimanche",
 			"description": "Une poignée de main au maraîcher, un tract au fromager et un débat sur la ligne de bus devant les poulets rôtis. La commune vous voit, et s’en souvient.",
 			"timeCost": 10,
@@ -330,6 +381,9 @@
 		{
 			"id": "activism.agricultural_show",
 			"category": "activism",
+			"card": "context",
+			"icon": "tractor",
+			"contextNote": "Saison des comices (3ᵉ trimestre)",
 			"label": "Présider le comice agricole",
 			"description": "Le concours de la plus belle vache, un discours sous la tente et un verre de cidre à chaque stand. Le troisième trimestre seulement, et c’est déjà beaucoup.",
 			"timeCost": 15,
@@ -346,6 +400,8 @@
 		{
 			"id": "activism.football_club",
 			"category": "activism",
+			"card": "rotation",
+			"icon": "trophy",
 			"label": "Soutenir le club de football local",
 			"description": "Un chèque pour les maillots, un coup d’envoi fictif et une photo dans le vestiaire. Les supporters votent aussi.",
 			"timeCost": 5,
@@ -356,6 +412,8 @@
 		{
 			"id": "media.program_book",
 			"category": "media",
+			"card": "rotation",
+			"icon": "book-open",
 			"label": "Écrire un livre-programme",
 			"description": "Deux cents pages écrites par un plume, relues par vous et dédicacées au salon du livre régional. Les ventes sont modestes ; la notoriété, moins.",
 			"timeCost": 40,
@@ -373,6 +431,8 @@
 		{
 			"id": "media.tv_show",
 			"category": "media",
+			"card": "rotation",
+			"icon": "tv",
 			"label": "Participer à une émission de divertissement",
 			"description": "Un jeu télévisé, une chanson ratée et une recette de cuisine improvisée. Les sondages adorent, les éditorialistes un peu moins.",
 			"timeCost": 15,
@@ -389,6 +449,8 @@
 		{
 			"id": "personal.family_dinner",
 			"category": "personal",
+			"card": "always",
+			"icon": "house",
 			"label": "Dîner en famille",
 			"description": "Un dimanche soir sans téléphone, ou presque. Les enfants racontent leur semaine ; vous apprenez des choses.",
 			"timeCost": 10,
@@ -402,6 +464,8 @@
 		{
 			"id": "organization.fundraising_dinner",
 			"category": "political_finance",
+			"card": "always",
+			"icon": "banknote",
 			"label": "Organiser un dîner de levée de fonds",
 			"description": "Cent couverts à 150 €, un traiteur qui économise sur le fromage et un discours qui insiste sur « l’effort de chacun ». Les chèques suivent le dessert.",
 			"timeCost": 30,
@@ -430,6 +494,8 @@
 		{
 			"id": "organization.fundraising_gala",
 			"category": "political_finance",
+			"card": "always",
+			"icon": "banknote",
 			"label": "Organiser une grande soirée de donateurs",
 			"description": "Un hôtel particulier, un quatuor à cordes et des donateurs qui comptent bien qu’on se souvienne de leur nom. Le trésorier compte, lui, jusqu’à tard dans la nuit.",
 			"timeCost": 40,
@@ -459,6 +525,8 @@
 		{
 			"id": "activism.congress_hall",
 			"category": "activism",
+			"card": "always",
+			"icon": "mic",
 			"label": "Remplir une salle de congrès",
 			"description": "Mille cinq cents sièges, des drapeaux distribués à l’entrée et une sono qui, pour une fois, fonctionne. Les cars de militants arrivent à l’heure, presque.",
 			"timeCost": 40,
@@ -483,6 +551,8 @@
 		{
 			"id": "activism.zenith",
 			"category": "activism",
+			"card": "always",
+			"icon": "mic",
 			"label": "Remplir un Zénith",
 			"description": "Six mille personnes, un écran géant, une entrée sur une musique trop forte et des journalistes qui comptent les rangées vides. Il n’y en a pas : vous avez affrété des cars.",
 			"timeCost": 50,
@@ -508,6 +578,8 @@
 		{
 			"id": "wealth.patronage",
 			"category": "wealth",
+			"card": "rotation",
+			"icon": "palette",
 			"label": "Financer un mécénat culturel",
 			"description": "Un festival de musique baroque, une restauration de chapelle ou une exposition au musée municipal : votre nom en petits caractères sur l’affiche, et en grand dans les remerciements.",
 			"timeCost": 10,
@@ -533,6 +605,9 @@
 		{
 			"id": "matignon.general_policy",
 			"category": "mandate",
+			"card": "context",
+			"icon": "presentation",
+			"contextNote": "Vous venez d’arriver à Matignon",
 			"label": "Prononcer le discours de politique générale",
 			"description": "Une heure à la tribune de l’Assemblée, des chiffres ronds, des réformes « sans tabou » et une ovation calibrée par les questeurs. On ne le fait qu’une fois.",
 			"timeCost": 30,
@@ -556,6 +631,8 @@
 		{
 			"id": "matignon.article_49_3",
 			"category": "mandate",
+			"card": "always",
+			"icon": "shield-exclamation-point",
 			"label": "Engager la responsabilité du gouvernement (49.3)",
 			"description": "Le texte passe sans vote, l’opposition dépose sa motion de censure dans l’heure. Efficace, impopulaire et rarement oublié.",
 			"timeCost": 20,
@@ -574,6 +651,8 @@
 		{
 			"id": "matignon.reshuffle",
 			"category": "mandate",
+			"card": "rotation",
+			"icon": "shuffle",
 			"label": "Remanier le gouvernement",
 			"description": "Trois sortants, quatre entrants, un ministère renommé et une photo sur le perron. La majorité se ressoude, les remerciés écrivent leurs mémoires.",
 			"timeCost": 20,
@@ -591,6 +670,8 @@
 		{
 			"id": "matignon.arbitrate",
 			"category": "mandate",
+			"card": "always",
+			"icon": "scale",
 			"label": "Arbitrer entre deux ministres",
 			"description": "Bercy veut économiser, l’Éducation veut des postes : une réunion interministérielle, un « bleu » de Matignon et deux ministres qui boudent en sortant.",
 			"timeCost": 15,
@@ -607,6 +688,8 @@
 		{
 			"id": "matignon.social_partners",
 			"category": "mandate",
+			"card": "rotation",
+			"icon": "handshake",
 			"label": "Recevoir les partenaires sociaux",
 			"description": "Le grand salon, les croissants, huit organisations et un relevé de décisions que chacune interprétera à sa façon.",
 			"timeCost": 15,
@@ -640,6 +723,8 @@
 		{
 			"id": "government.secretary_tv_tour",
 			"category": "mandate",
+			"card": "always",
+			"icon": "tv",
 			"label": "Faire la tournée des plateaux",
 			"description": "Matinale, chaîne d’info, émission du dimanche : le secrétaire d’État explique, réexplique et finit par croire à ce qu’il explique.",
 			"timeCost": 15,
@@ -656,6 +741,8 @@
 		{
 			"id": "government.secretary_inaugurate",
 			"category": "mandate",
+			"card": "always",
+			"icon": "scissors",
 			"label": "Inaugurer à la place du ministre",
 			"description": "Un ruban, des ciseaux trop petits et un discours écrit pour quelqu’un d’autre. La presse locale, elle, est ravie.",
 			"timeCost": 10,
@@ -672,6 +759,8 @@
 		{
 			"id": "government.interior_security_plan",
 			"category": "mandate",
+			"card": "always",
+			"icon": "shield",
 			"label": "Annoncer un plan de sécurité",
 			"description": "Trois mille policiers, dont mille cinq cents déjà promis par vos prédécesseurs. Les électeurs inquiets applaudissent, les autres comptent.",
 			"timeCost": 20,
@@ -689,6 +778,8 @@
 		{
 			"id": "government.interior_protest",
 			"category": "mandate",
+			"card": "always",
+			"icon": "siren",
 			"label": "Encadrer une manifestation",
 			"description": "Une préfecture en alerte, des consignes de fermeté « proportionnée » et une nuit à suivre les écrans. Tout repose sur le dernier carrefour.",
 			"timeCost": 20,
@@ -705,6 +796,8 @@
 		{
 			"id": "government.justice_circular",
 			"category": "mandate",
+			"card": "always",
+			"icon": "scroll-text",
 			"label": "Publier une circulaire de politique pénale",
 			"description": "Quatre pages aux procureurs, une ligne reprise au journal télévisé. Les magistrats grincent, les électeurs retiennent la ligne.",
 			"timeCost": 15,
@@ -721,6 +814,8 @@
 		{
 			"id": "government.justice_prison_visit",
 			"category": "mandate",
+			"card": "always",
+			"icon": "lock",
 			"label": "Visiter une prison",
 			"description": "Cellules surpeuplées, gardiens épuisés et un photographe qui cherche le bon angle. Vous promettez des places ; les syndicats, des moyens.",
 			"timeCost": 15,
@@ -737,6 +832,8 @@
 		{
 			"id": "government.economy_budget",
 			"category": "mandate",
+			"card": "always",
+			"icon": "calculator",
 			"label": "Présenter le budget",
 			"description": "Le projet de loi de finances, ses hypothèses de croissance optimistes et son « effort partagé ». Les marchés lisent les annexes, les Français les gros titres.",
 			"timeCost": 25,
@@ -754,6 +851,8 @@
 		{
 			"id": "government.economy_factory",
 			"category": "mandate",
+			"card": "always",
+			"icon": "factory",
 			"label": "Négocier la reprise d’une usine",
 			"description": "Un repreneur introuvable, puis trouvé, puis hésitant. Vous promettez des aides et une visite ; les salariés, eux, promettent de se souvenir.",
 			"timeCost": 20,
@@ -770,6 +869,8 @@
 		{
 			"id": "government.labour_conference",
 			"category": "mandate",
+			"card": "always",
+			"icon": "users",
 			"label": "Ouvrir une conférence sociale",
 			"description": "Les partenaires sociaux autour d’une table, la photo de famille et un communiqué commun aussi vague qu’unanime.",
 			"timeCost": 20,
@@ -786,6 +887,8 @@
 		{
 			"id": "government.labour_unemployment",
 			"category": "mandate",
+			"card": "always",
+			"icon": "briefcase",
 			"label": "Réformer l’assurance chômage",
 			"description": "Durée d’indemnisation, conditions d’accès et une formule sur « le retour à l’activité ». Le patronat salue, la rue se prépare.",
 			"timeCost": 25,
@@ -803,6 +906,8 @@
 		{
 			"id": "government.education_rhythms",
 			"category": "mandate",
+			"card": "always",
+			"icon": "clock",
 			"label": "Annoncer une réforme des rythmes scolaires",
 			"description": "Le mercredi matin change de camp, les parents d’élèves aussi. Chaque ministre a sa réforme ; voici la vôtre.",
 			"timeCost": 20,
@@ -820,6 +925,8 @@
 		{
 			"id": "government.education_unions",
 			"category": "mandate",
+			"card": "always",
+			"icon": "graduation-cap",
 			"label": "Recevoir les syndicats enseignants",
 			"description": "Deux heures de réunion, trois revendications, un relevé de conclusions que chacun lira à sa façon.",
 			"timeCost": 15,
@@ -836,6 +943,8 @@
 		{
 			"id": "government.health_prevention",
 			"category": "mandate",
+			"card": "always",
+			"icon": "heart-pulse",
 			"label": "Lancer une campagne de prévention",
 			"description": "Une affiche, un slogan, un hashtag et une agence de communication qui facture le tout. Les médecins approuvent, les fumeurs aussi, distraitement.",
 			"timeCost": 15,
@@ -851,6 +960,8 @@
 		{
 			"id": "government.health_maternity",
 			"category": "mandate",
+			"card": "always",
+			"icon": "baby",
 			"label": "Sauver une maternité menacée",
 			"description": "Le rapport recommandait la fermeture, le maire la grève de la faim. Vous trouvez des crédits ; la Cour des comptes trouvera la ligne.",
 			"timeCost": 20,
@@ -867,6 +978,8 @@
 		{
 			"id": "government.ecology_climate",
 			"category": "mandate",
+			"card": "always",
+			"icon": "leaf",
 			"label": "Signer un accord climat",
 			"description": "Un sommet, une nuit de négociations et un texte « historique » qui engage surtout les gouvernements suivants.",
 			"timeCost": 20,
@@ -884,6 +997,8 @@
 		{
 			"id": "government.ecology_windfarm",
 			"category": "mandate",
+			"card": "always",
+			"icon": "wind",
 			"label": "Inaugurer un parc éolien",
 			"description": "Vingt mâts, un vent capricieux et une association de riverains qui a apporté ses banderoles.",
 			"timeCost": 15,
@@ -900,6 +1015,9 @@
 		{
 			"id": "government.agriculture_salon",
 			"category": "mandate",
+			"card": "context",
+			"icon": "tractor",
+			"contextNote": "Salon de l’agriculture (1ᵉʳ trimestre)",
 			"label": "Arpenter le Salon de l’agriculture",
 			"description": "Huit heures debout, quarante poignées de main par hectare et un fromage par stand. Le premier trimestre est le seul où l’on vous attend.",
 			"timeCost": 30,
@@ -923,6 +1041,8 @@
 		{
 			"id": "government.agriculture_subsidies",
 			"category": "mandate",
+			"card": "always",
+			"icon": "wheat",
 			"label": "Négocier les aides avec les syndicats agricoles",
 			"description": "Une nuit rue de Varenne, un tracteur devant la grille et une enveloppe qui grossit à chaque heure de négociation.",
 			"timeCost": 20,
@@ -939,6 +1059,8 @@
 		{
 			"id": "activism.leaflets",
 			"category": "activism",
+			"card": "always",
+			"icon": "file-text",
 			"label": "Distribuer des tracts",
 			"description": "Un samedi matin au marché, entre le fromager et un militant adverse qui distribue exactement le même tract avec un autre logo.",
 			"timeCost": 15,
@@ -971,6 +1093,8 @@
 		{
 			"id": "network.meet_officials",
 			"category": "network",
+			"card": "always",
+			"icon": "contact",
 			"label": "Rencontrer des élus locaux",
 			"description": "Serrer des mains, écouter longuement les anecdotes de mandats passés et rire au bon moment.",
 			"timeCost": 20,
@@ -992,6 +1116,8 @@
 		{
 			"id": "activism.social_video",
 			"category": "activism",
+			"card": "rotation",
+			"icon": "video",
 			"fromEra": "era.decade_2010",
 			"label": "Publier une vidéo sur le réseau Piaf",
 			"description": "Trente secondes face caméra, un fond de bibliothèque emprunté et un sous-titrage approximatif. Parfois partagée des milliers de fois, parfois par votre seule tante.",
@@ -1015,6 +1141,8 @@
 		{
 			"id": "activism.live_stream",
 			"category": "activism",
+			"card": "rotation",
+			"icon": "radio",
 			"fromEra": "era.decade_2020",
 			"label": "Répondre en direct aux électeurs",
 			"description": "Une heure de questions en direct, des commentaires qui défilent trop vite pour être lus et une question sur les impôts toutes les quarante secondes.",
@@ -1043,6 +1171,8 @@
 		{
 			"id": "activism.hologram_rally",
 			"category": "activism",
+			"card": "rotation",
+			"icon": "sparkles",
 			"fromEra": "era.decade_2030",
 			"label": "Tenir un meeting holographique dans dix villes",
 			"description": "Vous voilà simultanément à Lille, Brest et Carpentras, en trois dimensions et légèrement transparent. La salle de Carpentras a reçu la version avec l’accent belge.",
@@ -1075,6 +1205,8 @@
 		{
 			"id": "activism.public_meeting",
 			"category": "activism",
+			"card": "always",
+			"icon": "mic",
 			"label": "Organiser une réunion publique",
 			"description": "Louer une salle des fêtes, installer cent chaises et espérer en occuper plus de douze.",
 			"timeCost": 50,
@@ -1129,6 +1261,8 @@
 		{
 			"id": "organization.fundraising",
 			"category": "political_finance",
+			"card": "always",
+			"icon": "banknote",
 			"label": "Organiser une collecte",
 			"description": "Un dîner-débat à prix libre, dont le prix s’avère étonnamment peu libre.",
 			"timeCost": 25,
@@ -1168,6 +1302,8 @@
 		{
 			"id": "organization.gala",
 			"category": "political_finance",
+			"card": "rotation",
+			"icon": "gem",
 			"label": "Organiser un gala de levée de fonds",
 			"description": "Salle des fêtes louée, nappes blanches, discours de vingt minutes et couverts à 300 € : les donateurs viennent pour être vus, et attendent qu’on s’en souvienne.",
 			"timeCost": 40,
@@ -1216,6 +1352,8 @@
 		{
 			"id": "personal.freelance",
 			"category": "work",
+			"card": "always",
+			"icon": "laptop",
 			"label": "Accepter des missions en free-lance",
 			"description": "Il faut bien payer le loyer : quelques missions de conseil, réalisées entre deux réunions.",
 			"timeCost": 30,
@@ -1378,6 +1516,8 @@
 		{
 			"id": "personal.rest",
 			"category": "personal",
+			"card": "always",
+			"icon": "bed",
 			"label": "Prendre du repos",
 			"description": "Éteindre son téléphone, ne pas lire la presse, et constater que le monde politique continue de tourner sans vous, ce qui est à la fois rassurant et vexant.",
 			"timeCost": 25,
@@ -1394,6 +1534,8 @@
 		{
 			"id": "personal.vacation",
 			"category": "personal",
+			"card": "rotation",
+			"icon": "plane",
 			"label": "Partir en vacances",
 			"description": "Une semaine au bord de la mer, avec un livre que vous ne finirez pas et une crème solaire que vous oublierez.",
 			"timeCost": 40,
@@ -1467,6 +1609,8 @@
 		{
 			"id": "party.section_meeting",
 			"category": "party",
+			"card": "always",
+			"icon": "armchair",
 			"label": "Assister à la réunion de section",
 			"description": "Deux heures sur l’ordre du jour, une heure sur la motion de soutien, dix minutes de vrai débat près de la machine à café.",
 			"timeCost": 15,
@@ -1538,6 +1682,9 @@
 		{
 			"id": "party.bid_unity",
 			"category": "party",
+			"card": "context",
+			"icon": "handshake",
+			"contextNote": "Congrès ouvert à votre candidature",
 			"label": "Briguer la direction : rassembler",
 			"description": "Une candidature au congrès sur la ligne du rassemblement : toutes les sensibilités, toutes les fédérations, et des sourires pour chacune. Votre popularité y pèse.",
 			"timeCost": 15,
@@ -1556,6 +1703,9 @@
 		{
 			"id": "party.bid_apparatus",
 			"category": "party",
+			"card": "context",
+			"icon": "building",
+			"contextNote": "Congrès ouvert à votre candidature",
 			"label": "Briguer la direction : tenir l’appareil",
 			"description": "Une candidature au congrès adossée aux secrétaires fédéraux et aux mandats en commission. Votre appui dans l’appareil y pèse.",
 			"timeCost": 15,
@@ -1574,6 +1724,9 @@
 		{
 			"id": "party.bid_rupture",
 			"category": "party",
+			"card": "context",
+			"icon": "zap",
+			"contextNote": "Congrès ouvert à votre candidature",
 			"label": "Briguer la direction : la rupture",
 			"description": "Une candidature au congrès contre la direction sortante, portée par la base. Vos militants y pèsent ; une défaite coûte plus cher.",
 			"timeCost": 15,
@@ -1595,6 +1748,9 @@
 		{
 			"id": "party.rally",
 			"category": "party",
+			"card": "context",
+			"icon": "user-check",
+			"contextNote": "Candidature à la direction en cours",
 			"label": "Solliciter des ralliements",
 			"description": "Des dîners en tête-à-tête avec les responsables de fédération, une vice-présidence promise ici, une place sur une liste là. Chaque ralliement compte au congrès.",
 			"timeCost": 15,
@@ -1607,6 +1763,8 @@
 		{
 			"id": "party.arbitrate",
 			"category": "party",
+			"card": "always",
+			"icon": "scale",
 			"label": "Arbitrer les investitures",
 			"description": "Une nuit au siège, des fédérations à départager et des ambitions à décevoir. Le parti sort de la réunion plus discipliné ; vous, plus fatigué.",
 			"timeCost": 15,
@@ -1623,6 +1781,8 @@
 		{
 			"id": "party.discipline",
 			"category": "party",
+			"card": "always",
+			"icon": "gavel",
 			"label": "Recadrer un cadre frondeur",
 			"description": "Un entretien à huis clos, une menace de non-investiture et une poignée de main pour les photographes. L’appareil apprécie, la base un peu moins.",
 			"timeCost": 10,
@@ -1771,6 +1931,8 @@
 		{
 			"id": "media.interview",
 			"category": "media",
+			"card": "always",
+			"icon": "mic-vocal",
 			"label": "Accorder une interview",
 			"description": "Un entretien « sans tabou » relu trois fois par votre entourage. Un média bienveillant vous met en valeur ; un média hostile vous attend au tournant, et l’article paraît à la fin du trimestre.",
 			"timeCost": 15,
@@ -1796,6 +1958,8 @@
 		{
 			"id": "media.lunch",
 			"category": "media",
+			"card": "always",
+			"icon": "utensils",
 			"label": "Déjeuner avec une rédaction",
 			"description": "Une table discrète, un vin correct et des confidences « off » qui ne le resteront pas toutes. On ne vous doit rien, mais on vous connaît mieux.",
 			"timeCost": 10,
@@ -1883,6 +2047,9 @@
 		{
 			"id": "campaign.canvass",
 			"category": "campaign",
+			"card": "context",
+			"icon": "door-open",
+			"contextNote": "Pendant votre campagne",
 			"label": "Faire du porte-à-porte",
 			"description": "Sonner, sourire, laisser un tract, éviter le chien. Recommencer quatre cents fois.",
 			"timeCost": 25,
@@ -1913,6 +2080,9 @@
 		{
 			"id": "campaign.rally",
 			"category": "campaign",
+			"card": "context",
+			"icon": "megaphone",
+			"contextNote": "Pendant votre campagne",
 			"label": "Tenir un meeting de campagne",
 			"description": "Une salle des fêtes, une sono capricieuse, un discours applaudi aux bons endroits par des militants bien placés.",
 			"timeCost": 35,
@@ -2079,6 +2249,8 @@
 		{
 			"id": "staff.interview",
 			"category": "organisation",
+			"card": "always",
+			"icon": "user-search",
 			"label": "Mener un entretien approfondi",
 			"description": "Un déjeuner, une visite de la permanence et deux heures à vanter un « projet ambitieux ». Le candidat repart mieux disposé, ou du moins mieux nourri.",
 			"timeCost": 15,
@@ -2094,6 +2266,8 @@
 		{
 			"id": "staff.search_simple",
 			"category": "organisation",
+			"card": "always",
+			"icon": "search",
 			"label": "Lancer une recherche simple",
 			"description": "Une annonce sur le site du parti et trois coups de fil aux anciens. Deux CV au trimestre prochain, sans surprise ni garantie.",
 			"timeCost": 10,
@@ -2115,6 +2289,8 @@
 		{
 			"id": "staff.search_targeted",
 			"category": "organisation",
+			"card": "always",
+			"icon": "scan-search",
 			"label": "Lancer une recherche ciblée",
 			"description": "Un cahier des charges, des réseaux sollicités et deux trimestres de patience pour des profils confirmés. Exiger un trait précis rétrécit le vivier.",
 			"timeCost": 15,
@@ -2136,6 +2312,8 @@
 		{
 			"id": "staff.search_headhunt",
 			"category": "organisation",
+			"card": "always",
+			"icon": "crosshair",
 			"label": "Mandater un chasseur de têtes",
 			"description": "Un cabinet discret, des honoraires qui ne le sont pas, et trois trimestres pour dénicher une pointure au dossier vérifié. Elle pourra encore vous dire non.",
 			"timeCost": 20,
@@ -2157,6 +2335,8 @@
 		{
 			"id": "staff.vet",
 			"category": "organisation",
+			"card": "always",
+			"icon": "file-search",
 			"label": "Vérifier le dossier d’un candidat",
 			"description": "Des références appelées, d’anciens collègues interrogés. On en apprend beaucoup, dont une partie est vraie.",
 			"timeCost": 10,
@@ -2277,6 +2457,8 @@
 		{
 			"id": "engagement.union.shift",
 			"category": "work",
+			"card": "always",
+			"icon": "hard-hat",
 			"label": "Faire ses heures à l’atelier",
 			"description": "Le salaire tombe, la pointeuse aussi ; entre deux pauses, les collègues vous racontent leurs fins de mois.",
 			"timeCost": 30,
@@ -2308,6 +2490,8 @@
 		{
 			"id": "engagement.union.office",
 			"category": "work",
+			"card": "rotation",
+			"icon": "megaphone",
 			"label": "Tenir la permanence syndicale",
 			"description": "Écouter les collègues, remplir des dossiers et rappeler à la direction l’existence du Code du travail.",
 			"timeCost": 20,
@@ -2339,6 +2523,8 @@
 		{
 			"id": "engagement.association.coordination",
 			"category": "work",
+			"card": "always",
+			"icon": "clipboard-list",
 			"label": "Coordonner l’association",
 			"description": "Un mi-temps de salarié associatif : tableaux de bénévoles, clés du local et rapport d’activité pour la mairie.",
 			"timeCost": 30,
@@ -2370,6 +2556,8 @@
 		{
 			"id": "engagement.association.drive",
 			"category": "work",
+			"card": "rotation",
+			"icon": "hand-heart",
 			"label": "Organiser une collecte solidaire",
 			"description": "Des cartons de conserves sur le parking du supermarché, un article dans le journal et beaucoup de mains serrées.",
 			"timeCost": 20,
@@ -2406,6 +2594,8 @@
 		{
 			"id": "engagement.student.odd_jobs",
 			"category": "work",
+			"card": "always",
+			"icon": "coffee",
 			"label": "Enchaîner les petits boulots",
 			"description": "Surveillances d’examens, cours particuliers et inventaires de nuit : de quoi payer le loyer, à peine.",
 			"timeCost": 30,
@@ -2438,6 +2628,8 @@
 		{
 			"id": "engagement.student.assembly",
 			"category": "work",
+			"card": "rotation",
+			"icon": "users",
 			"label": "Animer une assemblée générale",
 			"description": "Trois heures de débat sur l’ordre du jour, un vote à main levée et une motion qui fera date, au moins sur le campus.",
 			"timeCost": 15,
@@ -2469,6 +2661,8 @@
 		{
 			"id": "engagement.public_service.duty",
 			"category": "work",
+			"card": "always",
+			"icon": "stamp",
 			"label": "Assurer son service à la mairie",
 			"description": "Guichet, courriers et réunions de service : un traitement régulier et une vue imprenable sur les rouages locaux.",
 			"timeCost": 30,
@@ -2500,6 +2694,8 @@
 		{
 			"id": "engagement.public_service.defend",
 			"category": "work",
+			"card": "rotation",
+			"icon": "shield",
 			"label": "Défendre un service menacé",
 			"description": "Une pétition pour sauver le bureau de poste, une délégation reçue en préfecture et une photo devant le guichet.",
 			"timeCost": 20,
@@ -2531,6 +2727,8 @@
 		{
 			"id": "engagement.business.clients",
 			"category": "work",
+			"card": "always",
+			"icon": "briefcase-business",
 			"label": "Démarcher des clients",
 			"description": "Une journée de rendez-vous, un tableur très coloré et quelques factures qui tombent enfin.",
 			"timeCost": 25,
@@ -2562,6 +2760,8 @@
 		{
 			"id": "engagement.business.club",
 			"category": "work",
+			"card": "rotation",
+			"icon": "wine",
 			"label": "Animer le club des entrepreneurs",
 			"description": "Un petit-déjeuner à la chambre de commerce, trois cartes de visite et un vice-président qui vous tutoie.",
 			"timeCost": 20,
@@ -2588,6 +2788,8 @@
 		{
 			"id": "engagement.press.freelance",
 			"category": "work",
+			"card": "always",
+			"icon": "newspaper",
 			"label": "Écrire des piges pour le quotidien régional",
 			"description": "Conseils municipaux, comices agricoles et chiens écrasés, payés à la ligne, relus par un chef d’édition grincheux.",
 			"timeCost": 25,
@@ -2619,6 +2821,8 @@
 		{
 			"id": "engagement.press.op_ed",
 			"category": "work",
+			"card": "rotation",
+			"icon": "pen-line",
 			"label": "Signer une tribune",
 			"description": "Huit mille signes sur l’avenir du pays, relus par trois amis et un dictionnaire des citations.",
 			"timeCost": 15,
@@ -2650,6 +2854,9 @@
 		{
 			"id": "justice.prepare_defense",
 			"category": "justice",
+			"card": "context",
+			"icon": "gavel",
+			"contextNote": "Tant qu’une affaire vous vise",
 			"label": "Préparer sa défense",
 			"description": "Relire le dossier avec vos avocats, apprendre par cœur la formule « je n’ai aucun souvenir de cette réunion » et choisir une cravate de circonstance.",
 			"timeCost": 20,
