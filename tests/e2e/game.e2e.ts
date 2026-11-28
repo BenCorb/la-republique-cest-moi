@@ -199,10 +199,14 @@ test.describe('parcours de jeu', () => {
 		await openTab(page, 'Politique');
 
 		// Candidature aux municipales, puis sondage de la campagne en cours.
+		// Démarche sans temps (B-05) : « Signé · Annuler », listée à part au carnet.
+		const remaining = await page.getByTestId('time-remaining').textContent();
 		await page
-			.getByRole('button', { name: 'Prévoir la candidature : Élections municipales du T1 2001' })
+			.getByRole('button', { name: 'Se présenter : Élections municipales du T1 2001' })
 			.click();
-		await expect(municipal).toContainText('Candidature prévue ce trimestre.');
+		await expect(municipal).toContainText('Signé');
+		await expect(page.getByTestId('plan-procedures')).toContainText('Démarches signées · 1');
+		await expect(page.getByTestId('time-remaining')).toHaveText(remaining ?? '');
 		await nextQuarter(page);
 		// Un événement peut survenir : il ne fait pas partie de ce parcours.
 		await expect(page.getByTestId('game-date')).toHaveText('T2 2000 · 25 ans');
@@ -222,7 +226,7 @@ test.describe('parcours de jeu', () => {
 		await expect(offer).toContainText('Levier : Mairie (');
 		await expect(pledges).not.toContainText('Faire voter une baisse de l’impôt sur le revenu');
 		await offer.getByRole('button', { name: /^Promettre : Geler les impôts locaux/ }).click();
-		await expect(offer).toContainText('Engagement prévu ce trimestre.');
+		await expect(offer).toContainText('Signé');
 		await nextQuarter(page);
 		await settleDecisions(page);
 		await openTab(page, 'Politique', 'elections');
@@ -365,11 +369,17 @@ test.describe('parcours de jeu', () => {
 		await expect(page.getByText('Gouvernement conduit par Parti des Synthèses.')).toBeVisible();
 		await expect(page.getByTestId('party-party.fn')).toContainText('Front du Non');
 
-		await page.getByRole('button', { name: 'Prévoir l’adhésion au Parti des Synthèses' }).click();
-		await expect(page.getByTestId('party-party.ps')).toContainText('Adhésion prévue ce trimestre');
-		await expect(
-			page.getByRole('button', { name: 'Prévoir l’adhésion au Front du Non' })
-		).toBeDisabled();
+		// Démarche (B-05) : signée, annulable avant le tour, puis signée de nouveau.
+		await page.getByRole('button', { name: 'Adhérer au Parti des Synthèses' }).click();
+		await expect(page.getByTestId('party-party.ps')).toContainText('Signé');
+		await expect(page.getByRole('button', { name: 'Adhérer au Front du Non' })).toBeDisabled();
+		await page
+			.getByTestId('party-party.ps')
+			.getByRole('button', { name: 'Annuler : adhésion au Parti des Synthèses' })
+			.click();
+		await expect(page.getByTestId('plan-procedures')).toContainText('Démarches signées · 0');
+		await page.getByRole('button', { name: 'Adhérer au Parti des Synthèses' }).click();
+		await expect(page.getByTestId('plan-procedures')).toContainText('Adhérer à un parti');
 		await nextQuarter(page);
 		// Un événement peut survenir : il ne fait pas partie de ce parcours.
 		await expect(page.getByTestId('game-date')).toHaveText('T2 2000 · 25 ans');
@@ -406,9 +416,11 @@ test.describe('parcours de jeu', () => {
 		await expect(group).toContainText('Cercle de réflexion');
 		await expect(group).toContainText('Actif ce trimestre');
 
-		// Départ gratuit, effectif dès ce trimestre, annulable dans le plan.
-		await page.getByRole('button', { name: 'Prévoir un départ : Cercle de réflexion' }).click();
-		await expect(group).toContainText('1 départ prévu ce trimestre');
+		// Départ gratuit, effectif dès ce trimestre : démarche annulable (B-05).
+		await page
+			.getByRole('button', { name: 'Se séparer d’un exemplaire : Cercle de réflexion' })
+			.click();
+		await expect(group).toContainText('Signé');
 		await nextQuarter(page);
 		await openTab(page, 'Mon réseau', 'organisation');
 		await expect(group).toHaveCount(0);
@@ -425,23 +437,42 @@ test.describe('parcours de jeu', () => {
 		);
 	});
 
-	test('propose les trois formats du don sur une seule ligne d’agenda (P3-23)', async ({
+	test('signe un don en démarche sans temps, l’annule et ne le reconduit pas (P3-23, B-05)', async ({
 		page
 	}) => {
 		await startCareer(page, 'e2e-echelle');
+		// L'agenda ne liste plus de démarche : le don se signe depuis l'organisation.
 		await openTab(page, 'Trimestre');
-		const row = page.getByTestId('action-personal.donate');
+		await expect(page.getByTestId('action-personal.donate')).toHaveCount(0);
+		await openTab(page, 'Mon réseau', 'organisation');
+		const row = page.getByTestId('procedure-personal.donate');
 		await expect(row).toContainText('Verser un don à son organisation');
 		await expect(row).toContainText('Plafond annuel');
-		await expect(page.getByTestId('action-personal.donate_sustained')).toHaveCount(0);
-		await expect(page.getByTestId('format-personal.donate_major')).toBeDisabled();
-		await expect(row).toContainText('Majeur : Il faut une section implantée');
-		await page.getByTestId('format-personal.donate').click();
-		await expect(page.getByTestId('plan-notebook')).toContainText(
-			'Verser un don modeste à son organisation'
-		);
+		await expect(
+			row.getByRole('button', { name: 'Verser un don majeur à son organisation' })
+		).toBeDisabled();
+		await expect(row).toContainText('Il faut une section implantée');
+		const remaining = await page.getByTestId('time-remaining').textContent();
+		await row.getByRole('button', { name: 'Verser un don modeste à son organisation' }).click();
+		const signed = page.getByTestId('plan-procedures');
+		await expect(signed).toContainText('Démarches signées · 1');
+		await expect(signed).toContainText('Verser un don modeste à son organisation');
+		await expect(page.getByTestId('time-remaining')).toHaveText(remaining ?? '');
 		// Un seul format par trimestre.
-		await expect(page.getByTestId('format-personal.donate')).toBeDisabled();
+		await expect(
+			row.getByRole('button', { name: 'Verser un don soutenu à son organisation' })
+		).toBeDisabled();
+		// Annulée depuis le carnet, puis signée de nouveau et appliquée une seule fois.
+		await signed
+			.getByRole('button', { name: 'Annuler « Verser un don modeste à son organisation »' })
+			.click();
+		await expect(signed).toContainText('Aucune ce trimestre.');
+		await row.getByRole('button', { name: 'Verser un don modeste à son organisation' }).click();
+		await nextQuarter(page);
+		await settleDecisions(page);
+		await expect(page.getByTestId('plan-procedures')).toContainText('Aucune ce trimestre.');
+		await openTab(page, 'Mon réseau', 'organisation');
+		await expect(row).toContainText('500 € déjà versés cette année');
 	});
 
 	test('explique comment faire grandir la base militante (PT-B1-006)', async ({ page }) => {
@@ -1045,7 +1076,7 @@ test.describe('résultats et note de cabinet (P3-14)', () => {
 		await startCareer(page, 'e2e-scrutin');
 		await openTab(page, 'Politique', 'elections');
 		await page
-			.getByRole('button', { name: 'Prévoir la candidature : Élections municipales du T1 2001' })
+			.getByRole('button', { name: 'Se présenter : Élections municipales du T1 2001' })
 			.click();
 		for (let quarter = 0; quarter < 5; quarter += 1) {
 			await nextQuarter(page);
@@ -1099,7 +1130,13 @@ test.describe('retraite et carnet des carrières (P3-37, P3-41)', () => {
 		await expect(
 			page.getByRole('button', { name: 'Ajouter « Se retirer de la vie politique » au plan' })
 		).toHaveCount(0);
+		// Démarche sans temps (B-05) : même un plan plein n'empêche pas de l'annoncer.
+		const remaining = await page.getByTestId('time-remaining').textContent();
 		await retire(page);
+		await expect(page.getByTestId('time-remaining')).toHaveText(remaining ?? '');
+		await expect(page.getByTestId('plan-procedures')).toContainText(
+			'Se retirer de la vie politique'
+		);
 		// Annulable tant que le trimestre n'est pas joué.
 		await page
 			.getByTestId('retirement-announced')

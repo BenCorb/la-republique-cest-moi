@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Gem, Minus, Plus, Scale } from '@lucide/svelte';
 	import ResourceIcon from '#lib/components/common/ResourceIcon.svelte';
+	import ProcedureButton from '#lib/components/common/ProcedureButton.svelte';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
 
 	/**
@@ -61,21 +62,22 @@
 					Payé avant tout le reste sur l’argent personnel. Faute de fonds, retour au train de vie le
 					plus sobre, avec du stress en prime.
 				</p>
-				<div class="flex flex-wrap gap-2">
+				<div class="flex flex-wrap gap-x-4 gap-y-2">
 					{#each wealth.lifestyleActions as action (action.id)}
 						{#if !action.outOfReach}
-							<button
-								type="button"
-								class="btn-secondary btn-small"
-								disabled={!action.addable}
-								title={action.reason ?? action.description}
-								onclick={() => session.controller.addStep({ kind: 'action', id: action.id })}
-							>
-								{action.label}
-							</button>
+							{@const step = { kind: 'action', id: action.id } as const}
+							<ProcedureButton
+								label={action.label}
+								signed={action.planned > 0}
+								addable={action.addable}
+								reason={action.planned > 0 ? null : action.reason}
+								onsign={() => session.controller.addStep(step)}
+								oncancel={() => session.controller.cancelStep(step)}
+							/>
 						{/if}
 					{/each}
 				</div>
+				<p class="text-xs text-muted">Démarche sans temps, appliquée à la fin du trimestre.</p>
 			</section>
 
 			<section aria-labelledby="assets-title">
@@ -96,20 +98,22 @@
 											: `Revenu : ${asset.income} par trimestre`}
 								</span>
 								<span class="text-xs text-muted">acquis au {asset.acquired}</span>
-								<div class="ml-auto flex items-center gap-2">
-									{#if asset.sale.reason}
-										<span class="text-xs text-muted">{asset.sale.reason}</span>
-									{/if}
-									<button
-										type="button"
-										class="btn-secondary btn-small"
-										disabled={asset.sale.step === null}
-										aria-label="Vendre : {asset.label}, pour {asset.proceeds}"
-										onclick={() => asset.sale.step && session.controller.addStep(asset.sale.step)}
-									>
-										<Minus class="size-3.5" aria-hidden="true" /> Vendre ({asset.proceeds})
-									</button>
-								</div>
+								{#if asset.sale.step}
+									{@const sale = asset.sale.step}
+									<div class="ml-auto">
+										<ProcedureButton
+											label="Vendre ({asset.proceeds})"
+											icon={Minus}
+											ariaLabel="Vendre : {asset.label}, pour {asset.proceeds}"
+											subject="vente de {asset.label}"
+											signed={asset.sale.planned}
+											addable={asset.sale.addable}
+											reason={asset.sale.reason}
+											onsign={() => session.controller.addStep(sale)}
+											oncancel={() => session.controller.cancelStep(sale)}
+										/>
+									</div>
+								{/if}
 							</li>
 						{/each}
 					</ul>

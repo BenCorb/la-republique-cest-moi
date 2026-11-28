@@ -4,11 +4,13 @@
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
 	import PromisesCard from './PromisesCard.svelte';
 	import MediaCard from './MediaCard.svelte';
+	import ProcedureList from '../common/ProcedureList.svelte';
+	import ProcedureButton from '../common/ProcedureButton.svelte';
 
 	/**
 	 * Carrière politique (P2-02), découpée en parties pour l'onglet Politique (D-02) :
 	 * élections (calendrier, promesses, campagnes, résultats), mandats et cumul,
-	 * parti, médias. Démissions et candidatures s'ajoutent au plan.
+	 * parti, médias. Démissions, candidatures et motions sont des démarches (B-05).
 	 */
 	interface Props {
 		session: GameSession;
@@ -49,9 +51,9 @@
 				{#if party.retry}
 					<p class="text-xs text-warning">{party.retry}</p>
 				{/if}
+				<ProcedureList {session} groupId="party" title="Démarches au parti" />
 				<p class="text-xs text-muted">
-					Motions, candidature à la direction et ralliements s’ajoutent depuis l’agenda (thème
-					Parti).
+					Candidature à la direction et ralliements s’ajoutent depuis l’agenda (thème Parti).
 				</p>
 			</section>
 		{/if}
@@ -97,40 +99,33 @@
 									{/if}
 								</ul>
 								{#if career.resignActionId}
-									<div class="mt-2 flex flex-wrap items-center justify-end gap-2">
-										{#if mandate.resignPlanned}
-											<span class="text-xs text-muted">Démission prévue ce trimestre.</span>
-										{:else}
-											{#if mandate.resignReason}
-												<span class="text-xs text-warning" id="resign-{mandate.instanceId}">
-													{mandate.resignReason}
-												</span>
-											{/if}
-											<button
-												type="button"
-												class="btn-secondary btn-small"
-												disabled={!mandate.resignable}
-												aria-label="Prévoir la démission : {mandate.label}"
-												aria-describedby={mandate.resignReason
-													? `resign-${mandate.instanceId}`
-													: undefined}
-												onclick={() =>
-													career.resignActionId &&
-													session.controller.addStep({
-														kind: 'action',
-														id: career.resignActionId,
-														target: mandate.instanceId
-													})}
-											>
-												<LogOut class="size-3.5" aria-hidden="true" /> Démissionner
-											</button>
-										{/if}
-									</div>
+									{#if career.resignActionId}
+										{@const resign = {
+											kind: 'action',
+											id: career.resignActionId,
+											target: mandate.instanceId
+										} as const}
+										<div class="mt-2 flex justify-end">
+											<ProcedureButton
+												label="Démissionner"
+												icon={LogOut}
+												ariaLabel="Démissionner : {mandate.label}"
+												subject="démission, {mandate.label}"
+												signed={mandate.resignPlanned}
+												addable={mandate.resignable}
+												reason={mandate.resignReason}
+												note="Effet à la fin du trimestre."
+												onsign={() => session.controller.addStep(resign)}
+												oncancel={() => session.controller.cancelStep(resign)}
+											/>
+										</div>
+									{/if}
 								{/if}
 							</li>
 						{/each}
 					</ul>
 				{/if}
+				<ProcedureList {session} groupId="mandate" />
 				<div class="text-xs text-muted">
 					<p data-testid="cumul">
 						Cumul : {career.cumulCount} mandat{career.cumulCount > 1 ? 's' : ''} sur {career.maxMandates}
@@ -218,30 +213,22 @@
 												Avancer des fonds personnels (une avance par campagne, rendue à partir d’un
 												score honorable, perdue sinon) :
 											</p>
-											<div class="flex flex-wrap gap-1">
+											<div class="flex flex-wrap gap-x-3 gap-y-1">
 												{#each ballot.campaign.advanceOffers as offer (offer.actionId)}
-													{@const campaignId = ballot.campaign.campaignId}
-													{#if offer.planned}
-														<span class="text-xs text-muted">
-															{offer.label} : prévue ce trimestre.
-														</span>
-													{:else}
-														<button
-															type="button"
-															class="btn-secondary btn-small"
-															disabled={!offer.addable}
-															title={offer.reason ?? offer.label}
-															aria-label="{offer.label} ({ballot.label})"
-															onclick={() =>
-																session.controller.addStep({
-																	kind: 'action',
-																	id: offer.actionId,
-																	target: campaignId
-																})}
-														>
-															{offer.format} · {offer.label}
-														</button>
-													{/if}
+													{@const advance = {
+														kind: 'action',
+														id: offer.actionId,
+														target: ballot.campaign.campaignId
+													} as const}
+													<ProcedureButton
+														label="{offer.format} · {offer.label}"
+														ariaLabel="{offer.label} ({ballot.label})"
+														subject="{offer.label} ({ballot.label})"
+														signed={offer.planned}
+														addable={offer.addable}
+														onsign={() => session.controller.addStep(advance)}
+														oncancel={() => session.controller.cancelStep(advance)}
+													/>
 												{/each}
 											</div>
 											{#each ballot.campaign.advanceOffers.filter((offer) => offer.reason && !offer.planned) as offer (offer.actionId)}
@@ -251,85 +238,72 @@
 									{/if}
 								</div>
 							{:else if career.declareActionId}
+								{@const declare = {
+									kind: 'action',
+									id: career.declareActionId,
+									target: ballot.ballotId
+								} as const}
 								<div class="mt-2 flex flex-wrap items-center justify-end gap-2">
-									{#if ballot.candidacyPlanned}
-										<span class="text-xs text-muted">Candidature prévue ce trimestre.</span>
-									{:else}
-										{#if ballot.candidacyReason}
-											<span class="text-xs text-warning" id="candidacy-{ballot.ballotId}">
-												{ballot.candidacyReason}
-											</span>
-										{/if}
-										<button
-											type="button"
-											class="btn-secondary btn-small"
-											disabled={!ballot.candidacyAddable}
-											aria-label="Prévoir la candidature : {ballot.label} du {ballot.dateLabel}"
-											aria-describedby={ballot.candidacyReason
-												? `candidacy-${ballot.ballotId}`
-												: undefined}
-											onclick={() =>
-												career.declareActionId &&
-												session.controller.addStep({
-													kind: 'action',
-													id: career.declareActionId,
-													target: ballot.ballotId
-												})}
-										>
-											<Megaphone class="size-3.5" aria-hidden="true" /> Se présenter
-										</button>
-										{#if ballot.investiture}
-											{@const investiture = ballot.investiture}
-											<div class="flex w-full flex-col items-end gap-1" data-testid="investiture">
-												<p class="text-xs">
-													<span class="font-semibold">{investiture.appraisal}</span>
-													<span class="text-muted">
-														— {investiture.factors
-															.map((factor) => `${factor.favorable ? '+' : '−'} ${factor.label}`)
-															.join(' · ')}
-													</span>
-												</p>
-												{#if investiture.status}
-													<p class="text-xs text-muted">{investiture.status}</p>
-												{:else}
-													<button
-														type="button"
-														class="btn-secondary btn-small"
-														disabled={!investiture.addable || investiture.planned}
-														title={investiture.reason ?? undefined}
-														aria-label="Demander l’investiture : {ballot.label} du {ballot.dateLabel}"
-														onclick={() =>
-															session.controller.addStep({
-																kind: 'action',
-																id: investiture.actionId,
-																target: ballot.ballotId
-															})}
-													>
-														{investiture.planned
-															? 'Investiture demandée'
-															: 'Demander l’investiture'}
-													</button>
-												{/if}
-											</div>
-										{/if}
-										{#if ballot.listPlace}
-											{@const place = ballot.listPlace}
-											<button
-												type="button"
-												class="btn-secondary btn-small"
-												disabled={!place.addable || place.planned}
-												title={place.reason ?? undefined}
-												aria-label="Demander une place sur une liste : {ballot.label} du {ballot.dateLabel}"
-												onclick={() =>
-													session.controller.addStep({
-														kind: 'action',
-														id: place.actionId,
-														target: ballot.ballotId
-													})}
-											>
-												{place.planned ? 'Place demandée' : 'Demander une place sur une liste'}
-											</button>
-										{/if}
+									<ProcedureButton
+										label="Se présenter"
+										icon={Megaphone}
+										ariaLabel="Se présenter : {ballot.label} du {ballot.dateLabel}"
+										subject="candidature, {ballot.label} du {ballot.dateLabel}"
+										signed={ballot.candidacyPlanned}
+										addable={ballot.candidacyAddable}
+										reason={ballot.candidacyReason}
+										onsign={() => session.controller.addStep(declare)}
+										oncancel={() => session.controller.cancelStep(declare)}
+									/>
+									{#if ballot.investiture}
+										{@const investiture = ballot.investiture}
+										{@const request = {
+											kind: 'action',
+											id: investiture.actionId,
+											target: ballot.ballotId
+										} as const}
+										<div class="flex w-full flex-col items-end gap-1" data-testid="investiture">
+											<p class="text-xs">
+												<span class="font-semibold">{investiture.appraisal}</span>
+												<span class="text-muted">
+													— {investiture.factors
+														.map((factor) => `${factor.favorable ? '+' : '−'} ${factor.label}`)
+														.join(' · ')}
+												</span>
+											</p>
+											{#if investiture.status}
+												<p class="text-xs text-muted">{investiture.status}</p>
+											{:else}
+												<ProcedureButton
+													label="Demander l’investiture"
+													ariaLabel="Demander l’investiture : {ballot.label} du {ballot.dateLabel}"
+													subject="investiture, {ballot.label} du {ballot.dateLabel}"
+													signed={investiture.planned}
+													addable={investiture.addable}
+													reason={investiture.reason}
+													onsign={() => session.controller.addStep(request)}
+													oncancel={() => session.controller.cancelStep(request)}
+												/>
+											{/if}
+										</div>
+									{/if}
+									{#if ballot.listPlace}
+										{@const place = ballot.listPlace}
+										{@const join = {
+											kind: 'action',
+											id: place.actionId,
+											target: ballot.ballotId
+										} as const}
+										<ProcedureButton
+											label="Demander une place sur une liste"
+											ariaLabel="Demander une place sur une liste : {ballot.label} du {ballot.dateLabel}"
+											subject="place sur une liste, {ballot.label} du {ballot.dateLabel}"
+											signed={place.planned}
+											addable={place.addable}
+											reason={place.reason}
+											onsign={() => session.controller.addStep(join)}
+											oncancel={() => session.controller.cancelStep(join)}
+										/>
 									{/if}
 								</div>
 							{/if}

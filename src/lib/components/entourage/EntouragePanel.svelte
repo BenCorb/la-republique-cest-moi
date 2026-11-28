@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Coffee, FileSearch, Lock, Search, UserMinus, UserPlus } from '@lucide/svelte';
+	import ProcedureButton from '#lib/components/common/ProcedureButton.svelte';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
 
 	/**
@@ -7,7 +8,7 @@
 	 * postes clés, titulaires (salaire convenu) et missions persistantes, candidats
 	 * présélectionnés (compétence, traits connus, salaire demandé), entretien
 	 * approfondi et trois offres avec l'intérêt estimé du candidat. Offres et
-	 * renvoi s'ajoutent au plan ; le candidat ne répond qu'en fin de trimestre.
+	 * renvoi sont des démarches (B-05) ; le candidat ne répond qu'en fin de trimestre.
 	 * Recrutement II (P3-21) : recherche à trois niveaux pour un poste vacant
 	 * (trait public facultatif), vérification de dossier (indices, jamais de
 	 * certitude), progression des collaborateurs et prétention actuelle.
@@ -132,29 +133,24 @@
 								</div>
 							</fieldset>
 							{#if entourage.dismissActionId}
-								<div class="mt-2 flex flex-wrap items-center justify-end gap-2">
-									{#if occupant.dismissPlanned}
-										<span class="text-xs text-muted">Départ prévu ce trimestre.</span>
-									{:else}
-										{#if occupant.dismissReason}
-											<span class="text-xs text-warning">{occupant.dismissReason}</span>
-										{/if}
-										<button
-											type="button"
-											class="btn-secondary btn-small"
-											disabled={!occupant.dismissable}
-											aria-label="Prévoir le départ de {occupant.name}"
-											onclick={() =>
-												entourage.dismissActionId &&
-												session.controller.addStep({
-													kind: 'action',
-													id: entourage.dismissActionId,
-													target: occupant.characterId
-												})}
-										>
-											<UserMinus class="size-3.5" aria-hidden="true" /> Se séparer
-										</button>
-									{/if}
+								{@const dismiss = {
+									kind: 'action',
+									id: entourage.dismissActionId,
+									target: occupant.characterId
+								} as const}
+								<div class="mt-2 flex justify-end">
+									<ProcedureButton
+										label="Se séparer"
+										icon={UserMinus}
+										ariaLabel="Se séparer de {occupant.name}"
+										subject="départ de {occupant.name}"
+										signed={occupant.dismissPlanned}
+										addable={occupant.dismissable}
+										reason={occupant.dismissReason}
+										note="Départ à la fin du trimestre."
+										onsign={() => session.controller.addStep(dismiss)}
+										oncancel={() => session.controller.cancelStep(dismiss)}
+									/>
 								</div>
 							{/if}
 						</div>
@@ -268,23 +264,23 @@
 														<span class="block text-xs text-warning">{offer.reason}</span>
 													{/if}
 												</span>
-												{#if offer.planned}
-													<span class="text-xs text-muted">Offre prévue ce trimestre.</span>
-												{:else if !candidate.planned}
-													<button
-														type="button"
-														class="btn-secondary btn-small"
-														disabled={!offer.addable}
-														aria-label="{offer.label} à {candidate.name}"
-														onclick={() =>
-															session.controller.addStep({
-																kind: 'action',
-																id: offer.actionId,
-																target: candidate.characterId
-															})}
-													>
-														<UserPlus class="size-3.5" aria-hidden="true" /> Proposer
-													</button>
+												{#if offer.planned || !candidate.planned}
+													{@const hire = {
+														kind: 'action',
+														id: offer.actionId,
+														target: candidate.characterId
+													} as const}
+													<ProcedureButton
+														label="Proposer"
+														icon={UserPlus}
+														ariaLabel="{offer.label} à {candidate.name}"
+														subject="{offer.label} à {candidate.name}"
+														signed={offer.planned}
+														addable={offer.addable}
+														note="Réponse à la fin du trimestre."
+														onsign={() => session.controller.addStep(hire)}
+														oncancel={() => session.controller.cancelStep(hire)}
+													/>
 												{/if}
 											</li>
 										{/each}

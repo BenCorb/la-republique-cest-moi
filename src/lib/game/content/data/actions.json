@@ -524,8 +524,9 @@
 			"category": "personal",
 			"label": "Se retirer de la vie politique",
 			"description": "Une dernière conférence de presse, quelques larmes contenues et la promesse de « rester disponible ». La carrière s’achève à la fin du trimestre : tous les mandats sont rendus et le bilan s’ouvre. Irréversible.",
-			"timeCost": 5,
+			"timeCost": 0,
 			"maxPerTurn": 1,
+			"procedure": true,
 			"costs": [],
 			"effects": [{ "op": "retire" }]
 		},
@@ -624,8 +625,9 @@
 			"category": "mandate",
 			"label": "Remettre sa démission",
 			"description": "Une lettre au président, une passation de pouvoirs dans la cour de Matignon et un dernier discours sur « le sens de l’État ».",
-			"timeCost": 10,
+			"timeCost": 0,
 			"maxPerTurn": 1,
+			"procedure": true,
 			"costs": [],
 			"requires": { "op": "holdsMandate", "mandate": "mandate.prime_minister" },
 			"unavailableReason": "Il faut être à Matignon.",
@@ -1253,8 +1255,9 @@
 			"category": "political_finance",
 			"label": "Verser un don modeste à son organisation",
 			"description": "Transférer une partie de ses économies au budget politique. Le geste est noble, le compte en banque moins enthousiaste.",
-			"timeCost": 5,
+			"timeCost": 0,
 			"maxPerTurn": 1,
+			"procedure": true,
 			"costs": [
 				{
 					"resource": "personalCashCents",
@@ -1278,8 +1281,9 @@
 			"category": "political_finance",
 			"label": "Verser un don soutenu à son organisation",
 			"description": "Quelques milliers d’euros, et le trésorier vous appelle par votre prénom. Encore faut-il une organisation capable de les dépenser autrement qu’en photocopies.",
-			"timeCost": 5,
+			"timeCost": 0,
 			"maxPerTurn": 1,
+			"procedure": true,
 			"costs": [
 				{
 					"resource": "personalCashCents",
@@ -1324,8 +1328,9 @@
 			"category": "political_finance",
 			"label": "Verser un don majeur à son organisation",
 			"description": "Quinze mille euros d’un coup : le parti apprécie, la presse remarque, et les mauvaises langues demandent ce que vous espérez en échange.",
-			"timeCost": 10,
+			"timeCost": 0,
 			"maxPerTurn": 1,
+			"procedure": true,
 			"costs": [
 				{
 					"resource": "personalCashCents",
@@ -1421,8 +1426,9 @@
 			"category": "party",
 			"label": "Adhérer à un parti",
 			"description": "Remplir le bulletin, régler la cotisation et recevoir une carte plastifiée qui vous engage pour la vie, ou jusqu’au prochain congrès.",
-			"timeCost": 10,
+			"timeCost": 0,
 			"maxPerTurn": 1,
+			"procedure": true,
 			"costs": [
 				{
 					"resource": "personalCashCents",
@@ -1501,8 +1507,9 @@
 			"category": "party",
 			"label": "Soutenir la motion de la direction",
 			"description": "Signer la motion du premier secrétaire, applaudir aux bons moments et voter comme il faut en commission des résolutions. La fidélité se remarque, surtout quand elle est rare.",
-			"timeCost": 10,
+			"timeCost": 0,
 			"maxPerTurn": 1,
+			"procedure": true,
 			"costs": [],
 			"requires": { "op": "gte", "stat": "player.partyRank", "value": 1 },
 			"unavailableReason": "Il faut être membre d’un parti.",
@@ -1516,8 +1523,9 @@
 			"category": "party",
 			"label": "Déposer une motion dissidente",
 			"description": "Un texte au vitriol, trente signatures arrachées en section et une tribune dans la presse militante. La base adore ; le bureau national, beaucoup moins.",
-			"timeCost": 15,
+			"timeCost": 0,
 			"maxPerTurn": 1,
+			"procedure": true,
 			"costs": [],
 			"requires": { "op": "gte", "stat": "player.partyRank", "value": 1 },
 			"unavailableReason": "Il faut être membre d’un parti.",
@@ -1632,8 +1640,9 @@
 			"category": "party",
 			"label": "Rendre sa carte",
 			"description": "Annoncer votre départ par un communiqué digne, sobre, et relu sept fois. Les anciens camarades, eux, ne relisent rien.",
-			"timeCost": 5,
+			"timeCost": 0,
 			"maxPerTurn": 1,
+			"procedure": true,
 			"costs": [],
 			"requires": {
 				"op": "eq",
@@ -1667,8 +1676,9 @@
 			"category": "mandate",
 			"label": "Démissionner d’un mandat",
 			"description": "Libérer du temps et un siège, en promettant de « se consacrer pleinement » à autre chose. Le suppléant, lui, se consacre déjà pleinement à sa joie.",
-			"timeCost": 5,
+			"timeCost": 0,
 			"maxPerTurn": 1,
+			"procedure": true,
 			"costs": [],
 			"requires": {
 				"op": "gte",
@@ -1689,8 +1699,9 @@
 			"category": "campaign",
 			"label": "Conduire sa liste ou se présenter",
 			"description": "Une conférence de presse, un slogan testé auprès de trois cousins et un dépôt en préfecture : tête de liste aux municipales et aux régionales, candidat aux législatives et aux sénatoriales. Plus tôt on se déclare, plus longtemps on est exposé.",
-			"timeCost": 10,
+			"timeCost": 0,
 			"maxPerTurn": 1,
+			"procedure": true,
 			"costs": [
 				{
 					"resource": "politicalBudgetCents",
@@ -1714,8 +1725,9 @@
 			"category": "campaign",
 			"label": "Demander une place sur une liste",
 			"description": "Un café avec la tête de liste de votre parti, ou de la liste la plus solide si vous n’en avez pas. Votre rang dépend de l’appareil, de votre influence et de votre popularité : assez haut, vous êtes élu sans porter la liste.",
-			"timeCost": 5,
+			"timeCost": 0,
 			"maxPerTurn": 1,
+			"procedure": true,
 			"costs": [],
 			"effects": [{ "op": "declareCandidacy", "role": "colistier" }],
 			"target": "ballot"
@@ -1725,8 +1737,9 @@
 			"category": "campaign",
 			"label": "Demander l’investiture du parti",
 			"description": "Un dossier pour la commission d’investiture, trois déjeuners avec des secrétaires fédéraux et une photo avec le premier secrétaire. Aux législatives et aux sénatoriales, l’étiquette se mérite : accordée, elle vaut candidature ; refusée, il faudra choisir entre la discipline et la dissidence.",
-			"timeCost": 5,
+			"timeCost": 0,
 			"maxPerTurn": 1,
+			"procedure": true,
 			"costs": [],
 			"requires": { "op": "gte", "stat": "player.affiliated", "value": 1 },
 			"unavailableReason": "Il faut être membre d’un parti.",
@@ -1738,8 +1751,9 @@
 			"category": "campaign",
 			"label": "Prendre un engagement de campagne",
 			"description": "Une promesse claire, une formule qui tient sur une affiche et un regard droit dans la caméra. Elle vous suivra une fois élu, et même après.",
-			"timeCost": 10,
+			"timeCost": 0,
 			"maxPerTurn": 3,
+			"procedure": true,
 			"costs": [],
 			"requires": {
 				"op": "gte",
@@ -1942,8 +1956,9 @@
 			"category": "campaign",
 			"label": "Avancer 5 000 € à sa campagne",
 			"description": "Un chèque à son propre comité de campagne, en espérant que les électeurs remboursent : au-delà d’un score honorable, l’avance revient.",
-			"timeCost": 5,
+			"timeCost": 0,
 			"maxPerTurn": 1,
+			"procedure": true,
 			"costs": [
 				{
 					"resource": "personalCashCents",
@@ -1972,8 +1987,9 @@
 			"category": "campaign",
 			"label": "Avancer 20 000 € à sa campagne",
 			"description": "De quoi louer des salles et imprimer des affiches qui ne décollent pas sous la pluie. Il faut quelqu’un pour les coller.",
-			"timeCost": 5,
+			"timeCost": 0,
 			"maxPerTurn": 1,
+			"procedure": true,
 			"costs": [
 				{
 					"resource": "personalCashCents",
@@ -2018,8 +2034,9 @@
 			"category": "campaign",
 			"label": "Avancer 60 000 € à sa campagne",
 			"description": "Une vraie campagne, payée de sa poche : équipe, tournée et sondages. Une défaite cuisante, et l’argent est perdu.",
-			"timeCost": 10,
+			"timeCost": 0,
 			"maxPerTurn": 1,
+			"procedure": true,
 			"costs": [
 				{
 					"resource": "personalCashCents",
@@ -2162,8 +2179,9 @@
 			"category": "organisation",
 			"label": "Proposer une offre réduite",
 			"description": "Vingt pour cent de moins que ses prétentions, au nom de « l’engagement ». Le candidat peut trouver l’argument un peu court.",
-			"timeCost": 10,
+			"timeCost": 0,
 			"maxPerTurn": 2,
+			"procedure": true,
 			"costs": [],
 			"effects": [
 				{
@@ -2178,8 +2196,9 @@
 			"category": "organisation",
 			"label": "Proposer le salaire demandé",
 			"description": "Un entretien, une poignée de main et une promesse de « missions passionnantes ». Le salaire, lui, est bien réel.",
-			"timeCost": 10,
+			"timeCost": 0,
 			"maxPerTurn": 2,
+			"procedure": true,
 			"costs": [],
 			"effects": [
 				{
@@ -2194,8 +2213,9 @@
 			"category": "organisation",
 			"label": "Proposer une offre généreuse",
 			"description": "Un quart de plus que ses prétentions et une prime d’arrivée, versée seulement s’il accepte. L’argent ne fait pas tout, mais il aide à se décider.",
-			"timeCost": 10,
+			"timeCost": 0,
 			"maxPerTurn": 2,
+			"procedure": true,
 			"costs": [],
 			"effects": [
 				{
@@ -2210,8 +2230,9 @@
 			"category": "organisation",
 			"label": "Accepter sa contre-proposition",
 			"description": "Il avait dit non, puis donné son prix. Le voici accepté : pas de prime, pas de négociation, juste un contrat signé dans la foulée.",
-			"timeCost": 5,
+			"timeCost": 0,
 			"maxPerTurn": 2,
+			"procedure": true,
 			"costs": [],
 			"effects": [{ "op": "hireStaff", "offer": "counter" }],
 			"target": "candidate"
@@ -2221,8 +2242,9 @@
 			"category": "organisation",
 			"label": "Se séparer d’un collaborateur",
 			"description": "Un entretien pénible, un pot de départ gêné et quelqu’un qui se souviendra longtemps de vous.",
-			"timeCost": 5,
+			"timeCost": 0,
 			"maxPerTurn": 1,
+			"procedure": true,
 			"costs": [],
 			"effects": [
 				{
@@ -2241,8 +2263,9 @@
 			"category": "organisation",
 			"label": "Se séparer d’un élément de l’organisation",
 			"description": "Un militant qu’on remercie, une permanence qu’on ferme, un abonnement qu’on résilie : l’organisation maigrit, les charges aussi.",
-			"timeCost": 2,
+			"timeCost": 0,
 			"maxPerTurn": 10,
+			"procedure": true,
 			"costs": [],
 			"effects": [
 				{
@@ -2661,8 +2684,9 @@
 			"category": "wealth",
 			"label": "Vendre un bien",
 			"description": "Un notaire, deux signatures et un chèque un peu moins rond que prévu : frais et décote restent chez les intermédiaires.",
-			"timeCost": 5,
+			"timeCost": 0,
 			"maxPerTurn": 5,
+			"procedure": true,
 			"costs": [],
 			"effects": [
 				{
@@ -2676,8 +2700,9 @@
 			"category": "wealth",
 			"label": "Adopter un train de vie modeste",
 			"description": "Revendre la montre, garder la voiture et redécouvrir les joies du pique-nique. Les électeurs apprécient ; vous, un peu moins.",
-			"timeCost": 5,
+			"timeCost": 0,
 			"maxPerTurn": 1,
+			"procedure": true,
 			"costs": [],
 			"requires": {
 				"op": "not",
@@ -2699,8 +2724,9 @@
 			"category": "wealth",
 			"label": "Adopter un train de vie confortable",
 			"description": "Un appartement plus grand, quelques bons restaurants et des week-ends qui reposent vraiment.",
-			"timeCost": 5,
+			"timeCost": 0,
 			"maxPerTurn": 1,
+			"procedure": true,
 			"costs": [],
 			"requires": {
 				"op": "not",
@@ -2722,8 +2748,9 @@
 			"category": "wealth",
 			"label": "Adopter un train de vie fastueux",
 			"description": "Chauffeur, réceptions et vacances sur un yacht « prêté par un ami ». Le repos est total ; la discrétion, beaucoup moins.",
-			"timeCost": 5,
+			"timeCost": 0,
 			"maxPerTurn": 1,
+			"procedure": true,
 			"costs": [],
 			"requires": {
 				"op": "not",

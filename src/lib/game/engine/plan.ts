@@ -193,6 +193,28 @@ function readStep(item: unknown): PlanStep | null {
 	return { kind, id, target, ...flag };
 }
 
+/**
+ * Démarche (B-05, D-02) : action du catalogue marquée `procedure`, sans temps,
+ * jamais épinglée ni reconduite.
+ */
+export function isProcedure(step: PlanStep, content: Content): boolean {
+	return step.kind === 'action' && definitionOf(content.actions, step.id)?.procedure === true;
+}
+
+/**
+ * Ordre de résolution du plan (B-05, décision du créateur) : les démarches
+ * signées d'abord, dans l'ordre de signature, puis les activités dans l'ordre
+ * annoncé. Prévision et exécution le partagent ; renvoie les positions au plan.
+ */
+export function resolutionOrder(steps: readonly unknown[], content: Content): number[] {
+	const positions = steps.map((_item, index) => index);
+	const procedure = (index: number): boolean => {
+		const step = readStep(steps[index]);
+		return step !== null && isProcedure(step, content);
+	};
+	return [...positions.filter(procedure), ...positions.filter((index) => !procedure(index))];
+}
+
 function targetOf(step: PlanStep): string | null {
 	return step.kind === 'action' ? (step.target ?? null) : null;
 }
@@ -452,8 +474,9 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 	const familySpent = new Map<string, number>();
 	let timeUsed = 0;
 
-	(items as readonly unknown[]).forEach((item, index) => {
-		const step = readStep(item);
+	const list = items as readonly unknown[];
+	resolutionOrder(list, content).forEach((index) => {
+		const step = readStep(list[index]);
 		const empty = {
 			index,
 			target: null,
@@ -513,6 +536,9 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 				return;
 			}
 			({ label, timeCost, costs, requires, unavailableReason } = definition);
+			if (definition.procedure === true && step.pinned === true) {
+				fail('invalid_plan', `« ${label} » est une démarche : elle ne s’épingle pas.`);
+			}
 			if (!eraReached(definition.fromEra, state.turn, content)) {
 				fail('condition_not_met', `« ${label} » n’existe pas encore à cette époque.`);
 			}
@@ -913,7 +939,8 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 		timeReserved: reserved,
 		timeUsed,
 		timeRemaining: timeAvailable - timeUsed,
-		steps: stepPreviews,
+		// Présentées dans l'ordre du plan ; `issues` garde l'ordre de résolution.
+		steps: stepPreviews.sort((left, right) => left.index - right.index),
 		issues,
 		producers: economy.producers,
 		warnings,
@@ -937,7 +964,8 @@ export interface PlanExecution {
 }
 
 /**
- * Exécute un plan déjà validé par `previewPlan` : étapes dans l'ordre, coûts puis
+ * Exécute un plan déjà validé par `previewPlan` : étapes dans l'ordre de
+ * résolution (démarches puis activités, `resolutionOrder`), coûts puis
  * effets (tirage des effets aléatoires), achats créant des instances en attente.
  * Lève une erreur si une ressource devenait négative, ce qui signalerait un
  * défaut de validation.
@@ -958,7 +986,8 @@ export function executePlan(
 	let nextInstanceNumber = state.nextInstanceNumber;
 	const records: StepRecord[] = [];
 
-	for (const step of steps) {
+	for (const position of resolutionOrder(steps, content)) {
+		const step = steps[position]!;
 		const deltas = new Map<ResourceId, number>();
 		const add = (resource: ResourceId, delta: number): void => {
 			current[resource] += delta;
@@ -1124,7 +1153,7 @@ export function prunePlan(
 
 /**
  * Plan reporté au trimestre suivant, même règle pour un tour manuel et pour
- * l'accélération (P2-09, P3-11) : seules les actions épinglées sont reconduites
+ * l'accélération (P2-09, P3-11) : seules les activités épinglées sont reconduites
  * (`expired` : étapes ponctuelles et achats exécutés) ; le plan reconduit est
  * ensuite nettoyé (`prunePlan`) : une étape épinglée devenue impossible
  * (condition, cible, limite, temps, ressources) est retirée avec son motif et
@@ -1137,8 +1166,11 @@ export function carryOverPlan(
 	content: Content
 ): { plan: TurnPlan; expired: PlanStep[]; removed: PlanRemoval[] } {
 	if (state.phase !== 'planning') return { plan, expired: [], removed: [] };
-	const pinned = plan.steps.filter((step) => step.kind === 'action' && step.pinned === true);
-	const expired = plan.steps.filter((step) => !(step.kind === 'action' && step.pinned === true));
+	// Une démarche (B-05) n'est jamais reconduite, même marquée épinglée.
+	const kept = (step: PlanStep): boolean =>
+		step.kind === 'action' && step.pinned === true && !isProcedure(step, content);
+	const pinned = plan.steps.filter(kept);
+	const expired = plan.steps.filter((step) => !kept(step));
 	const pruned = prunePlan(state, { steps: pinned }, content);
 	return { plan: pruned.plan, expired, removed: pruned.removed };
 }

@@ -333,8 +333,14 @@ describe('scénario : catalogue réel', { timeout: LONG_SCENARIO_TIMEOUT }, () =
 			'mandate.evening_news_gaffe'
 		]);
 		// Gouvernement et Matignon, plus rares depuis P3-09 : `tests/unit/government.test.ts`.
+		// Un événement réservé à un membre du gouvernement l'est aussi (B-05 : le temps
+		// rendu par les démarches change les carrières simulées).
+		const ministerial = /"mandate\.(minister|secretary_of_state|prime_minister)"/;
 		const governmental = (id: string): boolean =>
-			id.startsWith('government.') || id.startsWith('matignon.') || id === 'unique.pm_first_night';
+			id.startsWith('government.') ||
+			id.startsWith('matignon.') ||
+			id === 'unique.pm_first_night' ||
+			ministerial.test(JSON.stringify(content.events[id]?.when ?? null));
 		expect(
 			content.eventIds.filter((id) => !seen.has(id) && !targeted.has(id) && !governmental(id))
 		).toEqual([]);

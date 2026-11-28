@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Megaphone, Minus, Plus } from '@lucide/svelte';
+	import ProcedureList from '#lib/components/common/ProcedureList.svelte';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
 
 	/**
@@ -140,12 +141,23 @@
 								</p>
 								{#if group.release}
 									<div class="flex flex-wrap items-center justify-end gap-2">
-										{#if group.releasesPlanned > 0}
-											<span class="text-xs text-muted">
-												{group.releasesPlanned} départ{group.releasesPlanned > 1 ? 's' : ''} prévu{group.releasesPlanned >
-												1
-													? 's'
-													: ''} ce trimestre (annulable dans le plan).
+										{#if group.releasesPlanned > 0 && group.lastRelease}
+											{@const last = group.lastRelease}
+											<span
+												class="inline-flex flex-wrap items-center gap-2"
+												data-procedure="signed"
+											>
+												<span class="text-xs font-semibold text-positive">
+													Signé{group.releasesPlanned > 1 ? ` × ${group.releasesPlanned}` : ''}
+												</span>
+												<button
+													type="button"
+													class="text-xs font-medium text-primary underline underline-offset-2 hover:no-underline"
+													aria-label="Annuler un départ : {group.label}"
+													onclick={() => session.controller.cancelStep(last)}
+												>
+													Annuler
+												</button>
 											</span>
 										{/if}
 										{#if group.release.reason}
@@ -159,7 +171,7 @@
 											type="button"
 											class="btn-secondary btn-small"
 											disabled={group.release.step === null}
-											aria-label="Prévoir un départ : {group.label}"
+											aria-label="Se séparer d’un exemplaire : {group.label}"
 											onclick={() =>
 												group.release?.step && session.controller.addStep(group.release.step)}
 										>
@@ -172,6 +184,8 @@
 					</ul>
 				{/if}
 			</section>
+
+			<ProcedureList {session} groupId="political_finance" title="Financer son organisation" />
 
 			<section aria-labelledby="upgrades-title">
 				<h2 id="upgrades-title" class="section-title">Développer l’organisation</h2>

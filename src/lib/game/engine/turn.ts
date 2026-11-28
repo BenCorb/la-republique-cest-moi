@@ -103,7 +103,8 @@ function commitTurn(
 		});
 	}
 
-	// 2. Étapes dans l'ordre annoncé ; effets aléatoires tirés ici, achats en attente.
+	// 2. Démarches signées puis activités dans l'ordre annoncé (B-05) ; effets
+	// aléatoires tirés ici, achats en attente.
 	const execution = executePlan(state, command.plan.steps, content);
 
 	// 3. Charges puis production des améliorations acquises avant T.

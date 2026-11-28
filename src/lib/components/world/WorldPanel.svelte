@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Crown, LogOut, Plus } from '@lucide/svelte';
+	import ProcedureButton from '../common/ProcedureButton.svelte';
 	import StatBar from '#lib/components/common/StatBar.svelte';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
 	import InstitutionsCard from './InstitutionsCard.svelte';
@@ -54,29 +55,25 @@
 				<h2 id="situation-politique-title" class="section-title">Votre étiquette</h2>
 				<p class="mt-2 text-sm" data-testid="affiliation">{world.affiliation}</p>
 				{#if world.leave}
-					<div class="mt-2 flex flex-wrap items-center gap-3">
-						<button
-							type="button"
-							class="btn-secondary btn-small"
-							disabled={!world.leave.addable}
-							aria-describedby={world.leave.reason ? 'leave-reason' : undefined}
-							onclick={() =>
-								world.leave &&
-								session.controller.addStep({ kind: 'action', id: world.leave.actionId })}
-						>
-							<LogOut class="size-3.5" aria-hidden="true" /> Prévoir de rendre sa carte
-						</button>
-						{#if world.leave.planned}
-							<span class="text-xs text-muted">Départ prévu ce trimestre.</span>
-						{:else if world.leave.reason}
-							<span class="text-xs text-warning" id="leave-reason">{world.leave.reason}</span>
-						{/if}
+					{@const leave = world.leave}
+					<div class="mt-2">
+						<ProcedureButton
+							label="Rendre sa carte"
+							icon={LogOut}
+							signed={leave.planned}
+							addable={leave.addable}
+							reason={leave.reason}
+							note="Départ à la fin du trimestre."
+							onsign={() => session.controller.addStep({ kind: 'action', id: leave.actionId })}
+							oncancel={() => session.controller.cancelStep({ kind: 'action', id: leave.actionId })}
+						/>
 					</div>
 				{:else if world.joinActionId}
 					<p class="mt-1 text-xs text-muted">
-						Adhérer : {world.joinTimeCost} pts de temps{world.joinCosts.length > 0
+						Adhérer : démarche sans temps{world.joinCosts.length > 0
 							? `, ${world.joinCosts.join(', ')}`
-							: ''}. L’adhésion s’ajoute au plan du trimestre.
+							: ''}, signée depuis La France › Partis ; elle s’applique à la résolution du
+						trimestre.
 					</p>
 				{/if}
 			</section>
@@ -125,30 +122,23 @@
 								{/if}
 								{#if party.member}
 									<span class="text-xs font-semibold">Votre parti</span>
-								{:else if party.joinPlanned}
-									<span class="text-xs text-muted">Adhésion prévue ce trimestre</span>
-								{:else if world.joinActionId && !world.leave}
-									{#if party.joinReason}
-										<span class="text-xs text-warning" id="join-reason-{party.id}">
-											{party.joinReason}
-										</span>
-									{/if}
-									<button
-										type="button"
-										class="btn-secondary btn-small"
-										disabled={!party.joinable}
-										aria-label="Prévoir l’adhésion au {party.name}"
-										aria-describedby={party.joinReason ? `join-reason-${party.id}` : undefined}
-										onclick={() =>
-											world.joinActionId &&
-											session.controller.addStep({
-												kind: 'action',
-												id: world.joinActionId,
-												target: party.id
-											})}
-									>
-										<Plus class="size-3.5" aria-hidden="true" /> Adhérer
-									</button>
+								{:else if world.joinActionId && (party.joinPlanned || !world.leave)}
+									{@const join = {
+										kind: 'action',
+										id: world.joinActionId,
+										target: party.id
+									} as const}
+									<ProcedureButton
+										label="Adhérer"
+										icon={Plus}
+										ariaLabel="Adhérer au {party.name}"
+										subject="adhésion au {party.name}"
+										signed={party.joinPlanned}
+										addable={party.joinable}
+										reason={party.joinReason}
+										onsign={() => session.controller.addStep(join)}
+										oncancel={() => session.controller.cancelStep(join)}
+									/>
 								{/if}
 							</div>
 						</li>

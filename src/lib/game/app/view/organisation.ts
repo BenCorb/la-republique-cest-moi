@@ -49,6 +49,8 @@ export interface OrganisationGroupView {
 	readonly releaseEffects: readonly string[];
 	/** Prochain départ possible : étape à ajouter au plan, ou motif du refus. */
 	readonly release: { readonly step: PlanStep | null; readonly reason: string | null } | null;
+	/** Dernier départ signé (démarche, B-05), à annuler en premier ; `null` sinon. */
+	readonly lastRelease: PlanStep | null;
 }
 
 /**
@@ -298,6 +300,13 @@ export function buildOrganisation(
 				release = check.addable ? { step, reason: null } : { step: null, reason: check.reason };
 			}
 		}
+		const lastRelease =
+			plan.findLast(
+				(step) =>
+					step.kind === 'action' &&
+					step.id === releaseActionId &&
+					owned.some((upgrade) => upgrade.instanceId === step.target)
+			) ?? null;
 		const count = (status: string): number =>
 			forecasts.filter((producer) => producer.status === status).length;
 		return [
@@ -308,6 +317,7 @@ export function buildOrganisation(
 				active: count('active'),
 				pending: count('pending'),
 				suspended: count('suspended'),
+				lastRelease,
 				releasesPlanned,
 				upkeep: amounts(sumAmounts(forecasts.map((producer) => producer.upkeep)), -1),
 				production: amounts(sumAmounts(forecasts.map((producer) => producer.production)), 1),
