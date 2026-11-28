@@ -1,6 +1,6 @@
 # Agenda et actions
 
-> Fiche de fonctionnalité — état au tag `v1.0.0`. **Statut beta : B-05 fait (démarches sans temps, PR #55) ; B-11 à venir (agenda en cartes).** Modèle et mode d’emploi : [README](README.md).
+> Fiche de fonctionnalité — état au tag `v1.0.0`. **Statut beta : B-05 fait (démarches sans temps, PR #55) ; B-11 en cours (agenda en cartes) : audit fait, plan à valider.** Modèle et mode d’emploi : [README](README.md).
 
 ## Rôle dans le jeu
 
@@ -74,6 +74,56 @@ Aussi : `organization.release` (se séparer d’un élément de l’organisation
 - Une démarche coûtait du temps : un plan plein empêchait d’adhérer, de vendre ou d’annoncer sa retraite.
 - Les démarches sans cible (quitter, motions, train de vie, dons, démission de Matignon) encombraient l’agenda et la recherche.
 - Le carnet mélangeait démarches et activités ; une démarche y était épinglable.
+
+## Audit B-11 : agenda en cartes (28 novembre 2026)
+
+Écart entre l’agenda actuel (fin de B-05) et D-02, tiré du code et de la [maquette](../maquettes/2026-11-28-coque-beta-v2.html), onglet Trimestre. **Proposition, à valider par le créateur avant mise en œuvre.**
+
+### Écart avec D-02
+
+| D-02 | Aujourd’hui |
+| --- | --- |
+| Sept thèmes, thème vide masqué | Douze catégories du catalogue (`groupActions`), groupe vide masqué |
+| Cinq cartes par thème, gabarit unique, emplacements vides visibles | Liste de lignes par catégorie, sans limite ; actions hors de portée dans un repli commun |
+| Bandeau de famille, type, icône propre, nombre de formats, Temps / Coût / Effet | Icône et couleur par catégorie (`CATEGORY_IDENTITY`), pas d’icône par action ni de type |
+| Panneau de détail (description, format, pastilles, ajout) | Description et formats dans la ligne ; ajout par format |
+| Classiques, contexte prioritaire, rotation seedée | Toutes les actions à portée, dans l’ordre du catalogue |
+| Épingler « toujours là » et contexte seulement | Toute activité s’épingle (sauf démarche) ; retrait automatique déjà assuré par `carryOverPlan` → `prunePlan` quand la condition tombe |
+
+### Correspondance proposée : catégories → thèmes
+
+| Thème | Catégories | Actions de l’agenda (sans cible, hors démarches), époque 2000 |
+| --- | --- | --- |
+| Terrain | `activism`, `campaign` | 7 (+ 3 aux époques suivantes) |
+| Parti | `party` | 6 |
+| Médias | `media` | 2 (+ 2 ciblées : interview, déjeuner) |
+| Mandat | `mandate` | 35 (selon le mandat : 2 à 5 à la fois) |
+| Réseau et argent | `network`, `political_finance`, `wealth` | 4 (dont la famille collecte) |
+| Vie perso | `personal`, `work`, `justice` | 16 (4 à 6 à la fois : un seul terrain d’engagement) |
+| Équipe | `organisation` | 0 (5 ciblées : recherches, entretien, vérification) |
+
+À trancher : `work` (métier et revenus d’engagement) et `justice` (préparer sa défense) en vie perso ; `wealth` (mécénat) en réseau et argent. Sans les actions ciblées, Équipe est toujours vide (donc masqué) et Médias vide en début de partie (deux actions exigent 20 et 30 d’influence).
+
+### Classement proposé par type
+
+« Toujours là » : présente tant que sa condition durable (mandat, adhésion, engagement, rang) est remplie. « Contexte » : liée à une situation temporaire (campagne, saison, congrès, affaire, nomination). « Rotation » : remplit les emplacements restants, tirée chaque trimestre.
+
+- **Terrain** — toujours là : tracts, réunion publique (3 formats) ; contexte : comice agricole (3ᵉ trimestre), porte-à-porte et meeting de campagne (campagne) ; rotation : marché du dimanche, club de football, vidéo Piaf (2010), direct (2020), meeting holographique (2030).
+- **Parti** — toujours là : réunion de section (adhérent), arbitrer les investitures, recadrer un frondeur (direction) ; contexte : les trois candidatures à la direction (congrès ouvert), solliciter des ralliements (candidature en cours) ; rotation : aucune (B-16b).
+- **Médias** — rotation : livre-programme, émission de divertissement ; toujours là si les actions ciblées entrent dans les cartes : interview, déjeuner de rédaction.
+- **Mandat** — deux « toujours là » par mandat, le reste en rotation pour tenir dans cinq cartes en cas de cumul : conseiller d’opposition (question, tribune) ; maire (budget, inauguration ; rotation : subvention, jumelage) ; région (dossier ; rotation : commission des transports) ; député (question au gouvernement, circonscription ; rotation : amendement, réserve parlementaire) ; sénateur (maires du département ; rotation : rapport) ; Matignon (49.3, arbitrage ; contexte : discours de politique générale ; rotation : remaniement, partenaires sociaux) ; secrétaire d’État et ministres (leurs deux actions ; contexte : Salon de l’agriculture, 1ᵉʳ trimestre).
+- **Réseau et argent** — toujours là : rencontrer des élus, collecte (3 formats) ; rotation : gala, mécénat culturel.
+- **Vie perso** — toujours là : repos, dîner en famille, free-lance, action de revenu de l’engagement (atelier, coordination, petits boulots, service, clients, piges) ; contexte : préparer sa défense (affaire ouverte) ; rotation : vacances, action militante de l’engagement (permanence, collecte solidaire, AG, défense d’un service, club, tribune).
+- **Équipe** — toujours là, si les actions ciblées entrent dans les cartes : chercher un collaborateur (3 formats : simple, ciblée, chasseur de têtes), entretien, vérification.
+- Opportunités (« Ce trimestre ») : aucune au catalogue ; B-16b les écrira.
+
+### Problèmes UX relevés
+
+- L’agenda est une longue liste par catégorie : on ne voit pas d’un coup d’œil ce qui est possible ce trimestre ; douze catégories pour sept familles visuelles.
+- Les actions sans condition sont toutes visibles chaque trimestre : aucune surprise, aucune rotation (D-02).
+- Une seule icône par catégorie : les cartes se ressemblent ; pas de type pour dire ce qui reste et ce qui passe.
+- Hors de portée : un repli commun en bas de l’agenda, loin du thème concerné.
+- Épingler une action liée à un contexte n’est pas signalé comme temporaire.
 
 ## Décisions provisoires à confirmer
 
