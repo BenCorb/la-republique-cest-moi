@@ -1,6 +1,6 @@
 # Agenda et actions
 
-> Fiche de fonctionnalité — état au tag `v1.0.0`. **Statut beta : B-05 fait (démarches sans temps, PR #55) ; B-11 fait, en revue (agenda en cartes).** Modèle et mode d’emploi : [README](README.md).
+> Fiche de fonctionnalité — état au tag `v1.0.0`. **Statut beta : B-05 fait (démarches sans temps, PR #55) ; B-11 fait, en revue (agenda en cartes, PR #56).** Modèle et mode d’emploi : [README](README.md).
 
 ## Rôle dans le jeu
 
@@ -140,4 +140,4 @@ Validé par le créateur le 28 novembre 2026, puis ajusté à la mise en œuvre 
   - Place : « toujours là » et « contexte » ne quittent jamais l’agenda ; la rotation ne remplit que les emplacements libres ; au-delà de cinq cartes, une deuxième rangée.
   - Actions ciblées (interview, déjeuner de rédaction, recherches, entretien, vérification) : des cartes, avec choix de la cible dans le panneau de détail ; elles restent aussi dans leur fiche.
 - [x] Plan de consolidation B-11 validé par le créateur (28 novembre 2026)
-- [x] Mise en œuvre, tests et fiche à jour (B-11, pull request en revue)
+- [x] Mise en œuvre, tests et fiche à jour (B-11, PR #56 en revue)
