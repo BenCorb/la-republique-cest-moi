@@ -1,6 +1,6 @@
 # Agenda et actions
 
-> Fiche de fonctionnalité — état au tag `v1.0.0`. **Statut beta : B-05 en revue (démarches sans temps) ; B-11 à venir (agenda en cartes).** Modèle et mode d’emploi : [README](README.md).
+> Fiche de fonctionnalité — état au tag `v1.0.0`. **Statut beta : B-05 fait (démarches sans temps, PR #55) ; B-11 à venir (agenda en cartes).** Modèle et mode d’emploi : [README](README.md).
 
 ## Rôle dans le jeu
 
@@ -97,4 +97,4 @@ Aussi : `organization.release` (se séparer d’un élément de l’organisation
   - Créateur : les démarches signées s’appliquent à l’étape 2 du tour, **avant les activités**, dans l’ordre de signature.
   - Créateur : champ déclaratif `procedure` du catalogue ; carnet « Démarches signées » ; bouton de démarche puis « Signé · Annuler » dans les fiches ; motions dans Politique › Parti, dons dans Mon réseau › Organisation et financement, démission de Matignon dans Politique › Mandats.
   - Délégué par le créateur, provisoire : « Soutenir la motion de la direction », « Remettre sa démission » (Matignon), « Se séparer d’un élément » et l’avance de campagne deviennent aussi des démarches (même nature que motion, démission, licenciement, vente et don).
-- [x] Mise en œuvre, tests et fiche à jour (B-05, en revue)
+- [x] Mise en œuvre, tests et fiche à jour (B-05, PR #55)

@@ -1,6 +1,6 @@
 # Tour, accélération et note de cabinet
 
-> Fiche de fonctionnalité — état au tag `v1.0.0`. **Statut beta : B-04 fait ; B-05 en revue (retraite en démarche).** Modèle et mode d’emploi : [README](README.md).
+> Fiche de fonctionnalité — état au tag `v1.0.0`. **Statut beta : B-04 et B-05 faits (retraite en démarche, PR #55).** Modèle et mode d’emploi : [README](README.md).
 
 ## Rôle dans le jeu
 
