@@ -1352,7 +1352,7 @@
 		{
 			"id": "personal.freelance",
 			"category": "work",
-			"card": "always",
+			"card": "rotation",
 			"icon": "laptop",
 			"label": "Accepter des missions en free-lance",
 			"description": "Il faut bien payer le loyer : quelques missions de conseil, réalisées entre deux réunions.",
@@ -2490,7 +2490,7 @@
 		{
 			"id": "engagement.union.office",
 			"category": "work",
-			"card": "rotation",
+			"card": "always",
 			"icon": "megaphone",
 			"label": "Tenir la permanence syndicale",
 			"description": "Écouter les collègues, remplir des dossiers et rappeler à la direction l’existence du Code du travail.",
@@ -2556,7 +2556,7 @@
 		{
 			"id": "engagement.association.drive",
 			"category": "work",
-			"card": "rotation",
+			"card": "always",
 			"icon": "hand-heart",
 			"label": "Organiser une collecte solidaire",
 			"description": "Des cartons de conserves sur le parking du supermarché, un article dans le journal et beaucoup de mains serrées.",
@@ -2628,7 +2628,7 @@
 		{
 			"id": "engagement.student.assembly",
 			"category": "work",
-			"card": "rotation",
+			"card": "always",
 			"icon": "users",
 			"label": "Animer une assemblée générale",
 			"description": "Trois heures de débat sur l’ordre du jour, un vote à main levée et une motion qui fera date, au moins sur le campus.",
@@ -2694,7 +2694,7 @@
 		{
 			"id": "engagement.public_service.defend",
 			"category": "work",
-			"card": "rotation",
+			"card": "always",
 			"icon": "shield",
 			"label": "Défendre un service menacé",
 			"description": "Une pétition pour sauver le bureau de poste, une délégation reçue en préfecture et une photo devant le guichet.",
@@ -2760,7 +2760,7 @@
 		{
 			"id": "engagement.business.club",
 			"category": "work",
-			"card": "rotation",
+			"card": "always",
 			"icon": "wine",
 			"label": "Animer le club des entrepreneurs",
 			"description": "Un petit-déjeuner à la chambre de commerce, trois cartes de visite et un vice-président qui vous tutoie.",
@@ -2821,7 +2821,7 @@
 		{
 			"id": "engagement.press.op_ed",
 			"category": "work",
-			"card": "rotation",
+			"card": "always",
 			"icon": "pen-line",
 			"label": "Signer une tribune",
 			"description": "Huit mille signes sur l’avenir du pays, relus par trois amis et un dictionnaire des citations.",

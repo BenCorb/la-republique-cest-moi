@@ -49,6 +49,13 @@ import type {
 } from './state.ts';
 import { applyPoliticalEffect, isPoliticalEffect } from './world.ts';
 import { interviewIssue, mediaIssue, pressAudience } from './press.ts';
+import {
+	agendaDraw,
+	drawnThisQuarter,
+	isDrawnCard,
+	pinnableAction,
+	type AgendaThemeDraw
+} from './agenda.ts';
 import { eraReached } from './eras.ts';
 import { applyReformEffect, effectiveContent, isReformEffect, reformIssue } from './reforms.ts';
 import { cappedCost, familySpentThisYear, formatAmount } from './scale.ts';
@@ -96,7 +103,9 @@ export type PlanIssueCode =
 	| 'time_exceeded'
 	| 'insufficient_resource'
 	/** Plafond annuel d'une famille d'actions à l'échelle atteint (P3-23). */
-	| 'annual_cap';
+	| 'annual_cap'
+	/** Carte de rotation ou opportunité non tirée ce trimestre (B-11). */
+	| 'not_on_agenda';
 
 export interface PlanIssue {
 	/** Position de l'étape dans le plan, ou `null` pour un problème global. */
@@ -460,6 +469,10 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 		};
 	}
 
+	// Cartes du trimestre (B-11), calculées une fois et seulement si le plan en a besoin.
+	let draw: AgendaThemeDraw[] | null = null;
+	const quarterDraw = (): AgendaThemeDraw[] => (draw ??= agendaDraw(state, content));
+
 	// État de travail : coûts et gains certains, pire cas des effets aléatoires.
 	const working: Record<ResourceId, number> = { ...state.resources };
 	let workingPlayer: PlayerState = state.player;
@@ -511,6 +524,7 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 		let ranges: EffectRange[] = [];
 		let actionEffects: readonly Effect[] = [];
 		let released: string | null = null;
+		let drawnCard = false;
 		const target = targetOf(step);
 		const stepContext = (): ConditionContext => ({
 			turn: state.turn,
@@ -538,6 +552,14 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 			({ label, timeCost, costs, requires, unavailableReason } = definition);
 			if (definition.procedure === true && step.pinned === true) {
 				fail('invalid_plan', `« ${label} » est une démarche : elle ne s’épingle pas.`);
+			}
+			// Agenda en cartes (B-11) : rotation et opportunités, tirées pour ce trimestre seulement.
+			drawnCard = isDrawnCard(definition.card);
+			if (drawnCard && step.pinned === true) {
+				fail(
+					'invalid_plan',
+					`« ${label} » n’est à l’agenda que ce trimestre : elle ne s’épingle pas.`
+				);
 			}
 			if (!eraReached(definition.fromEra, state.turn, content)) {
 				fail('condition_not_met', `« ${label} » n’existe pas encore à cette époque.`);
@@ -741,6 +763,14 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 		};
 		if (requires && !evaluateCondition(context, requires)) {
 			fail('condition_not_met', unavailableReason ?? `« ${label} » n’est pas disponible.`);
+		}
+		// Après les motifs de condition : une carte tirée absente ce trimestre (B-11).
+		if (
+			drawnCard &&
+			stepIssues.length === 0 &&
+			!drawnThisQuarter(state, step.id, content, quarterDraw())
+		) {
+			fail('not_on_agenda', `« ${label} » n’est pas à l’agenda ce trimestre.`);
 		}
 
 		if (timeUsed + timeCost > timeAvailable) {
@@ -1166,9 +1196,11 @@ export function carryOverPlan(
 	content: Content
 ): { plan: TurnPlan; expired: PlanStep[]; removed: PlanRemoval[] } {
 	if (state.phase !== 'planning') return { plan, expired: [], removed: [] };
-	// Une démarche (B-05) n'est jamais reconduite, même marquée épinglée.
+	// Ni une démarche (B-05) ni une carte tirée (B-11) ne sont reconduites, même marquées épinglées.
 	const kept = (step: PlanStep): boolean =>
-		step.kind === 'action' && step.pinned === true && !isProcedure(step, content);
+		step.kind === 'action' &&
+		step.pinned === true &&
+		pinnableAction(definitionOf(content.actions, step.id));
 	const pinned = plan.steps.filter(kept);
 	const expired = plan.steps.filter((step) => !kept(step));
 	const pruned = prunePlan(state, { steps: pinned }, content);

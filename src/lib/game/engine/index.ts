@@ -10,9 +10,19 @@
  */
 
 /** Version des règles du moteur, enregistrée plus tard dans les sauvegardes. */
-export const RULES_VERSION = '0.53.0';
+export const RULES_VERSION = '0.54.0';
 
 export { candidacyRoleOf } from './plan.ts';
+export {
+	AGENDA_SLOTS,
+	agendaDraw,
+	agendaThemeOf,
+	drawnThisQuarter,
+	isDrawnCard,
+	pinnableAction,
+	rotationRank,
+	type AgendaThemeDraw
+} from './agenda.ts';
 export { eligibleRandomEvents } from './events.ts';
 export { ambitionVerdict, updateAmbition, type AmbitionVerdict } from './ambition.ts';
 export { congressAppraisal, partyLedByPlayer, resolvePartyCareer } from './party.ts';

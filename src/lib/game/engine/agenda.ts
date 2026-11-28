@@ -1,0 +1,133 @@
+/**
+ * Agenda en cartes (B-11, D-02 ; fiche docs/features/agenda.md, ARCHITECTURE.md §6).
+ *
+ * Chaque thème de l'agenda présente cinq cartes : les cartes « toujours là » et
+ * de contexte dont la condition est remplie, toujours présentes (au-delà de cinq,
+ * elles débordent : décision du créateur), puis la rotation et les opportunités
+ * dans les emplacements restants.
+ *
+ * Le tirage de la rotation est un ordre de priorité dérivé de la graine de la
+ * partie, du trimestre et de la carte (hachage FNV-1a, `hashSeed`) : renouvelé à
+ * chaque trimestre, stable pendant le trimestre (calculé sur l'état figé de la
+ * planification, pas sur le plan), reproductible, sans avancer `GameState.rng`
+ * ni rien écrire dans l'état. Fonctions pures.
+ */
+import type { ActionDefinition, AgendaCardKind, Content } from '../content/types.ts';
+import { evaluateCondition } from './conditions.ts';
+import { eraReached } from './eras.ts';
+import { hashSeed } from './random.ts';
+import type { GameState } from './state.ts';
+
+/** Nombre d'emplacements d'un thème de l'agenda (D-02). */
+export const AGENDA_SLOTS = 5;
+
+/** Cartes d'un thème pour le trimestre, dans l'ordre d'affichage. */
+export interface AgendaThemeDraw {
+	readonly themeId: string;
+	/**
+	 * Action qui porte chaque carte (format modeste pour une famille à l'échelle) :
+	 * « toujours là », puis contexte, puis rotation et opportunités tirées.
+	 */
+	readonly cards: readonly string[];
+}
+
+/** Carte qui ne revient pas forcément au trimestre suivant : ni épinglée ni reconduite. */
+export function isDrawnCard(kind: AgendaCardKind | undefined): boolean {
+	return kind === 'rotation' || kind === 'opportunity';
+}
+
+/** Une action s'épingle si elle n'est pas une carte tirée (rotation, opportunité). */
+export function pinnableAction(definition: ActionDefinition | undefined): boolean {
+	return definition !== undefined && definition.procedure !== true && !isDrawnCard(definition.card);
+}
+
+/** Thème de l'agenda d'une action (celui de sa catégorie), ou `null`. */
+export function agendaThemeOf(
+	definition: ActionDefinition | undefined,
+	content: Content
+): string | null {
+	if (!definition?.card || definition.category === undefined) return null;
+	return (
+		content.actionCategories.find((category) => category.id === definition.category)?.theme ?? null
+	);
+}
+
+/** Clé de la carte : la famille pour les formats à l'échelle, sinon l'action. */
+function cardKey(definition: ActionDefinition): string {
+	return definition.scale?.family ?? definition.id;
+}
+
+/** Rang de tirage d'une carte au trimestre : plus petit, plus prioritaire. */
+export function rotationRank(seed: string, turn: number, key: string): number {
+	return hashSeed(`${seed}:agenda:${turn}:${key}`);
+}
+
+/**
+ * Cartes de l'agenda du trimestre, par thème, dans l'ordre des thèmes du
+ * catalogue ; un thème sans carte n'apparaît pas. Les conditions sont évaluées
+ * sur l'état de la planification : une carte hors de portée n'occupe aucun
+ * emplacement (l'interface la range dans le repli « hors de portée »).
+ */
+export function agendaDraw(state: GameState, content: Content): AgendaThemeDraw[] {
+	// Une carte par famille, portée par son premier format au catalogue.
+	const groups = new Map<string, ActionDefinition[]>();
+	for (const id of content.actionIds) {
+		const definition = content.actions[id];
+		if (!definition?.card) continue;
+		const key = cardKey(definition);
+		groups.set(key, [...(groups.get(key) ?? []), definition]);
+	}
+	const reachable = (members: readonly ActionDefinition[]): boolean =>
+		members.some(
+			(definition) =>
+				eraReached(definition.fromEra, state.turn, content) &&
+				(definition.requires === undefined || evaluateCondition(state, definition.requires))
+		);
+	const representative = (members: readonly ActionDefinition[]): ActionDefinition =>
+		members.find((definition) => definition.scale?.format === 'modest') ?? members[0]!;
+
+	return content.agendaThemes.flatMap((theme): AgendaThemeDraw[] => {
+		const members = [...groups.entries()].filter(
+			([, definitions]) => agendaThemeOf(definitions[0], content) === theme.id
+		);
+		const present = members.filter(([, definitions]) => reachable(definitions));
+		const ofKind = (...kinds: AgendaCardKind[]) =>
+			present.filter(([, definitions]) => kinds.includes(definitions[0]!.card!));
+		const fixed = [...ofKind('always'), ...ofKind('context')];
+		const slots = Math.max(0, AGENDA_SLOTS - fixed.length);
+		const seed = state.rng.seed;
+		const drawn = ofKind('rotation', 'opportunity')
+			.map(([key, definitions]) => ({
+				key,
+				definitions,
+				rank: rotationRank(seed, state.turn, key)
+			}))
+			.sort((left, right) => left.rank - right.rank || left.key.localeCompare(right.key))
+			.slice(0, slots)
+			.map(({ key, definitions }): [string, ActionDefinition[]] => [key, definitions]);
+		const cards = [...fixed, ...drawn].map(([, definitions]) => representative(definitions).id);
+		return cards.length === 0 ? [] : [{ themeId: theme.id, cards }];
+	});
+}
+
+/**
+ * L'action figure-t-elle à l'agenda du trimestre ? Toujours vrai pour une action
+ * qui n'est pas une carte tirée ; pour la rotation et les opportunités, la carte
+ * (sa famille) doit avoir été tirée.
+ */
+export function drawnThisQuarter(
+	state: GameState,
+	actionId: string,
+	content: Content,
+	draw: readonly AgendaThemeDraw[] = agendaDraw(state, content)
+): boolean {
+	const definition = content.actions[actionId];
+	if (!definition || !isDrawnCard(definition.card)) return true;
+	const key = cardKey(definition);
+	return draw.some((theme) =>
+		theme.cards.some((id) => {
+			const card = content.actions[id];
+			return card !== undefined && cardKey(card) === key;
+		})
+	);
+}
