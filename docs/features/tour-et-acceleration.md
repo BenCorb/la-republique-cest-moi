@@ -1,6 +1,6 @@
 # Tour, accélération et note de cabinet
 
-> Fiche de fonctionnalité — état au tag `v1.0.0`. **Statut beta : en chantier (B-04, en revue).** Modèle et mode d’emploi : [README](README.md).
+> Fiche de fonctionnalité — état au tag `v1.0.0`. **Statut beta : B-04 fait ; B-05 en revue (retraite en démarche).** Modèle et mode d’emploi : [README](README.md).
 
 ## Rôle dans le jeu
 
@@ -34,22 +34,22 @@ La boucle trimestrielle, au tour par tour : préparer un plan, avancer d’un tr
 
 - **Tour par tour** (D-07) : un seul bouton d’avance, « Trimestre suivant » (`commitTurn`), désactivé si une décision attend, si le plan est invalide, si la dernière étape n’est pas sauvegardée ou si la carrière est finie. Après un tour, l’onglet Trimestre s’ouvre.
 - **Moteur d’accélération** (`engine/acceleration.ts`) : répète `transition(commitTurn)` ; arrêts sur décision, alertes (plan, santé, échéance, carrière, entourage, finances), fin, plan invalide ou vide. Réservé au simulateur et aux tests : le contrôleur ne l’expose plus.
-- **Plan** : activités ponctuelles par défaut ; seules les épinglées sont reconduites ; une activité devenue impossible est retirée avec son motif.
+- **Plan** : activités ponctuelles par défaut ; seules les épinglées sont reconduites ; une activité devenue impossible est retirée avec son motif. Les démarches (B-05) s’appliquent avant les activités et ne sont jamais reconduites ([agenda](agenda.md)).
 - **Note de cabinet** après chaque trimestre ; réouvrable depuis l’en-tête.
-- **Retraite** (D-08) : bouton « Se retirer de la vie politique » à gauche de la barre du bas ; confirmation (« Annoncer ma retraite »), puis « Retraite annoncée : effet à la fin du trimestre » avec « Renoncer » jusqu’au passage du tour. Mécanisme : l’action `personal.retire` (5 points de temps) entre au plan ; elle n’apparaît plus dans l’agenda ni dans la recherche. B-05 en fera une démarche sans temps.
+- **Retraite** (D-08) : bouton « Se retirer de la vie politique » à gauche de la barre du bas ; confirmation (« Annoncer ma retraite »), puis « Retraite annoncée : effet à la fin du trimestre » avec « Renoncer » jusqu’au passage du tour. Mécanisme : la démarche `personal.retire` (sans temps, B-05) entre au plan et figure dans « Démarches signées » du carnet ; elle n’apparaît ni dans l’agenda ni dans la recherche. Un plan plein n’empêche plus de l’annoncer.
 
 ## Décisions provisoires à confirmer
 
 - D-07, délégué : note de cabinet plus courte et au moins une nouveauté par trimestre, hors B-04 (chantier à planifier).
-- D-08, délégué : bouton à gauche, confirmation au clic, effet à la fin du trimestre, annulable jusqu’au passage du tour. Coût de 5 points maintenu jusqu’à B-05.
+- D-08, délégué : bouton à gauche, confirmation au clic, effet à la fin du trimestre, annulable jusqu’au passage du tour.
 
 ## Limites connues
 
-- La retraite coûte encore 5 points de temps (action du plan) : un plan plein empêche de l’annoncer.
+- Pendant une décision bloquante, le carnet montre encore le plan du trimestre résolu (activités et démarches signées), en lecture seule, jusqu’au report.
 
 ## Chantier beta
 
-- Décisions du [dépouillement B-02](../playtests/2026-11-28-b-02-reference.md#décisions-par-retour) : D-07 (tour par tour) → B-04 ; D-08 (retraite) → B-04, B-05.
+- Décisions du [dépouillement B-02](../playtests/2026-11-28-b-02-reference.md#décisions-par-retour) : D-07 (tour par tour) → B-04 ; D-08 (retraite) → B-04, B-05 (retraite en démarche sans temps, fait).
 - [x] Audit : règles en vigueur condensées ci-dessus, décisions provisoires listées (B-04)
 - [ ] Problèmes UX/UI relevés (captures, retours de playtest)
 - [x] Plan de consolidation validé par le créateur (28 novembre 2026, B-04) : « Année suivante », « Jusqu’à une alerte », état d’accélération et résumé de période retirés de l’interface et du contrôleur ; moteur d’accélération conservé (simulation, tests) ; bouton « Se retirer de la vie politique » à gauche de la barre du bas, confirmé au clic, annulable depuis le carnet ; `personal.retire` reste le mécanisme (5 points jusqu’à B-05) mais quitte l’agenda ; note de cabinet raccourcie hors B-04.

@@ -55,7 +55,9 @@ La partie raconte une vie entière plutôt qu’une course vers une victoire pr�
 
 Le temps n’avance que lorsque le joueur valide un tour : le jeu se joue au tour par tour (décision D-07 du playtest B-02). Le calendrier débute en 2000 (T1 recommandé pour le prototype). Quatre tours font une année ; les personnages vieillissent avec le calendrier. Les échéances, mandats, affaires, actions et événements sont exprimés en trimestres.
 
-Le joueur dispose d’un budget de temps à chaque tour. Proposition initiale : 100 points, représentant 100 % de sa disponibilité trimestrielle. Chaque action consomme une partie de ce budget. Les actions particulièrement lourdes sont donc incompatibles avec d’autres activités importantes au même trimestre. L’achat d’un actif peut aussi coûter du temps si sa nature le justifie.
+Le joueur dispose d’un budget de temps à chaque tour. Proposition initiale : 100 points, représentant 100 % de sa disponibilité trimestrielle. Chaque action consomme une partie de ce budget.
+
+**Actions et démarches (décision du créateur D-02, B-05, 28 novembre 2026) :** les **actions** consomment du temps et se choisissent dans l’agenda ; les **démarches** ne consomment pas de temps et se signent depuis la fiche de l’objet concerné : adhérer à un parti ou le quitter, déposer ou soutenir une motion, se déclarer candidat, rejoindre une liste, demander l’investiture, faire une offre d’embauche, se séparer d’un collaborateur ou d’un élément de l’organisation, changer de train de vie, vendre un bien, donner à son organisation, avancer des fonds à sa campagne, démissionner, annoncer une promesse, se retirer. Une démarche garde ses autres coûts (argent, influence), ses conditions et ses motifs d’indisponibilité. Elle s’applique à la résolution du trimestre, avant les activités et dans l’ordre de signature ; elle reste annulable tant que le trimestre n’est pas joué ; elle n’est jamais reconduite ni épinglée. L’emploi (B-10) et le prêt (B-09) seront aussi des démarches. Les actions particulièrement lourdes sont donc incompatibles avec d’autres activités importantes au même trimestre. L’achat d’un actif peut aussi coûter du temps si sa nature le justifie.
 
 ### 2.2 Déroulement d’un trimestre
 
@@ -75,7 +77,7 @@ Le joueur dispose d’un budget de temps à chaque tour. Proposition initiale : 
 
 Ne pas forcer une décision à chaque trimestre : un trimestre sans événement reste valide, et la note de cabinet résume ce qui a changé. Le moteur d’accélération (tours réellement simulés, arrêts motivés) reste pour la simulation et les tests, jamais en jeu. Délégué, provisoire : note de cabinet plus courte et au moins une nouveauté par trimestre, à traiter dans un chantier ultérieur.
 
-Le joueur peut **se retirer de la vie politique** à tout moment (D-08) : bouton dans la barre du bas, à gauche et loin du bouton d’avance, avec confirmation ; la retraite prend effet à la fin du trimestre et reste annulable tant que le trimestre n’est pas joué.
+Le joueur peut **se retirer de la vie politique** à tout moment (D-08) : bouton dans la barre du bas, à gauche et loin du bouton d’avance, avec confirmation ; la retraite est une démarche sans temps (B-05) : elle prend effet à la fin du trimestre et reste annulable tant que le trimestre n’est pas joué.
 
 ### 2.4 Progression incrémentale
 
