@@ -4,6 +4,8 @@
  * pour la retraite et les démarches de jeu.
  */
 import { describe, expect, it } from 'vitest';
+import { GameController } from '../../src/lib/game/app/controller.ts';
+import { projectView } from '../../src/lib/game/app/view-model.ts';
 import { loadContent } from '../../src/lib/game/content/load.ts';
 import {
 	carryOverPlan,
@@ -88,7 +90,7 @@ describe('démarches sans temps (B-05)', () => {
 	});
 
 	it('ne s’épingle pas et n’est jamais reconduite', () => {
-		const pinned: PlanStep = { ...procedure, pinned: true };
+		const pinned: PlanStep = { kind: 'action', id: 'test.procedure', pinned: true };
 		expect(previewPlan(game(), { steps: [pinned] }, fixtureContent).issues).toMatchObject([
 			{ index: 0, code: 'invalid_plan' }
 		]);
@@ -136,5 +138,93 @@ describe('démarches du catalogue réel (B-05)', () => {
 		const preview = previewPlan(state, { steps: [...filler, retire] }, content);
 		expect(preview.timeUsed).toBe(base.timeUsed);
 		expect(preview.steps.at(-1)?.issues).toEqual([]);
+	});
+});
+
+describe('démarches dans l’interface (B-05)', () => {
+	const content = loadContent();
+	const controller = () =>
+		new GameController({
+			content,
+			storage: null,
+			now: () => '2026-11-28T10:00:00.000Z',
+			newSeed: () => 'demarches'
+		});
+
+	it('ne liste plus aucune démarche dans l’agenda ni dans la recherche', () => {
+		const view = projectView(createGame({ seed: 'agenda' }, content), [], content);
+		const listed = [
+			...view.actions,
+			...view.actionGroups.flatMap((group) => [...group.actions, ...group.outOfReach])
+		];
+		expect(listed.length).toBeGreaterThan(0);
+		for (const item of listed) expect(content.actions[item.id]?.procedure).toBeUndefined();
+		// Elles se signent depuis leur fiche : train de vie au patrimoine, dons à l’organisation.
+		expect(view.wealth.lifestyleActions.length).toBeGreaterThan(0);
+		expect(view.procedureGroups.map((group) => group.id)).toContain('political_finance');
+	});
+
+	it('montre les démarches signées à part des activités, hors du temps du plan', () => {
+		const game = controller();
+		game.newCareer();
+		expect(game.addStep(act('personal.rest'))).toBe(true);
+		expect(game.addStep(act('personal.donate'))).toBe(true);
+		const plan = game.snapshot().view!.plan;
+		expect(plan.steps.map((step) => step.label)).toEqual(['Prendre du repos']);
+		expect(plan.procedures.map((step) => step.label)).toEqual([
+			'Verser un don modeste à son organisation'
+		]);
+		expect(plan.procedures[0]).toMatchObject({ procedure: true, timeCost: 0, pinned: false });
+		expect(plan.timeUsed).toBe(content.actions['personal.rest']!.timeCost);
+		// La démarche passe en tête du plan, dans l'ordre de résolution.
+		expect(game.snapshot().plan.map((step) => step.id)).toEqual([
+			'personal.donate',
+			'personal.rest'
+		]);
+		// Ni épingle ni déplacement pour une démarche.
+		game.togglePin(0);
+		game.moveStep(0, 1);
+		expect(game.snapshot().plan).toEqual([act('personal.donate'), act('personal.rest')]);
+	});
+
+	it('s’annule avant le tour et n’est pas reconduite', () => {
+		const game = controller();
+		game.newCareer();
+		game.addStep(act('personal.donate'));
+		game.cancelStep(act('personal.donate'));
+		expect(game.snapshot().view!.plan.procedures).toEqual([]);
+
+		game.addStep(act('personal.donate'));
+		game.addStep(act('personal.rest'));
+		game.togglePin(1);
+		const before = game.snapshot().view!.resources;
+		expect(game.commitTurn()).toBe(true);
+		// Le report a lieu une fois les décisions du trimestre prises.
+		for (let decision = game.snapshot().view!.decision; decision; ) {
+			const choice = decision.choices.find((item) => item.available)!;
+			expect(game.choose(choice.id)).toBe(true);
+			game.dismissOutcome();
+			decision = game.snapshot().view!.decision;
+		}
+		const after = game.snapshot();
+		expect(after.view!.resources).not.toEqual(before);
+		// Seule l'activité épinglée revient ; la démarche a été appliquée une fois.
+		expect(after.plan).toEqual([{ kind: 'action', id: 'personal.rest', pinned: true }]);
+		expect(after.view!.plan.procedures).toEqual([]);
+	});
+
+	it('annonce la retraite en démarche, annulable, sans temps (D-08)', () => {
+		const game = controller();
+		game.newCareer();
+		game.addStep(act('personal.rest'));
+		const retirement = game.snapshot().view!.plan.retirement!;
+		expect(retirement.addable).toBe(true);
+		expect(game.addStep(act(retirement.actionId))).toBe(true);
+		const plan = game.snapshot().view!.plan;
+		expect(plan.retirement?.planIndex).toBe(0);
+		expect(plan.procedures.map((step) => step.index)).toEqual([0]);
+		expect(plan.timeUsed).toBe(content.actions['personal.rest']!.timeCost);
+		game.removeStep(0);
+		expect(game.snapshot().view!.plan.retiring).toBe(false);
 	});
 });

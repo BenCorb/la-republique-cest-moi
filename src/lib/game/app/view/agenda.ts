@@ -21,14 +21,19 @@ export interface PlanStepView {
 	readonly issues: readonly string[];
 	/** Achat : rappel que la production commence au trimestre suivant. */
 	readonly note: string | null;
-	/** Épinglée : répétée chaque trimestre (P3-11) ; un achat ne l'est jamais. */
+	/** Épinglée : répétée chaque trimestre (P3-11) ; ni un achat ni une démarche ne l'est. */
 	readonly pinned: boolean;
+	/** Démarche signée (B-05) : sans temps, appliquée avant les activités, jamais reconduite. */
+	readonly procedure: boolean;
 	/** Thème de l'agenda de l'action (P3-26, couleur de la barre de temps) ; `null` sinon. */
 	readonly category: string | null;
 }
 
 export interface PlanView {
+	/** Activités du plan, dans l'ordre (démarches exclues). */
 	readonly steps: readonly PlanStepView[];
+	/** « Démarches signées » (B-05) : sans temps, hors barre de temps, annulables. */
+	readonly procedures: readonly PlanStepView[];
 	/** Étapes épinglées, seules répétées aux trimestres suivants (P3-11). */
 	readonly pinnedCount: number;
 	/** Le plan contient la retraite (P3-37, annoncée depuis la barre du bas, D-08). */

@@ -27,6 +27,7 @@ import {
 	assignMissionCommand,
 	carryOverPlan,
 	chooseEventCommand,
+	isProcedure,
 	previewPlan,
 	prunePlan,
 	commitTurn,
@@ -303,13 +304,20 @@ export class GameController {
 	// -- Plan ---------------------------------------------------------------
 
 	/**
-	 * Ajoute une étape en fin de plan (ponctuelle, P3-11). Une étape déjà
-	 * impossible est refusée avec son motif, sans être ajoutée.
+	 * Ajoute une étape (ponctuelle, P3-11) : une activité en fin de plan, une
+	 * démarche (B-05) après les démarches déjà signées, qui restent en tête du plan
+	 * comme dans l'ordre de résolution. Une étape déjà impossible est refusée avec
+	 * son motif, sans être ajoutée.
 	 */
 	addStep(step: PlanStep): boolean {
 		if (!this.state || this.state.phase !== 'planning') return false;
-		const preview = previewPlan(this.state, { steps: [...this.plan, step] }, this.deps.content);
-		const issue = preview.steps.at(-1)?.issues[0];
+		const { content } = this.deps;
+		const position = isProcedure(step, content)
+			? this.plan.filter((entry) => isProcedure(entry, content)).length
+			: this.plan.length;
+		const next = [...this.plan.slice(0, position), step, ...this.plan.slice(position)];
+		const preview = previewPlan(this.state, { steps: next }, content);
+		const issue = preview.steps[position]?.issues[0];
 		if (issue) {
 			this.notice = {
 				level: 'warning',
@@ -319,7 +327,7 @@ export class GameController {
 			this.changed();
 			return false;
 		}
-		this.plan = [...this.plan, step];
+		this.plan = next;
 		this.notice = null;
 		this.changed();
 		return true;
@@ -327,13 +335,30 @@ export class GameController {
 
 	removeStep(index: number): void {
 		this.plan = this.plan.filter((_step, position) => position !== index);
-		// Retirer une étape peut rendre valide une occurrence suivante, jamais l'inverse.
+		// Annuler une démarche (adhésion, vente…) peut rendre impossible une activité.
+		const removed = this.settlePlan();
+		if (removed.length > 0) this.notice = this.adjustedNotice(removed);
 		this.changed();
+	}
+
+	/** Annule une démarche signée (B-05) : la première étape identique du plan. */
+	cancelStep(step: PlanStep): void {
+		const target = step.kind === 'action' ? step.target : undefined;
+		const index = this.plan.findIndex(
+			(entry) =>
+				entry.kind === step.kind &&
+				entry.id === step.id &&
+				(entry.kind === 'action' ? entry.target : undefined) === target
+		);
+		if (index >= 0) this.removeStep(index);
 	}
 
 	moveStep(index: number, offset: -1 | 1): void {
 		const target = index + offset;
 		if (target < 0 || target >= this.plan.length) return;
+		// Les démarches restent en tête du plan, dans l'ordre de signature (B-05).
+		const { content } = this.deps;
+		if (isProcedure(this.plan[index]!, content) || isProcedure(this.plan[target]!, content)) return;
 		const next = [...this.plan];
 		[next[index], next[target]] = [next[target]!, next[index]!];
 		this.plan = next;
@@ -346,7 +371,8 @@ export class GameController {
 	/** Épingle (répète chaque trimestre) ou rend ponctuelle une action du plan (P3-11). */
 	togglePin(index: number): void {
 		const step = this.plan[index];
-		if (!step || step.kind !== 'action') return;
+		// Ni achat ni démarche (B-05) : seules les activités s'épinglent.
+		if (!step || step.kind !== 'action' || isProcedure(step, this.deps.content)) return;
 		const base: PlanStep =
 			step.target === undefined
 				? { kind: 'action', id: step.id }

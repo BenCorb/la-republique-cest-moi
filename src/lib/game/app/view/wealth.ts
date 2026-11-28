@@ -27,8 +27,10 @@ export interface AssetView {
 	readonly income: string | null;
 	readonly proceeds: string;
 	readonly lost: boolean;
+	/** Vente (démarche, B-05) : étape à signer ou à annuler, possibilité, motif. */
 	readonly sale: {
 		readonly step: PlanStep | null;
+		readonly addable: boolean;
 		readonly reason: string | null;
 		readonly planned: boolean;
 	};
@@ -43,7 +45,7 @@ export interface WealthView {
 		readonly description: string;
 		readonly cost: string;
 	};
-	/** Changements de train de vie planifiables. */
+	/** Changements de train de vie : démarches (B-05) signées depuis le patrimoine. */
 	readonly lifestyleActions: readonly CatalogItemView[];
 	readonly owned: readonly AssetView[];
 	readonly offers: readonly UpgradeView[];
@@ -52,7 +54,7 @@ export interface WealthView {
 export function buildWealth(
 	state: GameState,
 	plan: readonly PlanStep[],
-	actions: readonly CatalogItemView[],
+	procedures: readonly CatalogItemView[],
 	offers: readonly UpgradeView[],
 	content: Content
 ): WealthView {
@@ -83,8 +85,9 @@ export function buildWealth(
 				proceeds: formatMoney(assetProceeds(upgrade, content)),
 				lost: upgrade.valueCents === 0,
 				sale: {
-					step: check?.addable ? step : null,
-					reason: planned ? 'Vente prévue ce trimestre.' : (check?.reason ?? null),
+					step,
+					addable: check?.addable ?? false,
+					reason: planned ? null : (check?.reason ?? null),
 					planned
 				}
 			}
@@ -99,7 +102,9 @@ export function buildWealth(
 			description: lifestyle?.description ?? '',
 			cost: formatMoney(lifestyle?.costCents ?? 0)
 		},
-		lifestyleActions: actions.filter((action) => action.id.startsWith('lifestyle.')),
+		lifestyleActions: procedures.filter((item) =>
+			content.actions[item.id]?.effects.some((effect) => effect.op === 'setLifestyle')
+		),
 		owned,
 		offers
 	};

@@ -13,6 +13,7 @@ import {
 	familySpentThisYear,
 	fieldworkEffects,
 	formatTurn,
+	isProcedure,
 	previewPlan
 } from '../engine/index.ts';
 import type { GaugeDescription } from './format.ts';
@@ -183,9 +184,15 @@ export interface PlayerView {
 	/** Exposition médiatique, risque judiciaire et registre des faits (P3-01). */
 	readonly justice: JusticeView;
 	readonly plan: PlanView;
+	/** Activités de l'agenda (sans cible, hors démarches). */
 	readonly actions: readonly CatalogItemView[];
 	/** Actions de l'agenda regroupées par thème, dans l'ordre du catalogue ; groupes vides omis. */
 	readonly actionGroups: readonly ActionGroupView[];
+	/**
+	 * Démarches sans cible (B-05, D-02 : motions, dons, train de vie, démission de
+	 * Matignon), par thème du catalogue, signées depuis leur fiche ; hors retraite.
+	 */
+	readonly procedureGroups: readonly ActionGroupView[];
 	readonly upgrades: readonly UpgradeView[];
 	/** Patrimoine personnel (P3-02). */
 	readonly wealth: WealthView;
@@ -287,6 +294,10 @@ export function projectView(
 				const source = plan[step.index];
 				return source?.kind === 'action' && source.pinned === true;
 			})(),
+			procedure: (() => {
+				const source = plan[step.index];
+				return source !== undefined && isProcedure(source, content);
+			})(),
 			category:
 				(step.kind ?? 'action') === 'action' && step.id
 					? (content.actions[step.id]?.category ?? null)
@@ -327,8 +338,9 @@ export function projectView(
 		};
 	};
 
-	// Les actions ciblées se planifient depuis les onglets Politique et La France.
-	const actions: CatalogItemView[] = content.actionIds.flatMap((id) => {
+	// Les actions ciblées se planifient depuis les onglets Politique et La France ;
+	// les démarches (B-05) depuis leur fiche, jamais depuis l'agenda.
+	const catalogItems: CatalogItemView[] = content.actionIds.flatMap((id) => {
 		const action = content.actions[id]!;
 		// Une action d'une époque à venir reste invisible (P3-07).
 		if (action.target || !eraReached(action.fromEra, state.turn, content)) return [];
@@ -367,6 +379,10 @@ export function projectView(
 			...(family ? familyRow(family, action) : {})
 		} satisfies CatalogItemView;
 	});
+	const procedureItem = (item: CatalogItemView): boolean =>
+		content.actions[item.id]?.procedure === true;
+	const actions = catalogItems.filter((item) => !procedureItem(item));
+	const procedures = catalogItems.filter(procedureItem);
 
 	const upgradeView = (id: string): UpgradeView => {
 		const upgrade = content.upgrades[id]!;
@@ -546,7 +562,8 @@ export function projectView(
 		stress,
 		justice: buildJustice(state, content),
 		plan: {
-			steps,
+			steps: steps.filter((step) => !step.procedure),
+			procedures: steps.filter((step) => step.procedure),
 			pinnedCount: steps.filter((step) => step.pinned).length,
 			retiring: plan.some((step) => step.kind === 'action' && isRetirement(step.id, content)),
 			retirement: retirementView(state, plan, content),
@@ -578,7 +595,8 @@ export function projectView(
 		},
 		actions,
 		actionGroups: groupActions(actions, content),
-		wealth: buildWealth(state, plan, actions, assetOffers, content),
+		procedureGroups: groupActions(procedures, content),
+		wealth: buildWealth(state, plan, procedures, assetOffers, content),
 		upgrades,
 		producers,
 		organisation: buildOrganisation(state, plan, preview, content),
