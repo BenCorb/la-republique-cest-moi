@@ -200,7 +200,7 @@ describe('démarches dans l’interface (B-05)', () => {
 		const before = game.snapshot().view!.resources;
 		expect(game.commitTurn()).toBe(true);
 		// Le report a lieu une fois les décisions du trimestre prises.
-		for (let decision = game.snapshot().view!.decision; decision; ) {
+		for (let decision = game.snapshot().view!.decision; decision;) {
 			const choice = decision.choices.find((item) => item.available)!;
 			expect(game.choose(choice.id)).toBe(true);
 			game.dismissOutcome();
