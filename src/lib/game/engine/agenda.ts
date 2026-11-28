@@ -69,6 +69,23 @@ export function rotationRank(seed: string, turn: number, key: string): number {
  * emplacement (l'interface la range dans le repli « hors de portée »).
  */
 export function agendaDraw(state: GameState, content: Content): AgendaThemeDraw[] {
+	// L'état est immuable : même état et même contenu, même tirage. Le cache évite de
+	// recomposer l'agenda à chaque prévision (simulation, ajout au plan) ; résultat inchangé.
+	let byContent = drawCache.get(state);
+	if (!byContent) {
+		byContent = new WeakMap();
+		drawCache.set(state, byContent);
+	}
+	const cached = byContent.get(content);
+	if (cached) return cached;
+	const draw = composeDraw(state, content);
+	byContent.set(content, draw);
+	return draw;
+}
+
+const drawCache = new WeakMap<GameState, WeakMap<Content, AgendaThemeDraw[]>>();
+
+function composeDraw(state: GameState, content: Content): AgendaThemeDraw[] {
 	// Une carte par famille, portée par son premier format au catalogue.
 	const groups = new Map<string, ActionDefinition[]>();
 	for (const id of content.actionIds) {
