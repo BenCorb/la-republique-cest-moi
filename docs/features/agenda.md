@@ -98,7 +98,7 @@ Aussi : `organization.release` (se séparer d’un élément de l’organisation
 
 ### Classement des actions (B-11)
 
-Validé par le créateur le 28 novembre 2026, puis ajusté à la mise en œuvre (délégué, provisoire) : les actions militantes d’engagement passent « toujours là » et le free-lance en rotation, pour que les deux actions de son engagement restent toujours disponibles.
+Validé par le créateur le 28 novembre 2026, puis ajusté à la mise en œuvre (ajustement confirmé par le créateur le même jour) : les actions militantes d’engagement passent « toujours là » et le free-lance en rotation, pour que les deux actions de son engagement restent toujours disponibles.
 
 - **Terrain** — toujours là : tracts, réunion publique (3 formats) ; contexte : comice agricole (3ᵉ trimestre), porte-à-porte et meeting de campagne ; rotation : marché du dimanche, club de football, vidéo Piaf (2010), direct (2020), meeting holographique (2030).
 - **Parti** — toujours là : réunion de section, arbitrer les investitures, recadrer un frondeur ; contexte : les trois candidatures à la direction, solliciter des ralliements.
@@ -114,7 +114,7 @@ Validé par le créateur le 28 novembre 2026, puis ajusté à la mise en œuvre 
 - B-05, délégué, provisoire : quatre classements tranchés par délégation (voir le plan validé ci-dessous) ; les dons, motions et la démission de Matignon sont présentés dans leur fiche par thème du catalogue (`procedureGroups`).
 - D-08, délégué : retraite à gauche de la barre du bas, confirmée, effet à la fin du trimestre, annulable jusqu’au passage du tour ; elle devient une démarche sans temps avec B-05.
 - D-02, délégué (B-11) : rotation renouvelée à chaque trimestre, stable pendant le trimestre, dérivée de la graine et du trimestre par hachage ; tirage sur l’état de la planification (le plan ne le change pas) ; une carte « toujours là » ou de contexte débloquée par une démarche signée ce trimestre (adhésion) apparaît aussitôt, avant la rotation, sans lui prendre de place.
-- B-11, délégué, provisoire : couleur du thème Équipe (`--color-cat-justice`), noms d’icônes, mentions de contexte ; ajustement du classement (engagement, free-lance) ci-dessus.
+- B-11, délégué, provisoire : couleur du thème Équipe (`--color-cat-justice`), noms d’icônes, mentions de contexte .
 
 ## Limites connues
 
