@@ -397,9 +397,15 @@ describe('catalogue réel (P3-23)', () => {
 			return value / (action.costs[0]!.amount / 100_000);
 		});
 		expect(apparatus[1]!).toBeGreaterThan(apparatus[2]!);
-		// Temps par euro transféré : les grands formats en économisent.
-		const timePerEuro = donation.map((action) => action.timeCost / action.costs[0]!.amount);
-		expect(timePerEuro[0]!).toBeGreaterThan(timePerEuro[1]!);
-		expect(timePerEuro[1]!).toBeGreaterThan(timePerEuro[2]!);
+		// Donner est une démarche sans temps (B-05, D-02), tout comme avancer des fonds.
+		const advance = [
+			'campaign.advance_modest',
+			'campaign.advance_sustained',
+			'campaign.advance_major'
+		];
+		for (const action of [...donation, ...advance.map((id) => content.actions[id]!)]) {
+			expect(action.procedure).toBe(true);
+			expect(action.timeCost).toBe(0);
+		}
 	});
 });
