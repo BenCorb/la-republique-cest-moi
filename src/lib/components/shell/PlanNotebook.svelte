@@ -4,6 +4,7 @@
 		OctagonExclamationPoint,
 		Pencil,
 		Pin,
+		PinOff,
 		Plus,
 		Stamp as StampIcon,
 		TriangleExclamationPoint,
@@ -12,7 +13,8 @@
 	} from '@lucide/svelte';
 	import TimeBar from '#lib/components/agenda/TimeBar.svelte';
 	import EffectChip from '#lib/components/common/EffectChip.svelte';
-	import { categoryIdentity } from '#lib/components/common/identity.ts';
+	import { themeIdentity } from '#lib/components/common/identity.ts';
+	import { pinLabel } from '#lib/components/agenda/plan-segments.ts';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
 
 	/**
@@ -87,7 +89,7 @@
 		{:else}
 			<ol class="flex flex-col gap-1" aria-label="Activités du trimestre">
 				{#each plan.steps as step, position (step.index)}
-					{@const identity = categoryIdentity(step.category ?? 'other')}
+					{@const identity = themeIdentity(step.theme)}
 					{@const error = step.issues[0]}
 					<li
 						class="flex overflow-hidden rounded border bg-surface {error
@@ -103,24 +105,29 @@
 									{step.kind === 'purchase' ? 'Achat : ' : ''}{step.label}
 								</span>
 								<span class="text-xs text-muted tabular-nums">{step.timeCost}</span>
-								{#if step.kind === 'action'}
+								{#if step.kind === 'action' && step.pinnable}
 									<button
 										type="button"
 										class="grid size-6 place-items-center rounded hover:bg-sidebar disabled:opacity-50 {step.pinned
 											? 'text-primary'
 											: 'text-muted'}"
-										aria-label={step.pinned
-											? `« ${step.label} » épinglée : répétée chaque trimestre`
-											: `Épingler « ${step.label} » : répéter chaque trimestre`}
+										aria-label={pinLabel(step).aria}
 										aria-pressed={step.pinned}
-										title={step.pinned
-											? 'Épinglée : répétée chaque trimestre'
-											: 'Épingler : répéter chaque trimestre'}
+										title={pinLabel(step).title}
 										disabled={locked}
 										onclick={() => session.controller.togglePin(step.index)}
 									>
 										<Pin class="size-3.5 {step.pinned ? 'fill-current' : ''}" aria-hidden="true" />
 									</button>
+								{:else if step.kind === 'action'}
+									<span
+										class="grid size-6 place-items-center text-muted opacity-50"
+										title={pinLabel(step).title}
+										data-testid="pin-off-{step.index}"
+									>
+										<PinOff class="size-3.5" aria-hidden="true" />
+										<span class="sr-only">{pinLabel(step).aria}</span>
+									</span>
 								{:else}
 									<span class="size-6" aria-hidden="true"></span>
 								{/if}

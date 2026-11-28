@@ -4,10 +4,12 @@
  * Partie de la projection publique (`PlayerView`, ARCHITECTURE.md §9) : fonctions pures,
  * sans PRNG ni information cachée. Point d’entrée : `../view-model.ts`.
  */
-import type { Content } from '../../content/types.ts';
-import type { GameState, PlanStep } from '../../engine/index.ts';
-import { previewPlan } from '../../engine/index.ts';
+import type { ActionIcon, AgendaCardKind, Content } from '../../content/types.ts';
+import type { AgendaThemeDraw, GameState, PlanStep } from '../../engine/index.ts';
+import { agendaThemeOf, isDrawnCard, previewPlan, searchTarget } from '../../engine/index.ts';
 import type { GaugeDescription } from '../format.ts';
+import type { EntourageView } from './entourage.ts';
+import type { MediaView } from './media.ts';
 import type { ChipView } from './shared.ts';
 
 export interface PlanStepView {
@@ -25,8 +27,17 @@ export interface PlanStepView {
 	readonly pinned: boolean;
 	/** Démarche signée (B-05) : sans temps, appliquée avant les activités, jamais reconduite. */
 	readonly procedure: boolean;
-	/** Thème de l'agenda de l'action (P3-26, couleur de la barre de temps) ; `null` sinon. */
+	/** Catégorie du catalogue de l'action ; `null` sinon. */
 	readonly category: string | null;
+	/** Thème de l'agenda (B-11, couleur de la barre de temps) ; `null` hors agenda. */
+	readonly theme: string | null;
+	/**
+	 * Épinglable (B-11, D-02) : activité qui n'est ni une carte tirée (rotation,
+	 * opportunité) ni une démarche ; un achat ne l'est jamais.
+	 */
+	readonly pinnable: boolean;
+	/** Carte de contexte : épinglée tant que son contexte dure (B-11). */
+	readonly contextual: boolean;
 }
 
 export interface PlanView {
@@ -99,6 +110,67 @@ export interface CatalogItemView {
 	readonly formats?: readonly ActionFormatView[] | undefined;
 	/** Plafond annuel de la famille et dépense de l'année, en clair (P3-23). */
 	readonly familyNote?: string | null | undefined;
+	/**
+	 * Carte ciblée (B-11, décision du créateur) : cibles proposées dans le panneau
+	 * de détail (média, poste à pourvoir, candidat) ; absent pour une action sans cible.
+	 */
+	readonly targets?: readonly AgendaTargetView[] | undefined;
+}
+
+/** Cible proposée par une carte ciblée (B-11). */
+export interface AgendaTargetView {
+	readonly target: string;
+	readonly label: string;
+	readonly detail: string | null;
+	readonly planned: boolean;
+	readonly addable: boolean;
+	readonly reason: string | null;
+}
+
+/** Libellés des types de carte (D-02, maquette de la coque). */
+export const CARD_KIND_LABELS: Readonly<Record<AgendaCardKind, string>> = {
+	always: 'Toujours là',
+	context: 'Contexte',
+	rotation: 'Rotation',
+	opportunity: 'Ce trimestre'
+};
+
+/** Carte de l'agenda (B-11) : gabarit unique, détail porté par `item`. */
+export interface AgendaCardView {
+	readonly id: string;
+	readonly kind: AgendaCardKind;
+	readonly kindLabel: string;
+	/** Nom d'icône Lucide de la liste fermée du catalogue. */
+	readonly icon: ActionIcon;
+	/** Carte de contexte : situation qui la fait apparaître ; `null` sinon. */
+	readonly contextNote: string | null;
+	/** Rappel du devenir de la carte au trimestre suivant, en clair. */
+	readonly lifespan: string;
+	/** Nombre de formats (1, ou 3 pour une famille à l'échelle). */
+	readonly formatCount: number;
+	readonly pinnable: boolean;
+	readonly item: CatalogItemView;
+}
+
+/** Thème de l'agenda en cartes (B-11) : cinq emplacements, plus si les classiques débordent. */
+export interface AgendaThemeView {
+	readonly id: string;
+	readonly label: string;
+	readonly cards: readonly AgendaCardView[];
+	/** Emplacements libres à afficher (cinq moins les cartes, jamais négatif). */
+	readonly emptySlots: number;
+	/** Occurrences du thème déjà au plan. */
+	readonly planned: number;
+}
+
+/** Agenda en cartes (B-11) : thèmes non vides, et repli des cartes hors de portée par thème. */
+export interface AgendaView {
+	readonly themes: readonly AgendaThemeView[];
+	/**
+	 * Cartes « toujours là » et de contexte hors de portée (condition non remplie,
+	 * aucune cible possible), par thème, avec leur motif ; thème sans carte omis.
+	 */
+	readonly outOfReach: readonly ActionGroupView[];
 }
 
 /** Format d'une famille d'actions à l'échelle (P3-23), avec son coût et son prérequis. */
@@ -174,4 +246,124 @@ export function groupActions(
 			}
 		];
 	});
+}
+
+const LIFESPAN: Readonly<Record<AgendaCardKind, string>> = {
+	always: 'Reste à l’agenda tant que sa condition est remplie.',
+	context: 'Reste à l’agenda tant que son contexte dure.',
+	rotation: 'Rotation : reviendra un autre trimestre ; elle ne s’épingle pas.',
+	opportunity: 'Ce trimestre seulement : elle ne s’épingle pas.'
+};
+
+/**
+ * Agenda en cartes (B-11, D-02) : cartes tirées par le moteur (`agendaDraw`),
+ * habillées de leur élément de catalogue ; les cartes « toujours là » et de
+ * contexte hors de portée du thème vont au repli, avec leur motif. Un thème sans
+ * carte ni repli n'apparaît pas.
+ */
+export function buildAgenda(
+	draw: readonly AgendaThemeDraw[],
+	items: readonly CatalogItemView[],
+	slots: number,
+	content: Content
+): AgendaView {
+	const itemOf = new Map(items.map((item) => [item.id, item]));
+	const drawn = new Map(draw.map((theme) => [theme.themeId, theme.cards]));
+	// Une carte ciblée sans cible possible (aucun poste à pourvoir, aucun candidat) est hors de portée.
+	const withoutTarget = (item: CatalogItemView): boolean => item.targets?.length === 0;
+	const themes: AgendaThemeView[] = [];
+	const outOfReach: ActionGroupView[] = [];
+	for (const theme of content.agendaThemes) {
+		const cards = (drawn.get(theme.id) ?? []).flatMap((id): AgendaCardView[] => {
+			const definition = content.actions[id];
+			const item = itemOf.get(id);
+			if (!definition?.card || !definition.icon || !item || withoutTarget(item)) return [];
+			return [
+				{
+					id,
+					kind: definition.card,
+					kindLabel: CARD_KIND_LABELS[definition.card],
+					icon: definition.icon,
+					contextNote: definition.contextNote ?? null,
+					lifespan: LIFESPAN[definition.card],
+					formatCount: item.formats?.length ?? 1,
+					pinnable: !isDrawnCard(definition.card),
+					item
+				}
+			];
+		});
+		const members = items.filter(
+			(item) => agendaThemeOf(content.actions[item.id], content) === theme.id
+		);
+		const missing = members.filter(
+			(item) =>
+				(item.outOfReach || withoutTarget(item)) &&
+				!isDrawnCard(content.actions[item.id]?.card) &&
+				!cards.some((card) => card.id === item.id)
+		);
+		if (missing.length > 0)
+			outOfReach.push({ id: theme.id, label: theme.label, actions: [], outOfReach: missing });
+		if (cards.length === 0) continue;
+		themes.push({
+			id: theme.id,
+			label: theme.label,
+			cards,
+			emptySlots: Math.max(0, slots - cards.length),
+			planned: members.reduce((total, item) => total + item.planned, 0)
+		});
+	}
+	return { themes, outOfReach };
+}
+
+/**
+ * Cibles d'une carte ciblée (B-11) : médias de la région et nationaux non
+ * possédés, postes à pourvoir (recherche sans trait exigé : le trait se choisit
+ * dans Mon réseau › Équipe), candidats des listes restreintes.
+ */
+export function agendaTargets(
+	actionId: string,
+	state: GameState,
+	plan: readonly PlanStep[],
+	content: Content,
+	sources: { readonly media: MediaView; readonly entourage: EntourageView }
+): AgendaTargetView[] {
+	const kind = content.actions[actionId]?.target;
+	const options: { target: string; label: string; detail: string | null }[] =
+		kind === 'media'
+			? sources.media.outlets
+					.filter((outlet) => !outlet.owned)
+					.map((outlet) => ({
+						target: outlet.mediaId,
+						label: outlet.name,
+						detail: `${outlet.kindLabel} · ${outlet.audienceLabel}`
+					}))
+			: kind === 'search'
+				? sources.entourage.posts
+						.filter((post) => post.search !== null && post.search.inProgress === null)
+						.map((post) => ({
+							target: searchTarget(post.id, null),
+							label: post.label,
+							detail: 'Poste à pourvoir'
+						}))
+				: kind === 'candidate'
+					? sources.entourage.posts.flatMap((post) =>
+							post.candidates.map((candidate) => ({
+								target: candidate.characterId,
+								label: candidate.name,
+								detail: `Candidat au poste : ${post.label}`
+							}))
+						)
+					: [];
+	// Cibles possibles d'abord, dans l'ordre de leur fiche.
+	return options
+		.map((option) => {
+			const step: PlanStep = { kind: 'action', id: actionId, target: option.target };
+			const planned = plan.some(
+				(entry) =>
+					entry.kind === 'action' && entry.id === actionId && entry.target === option.target
+			);
+			const add = addability(state, plan, step, content);
+			return { ...option, planned, addable: add.addable, reason: add.reason };
+		})
+		.sort((left, right) => Number(right.addable) - Number(left.addable));
 }

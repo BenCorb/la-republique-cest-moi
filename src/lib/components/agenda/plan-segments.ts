@@ -3,8 +3,8 @@
  * thème de l'agenda, dans l'ordre d'apparition, puis le temps réservé par les
  * mandats. Présentation seulement : les durées viennent de `PlanView`.
  */
-import type { PlanView } from '#lib/game/app/view-model.ts';
-import { categoryIdentity } from '#lib/components/common/identity.ts';
+import type { PlanStepView, PlanView } from '#lib/game/app/view-model.ts';
+import { themeIdentity } from '#lib/components/common/identity.ts';
 
 export interface PlanSegment {
 	readonly key: string;
@@ -18,18 +18,18 @@ export interface PlanSegment {
 
 export function planSegments(plan: PlanView): PlanSegment[] {
 	const total = plan.timeAvailable + plan.timeReserved || 1;
-	const byCategory: { key: string; label: string; color: string; points: number }[] = [];
+	const byTheme: { key: string; label: string; color: string; points: number }[] = [];
 	for (const step of plan.steps) {
 		if (step.timeCost <= 0) continue;
-		const key = step.category ?? 'other';
-		const existing = byCategory.find((segment) => segment.key === key);
+		const key = step.theme ?? 'other';
+		const existing = byTheme.find((segment) => segment.key === key);
 		if (existing) existing.points += step.timeCost;
 		else {
-			const identity = categoryIdentity(key);
-			byCategory.push({ key, label: identity.label, color: identity.color, points: step.timeCost });
+			const identity = themeIdentity(key);
+			byTheme.push({ key, label: identity.label, color: identity.color, points: step.timeCost });
 		}
 	}
-	const segments: PlanSegment[] = byCategory.map((segment) => ({
+	const segments: PlanSegment[] = byTheme.map((segment) => ({
 		...segment,
 		width: (segment.points / total) * 100,
 		reserved: false
@@ -44,4 +44,36 @@ export function planSegments(plan: PlanView): PlanSegment[] {
 			reserved: true
 		});
 	return segments;
+}
+
+/**
+ * Libellés de l'épingle d'une étape (B-11, D-02) : répétée chaque trimestre pour
+ * une carte « toujours là », tant que dure le contexte pour une carte de contexte ;
+ * ni la rotation ni les opportunités ne s'épinglent.
+ */
+export function pinLabel(step: PlanStepView): { aria: string; title: string } {
+	if (!step.pinnable)
+		return {
+			aria: `« ${step.label} » ne s’épingle pas : à l’agenda ce trimestre seulement`,
+			title: 'Rotation ou opportunité : elle ne s’épingle pas'
+		};
+	if (step.contextual)
+		return step.pinned
+			? {
+					aria: `« ${step.label} » épinglée tant que son contexte dure`,
+					title: 'Épinglée tant que le contexte dure'
+				}
+			: {
+					aria: `Épingler « ${step.label} » tant que son contexte dure`,
+					title: 'Épingler tant que le contexte dure'
+				};
+	return step.pinned
+		? {
+				aria: `« ${step.label} » épinglée : répétée chaque trimestre`,
+				title: 'Épinglée : répétée chaque trimestre'
+			}
+		: {
+				aria: `Épingler « ${step.label} » : répéter chaque trimestre`,
+				title: 'Épingler : répéter chaque trimestre'
+			};
 }
