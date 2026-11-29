@@ -14,8 +14,8 @@ Contraintes : `AGENTS.md`. Sauvegardes : non conservées pendant la beta, sans m
 
 ## 2. État
 
-**Chantier en cours :** B-13 (origines) fait, en revue ; B-16a, B-07, B-12, B-10, B-09, B-08, B-11, B-05, B-04, B-03 et B-06 fusionnés (PR #61, #62, #60, #59, #58, #57, #56, #55, #54, #52, #51) ; B-02 dépouillé (décisions D-01 à D-12).
-**Prochaine étape :** B-14 (promesses tirées), puis B-15 et B-16b. Un chantier à la fois (souhait du créateur, 29 novembre 2026).
+**Chantier en cours :** B-14 (promesses tirées) fait, en revue ; B-13, B-16b, B-16a, B-07, B-12, B-10, B-09, B-08, B-11, B-05, B-04, B-03 et B-06 fusionnés (PR #64, #63, #61, #62, #60, #59, #58, #57, #56, #55, #54, #52, #51) ; B-02 dépouillé (décisions D-01 à D-12).
+**Prochaine étape :** B-15 (fusions de listes), puis B-16c. Un chantier à la fois (souhait du créateur, 29 novembre 2026).
 
 | ID | Chantier | Fiche(s) | Décisions | Dépend de | Critère de fin | État |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -35,13 +35,13 @@ Contraintes : `AGENTS.md`. Sauvegardes : non conservées pendant la beta, sans m
 | B-10 | Emploi | patrimoine, creation-et-profil | D-05 | B-05, B-08 | Offres selon parcours ; mi-temps ou plein temps réservé comme un mandat ; préavis d’un trimestre ; emplois de complaisance ; fin à la nomination au gouvernement | fait (PR #59) |
 | **Lot 3 — Effets et profils** | | | | | | |
 | B-12 | Effets incertains et prévision par l’entourage | agenda, entourage-et-recrutement | D-03 | B-08, B-11 | Fourchettes ; lecture par poste (direction et intensité sans titulaire) ; compétence qui resserre la fourchette et améliore le résultat ; « la dernière fois » | fait (PR #60) |
-| B-13 | Origines | creation-et-profil | D-10 | B-08, B-10, B-12 | Revenu de famille, biens, train de vie naturel et déclassement, bonus de famille d’actions, lecture d’une ressource, plafonds et événements propres, affaires héritées | fait, en revue |
+| B-13 | Origines | creation-et-profil | D-10 | B-08, B-10, B-12 | Revenu de famille, biens, train de vie naturel et déclassement, bonus de famille d’actions, lecture d’une ressource, plafonds et événements propres, affaires héritées | fait (PR #64) |
 | **Lot 4 — Campagnes** | | | | | | |
-| B-14 | Promesses tirées | promesses | D-06 | B-05 | Déclinaisons par thème, scrutin et couleur politique ; quatre thèmes tirés à la déclaration ; annonce en démarche ; `docs/content/promesses.md` | à faire |
+| B-14 | Promesses tirées | promesses | D-06 | B-05 | Déclinaisons par thème, scrutin et couleur politique ; quatre thèmes tirés à la déclaration ; annonce en démarche ; `docs/content/promesses.md` | fait, en revue |
 | B-15 | Fusions de listes | elections-et-mandats | D-01 | B-05 | Choix du partenaire ; acceptation ou refus ; une tentative ; veto du parti ; coût d’une fusion contre-nature | à faire |
 | **Contenu (en vagues, au fil des chantiers) et validation** | | | | | | |
 | B-16a | Contenu, vague 1 : événements et presse | evenements-et-contenu, medias-et-presse | D-12 | B-06 | Événements, brèves et titres de presse dans les formats V1 ; ton du rush relu ; relecture par échantillon faite. Pendant B-04, B-05 et B-11 : ne pas toucher aux fichiers qu’ils modifient | fait (PR #61) |
-| B-16b | Contenu, vague 2 : actions de rotation et opportunités | agenda | D-02, D-12 | B-08, B-11 | Au moins cinq cartes par thème hors classiques, opportunités, calibrage par `content:report` ; converties en fourchettes par B-12 | fait, en revue (PR #63) |
+| B-16b | Contenu, vague 2 : actions de rotation et opportunités | agenda | D-02, D-12 | B-08, B-11 | Au moins cinq cartes par thème hors classiques, opportunités, calibrage par `content:report` ; converties en fourchettes par B-12 | fait (PR #63) |
 | B-16c | Contenu, vague 3 : emplois, origines, promesses | creation-et-profil, promesses | D-05, D-06, D-10, D-12 | B-10, B-13, B-14 | Offres d’emploi par parcours, événements d’origine, déclinaisons de promesses ; fiches par type livrées | à faire |
 | B-17 | Équilibrage de la beta v2 | equilibrage | — | B-08 à B-15, B-16c | Simulation sur les nouvelles règles ; écart entre origines jouable ; accès à Matignon tranché ; durée simulée dans 60–90 min | à faire |
 | B-18 | Playtest de la beta v2 | toutes | — | B-17 | Deux carrières chronométrées (milieu populaire, grande bourgeoisie) ; retours triés par fiche | à faire |

@@ -70,8 +70,8 @@ Mesurées le 28 novembre 2026 sur `main` (`f114dfa`), en caractères Unicode, va
 | Libellé d’action | `actions[].label` | 117 | 29 | 40 | 48 |
 | Description d’action | `actions[].description` | 117 | 133 | 164 | 292 |
 | Raison d’indisponibilité | `actions[].unavailableReason` | 87 | 33 | 79 | 117 |
-| Libellé de promesse | `promises[].label` | 22 | 42 | 52 | 57 |
-| Description de promesse | `promises[].description` | 22 | 166 | 190 | 199 |
+| Libellé de promesse | `promises[].label` | 44 | 41 | 52 | 57 |
+| Description de promesse | `promises[].description` | 44 | 177 | 190 | 199 |
 | Libellé d’amélioration | `upgrades[].label` | 16 | 31 | 47 | 49 |
 | Description d’amélioration | `upgrades[].description` | 16 | 136 | 199 | 260 |
 | Description de média | `media[].description` | 17 | 158 | 169 | 181 |
@@ -139,7 +139,7 @@ for (const [name, texts] of Object.entries(sets)) {
 | Fiche | Type de contenu | Livrée avec | D’ici là |
 | --- | --- | --- | --- |
 | [`actions.md`](actions.md) | Actions d’agenda (cartes, formats, types, rotation) | B-11 (livrée) | — |
-| `promesses.md` | Promesses et déclinaisons par thème, scrutin et couleur | B-14 | Trois promesses voisines dans `promises.json` |
+| [`promesses.md`](promesses.md) | Promesses et déclinaisons par thème, scrutin et couleur | B-14 (livrée), puis B-16c | — |
 | `emplois.md` | Offres d’emploi par parcours, emplois de complaisance | B-10, puis B-16c | Pas de format existant : attendre B-10 |
 | `origines.md` | Événements et textes propres à une origine | B-13, puis B-16c | Trois événements voisins ; `profiles.json` pour les origines |
 | Noms | Prénoms, noms, liste d’exclusion de personnalités réelles | B-07 | `world.json` (`names`) et `cast.json` ; ne pas ajouter de noms avant B-07 |
