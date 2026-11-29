@@ -15,7 +15,7 @@ Contraintes : `AGENTS.md`. Sauvegardes : non conservées pendant la beta, sans m
 ## 2. État
 
 **Chantier en cours :** B-14 (promesses tirées) fait, en revue ; B-13, B-16b, B-16a, B-07, B-12, B-10, B-09, B-08, B-11, B-05, B-04, B-03 et B-06 fusionnés (PR #64, #63, #61, #62, #60, #59, #58, #57, #56, #55, #54, #52, #51) ; B-02 dépouillé (décisions D-01 à D-12).
-**Prochaine étape :** B-15 (fusions de listes), puis B-16c. Un chantier à la fois (souhait du créateur, 29 novembre 2026).
+**Prochaine étape :** B-15 (fusions de listes), puis B-19 et B-16c. Un chantier à la fois (souhait du créateur, 29 novembre 2026).
 
 | ID | Chantier | Fiche(s) | Décisions | Dépend de | Critère de fin | État |
 | --- | --- | --- | --- | --- | --- | --- |
