@@ -155,6 +155,7 @@
 				</div>
 			{/if}
 			{#if picking && decision.merge}
+				{@const mergeChoice = decision.merge}
 				<div class="mt-6" data-testid="merge-partners">
 					<div class="flex flex-wrap items-baseline justify-between gap-2">
 						<h3 class="font-display text-lg font-bold text-primary">À qui proposer la fusion ?</h3>
@@ -163,7 +164,7 @@
 						</span>
 					</div>
 					<ul class="mt-3 grid gap-3 sm:grid-cols-2">
-						{#each decision.merge.partners as partner (partner.id)}
+						{#each mergeChoice.partners as partner (partner.id)}
 							<li
 								class="flex flex-col gap-2 rounded-lg border p-3 {partner.forbidden ||
 								partner.warning
@@ -219,7 +220,7 @@
 										class="btn-primary"
 										disabled={disabled || !partner.available}
 										title={partner.reason ?? undefined}
-										onclick={() => onChoose(decision!.merge!.choiceId, partner.id)}
+										onclick={() => onChoose(mergeChoice.choiceId, partner.id)}
 									>
 										Proposer la fusion
 									</button>
