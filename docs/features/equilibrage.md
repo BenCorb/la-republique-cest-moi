@@ -30,7 +30,9 @@ Mesurer avant d’ajuster : lots de carrières seedées par stratégie, durée a
 
 ## Règles en vigueur
 
-_À condenser lors de l’audit : les règles et chiffres actuels, tirés du code et des sections d’archive ci-dessus, de façon à ne plus avoir besoin de l’archive._
+- `npm run simulate` : lots seedés par stratégie (`prudent`, `ambitious`, `patrimonial`, `mixed`, `random-valid`), rapport JSON ou CSV, `problemSeeds` en échec.
+- Référence avant B-08 (`--runs 50 --seed b08 --strategy all`, 29 novembre 2026) : 50 carrières terminées, aucune plafonnée ni violation ; durée active estimée médiane 65 min ; budget politique final médian ≈ 14 900 €, argent personnel final médian ≈ 499 000 €.
+- Aucun outil ne mesure le rendement des actions par point de temps ni les volumes de cartes par thème : `content:report` est à créer (D-12, B-08).
 
 ## Décisions provisoires à confirmer
 

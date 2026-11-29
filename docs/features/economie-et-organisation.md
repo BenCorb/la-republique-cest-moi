@@ -29,11 +29,34 @@ Influence, budget politique et argent personnel ; les améliorations de l’orga
 
 ## Règles en vigueur
 
-_À condenser lors de l’audit : les règles et chiffres actuels, tirés du code et des sections d’archive ci-dessus, de façon à ne plus avoir besoin de l’archive._
+- Trois ressources en centimes entiers (budget politique, argent personnel) et en points (influence), jamais fusionnées ; départ : 100 € de budget, 3 000 € d’argent personnel (`balance.json`), modifiés par l’origine et l’engagement (`profiles.json`).
+- Chaque trimestre : indemnités des mandats (`career.json`), production et charges des améliorations (`upgrades.json`), salaires de l’équipe payés **sur le budget politique** (`entourage.json`, courbe de salaire selon la compétence dans `balance.json`), cotisations (1,50 € par militant) et frais logistiques des paliers militants (30 € à 2 000 €). Charge impayée : production suspendue.
+
+### Audit des montants (B-08, état au 29 novembre 2026)
+
+Montants par trimestre, tels qu’au catalogue. « Écart » : ordre de grandeur du réel au début des années 2000 divisé par la valeur du jeu (estimation d’audit, sources dans le plan B-08).
+
+| Poste | Jeu | Écart au réel |
+| --- | --- | --- |
+| Député : indemnité personnelle / budget politique | 15 000 € / 2 500 € | ≈ 1 / ≈ 7 (frais de mandat ≈ 16 000 €, sans crédit collaborateurs) |
+| Sénateur | 15 000 € / 2 000 € | ≈ 1 / ≈ 8 |
+| Maire : personnel / budget | 3 000 € / 600 € | ≈ 2 à 3 / à définir (pas d’équivalent direct) |
+| Conseil régional / municipal (personnel) | 1 500 € / 300 € | ≈ 3 / ≈ 1 |
+| Secrétariat d’État, ministère, Matignon (personnel) | 21 000 / 24 000 / 36 000 € | ≈ 1,5 (barème d’avant août 2002) à 2 (après) |
+| Salaires de l’équipe (compétence de référence 60) | 1 000 à 1 500 € (× 1,3) | ≈ 6 (constat B-02) |
+| Recherche de candidats (simple, ciblée, chasseur) | 800 / 3 000 / 10 000 € | ≈ 2 à 3 |
+| Améliorations de l’organisation (permanence : 1 500 € puis 200 €/trim.) | — | ≈ 3 à 10 |
+| Collectes (modeste, soutenue, majeure) | gain 100–400 / 600–1 500 / 2 500–6 000 € | ≈ 5 à 10 |
+| Meetings (salle des fêtes, congrès, Zénith) | 300 / 1 500 / 6 000 € | ≈ 3 / ≈ 5 / ≈ 10 |
+| Tracts (15 points) | 20 € | ≈ 10 |
+| Remboursement de campagne (municipales, sénatoriales, législatives, régionales) | 800 / 500 / 1 500 / 1 000 € | ≈ 10 à 20 ; les sénatoriales ne sont pas remboursées en réalité |
+| Cotisation par militant / frais des paliers | 1,50 € / 30 à 2 000 € | ≈ 3 à 5 |
+
+Problèmes relevés : montants éloignés du réel pour un trimestre de trois mois (PT-B02-011) ; écarts **non uniformes** (indemnités personnelles parlementaires proches du réel, dépenses politiques 5 à 20 fois trop basses) : un facteur global unique déséquilibrerait le personnel et le politique ; pas de frais de mandat ni de crédit collaborateurs du député ; pas d’outil pour mesurer le rendement des actions (`content:report` absent).
 
 ## Décisions provisoires à confirmer
 
-_À relever lors de l’audit (les « décisions déléguées, provisoires » des sections d’archive)._
+- Tous les montants V1 sont des hypothèses du rush, sans source : recalés par B-08.
 
 ## Limites connues
 
