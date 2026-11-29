@@ -128,7 +128,7 @@ test.describe('parcours de jeu', () => {
 		const meeting = page.getByTestId('action-activism.public_meeting');
 		await expect(meeting).toHaveCount(0);
 		await page.getByRole('button', { name: /Afficher les actions hors de portée/u }).click();
-		await expect(meeting).toContainText('Budget politique − 300 €');
+		await expect(meeting).toContainText('Budget politique − 1 000 €');
 		await expect(meeting).toContainText('Il faut au moins 10 points d’influence');
 		await expect(
 			page.getByRole('button', { name: 'Ajouter « Organiser une réunion publique » au plan' })

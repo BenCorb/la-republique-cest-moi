@@ -1,6 +1,6 @@
 # Équilibrage et simulation
 
-> Fiche de fonctionnalité — état au tag `v1.0.0`. **Statut beta : à auditer.** Modèle et mode d’emploi : [README](README.md).
+> Fiche de fonctionnalité. **Statut beta : rapport de contenu livré (B-08) ; équilibrage de la beta v2 en B-17.** Modèle et mode d’emploi : [README](README.md).
 
 ## Rôle dans le jeu
 
@@ -22,7 +22,7 @@ Mesurer avant d’ajuster : lots de carrières seedées par stratégie, durée a
 - Contenu (`src/lib/game/content/data/`) : `balance.json` et chiffres des catalogues
 - Projection (`src/lib/game/app/view-model.ts`) : —
 - Interface (`src/lib/components/`) : —
-- Tests (`tests/`) : `unit/simulation.test.ts` ; `npm run simulate`, `npm run benchmark`
+- Tests (`tests/`) : `unit/simulation.test.ts`, `unit/content-economy.test.ts`, `scenarios/economy-origins.test.ts` ; `npm run simulate`, `npm run benchmark`, `npm run content:report`
 
 ## État V1
 
@@ -30,7 +30,24 @@ Mesurer avant d’ajuster : lots de carrières seedées par stratégie, durée a
 
 ## Règles en vigueur
 
-_À condenser lors de l’audit : les règles et chiffres actuels, tirés du code et des sections d’archive ci-dessus, de façon à ne plus avoir besoin de l’archive._
+- `npm run simulate` : lots seedés par stratégie (`prudent`, `ambitious`, `patrimonial`, `mixed`, `random-valid`), rapport JSON ou CSV, `problemSeeds` en échec.
+- `npm run content:report` (B-08, D-12 ; `content/report.ts`, `--format json` ou texte) mesure le catalogue sans le faire échouer :
+  - rendement moyen par point de temps de chaque action de l’agenda et de chaque format (budget, argent personnel, influence, soutiens, exposition ; coûts déduits ; bonus de contexte exclus) ;
+  - médianes et maximums par thème de l’agenda et par type de carte ;
+  - volumes de cartes par thème et par type (une famille compte pour une carte) ;
+  - montants au-delà de la fourchette habituelle (`balance.economy.moneyBands`) ;
+  - cartes de rotation plus rentables que la meilleure « toujours là » de leur thème, sur au moins une mesure.
+- Les bornes strictes des fourchettes et la croissance des barèmes (formats, paliers, trains de vie, recherches, salaires) sont vérifiées par `content:validate`.
+- Mesure du recalage B-08 (`--runs 50 --seed b08 --strategy all`, 29 novembre 2026), avant → après :
+  - 50 carrières terminées, aucune plafonnée, en erreur ni en violation ;
+  - durée active estimée médiane : 65 → 62 min ;
+  - budget politique final médian : ≈ 14 900 € → ≈ 309 000 € ; argent personnel final médian : ≈ 499 000 € → ≈ 1 340 000 € ;
+  - Matignon comme plus haut mandat : 9 → 15 carrières sur 50, à surveiller en B-17 (accès à Matignon) ;
+  - stratégie patrimoniale : trimestres avec production suspendue (médiane) 8 → 200, à cause d’un attaché de presse non payé (voir [economie-et-organisation](economie-et-organisation.md)).
+- Le scénario `economy-origins` vérifie que des carrières du milieu populaire et de la grande bourgeoisie restent complètes et peuvent être élues.
+- Dernier rapport (29 novembre 2026), à reprendre en B-16b :
+  - deux montants d’événement au-delà de la fourchette habituelle (`chain.developer_opening`, `mandate.lobby_breakfast` : 40 000 €) ;
+  - treize mesures de cartes de rotation au-dessus des « toujours là », héritées de la V1 (soutiens du terrain, exposition et influence des médias, mécénat).
 
 ## Décisions provisoires à confirmer
 

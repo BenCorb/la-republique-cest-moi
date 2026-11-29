@@ -155,7 +155,7 @@
 						{
 							"op": "addResource",
 							"resource": "politicalBudgetCents",
-							"value": 60000
+							"value": 480000
 						},
 						{
 							"op": "addStat",
@@ -206,7 +206,7 @@
 						{
 							"op": "addResource",
 							"resource": "politicalBudgetCents",
-							"value": 40000
+							"value": 320000
 						},
 						{
 							"op": "addStat",
@@ -386,7 +386,7 @@
 					"costs": [
 						{
 							"resource": "personalCashCents",
-							"amount": 5000
+							"amount": 10000
 						}
 					],
 					"effects": [

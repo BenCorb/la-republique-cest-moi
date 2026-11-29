@@ -33,7 +33,7 @@ Ce qui est commun à tous les écrans : en-tête, onglets, alertes, carnet du pl
 
 ## Règles en vigueur
 
-- **Coque** (`shell/GameLayout.svelte`) : hauteur de la fenêtre, seules les colonnes défilent. En-tête sur deux bandes : marque, fonction, étiquette, territoire, fil de presse tournant (son clic ouvre La France, section Presse dépliée) ; puis date et âge (lien « Note du … »), six indicateurs. Bandeau d’alertes sous l’en-tête (`AlertBar`).
+- **Coque** (`shell/GameLayout.svelte`) : hauteur de la fenêtre, seules les colonnes défilent. En-tête sur deux bandes : marque, fonction, étiquette, territoire, fil de presse tournant (son clic ouvre La France, section Presse dépliée) ; puis date et âge (lien « Note du … »), six indicateurs. Au-delà de 100 000 €, l’en-tête abrège les montants et leur prévision (« 153 k€ », « 1,34 M€ », `formatMoneyShort`, B-08) ; le montant exact reste en infobulle et pour le lecteur d’écran. Bandeau d’alertes sous l’en-tête (`AlertBar`).
 - **Six onglets** (D-02, `tabs.ts`), dans une colonne gauche de 200 px ; Trimestre par défaut et après chaque tour :
   - **Trimestre** : agenda, puis sections « Fixe ce trimestre », « Situation » (ressources, dernier trimestre, profil, organisation), « Soutiens et tendances » ;
   - **Politique** : « Élections et campagnes » (calendrier, candidatures, campagnes, résultats, promesses), « Mandats », « Parti » (étiquette, adhésion ou départ, carrière dans le parti), « Médias » ;

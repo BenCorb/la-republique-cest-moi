@@ -67,6 +67,7 @@ describe('scénario : passage du temps', () => {
 				mandates: { changes: [], stress: 0 },
 				staff: {
 					payroll: [],
+					creditUsedCents: 0,
 					production: [],
 					departures: [],
 					shortlisted: [],

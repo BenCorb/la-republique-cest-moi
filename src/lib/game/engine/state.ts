@@ -501,7 +501,10 @@ export interface StaffProductionRecord {
 
 /** Entourage à la fin du trimestre : salaires, production, départs et présélections. */
 export interface StaffRecord {
+	/** Salaires payés sur le budget politique (la part couverte par le crédit en est exclue). */
 	readonly payroll: readonly ResourceChange[];
+	/** Salaires payés sur le crédit collaborateurs des mandats (B-08), en centimes. */
+	readonly creditUsedCents: number;
 	readonly production: readonly StaffProductionRecord[];
 	readonly departures: readonly {
 		readonly characterId: string;

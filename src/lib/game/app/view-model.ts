@@ -26,7 +26,8 @@ import {
 	describeHealth,
 	describeStress,
 	formatRange,
-	formatResource
+	formatResource,
+	formatResourceShort
 } from './format.ts';
 import type {
 	ActionFormatView,
@@ -607,7 +608,14 @@ export function projectView(
 			id,
 			name: RESOURCE_NAMES[id],
 			value: formatResource(id, state.resources[id]),
+			shortValue: formatResourceShort(id, state.resources[id]),
 			forecast: formatRange(id, preview.resourceChanges[id].min, preview.resourceChanges[id].max),
+			shortForecast: formatRange(
+				id,
+				preview.resourceChanges[id].min,
+				preview.resourceChanges[id].max,
+				true
+			),
 			trend: Math.sign(preview.resourceChanges[id].min + preview.resourceChanges[id].max) as
 				-1 | 0 | 1
 		})),

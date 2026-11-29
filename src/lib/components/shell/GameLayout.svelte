@@ -152,8 +152,13 @@
 						<HeaderStat
 							identity={resource.id}
 							label={resource.name}
-							value={resource.value}
-							forecast={{ text: resource.forecast, trend: resource.trend }}
+							value={resource.shortValue}
+							fullValue={resource.value}
+							forecast={{
+								text: resource.shortForecast,
+								fullText: resource.forecast,
+								trend: resource.trend
+							}}
 							testId="resource-{resource.id}"
 						/>
 					{/each}

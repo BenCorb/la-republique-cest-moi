@@ -5,7 +5,7 @@
 			"label": "Direction de cabinet",
 			"description": "Tient l’agenda, filtre les appels et décide qui vous verrez. Le vrai pouvoir, disent les mauvaises langues.",
 			"tag": "staff_chief",
-			"salaryCents": 150000,
+			"salaryCents": 900000,
 			"requires": {
 				"op": "gte",
 				"stat": "resources.influence",
@@ -42,7 +42,7 @@
 			"label": "Communication",
 			"description": "Trouve la bonne formule, le bon angle et parfois le bon démenti.",
 			"tag": "staff_communication",
-			"salaryCents": 120000,
+			"salaryCents": 720000,
 			"requires": {
 				"op": "gte",
 				"stat": "resources.influence",
@@ -86,7 +86,7 @@
 			"label": "Trésorerie",
 			"description": "Compte, recompte et vous rappelle que le budget n’est pas extensible.",
 			"tag": "staff_treasurer",
-			"salaryCents": 100000,
+			"salaryCents": 600000,
 			"requires": {
 				"op": "gte",
 				"stat": "resources.influence",
@@ -103,7 +103,7 @@
 						{
 							"op": "addResource",
 							"resource": "politicalBudgetCents",
-							"value": 150000
+							"value": 1200000
 						}
 					],
 					"timeBonus": 0,
@@ -130,7 +130,7 @@
 			"label": "Conseil politique",
 			"description": "Anticipe les réactions, négocie les alliances et lit les sondages entre les lignes.",
 			"tag": "staff_adviser",
-			"salaryCents": 120000,
+			"salaryCents": 720000,
 			"requires": {
 				"op": "eq",
 				"stat": "player.affiliated",
@@ -168,7 +168,7 @@
 			"label": "Affaires juridiques",
 			"description": "Relit tout, s’inquiète de tout, et vous évite parfois le pire.",
 			"tag": "staff_legal",
-			"salaryCents": 100000,
+			"salaryCents": 600000,
 			"requires": {
 				"op": "gte",
 				"stat": "player.mandates",

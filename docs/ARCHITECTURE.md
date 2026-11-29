@@ -104,7 +104,7 @@ Les commandes sont des unions discriminées. Validation et exécution d’un pla
 
 1. Vérifier phase `planning`, références, éligibilité, coûts et limites ; refuser sans rien modifier.
 2. Capturer producteurs, mandats et charges actifs au début de T ; appliquer d’abord les démarches (actions du catalogue marquées `procedure`, sans temps, B-05) dans l’ordre de signature, puis les activités dans l’ordre du plan (`resolutionOrder`, partagé par `previewPlan` et `executePlan`). **Un producteur recruté ou acquis en T ne produit qu’à partir de T+1.**
-3. Délégation et productions ; revenus, charges et effets récurrents de T ; insolvabilité et départs explicites.
+3. Délégation et productions ; revenus, charges et effets récurrents de T (charges et production des améliorations, indemnités des mandats, puis salaires de l’entourage payés d’abord sur le crédit collaborateurs des mandats, non cumulable, puis sur le budget politique, B-08) ; insolvabilité et départs explicites.
 4. Contexte national, relations, personnages ; stress, récupération et vieillissement à la frontière T/T+1 ; décès et causes terminales vérifiés avant tout nouveau mandat.
 5. Échéances de fin de T dans un ordre fixe : fins de droits/mandats, scrutins et nominations, autres échéances ; réformes différées activées à leur date ; candidats revalidés à l’échéance.
 6. Passer à T+1 exactement une fois ; produire le journal de T ; sélectionner les événements éligibles, créer leurs instances, figer leurs acteurs, les mettre en file. Une fin de partie interrompt la suite et clôt le bilan.
@@ -135,6 +135,8 @@ Un effet terminal survenu avant la frontière est daté de T, après elle de T+1
 
 - **Agenda en cartes (B-11)** : `actions.json` déclare les thèmes (`themes`) et le thème de chaque catégorie (`categories[].theme`) ; une activité porte `card` (`always`, `context`, `rotation`, `opportunity`), `icon` (liste fermée `ACTION_ICONS`, `content/icons.ts`) et, pour une carte de contexte, `contextNote`. Contrôles croisés : toute activité sans cible a une carte, une carte appartient à une catégorie rattachée à un thème, aucune carte sur une démarche, cible de carte limitée à `media`, `search` et `candidate`, formats d’une famille identiques. Fiche de commande : [content/actions.md](content/actions.md).
 
+- **Barème économique (B-08)** : montants en centimes, nets, par trimestre, au [barème de la décision 0003](decisions/0003-bareme-realiste.md). `balance.economy.moneyBands` fixe, par portée (action, événement) et par ressource, une borne stricte (`maxCents`, refusée par la validation) et le haut de la fourchette habituelle (`typicalMaxCents`, signalé par `content:report`). La validation vérifie aussi la croissance des barèmes : gain des formats d’une famille, frais des paliers militants, trains de vie (le plus sobre gratuit), recherches de candidats, courbe de salaire. Relevé commun : `content/economy.ts`. Un mandat déclare son crédit collaborateurs (`staffCreditCents`).
+
 Règles d’écriture et catalogue : fiche [evenements-et-contenu](features/evenements-et-contenu.md).
 
 ## 8. Systèmes de jeu
@@ -155,7 +157,7 @@ Les règles de chaque système (économie, santé, scrutins, justice, presse…)
 ```ts
 interface SaveEnvelope {
   format: 'republique-save';
-  saveVersion: number;   // SAVE_VERSION = 2, premier format conservé (V1)
+  saveVersion: number;   // SAVE_VERSION = 3 (crédit collaborateurs dans les relevés, B-08) ; 2 = format de la V1
   rulesVersion: string;  // informatif
   contentVersion: string; // empreinte FNV-1a des catalogues, informative
   savedAt: string;       // métadonnée d’interface, jamais lue par la simulation
@@ -175,11 +177,13 @@ interface SaveEnvelope {
 | Niveau             | Couverture                                                                                   |
 | ------------------ | -------------------------------------------------------------------------------------------- |
 | Unitaire (Vitest)  | Calendrier, PRNG, validation, plan, économie, santé, prédicats, effets, un fichier par système |
-| Scénario moteur    | Déterminisme, carrière complète, reprise de sauvegarde, accélération, catalogue réel         |
+| Scénario moteur    | Déterminisme, carrière complète, reprise de sauvegarde, accélération, catalogue réel (couverture des événements : carrières simulées jusqu’à ce que chaque événement attendu soit vu, délai propre de 120 s) |
 | Contenu            | Schémas, références, textes résolus pour toutes les distributions d’acteurs, choix de repli  |
 | Sauvegarde         | Aller-retour, ancienne version refusée, données invalides, décision en attente, quota, non-double application |
 | E2E (Playwright)   | Parcours de jeu contre le build statique, à la racine et sous `BASE_PATH`                    |
 | Simulation Node    | Lots seedés par stratégie, rapport JSON/CSV, seeds problématiques                            |
+
+**Rapport de contenu** (`content/report.ts`, `npm run content:report`, B-08) : fonction pure du catalogue validé, en texte ou en JSON (`--format json`, `--output`). Il mesure le rendement moyen par point de temps des actions de l’agenda (par action et format, par thème, par type de carte), les volumes de cartes par thème et par type, les montants au-delà de la fourchette habituelle et les rotations plus rentables que les « toujours là » de leur thème. Il signale sans échouer. Testé par `unit/content-economy.test.ts`. Méthode : fiche [equilibrage](features/equilibrage.md).
 
 Cas incontournables : même seed et commandes → égalité structurelle ; preview sans effet ; plan rejeté sans coût ; 4 tours = 1 an ; achat T → production T+1 ; accélération = tours unitaires ; choix bloquant résolu une seule fois après rechargement ; aucune commande après la fin.
 

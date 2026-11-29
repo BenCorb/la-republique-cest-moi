@@ -351,7 +351,7 @@
 					"id": "cool_rooms",
 					"label": "Ouvrir des salles rafraîchies pour les plus fragiles",
 					"hints": ["Coûte au budget", "Les habitants s’en souviendront"],
-					"costs": [{ "resource": "politicalBudgetCents", "amount": 200000 }],
+					"costs": [{ "resource": "politicalBudgetCents", "amount": 1600000 }],
 					"effects": [{ "op": "addSupport", "group": "support.working_class", "value": 2 }]
 				},
 				{
@@ -467,14 +467,14 @@
 					"id": "negotiate",
 					"label": "Négocier un accord de branche",
 					"hints": ["Coûte un peu", "La paix sociale, même numérique"],
-					"costs": [{ "resource": "politicalBudgetCents", "amount": 150000 }],
+					"costs": [{ "resource": "politicalBudgetCents", "amount": 1200000 }],
 					"effects": [{ "op": "addStat", "stat": "player.stress", "value": -1 }]
 				},
 				{
 					"id": "replace",
 					"label": "Le remplacer par un modèle plus docile",
 					"hints": ["Coûteux", "Les militants grincent des dents"],
-					"costs": [{ "resource": "personalCashCents", "amount": 300000 }],
+					"costs": [{ "resource": "personalCashCents", "amount": 600000 }],
 					"effects": [{ "op": "addSupport", "group": "support.activists", "value": -1 }]
 				},
 				{

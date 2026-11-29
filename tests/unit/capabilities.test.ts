@@ -256,7 +256,7 @@ describe('un poste pour la famille (P3-12)', () => {
 	function influent(influence: number): GameState {
 		return {
 			...fresh,
-			resources: { ...fresh.resources, influence, politicalBudgetCents: 2_000_000 }
+			resources: { ...fresh.resources, influence, politicalBudgetCents: 12_000_000 }
 		};
 	}
 

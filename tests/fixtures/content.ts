@@ -260,6 +260,34 @@ export const fixtureBalance = {
 		cadreInvestitureBonus: 10,
 		leaderInvestitureBonus: 30
 	},
+	economy: {
+		moneyBands: [
+			{
+				scope: 'action',
+				resource: 'politicalBudgetCents',
+				typicalMaxCents: 6_000_000,
+				maxCents: 10_000_000
+			},
+			{
+				scope: 'action',
+				resource: 'personalCashCents',
+				typicalMaxCents: 6_000_000,
+				maxCents: 10_000_000
+			},
+			{
+				scope: 'event',
+				resource: 'politicalBudgetCents',
+				typicalMaxCents: 2_500_000,
+				maxCents: 5_000_000
+			},
+			{
+				scope: 'event',
+				resource: 'personalCashCents',
+				typicalMaxCents: 2_500_000,
+				maxCents: 5_000_000
+			}
+		]
+	},
 	activists: {
 		start: 0,
 		baseCapacity: 15,
@@ -580,6 +608,7 @@ export const fixtureCareer = {
 			requires: [],
 			timePerTurn: 10,
 			income: [{ resource: 'influence', amount: 1 }],
+			staffCreditCents: 0,
 			stressPerTurn: 0
 		},
 		{
@@ -591,6 +620,7 @@ export const fixtureCareer = {
 			requires: ['mandate.councillor'],
 			timePerTurn: 20,
 			income: [{ resource: 'personalCashCents', amount: 50_000 }],
+			staffCreditCents: 0,
 			stressPerTurn: 2
 		},
 		{
@@ -602,6 +632,7 @@ export const fixtureCareer = {
 			requires: [],
 			timePerTurn: 30,
 			income: [{ resource: 'influence', amount: 4 }],
+			staffCreditCents: 0,
 			stressPerTurn: 1
 		},
 		{
@@ -613,6 +644,7 @@ export const fixtureCareer = {
 			requires: [],
 			timePerTurn: 40,
 			income: [{ resource: 'influence', amount: 6 }],
+			staffCreditCents: 0,
 			stressPerTurn: 3
 		}
 	],

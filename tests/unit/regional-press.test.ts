@@ -61,7 +61,7 @@ describe('presse régionale du catalogue', () => {
 
 	it('rachète le quotidien de sa région et l’affiche sous son nom', () => {
 		let state = createGame({ seed: 'rachat-beffroi', region: 'region.hauts_de_france' }, content);
-		state = { ...state, resources: { ...state.resources, personalCashCents: 40_000_000 } };
+		state = { ...state, resources: { ...state.resources, personalCashCents: 150_000_000 } };
 		const result = transition(
 			state,
 			commitTurn({ steps: [{ kind: 'purchase', id: 'wealth.local_media' }] }),

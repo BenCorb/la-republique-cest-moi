@@ -195,7 +195,7 @@
 					"id": "bonus",
 					"label": "Acheter la paix : une prime pour toute la rédaction",
 					"hints": ["Le calme revient", "Coûteux"],
-					"costs": [{ "resource": "personalCashCents", "amount": 500000 }],
+					"costs": [{ "resource": "personalCashCents", "amount": 1000000 }],
 					"effects": [{ "op": "addStat", "stat": "player.stress", "value": -1 }]
 				}
 			]

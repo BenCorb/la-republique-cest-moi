@@ -34,7 +34,7 @@
 						{
 							"op": "addResource",
 							"resource": "politicalBudgetCents",
-							"value": 80000
+							"value": 640000
 						},
 						{
 							"op": "addRelation",
@@ -73,7 +73,7 @@
 						{
 							"op": "addResource",
 							"resource": "politicalBudgetCents",
-							"value": 30000
+							"value": 240000
 						},
 						{
 							"op": "addResource",
@@ -141,7 +141,7 @@
 						{
 							"op": "addResource",
 							"resource": "politicalBudgetCents",
-							"value": 30000
+							"value": 240000
 						},
 						{
 							"op": "addStat",
@@ -268,18 +268,18 @@
 						{
 							"op": "addResource",
 							"resource": "politicalBudgetCents",
-							"value": -15000
+							"value": -120000
 						},
 						{
 							"op": "addResource",
 							"resource": "personalCashCents",
-							"value": 15000
+							"value": 30000
 						},
 						{
 							"op": "recordFact",
 							"offense": "offense.misuse_of_assets",
 							"severity": 1,
-							"divertedCents": 15000
+							"divertedCents": 120000
 						}
 					],
 					"followUp": {
@@ -312,7 +312,7 @@
 				{
 					"op": "addResource",
 					"resource": "personalCashCents",
-					"value": 12000
+					"value": 24000
 				}
 			]
 		},
@@ -343,7 +343,7 @@
 					"hints": ["Les donateurs reviendront", "Le genre de service qui laisse des traces"],
 					"costs": [],
 					"effects": [
-						{ "op": "addResource", "resource": "politicalBudgetCents", "value": 200000 },
+						{ "op": "addResource", "resource": "politicalBudgetCents", "value": 1600000 },
 						{ "op": "addSupport", "group": "support.business", "value": 3 },
 						{ "op": "addStat", "stat": "player.stress", "value": 3 },
 						{ "op": "recordFact", "offense": "offense.favoritism", "severity": 3 }

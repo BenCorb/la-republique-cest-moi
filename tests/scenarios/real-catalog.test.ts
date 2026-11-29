@@ -19,6 +19,12 @@ import {
 
 /** Scénarios longs : le runner de CI est deux à trois fois plus lent qu'un poste local. */
 const LONG_SCENARIO_TIMEOUT = 60_000;
+/**
+ * Couverture du catalogue d'événements : la plus longue simulation de la suite
+ * (≈ 9 s en local). La CI s'est montrée jusqu'à 4,5 fois plus lente (67 s pour
+ * 15 s en local avant l'arrêt anticipé, B-08) : délai propre, avec de la marge.
+ */
+const COVERAGE_TIMEOUT = 120_000;
 
 const content = loadContent();
 
@@ -250,104 +256,112 @@ describe('scénario : catalogue réel', { timeout: LONG_SCENARIO_TIMEOUT }, () =
 		}
 	});
 
-	it('atteint chaque événement du catalogue au fil de carrières simulées', () => {
-		// Revenu stable : le free-lance est une carte de rotation (B-11), absente certains
-		// trimestres ; l'activité payée du terrain d'engagement par défaut reste à l'agenda.
-		const INCOME = 'engagement.association.coordination';
-		const strategies: PlanStep[][] = [
-			[
-				buy('wealth.local_media'),
-				act('network.meet_officials'),
-				act('organization.fundraising'),
-				act(INCOME),
-				act('personal.rest')
-			],
-			[
-				HIRE,
-				buy('communication.ai_assistant'),
-				buy('organization.donor_file'),
-				buy('organization.local_office'),
-				act('organization.fundraising'),
-				act('network.meet_officials'),
-				act(INCOME)
-			],
-			[
-				act('activism.public_meeting'),
-				act('organization.fundraising'),
-				act('network.meet_officials'),
-				act('activism.leaflets'),
-				act(INCOME)
-			],
-			// Militant encarté au parti du gouvernement de départ (P2-01), candidat (P2-03).
-			[
-				{ kind: 'action', id: 'party.join', target: content.world.startingGoverningParty },
-				CANDIDACY,
-				REFORM,
-				INSTITUTION,
-				PROMISE,
-				buy('wealth.local_media'),
-				HIRE,
-				act('campaign.canvass'),
-				act('party.section_meeting'),
-				// Carrière partisane (P3-34) : candidature à la direction, ralliements, arbitrages.
-				act('party.bid_apparatus'),
-				act('party.rally'),
-				act('party.arbitrate'),
-				act('network.meet_officials'),
-				act('organization.fundraising'),
-				act(INCOME),
-				act('personal.rest')
-			],
-			// Candidat sans étiquette, proche des milieux d'affaires : les faveurs d'un
-			// maire et d'un élu exigent un mandat (P3-12).
-			[
-				CANDIDACY,
-				act('organization.gala'),
-				buy('organization.donor_file'),
-				HIRE,
-				act('campaign.canvass'),
-				act('organization.fundraising'),
-				act('network.meet_officials'),
-				act(INCOME)
-			]
-		];
-		const seen = new Set<string>();
-		strategies.forEach((wishes, strategy) => {
-			for (let seed = 0; seed < 100; seed += 1) {
-				const state = career(`atteinte-${strategy}-${seed}`, wishes, 400, seed);
-				for (const entry of quarters(state.history)) {
-					for (const event of entry.events) {
-						if (event.outcome !== 'cancelled') seen.add(event.eventId);
+	it(
+		'atteint chaque événement du catalogue au fil de carrières simulées',
+		{ timeout: COVERAGE_TIMEOUT },
+		() => {
+			// Revenu stable : le free-lance est une carte de rotation (B-11), absente certains
+			// trimestres ; l'activité payée du terrain d'engagement par défaut reste à l'agenda.
+			const INCOME = 'engagement.association.coordination';
+			const strategies: PlanStep[][] = [
+				[
+					buy('wealth.local_media'),
+					act('network.meet_officials'),
+					act('organization.fundraising'),
+					act(INCOME),
+					act('personal.rest')
+				],
+				[
+					HIRE,
+					buy('communication.ai_assistant'),
+					buy('organization.donor_file'),
+					buy('organization.local_office'),
+					act('organization.fundraising'),
+					act('network.meet_officials'),
+					act(INCOME)
+				],
+				[
+					act('activism.public_meeting'),
+					act('organization.fundraising'),
+					act('network.meet_officials'),
+					act('activism.leaflets'),
+					act(INCOME)
+				],
+				// Militant encarté au parti du gouvernement de départ (P2-01), candidat (P2-03).
+				[
+					{ kind: 'action', id: 'party.join', target: content.world.startingGoverningParty },
+					CANDIDACY,
+					REFORM,
+					INSTITUTION,
+					PROMISE,
+					buy('wealth.local_media'),
+					HIRE,
+					act('campaign.canvass'),
+					act('party.section_meeting'),
+					// Carrière partisane (P3-34) : candidature à la direction, ralliements, arbitrages.
+					act('party.bid_apparatus'),
+					act('party.rally'),
+					act('party.arbitrate'),
+					act('network.meet_officials'),
+					act('organization.fundraising'),
+					act(INCOME),
+					act('personal.rest')
+				],
+				// Candidat sans étiquette, proche des milieux d'affaires : les faveurs d'un
+				// maire et d'un élu exigent un mandat (P3-12).
+				[
+					CANDIDACY,
+					act('organization.gala'),
+					buy('organization.donor_file'),
+					HIRE,
+					act('campaign.canvass'),
+					act('organization.fundraising'),
+					act('network.meet_officials'),
+					act(INCOME)
+				]
+			];
+			// Événements rares, couverts par des tests ciblés : le permis signé par un maire
+			// (P3-12, `tests/unit/capabilities.test.ts`), « Un rempart » (≈ 1 % des
+			// carrières, rapport P3-15, `tests/unit/repetition.test.ts`), le retour du
+			// donateur vénal (`tests/unit/capabilities.test.ts`) et la révélation d'une
+			// affaire de l'entourage (≈ 1 % des carrières, test qui suit).
+			const targeted = new Set([
+				'press.donor_investigation',
+				'entourage.loyal_chief',
+				'relations.donor_returns',
+				'justice.entourage_revelation',
+				// Matignon renversé ou remercié (P3-36) : `tests/unit/government.test.ts`.
+				'mandate.evening_news_gaffe'
+			]);
+			// Gouvernement et Matignon, plus rares depuis P3-09 : `tests/unit/government.test.ts`.
+			// Un événement réservé à un membre du gouvernement l'est aussi (B-05 : le temps
+			// rendu par les démarches change les carrières simulées).
+			const ministerial = /"mandate\.(minister|secretary_of_state|prime_minister)"/;
+			const governmental = (id: string): boolean =>
+				id.startsWith('government.') ||
+				id.startsWith('matignon.') ||
+				id === 'unique.pm_first_night' ||
+				ministerial.test(JSON.stringify(content.events[id]?.when ?? null));
+			// Graine par graine, les cinq stratégies tour à tour, jusqu'à ce que chaque
+			// événement attendu ait été vu (au plus 100 graines par stratégie, comme avant) :
+			// environ 280 carrières au lieu de 500, pour la même exigence.
+			const missing = new Set(
+				content.eventIds.filter((id) => !targeted.has(id) && !governmental(id))
+			);
+			for (let seed = 0; seed < 100 && missing.size > 0; seed += 1) {
+				strategies.forEach((wishes, strategy) => {
+					if (missing.size === 0) return;
+					const state = career(`atteinte-${strategy}-${seed}`, wishes, 400, seed);
+					for (const entry of quarters(state.history)) {
+						for (const event of entry.events) {
+							if (event.outcome !== 'cancelled') missing.delete(event.eventId);
+						}
 					}
-				}
+				});
 			}
-		});
-		// Événements rares, couverts par des tests ciblés : le permis signé par un maire
-		// (P3-12, `tests/unit/capabilities.test.ts`), « Un rempart » (≈ 1 % des
-		// carrières, rapport P3-15, `tests/unit/repetition.test.ts`), le retour du
-		// donateur vénal (`tests/unit/capabilities.test.ts`) et la révélation d'une
-		// affaire de l'entourage (≈ 1 % des carrières, test qui suit).
-		const targeted = new Set([
-			'press.donor_investigation',
-			'entourage.loyal_chief',
-			'relations.donor_returns',
-			'justice.entourage_revelation',
-			// Matignon renversé ou remercié (P3-36) : `tests/unit/government.test.ts`.
-			'mandate.evening_news_gaffe'
-		]);
-		// Gouvernement et Matignon, plus rares depuis P3-09 : `tests/unit/government.test.ts`.
-		// Un événement réservé à un membre du gouvernement l'est aussi (B-05 : le temps
-		// rendu par les démarches change les carrières simulées).
-		const ministerial = /"mandate\.(minister|secretary_of_state|prime_minister)"/;
-		const governmental = (id: string): boolean =>
-			id.startsWith('government.') ||
-			id.startsWith('matignon.') ||
-			id === 'unique.pm_first_night' ||
-			ministerial.test(JSON.stringify(content.events[id]?.when ?? null));
-		expect(
-			content.eventIds.filter((id) => !seen.has(id) && !targeted.has(id) && !governmental(id))
-		).toEqual([]);
-	});
+			expect([...missing]).toEqual([]);
+		}
+	);
 
 	it('révèle une affaire de l’entourage et en fait un événement', () => {
 		const certain = {

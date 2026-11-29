@@ -141,6 +141,8 @@ La famille fait partie de la simulation, mais sans système de vie domestique ex
 | Fortune personnelle | Patrimoine du personnage | Revenus personnels, investissements, héritages, opérations douteuses fictives ; dépenses privées et placements |
 | Temps trimestriel | Capacité d’action non stockable | Renouvelé à chaque trimestre ; actions, défense, repos, campagnes |
 
+**Barème (décision du créateur, D-11, B-08) :** montants proches de la réalité pour un trimestre de trois mois, calés sur le début des années 2000, nets et fixes toute la partie, sans inflation ([décision 0003](decisions/0003-bareme-realiste.md)). Le train de vie modeste est gratuit. Les parlementaires reçoivent au budget politique leurs frais de mandat, et un crédit collaborateurs réservé aux salaires de l’équipe : non cumulable, il n’est jamais versé au budget.
+
 Le réseau est une dimension essentielle, représentée principalement par les relations et soutiens. Ne pas créer un deuxième compteur d’influence redondant sans preuve de son utilité. Les fonds détournés cumulés, les dépenses de campagne et autres données historiques sont des compteurs de bilan, pas nécessairement des monnaies dépensables. Une même somme ne doit pas être comptée deux fois dans le patrimoine et le budget.
 
 ### 4.2 Jauges évolutives

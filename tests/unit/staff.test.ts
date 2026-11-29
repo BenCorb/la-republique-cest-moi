@@ -14,6 +14,7 @@ import {
 	transition,
 	withPopularity,
 	type GameState,
+	type MandateInstance,
 	type PlanStep,
 	type TransitionSuccess
 } from '../../src/lib/game/engine/index.ts';
@@ -400,5 +401,98 @@ describe('conseils sur les décisions', () => {
 		const poach = withEvents(['test.poaching'], undefined, catalog);
 		const base = createGame({ seed: 'sans-conseil' }, poach);
 		expect(projectView(base, [], poach).decision).toBeNull();
+	});
+});
+
+describe('crédit collaborateurs des mandats (B-08)', () => {
+	function credited(creditCents: number): Content {
+		const result = validateContent({
+			actions: { actions: [...fixtureActions.actions, ...staffActions] },
+			upgrades: fixtureUpgrades,
+			balance: fixtureBalance,
+			cast: fixtureCast,
+			events: { ...fixtureEvents, 'events/staff.json': staffEvents },
+			world: fixtureWorld,
+			traits: fixtureTraits,
+			career: {
+				...fixtureCareer,
+				mandates: fixtureCareer.mandates.map((mandate) =>
+					mandate.id === 'mandate.deputy' ? { ...mandate, staffCreditCents: creditCents } : mandate
+				)
+			},
+			supports: fixtureSupports,
+			entourage: fixtureEntourage,
+			profiles: fixtureProfiles,
+			justice: fixtureJustice,
+			wealth: fixtureWealth,
+			promises: fixturePromises,
+			media: fixtureMedia,
+			institutions: fixtureInstitutions,
+			epitaphs: fixtureEpitaphs
+		});
+		if (!result.ok) throw new Error(JSON.stringify(result.issues, null, 2));
+		return result.content;
+	}
+
+	const deputy = (index: number): MandateInstance => ({
+		instanceId: `term.${index}`,
+		mandateId: 'mandate.deputy',
+		startTurn: 0,
+		access: 'election',
+		status: 'active',
+		endTurn: null,
+		endReason: null,
+		side: null,
+		portfolio: null
+	});
+
+	/** Assistant embauché (1 000 € de salaire), député, budget politique imposé. */
+	function staffedDeputy(used: Content, budgetCents: number): GameState {
+		const state = opened('crédit', used);
+		const expertId = state.shortlists['post.aide']![0]!.characterId;
+		const hired = commit(state, [hire(expertId)], used).state;
+		return {
+			...hired,
+			mandates: [...hired.mandates, deputy(hired.mandates.length + 1)],
+			resources: { ...hired.resources, politicalBudgetCents: budgetCents }
+		};
+	}
+
+	it('paie les salaires sur le crédit avant le budget, sans verser le reste au budget', () => {
+		const used = credited(1_500);
+		const after = commit(staffedDeputy(used, 0), [], used);
+		const staff = quarterLog(after).staff!;
+		expect(staff.creditUsedCents).toBe(1_000);
+		expect(staff.payroll).toEqual([]);
+		expect(staff.production[0]?.status).toBe('active');
+		// Le crédit inutilisé (500) est perdu : le budget ne reçoit que la mission.
+		const mission = staff.production[0]!.changes.find(
+			(change) => change.resource === 'politicalBudgetCents'
+		);
+		expect(after.state.resources.politicalBudgetCents).toBe(mission?.delta ?? 0);
+	});
+
+	it('complète sur le budget quand le crédit ne suffit pas', () => {
+		const used = credited(400);
+		const staff = quarterLog(commit(staffedDeputy(used, 600), [], used)).staff!;
+		expect(staff.creditUsedCents).toBe(400);
+		expect(staff.payroll).toEqual([{ resource: 'politicalBudgetCents', delta: -600 }]);
+		expect(staff.production[0]?.status).toBe('active');
+	});
+
+	it('laisse le salaire impayé, crédit intact, si crédit et budget ne suffisent pas', () => {
+		const used = credited(400);
+		const staff = quarterLog(commit(staffedDeputy(used, 500), [], used)).staff!;
+		expect(staff.creditUsedCents).toBe(0);
+		expect(staff.payroll).toEqual([]);
+		expect(staff.production[0]?.status).toBe('unpaid');
+	});
+
+	it('déduit le crédit de la réserve exigée pour recruter', () => {
+		const used = credited(1_500);
+		expect(hireReserveCents([], 1_000, used, 0, 1_500)).toBe(0);
+		expect(hireReserveCents([], 2_000, used, 0, 1_500)).toBe(
+			500 * used.balance.entourage.hireReserveQuarters
+		);
 	});
 });

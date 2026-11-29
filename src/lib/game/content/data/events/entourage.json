@@ -272,7 +272,7 @@
 						{
 							"op": "addResource",
 							"resource": "politicalBudgetCents",
-							"value": 60000
+							"value": 480000
 						},
 						{
 							"op": "addStat",
@@ -283,7 +283,7 @@
 							"op": "recordFact",
 							"offense": "offense.illegal_financing",
 							"severity": 2,
-							"divertedCents": 60000,
+							"divertedCents": 480000,
 							"author": "treasurer"
 						}
 					]
@@ -388,7 +388,7 @@
 					"costs": [
 						{
 							"resource": "politicalBudgetCents",
-							"amount": 50000
+							"amount": 400000
 						}
 					],
 					"effects": [
@@ -448,7 +448,7 @@
 					"costs": [
 						{
 							"resource": "politicalBudgetCents",
-							"amount": 15000
+							"amount": 120000
 						}
 					],
 					"effects": [

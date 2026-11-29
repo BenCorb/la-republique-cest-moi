@@ -225,6 +225,7 @@ const turnEntry = z.strictObject({
 	staff: z
 		.strictObject({
 			payroll: z.array(resourceChange),
+			creditUsedCents: int.refine((value) => value >= 0, 'montant positif attendu'),
 			production: z.array(
 				z.strictObject({
 					characterId: id,

@@ -429,7 +429,12 @@ describe('sauvegardes des versions précédentes de la beta (décision 0002)', (
 		);
 		expect([...storage.items.entries()]).toEqual([[SAVE_KEY, witness]]);
 		// Une sauvegarde lisible n'est pas « refusée ».
-		expect(readRefusedSaveText(storage, content)).toBeNull();
+		const current = new MemoryStorage();
+		current.items.set(
+			SAVE_KEY,
+			serializeEnvelope(createEnvelope(createGame({ seed: 'lisible' }, content), content, SAVED_AT))
+		);
+		expect(readRefusedSaveText(current, content)).toBeNull();
 	});
 
 	it('refuse l’import d’une ancienne version avec le même message', () => {
@@ -441,7 +446,11 @@ describe('sauvegardes des versions précédentes de la beta (décision 0002)', (
 		// Garde-fou, non exigé par la décision 0002 : un changement de `GameState` sans
 		// incrément de `SAVE_VERSION` fait échouer ce test. Après l'incrément, la sauvegarde
 		// témoin devient une version précédente et ce cas ne s'applique plus.
-		if (witnessVersion !== SAVE_VERSION) return;
+		if (witnessVersion !== SAVE_VERSION) {
+			// Format changé depuis la sauvegarde témoin : elle est d'une version précédente.
+			expect(witnessVersion).toBeLessThan(SAVE_VERSION);
+			return;
+		}
 		const result = parseSaveText(witness, content);
 		expect(result.ok && result.envelope.state.turn).toBe(10);
 	});

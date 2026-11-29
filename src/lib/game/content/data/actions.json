@@ -159,7 +159,7 @@
 			"effects": [
 				{ "op": "addSupport", "group": "support.middle_class", "value": 1 },
 				{ "op": "addSupport", "group": "support.wealthy", "value": -1 },
-				{ "op": "addResource", "resource": "politicalBudgetCents", "value": 20000 },
+				{ "op": "addResource", "resource": "politicalBudgetCents", "value": 150000 },
 				{ "op": "addStat", "stat": "player.stress", "value": 1 }
 			]
 		},
@@ -196,7 +196,7 @@
 			"effects": [
 				{ "op": "addSupport", "group": "support.working_class", "value": 1 },
 				{ "op": "addSupport", "group": "support.middle_class", "value": 1 },
-				{ "op": "addResource", "resource": "politicalBudgetCents", "value": -15000 }
+				{ "op": "addResource", "resource": "politicalBudgetCents", "value": -120000 }
 			]
 		},
 		{
@@ -208,7 +208,7 @@
 			"description": "Une ville bavaroise, une délégation, un échange de fanions et une rue rebaptisée. Les voyages forment la jeunesse et le conseil municipal.",
 			"timeCost": 15,
 			"maxPerTurn": 1,
-			"costs": [{ "resource": "politicalBudgetCents", "amount": 10000 }],
+			"costs": [{ "resource": "politicalBudgetCents", "amount": 80000 }],
 			"requires": { "op": "holdsMandate", "mandate": "mandate.mayor" },
 			"unavailableReason": "Il faut être maire.",
 			"effects": [
@@ -406,7 +406,7 @@
 			"description": "Un chèque pour les maillots, un coup d’envoi fictif et une photo dans le vestiaire. Les supporters votent aussi.",
 			"timeCost": 5,
 			"maxPerTurn": 1,
-			"costs": [{ "resource": "politicalBudgetCents", "amount": 10000 }],
+			"costs": [{ "resource": "politicalBudgetCents", "amount": 50000 }],
 			"effects": [{ "op": "addSupport", "group": "support.working_class", "value": 2 }]
 		},
 		{
@@ -423,7 +423,12 @@
 			"unavailableReason": "Il faut un peu de notoriété pour trouver un éditeur.",
 			"effects": [
 				{ "op": "addResource", "resource": "influence", "value": 5 },
-				{ "op": "addResourceRandom", "resource": "personalCashCents", "min": 50000, "max": 300000 },
+				{
+					"op": "addResourceRandom",
+					"resource": "personalCashCents",
+					"min": 100000,
+					"max": 600000
+				},
 				{ "op": "addStat", "stat": "player.exposure", "value": 2 },
 				{ "op": "addStat", "stat": "player.stress", "value": 2 }
 			]
@@ -470,7 +475,7 @@
 			"description": "Cent couverts à 150 €, un traiteur qui économise sur le fromage et un discours qui insiste sur « l’effort de chacun ». Les chèques suivent le dessert.",
 			"timeCost": 30,
 			"maxPerTurn": 1,
-			"costs": [{ "resource": "politicalBudgetCents", "amount": 20000 }],
+			"costs": [{ "resource": "politicalBudgetCents", "amount": 100000 }],
 			"requires": {
 				"op": "any",
 				"conditions": [
@@ -484,8 +489,8 @@
 				{
 					"op": "addResourceRandom",
 					"resource": "politicalBudgetCents",
-					"min": 60000,
-					"max": 150000
+					"min": 400000,
+					"max": 1000000
 				},
 				{ "op": "addStat", "stat": "player.stress", "value": 2 },
 				{ "op": "addSupport", "group": "support.business", "value": 1 }
@@ -500,7 +505,7 @@
 			"description": "Un hôtel particulier, un quatuor à cordes et des donateurs qui comptent bien qu’on se souvienne de leur nom. Le trésorier compte, lui, jusqu’à tard dans la nuit.",
 			"timeCost": 40,
 			"maxPerTurn": 1,
-			"costs": [{ "resource": "politicalBudgetCents", "amount": 100000 }],
+			"costs": [{ "resource": "politicalBudgetCents", "amount": 800000 }],
 			"requires": {
 				"op": "all",
 				"conditions": [
@@ -514,8 +519,8 @@
 				{
 					"op": "addResourceRandom",
 					"resource": "politicalBudgetCents",
-					"min": 250000,
-					"max": 600000
+					"min": 2500000,
+					"max": 6000000
 				},
 				{ "op": "addStat", "stat": "player.stress", "value": 3 },
 				{ "op": "addStat", "stat": "player.exposure", "value": 3 },
@@ -531,7 +536,7 @@
 			"description": "Mille cinq cents sièges, des drapeaux distribués à l’entrée et une sono qui, pour une fois, fonctionne. Les cars de militants arrivent à l’heure, presque.",
 			"timeCost": 40,
 			"maxPerTurn": 1,
-			"costs": [{ "resource": "politicalBudgetCents", "amount": 150000 }],
+			"costs": [{ "resource": "politicalBudgetCents", "amount": 800000 }],
 			"requires": {
 				"op": "any",
 				"conditions": [
@@ -557,7 +562,7 @@
 			"description": "Six mille personnes, un écran géant, une entrée sur une musique trop forte et des journalistes qui comptent les rangées vides. Il n’y en a pas : vous avez affrété des cars.",
 			"timeCost": 50,
 			"maxPerTurn": 1,
-			"costs": [{ "resource": "politicalBudgetCents", "amount": 600000 }],
+			"costs": [{ "resource": "politicalBudgetCents", "amount": 6000000 }],
 			"requires": {
 				"op": "all",
 				"conditions": [
@@ -584,7 +589,7 @@
 			"description": "Un festival de musique baroque, une restauration de chapelle ou une exposition au musée municipal : votre nom en petits caractères sur l’affiche, et en grand dans les remerciements.",
 			"timeCost": 10,
 			"maxPerTurn": 1,
-			"costs": [{ "resource": "personalCashCents", "amount": 1000000 }],
+			"costs": [{ "resource": "personalCashCents", "amount": 2000000 }],
 			"effects": [
 				{ "op": "addResource", "resource": "influence", "value": 4 },
 				{ "op": "addSupport", "group": "support.middle_class", "value": 2 },
@@ -949,7 +954,7 @@
 			"description": "Une affiche, un slogan, un hashtag et une agence de communication qui facture le tout. Les médecins approuvent, les fumeurs aussi, distraitement.",
 			"timeCost": 15,
 			"maxPerTurn": 1,
-			"costs": [{ "resource": "politicalBudgetCents", "amount": 20000 }],
+			"costs": [{ "resource": "politicalBudgetCents", "amount": 200000 }],
 			"requires": { "op": "holdsPortfolio", "portfolio": "portfolio.health" },
 			"unavailableReason": "Il faut tenir ce portefeuille.",
 			"effects": [
@@ -1068,7 +1073,7 @@
 			"costs": [
 				{
 					"resource": "politicalBudgetCents",
-					"amount": 2000
+					"amount": 20000
 				}
 			],
 			"effects": [
@@ -1181,7 +1186,7 @@
 			"costs": [
 				{
 					"resource": "politicalBudgetCents",
-					"amount": 200000
+					"amount": 2000000
 				}
 			],
 			"effects": [
@@ -1214,7 +1219,7 @@
 			"costs": [
 				{
 					"resource": "politicalBudgetCents",
-					"amount": 30000
+					"amount": 100000
 				}
 			],
 			"requires": {
@@ -1279,8 +1284,8 @@
 				{
 					"op": "addResourceRandom",
 					"resource": "politicalBudgetCents",
-					"min": 10000,
-					"max": 40000
+					"min": 50000,
+					"max": 150000
 				},
 				{
 					"op": "addStat",
@@ -1311,7 +1316,7 @@
 			"costs": [
 				{
 					"resource": "politicalBudgetCents",
-					"amount": 20000
+					"amount": 150000
 				}
 			],
 			"requires": {
@@ -1324,8 +1329,8 @@
 				{
 					"op": "addResourceRandom",
 					"resource": "politicalBudgetCents",
-					"min": 100000,
-					"max": 300000
+					"min": 500000,
+					"max": 1200000
 				},
 				{
 					"op": "addStat",
@@ -1543,7 +1548,7 @@
 			"costs": [
 				{
 					"resource": "personalCashCents",
-					"amount": 80000
+					"amount": 250000
 				}
 			],
 			"effects": [
@@ -1755,7 +1760,7 @@
 			"description": "Des dîners en tête-à-tête avec les responsables de fédération, une vice-présidence promise ici, une place sur une liste là. Chaque ralliement compte au congrès.",
 			"timeCost": 15,
 			"maxPerTurn": 1,
-			"costs": [{ "resource": "politicalBudgetCents", "amount": 20000 }],
+			"costs": [{ "resource": "politicalBudgetCents", "amount": 150000 }],
 			"requires": { "op": "eq", "stat": "player.partyBid", "value": 1 },
 			"unavailableReason": "Il faut avoir déclaré sa candidature à la direction.",
 			"effects": [{ "op": "rallySupport", "value": 1 }]
@@ -1865,7 +1870,7 @@
 			"costs": [
 				{
 					"resource": "politicalBudgetCents",
-					"amount": 5000
+					"amount": 50000
 				}
 			],
 			"effects": [
@@ -1967,7 +1972,7 @@
 			"costs": [
 				{
 					"resource": "politicalBudgetCents",
-					"amount": 30000
+					"amount": 20000
 				}
 			],
 			"effects": [
@@ -2090,7 +2095,7 @@
 			"costs": [
 				{
 					"resource": "politicalBudgetCents",
-					"amount": 40000
+					"amount": 400000
 				}
 			],
 			"requires": {
@@ -2275,7 +2280,7 @@
 			"costs": [
 				{
 					"resource": "politicalBudgetCents",
-					"amount": 80000
+					"amount": 300000
 				}
 			],
 			"effects": [
@@ -2298,7 +2303,7 @@
 			"costs": [
 				{
 					"resource": "politicalBudgetCents",
-					"amount": 300000
+					"amount": 1000000
 				}
 			],
 			"effects": [
@@ -2321,7 +2326,7 @@
 			"costs": [
 				{
 					"resource": "politicalBudgetCents",
-					"amount": 1000000
+					"amount": 3000000
 				}
 			],
 			"effects": [
@@ -2344,7 +2349,7 @@
 			"costs": [
 				{
 					"resource": "politicalBudgetCents",
-					"amount": 100000
+					"amount": 300000
 				}
 			],
 			"effects": [
@@ -2864,7 +2869,7 @@
 			"costs": [
 				{
 					"resource": "personalCashCents",
-					"amount": 150000
+					"amount": 500000
 				}
 			],
 			"requires": {

@@ -839,6 +839,7 @@ export const mandateSchema: z.ZodType<MandateDefinition> = z.strictObject({
 	requires: z.array(contentId),
 	timePerTurn: nonNegativeInt,
 	income: z.array(resourceAmountSchema),
+	staffCreditCents: nonNegativeInt,
 	stressPerTurn: nonNegativeInt
 });
 
@@ -1523,6 +1524,27 @@ export const activistsBalanceSchema: z.ZodType<ActivistsBalance> = z
 		{ message: 'paliers par effectif strictement croissant, le premier à 0' }
 	);
 
+const moneyBandSchema = z
+	.strictObject({
+		scope: z.enum(['action', 'event']),
+		resource: z.enum(['politicalBudgetCents', 'personalCashCents']),
+		typicalMaxCents: positiveInt,
+		maxCents: positiveInt
+	})
+	.refine((band) => band.typicalMaxCents <= band.maxCents, {
+		message: 'la fourchette habituelle dépasse la borne stricte',
+		path: ['typicalMaxCents']
+	});
+
+const economyBalanceSchema = z
+	.strictObject({ moneyBands: z.array(moneyBandSchema).min(1) })
+	.refine(
+		(economy) =>
+			new Set(economy.moneyBands.map((band) => `${band.scope}:${band.resource}`)).size ===
+			economy.moneyBands.length,
+		{ message: 'une seule fourchette par portée et par ressource', path: ['moneyBands'] }
+	);
+
 export const balanceSchema: z.ZodType<Balance> = z.strictObject({
 	timeBudgetPerTurn: positiveInt,
 	startingResources: z.strictObject({
@@ -1540,6 +1562,7 @@ export const balanceSchema: z.ZodType<Balance> = z.strictObject({
 	entourage: entourageBalanceSchema,
 	family: familyBalanceSchema,
 	activists: activistsBalanceSchema,
+	economy: economyBalanceSchema,
 	government: z.strictObject({
 		secretaryStature: nonNegativeInt,
 		ministerStature: nonNegativeInt,
