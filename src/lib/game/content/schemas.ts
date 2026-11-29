@@ -61,6 +61,8 @@ import {
 	type AssetDefinition,
 	type LifestyleDefinition,
 	type WealthDefinition,
+	type JobDefinition,
+	JOB_SCHEDULES,
 	type PromiseDefinition,
 	type PromisesBalance,
 	type PromisesDefinition,
@@ -328,6 +330,12 @@ export const actionSchema: z.ZodType<ActionDefinition> = z
 				z.strictObject({ kind: z.literal('personalLoan'), amountCents: positiveInt })
 			])
 			.optional(),
+		employment: z
+			.discriminatedUnion('kind', [
+				z.strictObject({ kind: z.literal('take'), schedule: z.enum(JOB_SCHEDULES) }),
+				z.strictObject({ kind: z.literal('leave') })
+			])
+			.optional(),
 		fieldwork: fieldworkSchema.optional(),
 		scale: z.strictObject({ family: contentId, format: z.enum(ACTION_FORMATS) }).optional(),
 		target: z
@@ -344,7 +352,8 @@ export const actionSchema: z.ZodType<ActionDefinition> = z
 				'media',
 				'reform',
 				'search',
-				'campaign'
+				'campaign',
+				'job'
 			])
 			.optional(),
 		fromEra: contentId.optional(),
@@ -357,10 +366,30 @@ export const actionSchema: z.ZodType<ActionDefinition> = z
 		contextNote: frenchText.max(48, 'mention de contexte : 48 caractères au plus').optional()
 	})
 	// Un prêt de campagne (B-09) tire tout son effet de l'état : lui seul peut n'en déclarer aucun.
-	.refine((action) => action.effects.length > 0 || action.finance?.kind === 'campaignLoan', {
-		message: 'une action déclare au moins un effet',
-		path: ['effects']
+	// L'emploi (B-10) aussi : prise et départ se lisent sur l'offre et l'état.
+	.refine(
+		(action) =>
+			action.effects.length > 0 ||
+			action.finance?.kind === 'campaignLoan' ||
+			action.employment !== undefined,
+		{
+			message: 'une action déclare au moins un effet',
+			path: ['effects']
+		}
+	)
+	.refine((action) => action.employment === undefined || action.procedure === true, {
+		message: 'une démarche d’emploi (« employment ») est une démarche (« procedure »)',
+		path: ['employment']
 	})
+	.refine(
+		(action) =>
+			action.employment === undefined ||
+			(action.employment.kind === 'take') === (action.target === 'job'),
+		{
+			message: 'une prise d’emploi (et elle seule) cible une offre (« job »)',
+			path: ['target']
+		}
+	)
 	.refine((action) => action.finance === undefined || action.procedure === true, {
 		message: 'une démarche de financement (« finance ») est une démarche (« procedure »)',
 		path: ['finance']
@@ -461,11 +490,35 @@ export const lifestyleSchema: z.ZodType<LifestyleDefinition> = z.strictObject({
 	exposure: smallPercent
 });
 
-/** Trains de vie (`wealth.json`, P3-02). */
+/** Offre d'emploi (B-10). */
+export const jobSchema: z.ZodType<JobDefinition> = z.strictObject({
+	id: contentId,
+	label: frenchText,
+	description: frenchText,
+	salaryCents: positiveInt,
+	offeredTo: frenchText.max(60, 'destinataires de l’offre : 60 caractères au plus'),
+	requires: conditionSchema.optional(),
+	sinecure: z
+		.strictObject({
+			timePerTurn: positiveInt,
+			severity: z.number().int().min(1).max(3)
+		})
+		.optional()
+});
+
+/** Trains de vie (`wealth.json`, P3-02) et emplois (B-10). */
 export const wealthCatalogSchema: z.ZodType<WealthDefinition> = z.strictObject({
 	lifestyles: z.array(lifestyleSchema).min(1),
 	defaultLifestyle: contentId,
-	unpaidLifestyleStress: nonNegativeInt
+	unpaidLifestyleStress: nonNegativeInt,
+	jobs: z.array(jobSchema).min(1),
+	employment: z.strictObject({
+		halfTimePerTurn: positiveInt,
+		fullTimePerTurn: positiveInt,
+		halfTimeSalaryPercent: z.number().int().min(1).max(100),
+		sinecureOffense: contentId,
+		sinecureFactEveryTurns: positiveInt
+	})
 });
 
 export const upgradeSchema: z.ZodType<UpgradeDefinition> = z

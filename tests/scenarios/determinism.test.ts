@@ -114,6 +114,7 @@ describe('scénario : passage du temps', () => {
 					refunds: [],
 					seized: []
 				},
+				employment: null,
 				events: [],
 				snapshot: {
 					...result.state.resources,

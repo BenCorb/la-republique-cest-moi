@@ -29,6 +29,7 @@ import {
 	worldSchema
 } from './schemas.ts';
 import {
+	JOB_SCHEDULES,
 	ARTICLE_TONES,
 	ARTICLE_TOPICS,
 	REGIONAL_ANCHOR,
@@ -941,7 +942,12 @@ function crossCheckPolitics(
 				message: 'un prêt personnel verse exactement son montant en argent personnel, sans coût'
 			});
 		}
-		if (targetKind !== null && !usesTarget && finance?.kind !== 'campaignLoan') {
+		if (
+			targetKind !== null &&
+			!usesTarget &&
+			finance?.kind !== 'campaignLoan' &&
+			action.employment?.kind !== 'take'
+		) {
 			issues.push({
 				source: 'actions.json',
 				path: `${path}.target`,
@@ -2000,6 +2006,15 @@ export function validateContent(raw: RawContent): ContentValidation {
 		)
 	};
 	issues.push(...crossCheckWealth(wealthCatalog.data, upgradeList, knownIds));
+	issues.push(
+		...crossCheckEmployment(
+			wealthCatalog.data,
+			actionList,
+			refs,
+			knownIds,
+			balance.data.timeBudgetPerTurn
+		)
+	);
 	issues.push(...crossCheckJustice(justiceCatalog.data, refs, knownIds, sourcedEvents));
 	issues.push(...crossCheckPolitics(actionList, upgradeList, sourcedEvents, refs));
 	issues.push(
@@ -2195,8 +2210,11 @@ export function validateContent(raw: RawContent): ContentValidation {
 			lifestyleIds: lifestyleList.map((lifestyle) => lifestyle.id),
 			wealth: {
 				defaultLifestyle: wealthCatalog.data.defaultLifestyle,
-				unpaidLifestyleStress: wealthCatalog.data.unpaidLifestyleStress
+				unpaidLifestyleStress: wealthCatalog.data.unpaidLifestyleStress,
+				employment: wealthCatalog.data.employment
 			},
+			jobs: Object.fromEntries(wealthCatalog.data.jobs.map((job) => [job.id, job])),
+			jobIds: wealthCatalog.data.jobs.map((job) => job.id),
 			promises,
 			promiseIds: promisesCatalog.data.promises.map((promise) => promise.id),
 			promiseThemes,
@@ -2982,6 +3000,80 @@ function crossCheckPromises(
 			source,
 			path: 'balance.dilemmaDelayTurns',
 			message: 'le dilemme arrive au moins un trimestre après l’élection et avant l’échéance'
+		});
+	}
+	return issues;
+}
+
+/**
+ * Emploi (B-10) : identifiants uniques, conditions connues, mi-temps plus court
+ * que le plein temps et emploi de complaisance plus court que le mi-temps, sous
+ * le budget de temps ; infraction connue ; démarches de prise pour chaque régime
+ * et une démarche de départ.
+ */
+function crossCheckEmployment(
+	wealth: WealthDefinition,
+	actions: readonly ActionDefinition[],
+	refs: Refs,
+	knownIds: Set<string>,
+	timeBudgetPerTurn: number
+): ContentIssue[] {
+	const issues: ContentIssue[] = [];
+	const rules = wealth.employment;
+	if (!(
+		rules.halfTimePerTurn < rules.fullTimePerTurn && rules.fullTimePerTurn < timeBudgetPerTurn
+	)) {
+		issues.push({
+			source: 'wealth.json',
+			path: 'employment',
+			message: 'temps attendus : mi-temps < plein temps < budget de temps du trimestre'
+		});
+	}
+	if (!refs.offenses.has(rules.sinecureOffense)) {
+		issues.push({
+			source: 'wealth.json',
+			path: 'employment.sinecureOffense',
+			message: `infraction inconnue : ${rules.sinecureOffense}`
+		});
+	}
+	wealth.jobs.forEach((job, index) => {
+		const path = `jobs[${index}]`;
+		if (knownIds.has(job.id)) {
+			issues.push({
+				source: 'wealth.json',
+				path: `${path}.id`,
+				message: `identifiant en double : ${job.id}`
+			});
+		}
+		knownIds.add(job.id);
+		issues.push(...conditionIssues(job.requires, refs, 'wealth.json', `${path}.requires`));
+		if (job.sinecure && job.sinecure.timePerTurn >= rules.halfTimePerTurn) {
+			issues.push({
+				source: 'wealth.json',
+				path: `${path}.sinecure.timePerTurn`,
+				message: 'un emploi de complaisance prend moins de temps qu’un mi-temps'
+			});
+		}
+	});
+	const schedules = new Set(
+		actions.flatMap((action) =>
+			action.employment?.kind === 'take' ? [action.employment.schedule] : []
+		)
+	);
+	for (const schedule of JOB_SCHEDULES) {
+		if (!schedules.has(schedule)) {
+			issues.push({
+				source: 'actions.json',
+				path: 'actions',
+				message: `aucune démarche pour prendre un emploi au régime ${schedule}`
+			});
+		}
+	}
+	if (!actions.some((action) => action.employment?.kind === 'leave')) {
+		issues.push({
+			source: 'actions.json',
+			path: 'actions',
+			message: 'aucune démarche pour quitter son emploi'
 		});
 	}
 	return issues;

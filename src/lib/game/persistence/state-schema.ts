@@ -7,6 +7,7 @@
  */
 import { z } from 'zod';
 import {
+	JOB_SCHEDULES,
 	ARTICLE_TONES,
 	ARTICLE_TOPICS,
 	GAUGE_IDS,
@@ -412,6 +413,14 @@ const turnEntry = z.strictObject({
 			z.strictObject({ loanId: id, instanceId: id, upgradeId: id, proceedsCents: int })
 		)
 	}),
+	employment: z
+		.strictObject({
+			jobId: id,
+			schedule: z.enum(JOB_SCHEDULES),
+			salaryCents: int,
+			factId: id.nullable()
+		})
+		.nullable(),
 	events: z.array(
 		z.strictObject({
 			eventId: id,
@@ -495,7 +504,16 @@ export const gameStateSchema: z.ZodType<GameState> = z.strictObject({
 			siblingIds: z.array(id),
 			formerPartnerIds: z.array(id)
 		}),
-		activists: int
+		activists: int,
+		jobs: z.array(
+			z.strictObject({
+				jobId: id,
+				schedule: z.enum(JOB_SCHEDULES),
+				startTurn: int,
+				endTurn: int.nullable(),
+				endReason: z.enum(['resigned', 'government']).nullable()
+			})
+		)
 	}),
 	resources: z.strictObject({
 		influence: int,

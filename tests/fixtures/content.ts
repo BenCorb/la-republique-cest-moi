@@ -1397,6 +1397,54 @@ export const fixtureActions = {
 			procedure: true,
 			costs: [{ resource: 'personalCashCents', amount: 50_000 }],
 			effects: [{ op: 'addResource', resource: 'politicalBudgetCents', value: 50_000 }]
+		},
+		// Démarches d'emploi (B-10).
+		{
+			id: 'job.take_half',
+			label: 'Accepter à mi-temps',
+			description: 'Mi-temps.',
+			timeCost: 0,
+			maxPerTurn: 1,
+			procedure: true,
+			costs: [],
+			effects: [],
+			employment: { kind: 'take', schedule: 'half' },
+			target: 'job'
+		},
+		{
+			id: 'job.take_full',
+			label: 'Accepter à plein temps',
+			description: 'Plein temps.',
+			timeCost: 0,
+			maxPerTurn: 1,
+			procedure: true,
+			costs: [],
+			effects: [],
+			employment: { kind: 'take', schedule: 'full' },
+			target: 'job'
+		},
+		{
+			id: 'job.take_sinecure',
+			label: 'Accepter le poste',
+			description: 'Complaisance.',
+			timeCost: 0,
+			maxPerTurn: 1,
+			procedure: true,
+			costs: [],
+			effects: [],
+			employment: { kind: 'take', schedule: 'sinecure' },
+			target: 'job'
+		},
+		{
+			id: 'job.leave',
+			label: 'Donner sa démission',
+			description: 'Démission.',
+			timeCost: 0,
+			maxPerTurn: 1,
+			procedure: true,
+			costs: [],
+			effects: [],
+			employment: { kind: 'leave' }
 		}
 	]
 };
@@ -1639,7 +1687,41 @@ export const fixtureWealth = {
 		}
 	],
 	defaultLifestyle: 'lifestyle.test_modest',
-	unpaidLifestyleStress: 6
+	unpaidLifestyleStress: 6,
+	// Emploi (B-10) : une offre ouverte, une réservée à la presse, un emploi de complaisance.
+	employment: {
+		halfTimePerTurn: 40,
+		fullTimePerTurn: 70,
+		halfTimeSalaryPercent: 50,
+		sinecureOffense: 'offense.test_favour',
+		sinecureFactEveryTurns: 4
+	},
+	jobs: [
+		{
+			id: 'job.test_open',
+			label: 'Emploi ouvert',
+			description: 'Ouvert à tous.',
+			salaryCents: 400_000,
+			offeredTo: 'Tout le monde'
+		},
+		{
+			id: 'job.test_press',
+			label: 'Emploi de presse',
+			description: 'Réservé à la presse.',
+			salaryCents: 800_000,
+			offeredTo: 'La presse',
+			requires: { op: 'engagement', engagement: 'engagement.press' }
+		},
+		{
+			id: 'job.test_sinecure',
+			label: 'Emploi de complaisance',
+			description: 'Peu de travail.',
+			salaryCents: 2_000_000,
+			offeredTo: 'Les influents',
+			requires: { op: 'gte', stat: 'resources.influence', value: 10 },
+			sinecure: { timePerTurn: 10, severity: 2 }
+		}
+	]
 };
 
 /**

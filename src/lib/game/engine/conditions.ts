@@ -114,6 +114,14 @@ export function readStat(context: ConditionContext, stat: StatId): number {
 			return context.upgrades.filter((upgrade) => upgrade.valueCents !== null).length;
 		case 'player.netWorthCents':
 			return netWorth(context.resources, context.upgrades);
+		case 'player.employed':
+			// Emploi exercé ce trimestre, préavis compris (B-10, `employment.ts`).
+			return context.player.jobs.some(
+				(job) =>
+					job.startTurn <= context.turn && (job.endTurn === null || job.endTurn >= context.turn)
+			)
+				? 1
+				: 0;
 		case 'player.promisesInProgress':
 			return context.promises.filter((pledge) => pledge.status === 'in_progress').length;
 		case 'player.promisesKept':

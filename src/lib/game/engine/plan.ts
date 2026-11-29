@@ -50,6 +50,7 @@ import {
 	topUpIssue,
 	type LoanContext
 } from './finance.ts';
+import { employmentTime, leaveJob, leaveJobIssue, takeJob, takeJobIssue } from './employment.ts';
 import type { RngState } from './random.ts';
 import type {
 	Fact,
@@ -181,8 +182,10 @@ export interface PlanStepPreview {
 export interface PlanPreview {
 	readonly valid: boolean;
 	readonly timeAvailable: number;
-	/** Temps réservé par les mandats en cours (déjà retiré du temps disponible). */
+	/** Temps réservé par les mandats en cours et l'emploi (déjà retiré du temps disponible). */
 	readonly timeReserved: number;
+	/** Part du temps réservé qui revient à l'emploi (B-10). */
+	readonly timeEmployed: number;
 	/** Temps des étapes valides du plan. */
 	readonly timeUsed: number;
 	readonly timeRemaining: number;
@@ -450,8 +453,9 @@ export function instanceIdFor(number: number): string {
 export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content): PlanPreview {
 	// Règles en vigueur (P3-05) : la prévision valide exactement comme le trimestre.
 	const content = effectiveContent(catalog, state.institutions.parameters);
-	// Les mandats en cours réservent une part du temps du trimestre.
-	const reserved = reservedTime(state.mandates, content);
+	// Les mandats en cours et l'emploi (B-10) réservent une part du temps du trimestre.
+	const employed = employmentTime(state.player, state.turn, content);
+	const reserved = reservedTime(state.mandates, content) + employed;
 	// Les collaborateurs qui tiennent l'agenda rendent du temps (à partir du trimestre suivant l'embauche).
 	const delegated = staffTimeBonus(state.staff, state.characters, state.turn, content);
 	const timeAvailable = Math.max(0, content.balance.timeBudgetPerTurn - reserved + delegated);
@@ -472,6 +476,7 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 			valid: false,
 			timeAvailable,
 			timeReserved: reserved,
+			timeEmployed: employed,
 			timeUsed: 0,
 			timeRemaining: timeAvailable,
 			steps: [],
@@ -558,6 +563,7 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 		let released: string | null = null;
 		let drawnCard = false;
 		let financed: ((finance: FinanceState) => FinanceState) | null = null;
+		let hired: ((player: PlayerState) => PlayerState) | null = null;
 		const target = targetOf(step);
 		const stepContext = (): ConditionContext => ({
 			turn: state.turn,
@@ -761,6 +767,8 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 					ranges = expanded.effects.map(effectRange);
 					released = expanded.released;
 				}
+			} else if (definition.target === 'job') {
+				// Offre d'emploi (B-10) : vérifiée avec la démarche ci-dessous.
 			} else if (target !== null) {
 				fail('invalid_target', `« ${label} » ne porte sur aucune cible.`);
 			}
@@ -821,6 +829,23 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 					financed = (current) =>
 						newLoan(current, 'personal', step.id, null, finance.amountCents, state.turn, content);
 				}
+			}
+			// Emploi (B-10) : prise de l'offre ciblée ou démission, lues sur l'état de travail.
+			const employment = definition.employment;
+			if (employment?.kind === 'take') {
+				const issue =
+					target === null
+						? 'choisissez une offre'
+						: takeJobIssue(target, employment.schedule, stepContext(), content);
+				if (issue) fail('refused', `« ${label} » : ${issue}.`);
+				else if (target !== null) {
+					const schedule = employment.schedule;
+					hired = (player) => takeJob(player, target, schedule, state.turn);
+				}
+			} else if (employment?.kind === 'leave') {
+				const issue = leaveJobIssue(workingPlayer, state.turn);
+				if (issue) fail('refused', `« ${label} » : ${issue}.`);
+				else hired = (player) => leaveJob(player, state.turn);
 			}
 		} else {
 			const definition = definitionOf(content.upgrades, step.id);
@@ -955,6 +980,7 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 			});
 		}
 		if (financed !== null) workingFinance = financed(workingFinance);
+		if (hired !== null) workingPlayer = hired(workingPlayer);
 		for (const range of ranges) {
 			if (range.kind === 'gauge') {
 				// Les effets sur les jauges sont toujours certains.
@@ -1132,6 +1158,7 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 		valid: issues.length === 0,
 		timeAvailable,
 		timeReserved: reserved,
+		timeEmployed: employed,
 		timeUsed,
 		timeRemaining: timeAvailable - timeUsed,
 		// Présentées dans l'ordre du plan ; `issues` garde l'ordre de résolution.
@@ -1259,6 +1286,12 @@ export function executePlan(
 					value: amount
 				});
 				finance = newLoan(finance, 'campaign', step.id, target, amount, state.turn, content);
+			}
+			// Emploi (B-10) : prise au trimestre suivant, ou dernier trimestre travaillé.
+			if (definition.employment?.kind === 'take' && target !== null) {
+				player = takeJob(player, target, definition.employment.schedule, state.turn);
+			} else if (definition.employment?.kind === 'leave') {
+				player = leaveJob(player, state.turn);
 			}
 			const expanded = expandRelease(
 				expandPromiseEffects(

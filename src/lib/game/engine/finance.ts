@@ -28,6 +28,7 @@ import {
 	type CareerParts
 } from './career.ts';
 import { factInstanceId } from './justice.ts';
+import { activeJob } from './employment.ts';
 import type { EntourageParts } from './staff.ts';
 import { clampGauge } from './effects.ts';
 import type {
@@ -254,11 +255,13 @@ export function personalLoanIssue(
 				(amount) => amount.resource === 'personalCashCents' && amount.amount > 0
 			)
 	);
+	// Un salaire (B-10) vaut une indemnité aux yeux de la banque.
+	const salaried = activeJob(context.player, context.turn) !== null;
 	const collateral =
 		netWorth(context.resources, context.upgrades) >=
 		amountCents * content.balance.finance.personalLoan.collateralMultiplier;
-	if (!paid && !collateral) {
-		return 'sans indemnité, la banque exige un patrimoine au moins double du montant';
+	if (!paid && !salaried && !collateral) {
+		return 'sans indemnité ni salaire, la banque exige un patrimoine au moins double du montant';
 	}
 	return null;
 }

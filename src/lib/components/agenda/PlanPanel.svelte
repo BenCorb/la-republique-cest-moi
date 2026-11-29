@@ -6,7 +6,7 @@
 	import StatBar from '#lib/components/common/StatBar.svelte';
 	import TimeChip from '#lib/components/common/TimeChip.svelte';
 	import { themeIdentity } from '#lib/components/common/identity.ts';
-	import { pinLabel } from '#lib/components/agenda/plan-segments.ts';
+	import { pinLabel, reservedText } from '#lib/components/agenda/plan-segments.ts';
 	import TimeBar from './TimeBar.svelte';
 	import { describeHealth } from '#lib/game/app/format.ts';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
@@ -59,7 +59,7 @@
 			</div>
 			{#if plan.timeReserved > 0}
 				<p class="sr-only">
-					{plan.timeReserved} points réservés par vos mandats.
+					{reservedText(plan)}
 				</p>
 			{/if}
 		</div>

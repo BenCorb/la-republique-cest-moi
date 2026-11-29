@@ -1,7 +1,7 @@
 /**
  * Segments de la barre de temps du plan (P3-26, partagés par P3-13) : un par
  * thème de l'agenda, dans l'ordre d'apparition, puis le temps réservé par les
- * mandats. Présentation seulement : les durées viennent de `PlanView`.
+ * mandats et par l'emploi (B-10). Présentation seulement : les durées viennent de `PlanView`.
  */
 import type { PlanStepView, PlanView } from '#lib/game/app/view-model.ts';
 import { themeIdentity } from '#lib/components/common/identity.ts';
@@ -34,16 +34,38 @@ export function planSegments(plan: PlanView): PlanSegment[] {
 		width: (segment.points / total) * 100,
 		reserved: false
 	}));
-	if (plan.timeReserved > 0)
+	const mandates = plan.timeReserved - plan.timeEmployed;
+	if (mandates > 0)
 		segments.push({
 			key: 'reserved',
 			label: 'Mandats (réservé)',
 			color: 'var(--color-muted)',
-			points: plan.timeReserved,
-			width: (plan.timeReserved / total) * 100,
+			points: mandates,
+			width: (mandates / total) * 100,
+			reserved: true
+		});
+	if (plan.timeEmployed > 0)
+		segments.push({
+			key: 'employed',
+			label: 'Emploi (réservé)',
+			color: 'var(--color-muted)',
+			points: plan.timeEmployed,
+			width: (plan.timeEmployed / total) * 100,
 			reserved: true
 		});
 	return segments;
+}
+
+/** Phrase du temps réservé : mandats, emploi (B-10), ou les deux. */
+export function reservedText(plan: Pick<PlanView, 'timeReserved' | 'timeEmployed'>): string {
+	const mandates = plan.timeReserved - plan.timeEmployed;
+	const owners =
+		mandates > 0 && plan.timeEmployed > 0
+			? 'vos mandats et votre emploi'
+			: plan.timeEmployed > 0
+				? 'votre emploi'
+				: 'vos mandats';
+	return `${plan.timeReserved} points réservés par ${owners}.`;
 }
 
 /**

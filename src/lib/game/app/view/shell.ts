@@ -5,8 +5,11 @@
  */
 import type { Content, ResourceAmount } from '../../content/types.ts';
 import {
+	activeJob,
 	activeLoans,
 	activeMandates,
+	jobSalaryCents,
+	jobTime,
 	activistTier,
 	dueInstallment,
 	investedCampaign,
@@ -99,6 +102,20 @@ export function buildFixedLines(state: GameState, content: Content): FixedLineVi
 			key: `mandate.${mandate.instanceId}`,
 			label: `Indemnité : ${label.toLocaleLowerCase('fr')}`,
 			chips: amountChips(income, 1)
+		});
+	}
+
+	// Salaire de l'emploi (B-10), après les indemnités, sans reversement.
+	const job = activeJob(state.player, state.turn);
+	if (job) {
+		const label = content.jobs[job.jobId]?.label ?? job.jobId;
+		lines.push({
+			key: 'job',
+			label: `Salaire : ${label.toLocaleLowerCase('fr')} (${jobTime(job, content)} pts réservés)`,
+			chips: amountChips(
+				[{ resource: 'personalCashCents', amount: jobSalaryCents(job, content) }],
+				1
+			)
 		});
 	}
 
@@ -197,6 +214,7 @@ export type SectionId =
 	| 'health'
 	| 'justice'
 	| 'wealth'
+	| 'employment'
 	| 'team'
 	| 'organisation'
 	| 'relations'
@@ -251,6 +269,11 @@ export function buildSectionSummaries(
 				? `${plural(openCases, 'affaire en cours', 'affaires en cours')} · risque ${view.justice.risk.label.toLocaleLowerCase('fr')}.`
 				: `Exposition ${view.justice.exposure.label.toLocaleLowerCase('fr')} · risque ${view.justice.risk.label.toLocaleLowerCase('fr')}.`,
 		wealth: `Valeur nette ${wealth.netWorth} · ${wealth.lifestyle.label.toLocaleLowerCase('fr')}.`,
+		employment: view.employment.current
+			? `${view.employment.current.label} · ${view.employment.current.scheduleLabel.toLocaleLowerCase('fr')} · ${view.employment.current.salary} par trimestre${view.employment.current.upcoming ? ' (à venir)' : ''}.`
+			: view.employment.inGovernment
+				? 'Pas d’emploi au gouvernement.'
+				: `Sans emploi · ${plural(view.employment.offers.length, 'offre')}.`,
 		team: `${staffed} poste${staffed > 1 ? 's' : ''} pourvu${staffed > 1 ? 's' : ''} sur ${entourage.posts.length} · masse salariale ${entourage.payroll.total}.`,
 		organisation: `${activists.countLabel} · ${plural(view.producers.length, 'amélioration')}.`,
 		relations: `${plural(view.people.filter((person) => person.active).length, 'personne connue', 'personnes connues')} · ${plural(allies, 'favorable')}.`,

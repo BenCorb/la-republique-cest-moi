@@ -227,6 +227,8 @@ export function targetLabel(target: string, state: GameState, content: Content):
 			: `${post}, profil « ${content.traits[sought.trait]?.label ?? sought.trait} »`;
 	}
 	if (Object.hasOwn(content.parties, target)) return content.parties[target]?.name ?? target;
+	// Offre d'emploi (B-10).
+	if (Object.hasOwn(content.jobs, target)) return content.jobs[target]?.label ?? target;
 	// Engagement de campagne (P3-22) : promesse et campagne destinataire.
 	const pledged = parsePledgeTarget(target);
 	if (pledged && Object.hasOwn(content.promises, pledged.promiseId)) {
@@ -495,6 +497,20 @@ export function journalOfQuarter(
 			kind: 'economy',
 			text: `Indemnités et moyens des mandats — ${changesText(entry.mandates.changes)}`
 		});
+	}
+	// Salaire de l'emploi (B-10) et, pour un emploi de complaisance, la trace laissée.
+	if (entry.employment) {
+		const label = content.jobs[entry.employment.jobId]?.label ?? entry.employment.jobId;
+		lines.push({
+			kind: 'economy',
+			text: `Salaire : ${label.toLocaleLowerCase('fr')} — ${formatMoney(entry.employment.salaryCents)} sur votre argent personnel`
+		});
+		if (entry.employment.factId) {
+			lines.push({
+				kind: 'career',
+				text: 'Un salaire sans travail visible : la justice pourrait parler d’emploi fictif.'
+			});
+		}
 	}
 	lines.push(...financeLines(entry.finance, state, content));
 	const activistsLine = activistsJournalLine(entry.activists, content);
