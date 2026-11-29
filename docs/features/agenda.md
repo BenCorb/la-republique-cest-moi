@@ -67,7 +67,7 @@ Inventaire validé par le créateur le 28 novembre 2026 ; vingt-sept actions du 
 | Annoncer une promesse | `campaign.pledge` (10) ; « Préparer une réforme » (`mandate.prepare_reform`) reste une action (D-06) | Politique › Élections |
 | Retraite | `personal.retire` (5) | barre du bas (B-04) |
 
-Aussi : `organization.release` (se séparer d’un élément de l’organisation, 2) et la famille `family.campaign_advance` (avancer des fonds à sa campagne, 5 à 10), cousins de « licenciement », « vente » et « don ». Restent des actions : recherches, entretiens et vérifications de candidats, briguer la direction du parti, solliciter des ralliements, interviews et déjeuners de presse, réformes. Emploi et prêt : avec B-10 et B-09.
+Aussi : `organization.release` (se séparer d’un élément de l’organisation, 2) et la famille `family.campaign_advance` (avancer des fonds à sa campagne, 5 à 10), cousins de « licenciement », « vente » et « don ». Restent des actions : recherches, entretiens et vérifications de candidats, briguer la direction du parti, solliciter des ralliements, interviews et déjeuners de presse, réformes. Emploi et prêt : démarches depuis Vie privée (B-10, B-09) ; les missions payées de « Métier et revenus » sont réservées à qui n’a pas d’emploi.
 
 ### Problèmes relevés à l’audit (corrigés par B-05)
 

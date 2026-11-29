@@ -14,7 +14,7 @@
 	import TimeBar from '#lib/components/agenda/TimeBar.svelte';
 	import EffectChip from '#lib/components/common/EffectChip.svelte';
 	import { themeIdentity } from '#lib/components/common/identity.ts';
-	import { pinLabel } from '#lib/components/agenda/plan-segments.ts';
+	import { pinLabel, reservedText } from '#lib/components/agenda/plan-segments.ts';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
 
 	/**
@@ -52,7 +52,7 @@
 		<TimeBar {plan} thin />
 		{#if plan.timeReserved > 0}
 			<p class="text-xs text-muted" data-testid="time-reserved">
-				{plan.timeReserved} points réservés par vos mandats.
+				{reservedText(plan)}
 			</p>
 		{/if}
 

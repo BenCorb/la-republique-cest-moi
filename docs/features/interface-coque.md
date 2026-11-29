@@ -68,7 +68,7 @@ Ce qui est commun à tous les écrans : en-tête, onglets, alertes, carnet du pl
 - [x] Plan de consolidation validé par le créateur (28 novembre 2026, B-04) :
   - Trimestre (onglet par défaut et après chaque tour) : agenda, « Fixe ce trimestre », situation, soutiens et tendances ;
   - Politique : élections et campagnes, mandats, parti, médias ;
-  - Vie privée : santé et stress, exposition et justice, patrimoine (emploi avec B-10) ;
+  - Vie privée : emploi (B-10), santé et stress, exposition et justice, patrimoine ;
   - Mon réseau : équipe, organisation et financement, relations ;
   - La France : contexte, partis et intentions de vote, institutions, presse ;
   - Journal ;

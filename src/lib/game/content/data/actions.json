@@ -2563,6 +2563,57 @@
 			"target": "upgrade"
 		},
 		{
+			"id": "job.take_half",
+			"category": "work",
+			"label": "Accepter à mi-temps",
+			"description": "Vous signez le contrat : quarante points par trimestre et un demi-salaire, à partir du trimestre prochain.",
+			"timeCost": 0,
+			"maxPerTurn": 1,
+			"procedure": true,
+			"costs": [],
+			"effects": [],
+			"employment": { "kind": "take", "schedule": "half" },
+			"target": "job"
+		},
+		{
+			"id": "job.take_full",
+			"category": "work",
+			"label": "Accepter à plein temps",
+			"description": "Vous signez le contrat : soixante-dix points par trimestre et le salaire entier, à partir du trimestre prochain.",
+			"timeCost": 0,
+			"maxPerTurn": 1,
+			"procedure": true,
+			"costs": [],
+			"effects": [],
+			"employment": { "kind": "take", "schedule": "full" },
+			"target": "job"
+		},
+		{
+			"id": "job.take_sinecure",
+			"category": "work",
+			"label": "Accepter le poste",
+			"description": "Une poignée de main, un contrat sans fiche de poste et un salaire à partir du trimestre prochain. Personne ne vous demandera d’y passer beaucoup de temps.",
+			"timeCost": 0,
+			"maxPerTurn": 1,
+			"procedure": true,
+			"costs": [],
+			"effects": [],
+			"employment": { "kind": "take", "schedule": "sinecure" },
+			"target": "job"
+		},
+		{
+			"id": "job.leave",
+			"category": "work",
+			"label": "Donner sa démission",
+			"description": "Une lettre recommandée et un pot de départ : vous travaillez encore ce trimestre, puis vous êtes libre.",
+			"timeCost": 0,
+			"maxPerTurn": 1,
+			"procedure": true,
+			"costs": [],
+			"effects": [],
+			"employment": { "kind": "leave" }
+		},
+		{
 			"id": "engagement.union.shift",
 			"category": "work",
 			"card": "always",
@@ -2586,10 +2637,11 @@
 								{ "op": "holdsMandate", "mandate": "mandate.prime_minister" }
 							]
 						}
-					}
+					},
+					{ "op": "eq", "stat": "player.employed", "value": 0 }
 				]
 			},
-			"unavailableReason": "Réservé à qui vient du syndicalisme ; jamais au gouvernement.",
+			"unavailableReason": "Réservé à qui vient du syndicalisme ; ni avec un emploi, ni au gouvernement.",
 			"effects": [
 				{ "op": "addResource", "resource": "personalCashCents", "value": 70000 },
 				{ "op": "addSupport", "group": "support.working_class", "value": 1 }
@@ -2652,10 +2704,11 @@
 								{ "op": "holdsMandate", "mandate": "mandate.prime_minister" }
 							]
 						}
-					}
+					},
+					{ "op": "eq", "stat": "player.employed", "value": 0 }
 				]
 			},
-			"unavailableReason": "Réservé à qui vient de la vie associative ; jamais au gouvernement.",
+			"unavailableReason": "Réservé à qui vient de la vie associative ; ni avec un emploi, ni au gouvernement.",
 			"effects": [
 				{ "op": "addResource", "resource": "personalCashCents", "value": 60000 },
 				{ "op": "addSupport", "group": "support.middle_class", "value": 1 }
@@ -2724,10 +2777,11 @@
 								{ "op": "holdsMandate", "mandate": "mandate.prime_minister" }
 							]
 						}
-					}
+					},
+					{ "op": "eq", "stat": "player.employed", "value": 0 }
 				]
 			},
-			"unavailableReason": "Réservé à qui vient du militantisme étudiant ; les petits boulots s’arrêtent à trente ans, et jamais au gouvernement.",
+			"unavailableReason": "Réservé à qui vient du militantisme étudiant ; les petits boulots s’arrêtent à trente ans ; ni avec un emploi, ni au gouvernement.",
 			"effects": [
 				{ "op": "addResource", "resource": "personalCashCents", "value": 45000 },
 				{ "op": "addStat", "stat": "player.stress", "value": 2 }
@@ -2790,10 +2844,11 @@
 								{ "op": "holdsMandate", "mandate": "mandate.prime_minister" }
 							]
 						}
-					}
+					},
+					{ "op": "eq", "stat": "player.employed", "value": 0 }
 				]
 			},
-			"unavailableReason": "Réservé à qui vient du service public ; jamais au gouvernement.",
+			"unavailableReason": "Réservé à qui vient du service public ; ni avec un emploi, ni au gouvernement.",
 			"effects": [
 				{ "op": "addResource", "resource": "personalCashCents", "value": 80000 },
 				{ "op": "addSupport", "group": "support.apparatus", "value": 1 }
@@ -2856,10 +2911,11 @@
 								{ "op": "holdsMandate", "mandate": "mandate.prime_minister" }
 							]
 						}
-					}
+					},
+					{ "op": "eq", "stat": "player.employed", "value": 0 }
 				]
 			},
-			"unavailableReason": "Réservé à qui vient de l’entreprise ; jamais au gouvernement.",
+			"unavailableReason": "Réservé à qui vient de l’entreprise ; ni avec un emploi, ni au gouvernement.",
 			"effects": [
 				{ "op": "addResourceRandom", "resource": "personalCashCents", "min": 80000, "max": 180000 },
 				{ "op": "addStat", "stat": "player.stress", "value": 2 }
@@ -2917,10 +2973,11 @@
 								{ "op": "holdsMandate", "mandate": "mandate.prime_minister" }
 							]
 						}
-					}
+					},
+					{ "op": "eq", "stat": "player.employed", "value": 0 }
 				]
 			},
-			"unavailableReason": "Réservé à qui vient de la presse locale ; jamais au gouvernement.",
+			"unavailableReason": "Réservé à qui vient de la presse locale ; ni avec un emploi, ni au gouvernement.",
 			"effects": [
 				{ "op": "addResource", "resource": "personalCashCents", "value": 55000 },
 				{ "op": "addResource", "resource": "influence", "value": 1 }

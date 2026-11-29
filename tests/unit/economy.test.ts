@@ -52,6 +52,7 @@ function game(
 			institutions: null,
 			activists: null,
 			finance: { partyId: null, grantCents: 0, rebateCents: 0, loans: [], refunds: [], seized: [] },
+			employment: null,
 			snapshot: {
 				influence: 0,
 				politicalBudgetCents: 0,

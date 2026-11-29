@@ -62,7 +62,8 @@ import type {
 	TransitionResult
 } from './commands.ts';
 import { missionIssue } from './staff.ts';
-import type { EndState, GameState, HistoryEntry } from './state.ts';
+import { employmentTime, endJobsForGovernment, resolveEmployment } from './employment.ts';
+import type { EndState, Fact, GameState, HistoryEntry } from './state.ts';
 
 function reject(state: GameState, error: CommandError): TransitionResult {
 	return { ok: false, state, error };
@@ -118,7 +119,7 @@ function commitTurn(
 		preview.steps.map((step) => step.pocketCents)
 	);
 	// Faits du registre, plan compris (payer de sa poche, B-09).
-	const facts = [...state.facts, ...execution.facts];
+	const facts: Fact[] = [...state.facts, ...execution.facts];
 
 	// 3. Charges puis production des améliorations acquises avant T.
 	const resolvedTurn = state.turn;
@@ -147,9 +148,20 @@ function commitTurn(
 		stress: stressed.applied
 	};
 
+	// 3 bis (suite). Salaire de l'emploi exercé pendant T (B-10), sans reversement ;
+	// un emploi de complaisance inscrit son fait d'emploi fictif.
+	const job = resolveEmployment(
+		afterMandates,
+		execution.player,
+		[...state.facts, ...execution.facts],
+		resolvedTurn,
+		content
+	);
+	if (job.fact) facts.push(job.fact);
+
 	// 3 bis (suite). Dotation du parti et reversement des indemnités (B-09).
 	const funding = resolvePartyFunding(
-		afterMandates,
+		job.resources,
 		householdPlayer,
 		execution.career.campaigns,
 		execution.world,
@@ -191,10 +203,12 @@ function commitTurn(
 	};
 
 	// 4. Stress, santé, vieillissement et décès à la frontière T/T+1. Le temps
-	// réservé par les mandats (en début de trimestre) compte dans la charge.
+	// réservé par les mandats et l'emploi (en début de trimestre) compte dans la charge.
+	const reserved =
+		reservedTime(state.mandates, content) + employmentTime(state.player, resolvedTurn, content);
 	const wellbeing = resolveWellbeing(
 		production.player,
-		execution.timeUsed + reservedTime(state.mandates, content),
+		execution.timeUsed + reserved,
 		resolvedTurn,
 		execution.rng,
 		content.balance.wellbeing,
@@ -266,7 +280,7 @@ function commitTurn(
 					relationships: team.entourage.relationships
 				},
 				teamResources,
-				execution.timeUsed + reservedTime(state.mandates, content),
+				execution.timeUsed + reserved,
 				nextTurn,
 				content
 			)
@@ -513,7 +527,16 @@ function commitTurn(
 				)
 			: null;
 
-	const finalPlayer = frontier?.player ?? settled?.player ?? wellbeing.player;
+	const finalMandates = retired
+		? endMandates(production.career.mandates, () => true, 'resigned', resolvedTurn).mandates
+		: (frontier?.career.mandates ?? settled?.career.mandates ?? production.career.mandates);
+	// Nomination au gouvernement (B-10, D-05) : fin immédiate de l'emploi.
+	const finalPlayer = endJobsForGovernment(
+		frontier?.player ?? settled?.player ?? wellbeing.player,
+		finalMandates,
+		nextTurn,
+		content
+	);
 	const finalResources = frontier?.resources ?? settled?.resources ?? production.resources;
 	const entry: HistoryEntry = {
 		type: 'turn.resolved',
@@ -554,6 +577,7 @@ function commitTurn(
 			refunds: loanSettlement?.refunds ?? [],
 			seized: loans.record.seized
 		},
+		employment: job.record,
 		events: frontier?.records ?? [],
 		snapshot: {
 			...finalResources,
@@ -598,9 +622,7 @@ function commitTurn(
 			searches:
 				settled?.entourage.searches ?? team?.entourage.searches ?? production.entourage.searches,
 			// Retraite : démission de tous les mandats en cours (P3-37).
-			mandates: retired
-				? endMandates(production.career.mandates, () => true, 'resigned', resolvedTurn).mandates
-				: (frontier?.career.mandates ?? settled?.career.mandates ?? production.career.mandates),
+			mandates: finalMandates,
 			ballots: frontier?.career.ballots ?? settled?.career.ballots ?? production.career.ballots,
 			campaigns:
 				frontier?.career.campaigns ?? settled?.career.campaigns ?? production.career.campaigns,

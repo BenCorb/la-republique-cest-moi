@@ -575,6 +575,41 @@ test.describe('parcours de jeu', () => {
 		await expect(tabButton(page, 'Trimestre')).toHaveAttribute('aria-current', 'page');
 	});
 
+	test('prend un emploi au trimestre suivant, le paie et le quitte avec préavis (B-10)', async ({
+		page
+	}) => {
+		await startCareer(page, 'e2e-emploi');
+		await openTab(page, 'Vie privée', 'employment');
+		const offer = page.getByTestId('job-job.temp_agency');
+		await expect(offer).toContainText('Employé de bureau en intérim');
+		await expect(offer).toContainText('Plein temps');
+		await offer
+			.getByRole('button', { name: 'Accepter à plein temps : Employé de bureau en intérim' })
+			.click();
+		await expect(offer).toContainText('Signé');
+		await expect(page.getByTestId('section-summary-employment')).toContainText('Sans emploi');
+
+		await nextQuarter(page);
+		await settleDecisions(page);
+		// T2 : l'emploi a commencé, soixante-dix points réservés et un salaire fixe.
+		await openTab(page, 'Vie privée', 'employment');
+		await expect(page.getByTestId('current-job')).toContainText('Employé de bureau en intérim');
+		await expect(page.getByTestId('current-job')).toContainText('70 points réservés');
+		await expect(page.getByTestId('section-summary-employment')).toContainText('plein temps');
+		await expect(page.getByTestId('time-reserved')).toContainText(
+			'70 points réservés par votre emploi.'
+		);
+		await openTab(page, 'Trimestre', 'fixed');
+		await expect(page.getByTestId('fixed')).toContainText('Salaire : employé de bureau en intérim');
+
+		// Démission : on travaille encore ce trimestre.
+		await openTab(page, 'Vie privée', 'employment');
+		await page.getByRole('button', { name: 'Donner sa démission' }).click();
+		await expect(page.getByTestId('section-employment')).toContainText(
+			'Vous travaillez encore ce trimestre, libre au suivant.'
+		);
+	});
+
 	test('ouvre chaque section sur une ligne de résumé, le détail à la demande (D-02)', async ({
 		page
 	}) => {
@@ -764,7 +799,7 @@ test.describe('parcours de jeu', () => {
 			// Contrastes AA du texte visible (4,5:1), contrôles désactivés exceptés (WCAG 1.4.3).
 			for (const [tab, ...sections] of [
 				['Trimestre', 'situation', 'supports'],
-				['Vie privée', 'health', 'justice', 'wealth']
+				['Vie privée', 'employment', 'health', 'justice', 'wealth']
 			] as const) {
 				await openTab(page, tab, ...sections);
 				const failures = await page.evaluate(() => {
@@ -832,7 +867,7 @@ test.describe('parcours de jeu', () => {
 			for (const tab of [
 				['Trimestre', 'fixed', 'situation', 'supports'],
 				['Politique', 'elections', 'mandates', 'party', 'media'],
-				['Vie privée', 'health', 'justice', 'wealth'],
+				['Vie privée', 'employment', 'health', 'justice', 'wealth'],
 				['Mon réseau', 'team', 'organisation', 'relations'],
 				['La France', 'context', 'parties', 'institutions', 'press'],
 				['Journal']

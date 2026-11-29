@@ -628,6 +628,25 @@ function checkWorldInvariants(state: GameState): string[] {
 	if (player.partyId !== expected) {
 		violations.push(`parti du joueur incohérent avec ses adhésions : ${String(player.partyId)}`);
 	}
+
+	// Emplois (B-10) : chronologiques, sans chevauchement, au plus un ouvert, jamais
+	// plus d'un trimestre à l'avance.
+	let previousJobEnd = -Infinity;
+	player.jobs.forEach((job, index) => {
+		if (job.startTurn <= previousJobEnd || job.startTurn > state.turn + 1) {
+			violations.push(`emploi hors chronologie : ${job.jobId}`);
+		}
+		if (job.endTurn === null && index !== player.jobs.length - 1) {
+			violations.push(`emploi en cours qui n’est pas le dernier : ${job.jobId}`);
+		}
+		if (job.endTurn !== null && job.endTurn < job.startTurn) {
+			violations.push(`emploi terminé avant d’avoir commencé : ${job.jobId}`);
+		}
+		if ((job.endTurn === null) !== (job.endReason === null)) {
+			violations.push(`fin d’emploi sans motif, ou motif sans fin : ${job.jobId}`);
+		}
+		previousJobEnd = job.endTurn ?? Infinity;
+	});
 	return violations;
 }
 
@@ -931,6 +950,13 @@ export function checkContentReferences(state: GameState, content: Content): stri
 	if (!Object.hasOwn(content.lifestyles, state.player.lifestyle)) {
 		violations.push(`train de vie inconnu : ${state.player.lifestyle}`);
 	}
+	for (const job of state.player.jobs) {
+		const definition = content.jobs[job.jobId];
+		if (!definition) violations.push(`emploi inconnu du catalogue : ${job.jobId}`);
+		else if ((job.schedule === 'sinecure') !== (definition.sinecure !== undefined)) {
+			violations.push(`régime incohérent avec l’offre : ${job.jobId}`);
+		}
+	}
 	for (const upgrade of state.upgrades) {
 		const isAsset = content.upgrades[upgrade.upgradeId]?.asset !== undefined;
 		if (isAsset !== (upgrade.valueCents !== null)) {
@@ -945,6 +971,7 @@ export function checkContentReferences(state: GameState, content: Content): stri
 		if (
 			!Object.hasOwn(content.events, fact.eventId) &&
 			!Object.hasOwn(content.actions, fact.eventId) &&
+			!Object.hasOwn(content.jobs, fact.eventId) &&
 			!Object.hasOwn(content.upgrades, fact.eventId)
 		) {
 			violations.push(`événement inconnu du catalogue pour ${fact.factId} : ${fact.eventId}`);

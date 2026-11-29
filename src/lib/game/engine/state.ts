@@ -6,6 +6,7 @@
  */
 import { GAUGE_MAX } from '../content/types.ts';
 import type {
+	JobSchedule,
 	PartyPosture,
 	ArticleTone,
 	ArticleTopic,
@@ -91,6 +92,24 @@ export interface PlayerState {
 		/** Trimestre où l'ambition a été trahie, sinon `null`. */
 		readonly betrayedTurn: Turn | null;
 	} | null;
+	/**
+	 * Emplois tenus (B-10), dans l'ordre de prise : au plus un en cours ou à venir.
+	 * Conservés une fois terminés, pour le parcours.
+	 */
+	readonly jobs: readonly JobRecord[];
+}
+
+/**
+ * Emploi du joueur (B-10, D-05) : pris au trimestre qui suit la signature
+ * (`startTurn`), quitté à la fin de `endTurn` (dernier trimestre travaillé). Un
+ * emploi interrompu avant d'avoir commencé n'est pas conservé.
+ */
+export interface JobRecord {
+	readonly jobId: string;
+	readonly schedule: JobSchedule;
+	readonly startTurn: Turn;
+	readonly endTurn: Turn | null;
+	readonly endReason: 'resigned' | 'government' | null;
 }
 
 export type PartyRank = 'member' | 'cadre' | 'leader';
@@ -1145,10 +1164,21 @@ export interface HistoryEntry {
 	readonly activists: ActivistsRecord | null;
 	/** Financement politique du trimestre (B-09). */
 	readonly finance: FinanceRecord;
+	/** Salaire de l'emploi exercé pendant T (B-10), `null` sans emploi. */
+	readonly employment: EmploymentRecord | null;
 	/** Événements créés (ou suites annulées) au passage à T+1. */
 	readonly events: readonly EventRecord[];
 	/** Situation à l'issue du trimestre, pour les tendances du tableau de bord (P3-08). */
 	readonly snapshot: QuarterSnapshot;
+}
+
+/** Salaire d'un trimestre travaillé (B-10) et fait d'emploi fictif éventuel. */
+export interface EmploymentRecord {
+	readonly jobId: string;
+	readonly schedule: JobSchedule;
+	readonly salaryCents: number;
+	/** Fait d'emploi fictif inscrit ce trimestre (emploi de complaisance), sinon `null`. */
+	readonly factId: string | null;
 }
 
 /** Ressources et jauges principales à la fin d'un trimestre (P3-08). */
@@ -1312,7 +1342,8 @@ export function createGame(config: NewGameConfig, content: Content): GameState {
 		origin: originId,
 		engagement: engagementId,
 		territory,
-		family: EMPTY_FAMILY
+		family: EMPTY_FAMILY,
+		jobs: []
 	};
 	const resources: Record<ResourceId, number> = { ...content.balance.startingResources };
 	for (const effect of [

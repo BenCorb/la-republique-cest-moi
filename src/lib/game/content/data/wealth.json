@@ -29,5 +29,150 @@
 		}
 	],
 	"defaultLifestyle": "lifestyle.modest",
-	"unpaidLifestyleStress": 6
+	"unpaidLifestyleStress": 6,
+	"employment": {
+		"halfTimePerTurn": 40,
+		"fullTimePerTurn": 70,
+		"halfTimeSalaryPercent": 50,
+		"sinecureOffense": "offense.fictitious_job",
+		"sinecureFactEveryTurns": 4
+	},
+	"jobs": [
+		{
+			"id": "job.temp_agency",
+			"label": "Employé de bureau en intérim",
+			"description": "Saisie de bons de commande, standard téléphonique et café tiède : des missions qui s’enchaînent, renouvelées chaque mois par une agence au sourire commercial.",
+			"salaryCents": 360000,
+			"offeredTo": "Tout le monde"
+		},
+		{
+			"id": "job.union.technician",
+			"label": "Technicien de maintenance à l’usine",
+			"description": "Les machines, les pannes de nuit et les collègues de l’atelier, qui vous racontent tout et vous demandent quand vous les défendrez ailleurs qu’en réunion.",
+			"salaryCents": 420000,
+			"offeredTo": "Qui vient du syndicalisme",
+			"requires": { "op": "engagement", "engagement": "engagement.union" }
+		},
+		{
+			"id": "job.association.coordinator",
+			"label": "Coordinateur d’une fédération d’associations",
+			"description": "Des subventions à justifier, des bénévoles à remercier et un conseil d’administration qui se réunit le mardi soir, sans faute et sans fin.",
+			"salaryCents": 400000,
+			"offeredTo": "Qui vient de la vie associative",
+			"requires": { "op": "engagement", "engagement": "engagement.association" }
+		},
+		{
+			"id": "job.student.supervisor",
+			"label": "Assistant d’éducation au lycée",
+			"description": "Surveiller la cour, remplir les billets de retard et écouter les lycéens refaire le monde : une paie modeste et des soirées libres.",
+			"salaryCents": 300000,
+			"offeredTo": "Qui vient du militantisme étudiant, avant 30 ans",
+			"requires": {
+				"op": "all",
+				"conditions": [
+					{ "op": "engagement", "engagement": "engagement.student" },
+					{ "op": "lte", "stat": "player.age", "value": 30 }
+				]
+			}
+		},
+		{
+			"id": "job.public_service.attache",
+			"label": "Attaché territorial à la mairie",
+			"description": "Le service des marchés, des délibérations à relire et un bureau avec vue sur le parking. Pas de mise en disponibilité : qui démissionne quitte la fonction publique pour de bon.",
+			"salaryCents": 480000,
+			"offeredTo": "Qui vient du service public",
+			"requires": { "op": "engagement", "engagement": "engagement.public_service" }
+		},
+		{
+			"id": "job.business.manager",
+			"label": "Gérant de votre société de services",
+			"description": "Vos trois salariés, vos clients et la TVA à déclarer : le revenu dépend de votre présence, et la chambre de commerce note vos absences.",
+			"salaryCents": 750000,
+			"offeredTo": "Qui vient de l’entreprise",
+			"requires": { "op": "engagement", "engagement": "engagement.business" }
+		},
+		{
+			"id": "job.press.journalist",
+			"label": "Journaliste au quotidien régional",
+			"description": "La rubrique politique locale, le bouclage à vingt-deux heures et une carte de presse qui ouvre des portes, sauf celle de votre neutralité.",
+			"salaryCents": 540000,
+			"offeredTo": "Qui vient de la presse locale",
+			"requires": { "op": "engagement", "engagement": "engagement.press" }
+		},
+		{
+			"id": "job.middle_class.mutual",
+			"label": "Cadre dans une mutuelle",
+			"description": "Tableaux de bord, réunions de service et une carte de cantine : une carrière sans éclat, un salaire sans surprise.",
+			"salaryCents": 600000,
+			"offeredTo": "Qui vient de la classe moyenne",
+			"requires": { "op": "origin", "origin": "origin.middle_class" }
+		},
+		{
+			"id": "job.upper_class.family_bank",
+			"label": "Fondé de pouvoir à la banque familiale",
+			"description": "Un bureau lambrissé, des clients qui ont connu votre grand-père et des journées qui commencent tard. Votre nom fait l’essentiel du travail.",
+			"salaryCents": 1500000,
+			"offeredTo": "Qui vient de la grande bourgeoisie",
+			"requires": { "op": "origin", "origin": "origin.upper_class" }
+		},
+		{
+			"id": "job.dynasty.law_firm",
+			"label": "Collaborateur d’un cabinet d’avocats ami de la famille",
+			"description": "On vous appelle « maître » avant l’heure, on vous confie des dossiers d’urbanisme, et l’associé déjeunait avec votre parent.",
+			"salaryCents": 1050000,
+			"offeredTo": "Qui vient d’une dynastie politique",
+			"requires": { "op": "origin", "origin": "origin.political_dynasty" }
+		},
+		{
+			"id": "job.party.staffer",
+			"label": "Permanent du parti, chargé des fédérations",
+			"description": "Des trains de nuit, des salles des fêtes et des fédérations à calmer : le parti vous paie pour ce que vous faisiez déjà, en plus de ce que vous faites déjà.",
+			"salaryCents": 540000,
+			"offeredTo": "Cadres et dirigeants d’un parti",
+			"requires": { "op": "gte", "stat": "player.partyRank", "value": 2 }
+		},
+		{
+			"id": "job.sinecure.housing_office",
+			"label": "Chargé de mission à l’office HLM départemental",
+			"description": "Un intitulé ronflant, un bureau que personne n’a jamais vu occupé et un salaire versé chaque mois sans question. Le conseil d’administration vous doit bien ça.",
+			"salaryCents": 900000,
+			"offeredTo": "Élus locaux et cadres de parti influents",
+			"requires": {
+				"op": "all",
+				"conditions": [
+					{
+						"op": "any",
+						"conditions": [
+							{ "op": "holdsMandate", "mandate": "mandate.mayor" },
+							{ "op": "holdsMandate", "mandate": "mandate.regional_councillor" },
+							{ "op": "gte", "stat": "player.partyRank", "value": 2 }
+						]
+					},
+					{ "op": "gte", "stat": "resources.influence", "value": 20 }
+				]
+			},
+			"sinecure": { "timePerTurn": 10, "severity": 1 }
+		},
+		{
+			"id": "job.sinecure.construction_group",
+			"label": "Conseiller spécial d’un groupe de BTP",
+			"description": "Une note par an, rédigée par un stagiaire, et une rémunération de dirigeant. Le groupe compte sur votre carnet d’adresses ; la justice, sur ses relevés bancaires.",
+			"salaryCents": 3000000,
+			"offeredTo": "Parlementaires influents",
+			"requires": {
+				"op": "all",
+				"conditions": [
+					{
+						"op": "any",
+						"conditions": [
+							{ "op": "holdsMandate", "mandate": "mandate.deputy" },
+							{ "op": "holdsMandate", "mandate": "mandate.senator" }
+						]
+					},
+					{ "op": "gte", "stat": "resources.influence", "value": 40 }
+				]
+			},
+			"sinecure": { "timePerTurn": 10, "severity": 2 }
+		}
+	]
 }

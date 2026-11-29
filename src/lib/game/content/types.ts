@@ -179,6 +179,8 @@ export const STAT_IDS = [
 	'player.assets',
 	/** Valeur nette : argent personnel et valeur des actifs, en centimes (P3-02). */
 	'player.netWorthCents',
+	/** 1 si le joueur occupe un emploi ce trimestre (B-10, préavis compris), sinon 0. */
+	'player.employed',
 	/** Promesses en cours de réalisation, une fois élu (P3-04). */
 	'player.promisesInProgress',
 	/** Promesses tenues (P3-04). */
@@ -976,6 +978,11 @@ export interface ActionDefinition {
 	 */
 	readonly finance?: ActionFinance | undefined;
 	/**
+	 * Démarche d'emploi (B-10) : prendre l'offre ciblée (`target: 'job'`) au
+	 * régime indiqué, ou quitter l'emploi en cours. Effet tiré de l'état.
+	 */
+	readonly employment?: ActionEmployment | undefined;
+	/**
 	 * Cible à choisir dans le plan : `party` (identifiant de parti), `mandate`
 	 * (exemplaire de mandat en cours) ou `ballot` (échéance électorale).
 	 */
@@ -997,7 +1004,52 @@ export interface ActionDefinition {
 		| 'search'
 		/** `campaign` : une candidature en cours (P3-23, avance de campagne). */
 		| 'campaign'
+		/** `job` : une offre d'emploi du catalogue (B-10). */
+		| 'job'
 		| undefined;
+}
+
+/** Régime d'un emploi (B-10) : mi-temps, plein temps, ou emploi de complaisance. */
+export const JOB_SCHEDULES = ['half', 'full', 'sinecure'] as const;
+export type JobSchedule = (typeof JOB_SCHEDULES)[number];
+
+/** Démarche d'emploi (B-10). */
+export type ActionEmployment =
+	{ readonly kind: 'take'; readonly schedule: JobSchedule } | { readonly kind: 'leave' };
+
+/**
+ * Offre d'emploi (B-10, D-05) : salaire net du plein temps par trimestre, offerte
+ * selon l'engagement, l'origine ou le parcours politique (`requires`). Un emploi
+ * de complaisance (`sinecure`) a son temps propre et inscrit un fait d'emploi fictif.
+ */
+export interface JobDefinition {
+	readonly id: string;
+	readonly label: string;
+	readonly description: string;
+	/** Salaire net par trimestre : plein temps, ou salaire de l'emploi de complaisance. */
+	readonly salaryCents: number;
+	readonly requires?: Condition | undefined;
+	/** Qui reçoit cette offre, en quelques mots (affiché avec l'offre). */
+	readonly offeredTo: string;
+	readonly sinecure?:
+		| {
+				readonly timePerTurn: number;
+				/** Gravité du fait d'emploi fictif, de 1 à 3. */
+				readonly severity: number;
+		  }
+		| undefined;
+}
+
+/** Règles de l'emploi (B-10, décisions déléguées provisoires). */
+export interface EmploymentRules {
+	/** Temps réservé par trimestre au mi-temps et au plein temps. */
+	readonly halfTimePerTurn: number;
+	readonly fullTimePerTurn: number;
+	/** Salaire du mi-temps, en % du plein temps. */
+	readonly halfTimeSalaryPercent: number;
+	/** Infraction inscrite par un emploi de complaisance, et rythme des faits. */
+	readonly sinecureOffense: string;
+	readonly sinecureFactEveryTurns: number;
 }
 
 /** Démarche de financement (B-09). */
@@ -1085,6 +1137,9 @@ export interface LifestyleDefinition {
 
 export interface WealthDefinition {
 	readonly lifestyles: readonly LifestyleDefinition[];
+	/** Offres d'emploi (B-10), dans l'ordre du catalogue. */
+	readonly jobs: readonly JobDefinition[];
+	readonly employment: EmploymentRules;
 	/** Train de vie au début de la partie et après une dépense impayée. */
 	readonly defaultLifestyle: string;
 	/** Stress d'un trimestre où le train de vie n'a pas pu être payé. */
@@ -2310,7 +2365,10 @@ export interface Content {
 	/** Trains de vie, par identifiant, et leur ordre de rang (P3-02). */
 	readonly lifestyles: Readonly<Record<string, LifestyleDefinition>>;
 	readonly lifestyleIds: readonly string[];
-	readonly wealth: Omit<WealthDefinition, 'lifestyles'>;
+	readonly wealth: Omit<WealthDefinition, 'lifestyles' | 'jobs'>;
+	/** Offres d'emploi (B-10), par identifiant, dans l'ordre du catalogue. */
+	readonly jobs: Readonly<Record<string, JobDefinition>>;
+	readonly jobIds: readonly string[];
 	/** Promesses types, par identifiant, dans l'ordre du catalogue (P3-04). */
 	readonly promises: Readonly<Record<string, PromiseDefinition>>;
 	readonly promiseIds: readonly string[];

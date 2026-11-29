@@ -33,7 +33,7 @@ Le cœur satirique : les actes douteux laissent des faits, qui peuvent devenir d
 
 _Audit partiel (B-09, 29 novembre 2026) : registre des faits et financement occulte. Les étapes des dossiers seront condensées après la beta v2._
 
-- **Faits** (`recordFact`, `engine/justice.ts`) : infraction, gravité 1 à 3, auteur, complices, fonds détournés (`divertedCents`, cumulés au bilan). Ils naissent de choix d’événements, et d’une étape payée de sa poche (B-09) ; `eventId` désigne alors l’action ou l’amélioration concernée. La capacité exigée par l’infraction se lit sur l’état (financement occulte : activité politique).
+- **Faits** (`recordFact`, `engine/justice.ts`) : infraction, gravité 1 à 3, auteur, complices, fonds détournés (`divertedCents`, cumulés au bilan). Ils naissent de choix d’événements, d’une étape payée de sa poche (B-09) et d’un emploi de complaisance (B-10) ; `eventId` désigne alors l’action, l’amélioration ou l’offre d’emploi concernée. La capacité exigée par l’infraction se lit sur l’état (financement occulte : activité politique).
 - **Risque judiciaire** (jauge cachée dans sa valeur exacte) : 8 points par point de gravité (50 % pour un complice), décroissant linéairement jusqu’à la prescription (24 trimestres), majoré jusqu’à + 50 % par l’exposition médiatique.
 - **Révélation** : 2 % par point de gravité, majorés par l’exposition ; puis enquête (2 à 6 trimestres), classement sans suite (45 % − 10 % par point de gravité, + 20 % au maximum avec la défense), procès, condamnation (40 / 55 / 70 % selon la gravité, − 30 % de défense au maximum), appel. Peines : amende de 2 000 à 100 000 €, inéligibilité, prison avec sursis ou ferme possible à la gravité 3.
 - **Entourage** : la mission « Désamorcer les ennuis » des affaires juridiques ajoute 5 points de défense par trimestre ; la trésorerie n’agit pas sur la justice.
@@ -42,6 +42,7 @@ _Audit partiel (B-09, 29 novembre 2026) : registre des faits et financement occu
   - gravité 1 sous 5 000 €, 2 jusqu’à 30 000 €, 3 au-delà ; + 1 pendant une candidature en cours ; + 1 après deux faits de financement occulte dans les huit derniers trimestres ; plafond 3 ;
   - une trésorerie en poste retire un point (minimum 1) ; les affaires juridiques ajoutent 5 points de défense ;
   - l’avertissement est qualitatif (`pocketWarning`), sans probabilité de poursuite.
+- **Emploi fictif d’un emploi de complaisance** (B-10, D-05 ; `engine/employment.ts`) : le joueur en est l’auteur, sans complice ; un fait au premier trimestre travaillé puis tous les quatre trimestres, de la gravité de l’offre (1 ou 2), avec un an de salaire en fonds détournés. La capacité « embauche réelle » des événements ne s’applique pas : l’emploi est bien réel, c’est le travail qui ne l’est pas. Fiche [patrimoine](patrimoine.md).
 
 ## Décisions provisoires à confirmer
 

@@ -10,7 +10,7 @@
  */
 
 /** Version des règles du moteur, enregistrée plus tard dans les sauvegardes. */
-export const RULES_VERSION = '0.55.0';
+export const RULES_VERSION = '0.56.0';
 
 export { candidacyRoleOf } from './plan.ts';
 export {
@@ -131,7 +131,9 @@ export {
 	type PoliticalChange,
 	type WorldRecord,
 	type WorldState,
-	type ActivistsRecord
+	type ActivistsRecord,
+	type EmploymentRecord,
+	type JobRecord
 } from './state.ts';
 export {
 	acceptancePercent,
@@ -485,3 +487,15 @@ export {
 	pocketWarning,
 	rebateCents
 } from './finance.ts';
+export {
+	activeJob,
+	employmentTime,
+	inGovernment,
+	jobOffered,
+	jobSalaryCents,
+	jobSchedules,
+	jobTime,
+	leaveJobIssue,
+	takeJobIssue,
+	upcomingJob
+} from './employment.ts';

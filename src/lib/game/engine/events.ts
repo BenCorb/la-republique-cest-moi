@@ -21,6 +21,7 @@
  * sous zéro, la perte est limitée au disponible et le journal garde la variation
  * réelle. Les coûts d'un choix, eux, doivent être couverts.
  */
+import { endJobsForGovernment } from './employment.ts';
 import {
 	GAUGE_IDS,
 	INCUMBENT_VARIABLE,
@@ -1075,7 +1076,8 @@ export function chooseEvent(
 		state: {
 			...state,
 			resources: outcome.resources,
-			player: outcome.player,
+			// Nomination au gouvernement (B-10, D-05) : fin immédiate de l'emploi.
+			player: endJobsForGovernment(outcome.player, outcome.career.mandates, state.turn, content),
 			world: outcome.world,
 			characters: outcome.characters,
 			relationships: outcome.relationships,

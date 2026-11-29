@@ -99,6 +99,7 @@ describe('contrôle des invariants', () => {
 							refunds: [],
 							seized: []
 						},
+						employment: null,
 						snapshot: {
 							influence: 0,
 							politicalBudgetCents: 0,
@@ -143,6 +144,7 @@ describe('contrôle des invariants', () => {
 							refunds: [],
 							seized: []
 						},
+						employment: null,
 						snapshot: {
 							influence: 0,
 							politicalBudgetCents: 0,

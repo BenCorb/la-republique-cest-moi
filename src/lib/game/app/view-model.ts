@@ -84,6 +84,8 @@ import type { SupportsView } from './view/supports.ts';
 import { buildSupports } from './view/supports.ts';
 import type { WealthView } from './view/wealth.ts';
 import { buildWealth } from './view/wealth.ts';
+import type { EmploymentView } from './view/employment.ts';
+import { buildEmployment } from './view/employment.ts';
 import type { WorldView } from './view/world.ts';
 import { buildWorld } from './view/world.ts';
 
@@ -166,6 +168,13 @@ export {
 export type { SupportGroupView, SupportsView } from './view/supports.ts';
 export type { AssetView, WealthView } from './view/wealth.ts';
 export type {
+	CurrentJobView,
+	EmploymentStepView,
+	EmploymentView,
+	JobOfferView,
+	JobOptionView
+} from './view/employment.ts';
+export type {
 	IndicatorView,
 	InstitutionParameterView,
 	InstitutionsView,
@@ -212,6 +221,8 @@ export interface PlayerView {
 	readonly upgrades: readonly UpgradeView[];
 	/** Patrimoine personnel (P3-02). */
 	readonly wealth: WealthView;
+	/** Emploi (B-10) : emploi en cours, démission, offres selon le parcours. */
+	readonly employment: EmploymentView;
 	readonly producers: readonly ProducerView[];
 	readonly organisation: readonly OrganisationGroupView[];
 	/** Base militante (P3-19). */
@@ -637,6 +648,7 @@ export function projectView(
 			adjustments: adjustments.find((entry) => entry.turn === state.turn)?.lines ?? [],
 			timeAvailable: preview.timeAvailable,
 			timeReserved: preview.timeReserved,
+			timeEmployed: preview.timeEmployed,
 			timeUsed: preview.timeUsed,
 			timeRemaining: preview.timeRemaining,
 			valid: preview.valid,
@@ -665,6 +677,7 @@ export function projectView(
 		agenda: buildAgenda(agendaDraw(state, content), actions, AGENDA_SLOTS, content),
 		procedureGroups: groupActions(procedures, content),
 		wealth: buildWealth(state, plan, procedures, assetOffers, content),
+		employment: buildEmployment(state, plan, content),
 		upgrades,
 		producers,
 		organisation: buildOrganisation(state, plan, preview, content),

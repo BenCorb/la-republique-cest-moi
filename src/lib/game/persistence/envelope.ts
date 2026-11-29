@@ -24,11 +24,12 @@ export const SAVE_FORMAT = 'republique-save';
 /**
  * Version 2 : format de la V1 (P3-10, 28 novembre 2026) ; version 3 : crédit
  * collaborateurs dans les relevés du trimestre (B-08) ; version 4 : financement
- * politique (prêts, rallonge, relevé du trimestre, complément de poche, B-09). Pendant la beta, toute
+ * politique (prêts, rallonge, relevé du trimestre, complément de poche, B-09) ;
+ * version 5 : emploi (emplois du joueur, salaire du trimestre, B-10). Pendant la beta, toute
  * évolution de l'état incrémente cette version, sans migration : les sauvegardes
  * des versions précédentes sont refusées (décision 0002).
  */
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 /** Première version de la V1 et de la beta ; les précédentes sont des préversions (alpha). */
 export const FIRST_BETA_SAVE_VERSION = 2;
 /** Taille maximale d'une sauvegarde lue ou importée (octets UTF-8). */

@@ -69,8 +69,10 @@ export interface PlanView {
 	/** Retraits automatiques du trimestre en cours, avec leur motif (P3-11). */
 	readonly adjustments: readonly string[];
 	readonly timeAvailable: number;
-	/** Temps réservé par les mandats, déjà retiré du temps disponible. */
+	/** Temps réservé par les mandats et l'emploi, déjà retiré du temps disponible. */
 	readonly timeReserved: number;
+	/** Part du temps réservé qui revient à l'emploi (B-10). */
+	readonly timeEmployed: number;
 	readonly timeUsed: number;
 	readonly timeRemaining: number;
 	readonly valid: boolean;
