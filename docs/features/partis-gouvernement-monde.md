@@ -60,3 +60,4 @@ _Audit partiel (B-09, 29 novembre 2026) : carrière partisane et argent, à jour
 - [ ] Plan de consolidation validé par le créateur
 - [x] Plan B-09 (dotation, rallonge, reversement) validé par le créateur le 29 novembre 2026 : barèmes dans [economie-et-organisation](economie-et-organisation.md#plan-b-09-validé-par-le-créateur-29-novembre-2026)
 - [ ] Mise en œuvre, tests et fiche à jour
+- [x] Mise en œuvre B-09 (dotation, reversement, rallonge), tests et fiche à jour

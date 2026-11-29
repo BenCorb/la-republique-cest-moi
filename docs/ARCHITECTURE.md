@@ -98,7 +98,7 @@ accelerate(state, { plan, maxTurns }, content);          // boucle de transition
 projectView(state, plan, content): PlayerView;           // app/view-model.ts, pas le moteur
 ```
 
-Les commandes sont des unions discriminées. Validation et exécution d’un plan réutilisent les mêmes règles et le même ordre de résolution. Une démarche ne s’épingle pas (refus `invalid_plan`) et `carryOverPlan` ne la reconduit jamais. Une commande refusée renvoie des erreurs typées en français et **l’état d’entrée à l’identique, PRNG compris** ; aucun effet partiel. Les effets aléatoires des actions ne sont résolus qu’à la validation et ne financent pas d’autres actions du même plan. `RULES_VERSION` (`engine/index.ts`) est incrémentée à chaque changement de règle.
+Les commandes sont des unions discriminées. Validation et exécution d’un plan réutilisent les mêmes règles et le même ordre de résolution. Une démarche ne s’épingle pas (refus `invalid_plan`) et `carryOverPlan` ne la reconduit jamais ; il retire aussi le drapeau `fromPocket` d’une étape reconduite (B-09). Une commande refusée renvoie des erreurs typées en français et **l’état d’entrée à l’identique, PRNG compris** ; aucun effet partiel. Les effets aléatoires des actions ne sont résolus qu’à la validation et ne financent pas d’autres actions du même plan. `RULES_VERSION` (`engine/index.ts`) est incrémentée à chaque changement de règle.
 
 ### 5.1 Ordre de résolution d’un trimestre (verrouillé par tests)
 

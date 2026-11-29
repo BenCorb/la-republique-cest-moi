@@ -88,7 +88,7 @@ Barèmes validés par le créateur le 29 novembre 2026 (D-04, D-11), dans `balan
 - **Mise en œuvre** :
   - la rallonge, les prêts et les dons sont des démarches (sans temps, appliquées à la résolution). Un refus du parti ou de la banque bloque la démarche avec son motif (code `refused`), sans masquer la fiche ;
   - le prêt de campagne se signe sous la candidature (onglet Politique), les prêts personnels dans le patrimoine (« Emprunts »), la rallonge parmi les démarches au parti ;
-  - payer de sa poche est un drapeau d’étape (`fromPocket`) : quand un ajout est refusé faute de budget et que l’argent personnel suffit, l’avis propose « Payer N € de ma poche ». Le complément est calculé par la prévision et repris tel quel à la résolution ; l’étape du carnet le rappelle ;
+  - payer de sa poche est un drapeau d’étape (`fromPocket`) : quand seul le budget manque et que l’argent personnel suffit, la carte de l’agenda et l’achat de l’organisation proposent « Payer N € de ma poche », avec l’avertissement de l’entourage ; ailleurs, l’avis d’un ajout refusé le propose. Le complément est calculé par la prévision et repris tel quel à la résolution ; l’étape du carnet le rappelle. Il ne se reconduit jamais : une étape épinglée revient au trimestre suivant sans lui (décision déléguée, provisoire : chaque fait occulte se décide au trimestre) ;
   - « Fixe ce trimestre » affiche la dotation (taille du parti et place), le reversement, chaque échéance avec le reste dû, et le prêt de campagne en attente du remboursement ; le journal relève dotation, reversement, échéances, défauts, saisies et remboursements affectés.
 - Un indépendant vit de prêts, de dons, de collectes et de ses frais de mandat.
 
