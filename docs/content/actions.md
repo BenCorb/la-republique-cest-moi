@@ -19,7 +19,7 @@ Les deux premiers types ne quittent jamais l’agenda : au-delà de cinq, ils d�
 | `rotation` | Variante, sortie, coup de com’ : agréable à voir revenir, sans être indispensable. | Facultative | `activism.sunday_market`, `personal.vacation`, `mandate.mayor_twinning` |
 | `opportunity` | Occasion datée : une invitation, un sponsor, un plateau. Rare : elle ne se présente qu’un trimestre sur quatre en moyenne (`balance.agenda`), et passe alors avant la rotation. | Facultative | `media.evening_news`, `personal.wedding_witness`, `mandate.fact_finding_mission` |
 
-Repères : au plus **deux « toujours là » par rôle** (un mandat, un engagement) et par thème hors rôle, pour que le cumul tienne dans cinq cartes ; **au moins cinq cartes de rotation ou d’opportunité par thème**, hors classiques (B-16b ; vérifié par `tests/unit/agenda-cards.test.ts`). Une carte liée à une origine attend B-13 et B-16c.
+Repères : au plus **deux « toujours là » par rôle** (un mandat, un engagement) et par thème hors rôle, pour que le cumul tienne dans cinq cartes ; **au moins cinq cartes de rotation ou d’opportunité par thème**, hors classiques (B-16b ; vérifié par `tests/unit/agenda-cards.test.ts`). Une carte liée à une origine est une rotation conditionnée par l’origine, deux par origine (B-16c, fiche [origines](origines.md)).
 
 ## 2. Thèmes
 
@@ -27,15 +27,15 @@ Le thème d’une action est celui de sa **catégorie** (`categories[].theme`). 
 
 | Thème (`themes[].id`) | Libellé | Catégories | Cartes au catalogue (toujours là / contexte / rotation / ce trimestre) |
 | --- | --- | --- | --- |
-| `field` | Terrain | `activism`, `campaign` | 2 / 3 / 8 / 2 (trois rotations n’arrivent qu’avec leur époque) |
-| `party` | Parti | `party` | 3 / 4 / 5 / 1 |
-| `media` | Médias | `media` | 2 / 0 / 7 / 2 |
+| `field` | Terrain | `activism`, `campaign` | 2 / 3 / 11 / 2 (trois rotations n’arrivent qu’avec leur époque, trois avec leur origine) |
+| `party` | Parti | `party` | 3 / 4 / 6 / 1 (une rotation d’origine) |
+| `media` | Médias | `media` | 2 / 0 / 8 / 2 (une rotation d’origine) |
 | `mandate` | Mandat | `mandate` | 27 / 2 / 8 / 3 (deux par mandat à la fois) |
-| `network` | Réseau et argent | `network`, `political_finance`, `wealth` | 2 / 0 / 7 / 2 |
+| `network` | Réseau et argent | `network`, `political_finance`, `wealth` | 2 / 0 / 10 / 2 (trois rotations d’origine) |
 | `personal` | Vie perso | `personal`, `work`, `justice` | 14 / 1 / 7 / 2 (un seul engagement à la fois) |
 | `team` | Équipe | `organisation` | 5 / 0 / 5 / 1 |
 
-Une famille à l’échelle (trois formats) compte pour une carte. État après B-16b (29 novembre 2026).
+Une famille à l’échelle (trois formats) compte pour une carte. État après B-16c (29 novembre 2026).
 
 ## 3. Format JSON
 

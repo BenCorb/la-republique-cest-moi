@@ -69,6 +69,20 @@ describe('catalogue des déclinaisons', () => {
 			expect(colours.length, key).toBeLessThanOrEqual(3);
 		}
 	});
+
+	it('chaque thème est décliné trois fois pour chaque scrutin (B-16c)', () => {
+		for (const theme of Object.keys(real.promiseThemes)) {
+			for (const electionId of ELECTIONS) {
+				const variants = Object.values(real.promises).filter(
+					(promise) => promise.theme === theme && promise.election === electionId
+				);
+				expect(variants.length, `${theme}/${electionId}`).toBe(3);
+				// Au moins une déclinaison de chaque côté, pour qu’un parti trouve sa couleur.
+				const sides = new Set(variants.map((promise) => promise.leaning?.side ?? 'none'));
+				expect(sides.size, `${theme}/${electionId}`).toBeGreaterThanOrEqual(2);
+			}
+		}
+	});
 });
 
 describe('tirage des engagements', () => {

@@ -3818,6 +3818,275 @@
 				{ "op": "addResource", "resource": "influence", "value": 2 },
 				{ "op": "addStat", "stat": "player.exposure", "value": 2 }
 			]
+		},
+		{
+			"id": "activism.home_estate",
+			"category": "activism",
+			"card": "rotation",
+			"icon": "house",
+			"label": "Repasser dans le quartier de votre enfance",
+			"description": "Le gardien, la boulangerie et le banc devant le local à vélos. Personne ne vous demande votre programme ; on vous demande des nouvelles de vos parents, et on vous les donne avant vous.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "origin",
+				"origin": "origin.working_class"
+			},
+			"unavailableReason": "Réservé à qui a grandi dans un milieu populaire.",
+			"effects": [
+				{
+					"op": "addSupport",
+					"group": "support.working_class",
+					"value": 1
+				},
+				{
+					"op": "addResource",
+					"resource": "influence",
+					"value": 1
+				},
+				{
+					"op": "addStat",
+					"stat": "player.stress",
+					"value": -1
+				}
+			]
+		},
+		{
+			"id": "network.factory_alumni",
+			"category": "network",
+			"card": "rotation",
+			"icon": "factory",
+			"label": "Passer à l’amicale des anciens de l’usine",
+			"description": "Une belote, un café trop fort et des retraités qui ont connu votre famille à l’atelier. Ils ont des souvenirs, des avis tranchés et un carnet d’adresses plus long qu’on ne le croit.",
+			"timeCost": 20,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "origin",
+				"origin": "origin.working_class"
+			},
+			"unavailableReason": "Réservé à qui a grandi dans un milieu populaire.",
+			"effects": [
+				{
+					"op": "addSupport",
+					"group": "support.working_class",
+					"value": 1
+				},
+				{
+					"op": "addResource",
+					"resource": "influence",
+					"value": 2
+				},
+				{
+					"op": "addStat",
+					"stat": "player.stress",
+					"value": 1
+				}
+			]
+		},
+		{
+			"id": "activism.garage_sale",
+			"category": "activism",
+			"card": "rotation",
+			"icon": "archive",
+			"label": "Tenir un stand au vide-grenier du lotissement",
+			"description": "Des cartons de livres de poche, une table pliante et des voisins qui marchandent un presse-agrumes en vous parlant de la taxe foncière. Vous repartez avec trois euros et douze doléances.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "origin",
+				"origin": "origin.middle_class"
+			},
+			"unavailableReason": "Réservé à qui vient de la classe moyenne.",
+			"effects": [
+				{
+					"op": "addSupport",
+					"group": "support.middle_class",
+					"value": 1
+				},
+				{
+					"op": "addResource",
+					"resource": "influence",
+					"value": 1
+				}
+			]
+		},
+		{
+			"id": "network.alumni_dinner",
+			"category": "network",
+			"card": "rotation",
+			"icon": "utensils",
+			"label": "Dîner avec les anciens de votre promotion",
+			"description": "Un restaurant de quartier, des anciens camarades devenus cadres, enseignants ou pharmaciens, et une addition partagée au centime près. Chacun a un conseil, et un cousin dans l’administration.",
+			"timeCost": 20,
+			"maxPerTurn": 1,
+			"costs": [
+				{
+					"resource": "personalCashCents",
+					"amount": 6000
+				}
+			],
+			"requires": {
+				"op": "origin",
+				"origin": "origin.middle_class"
+			},
+			"unavailableReason": "Réservé à qui vient de la classe moyenne.",
+			"effects": [
+				{
+					"op": "addSupport",
+					"group": "support.middle_class",
+					"value": 1
+				},
+				{
+					"op": "addResource",
+					"resource": "influence",
+					"value": 2
+				}
+			]
+		},
+		{
+			"id": "network.private_club",
+			"category": "network",
+			"card": "rotation",
+			"icon": "wine",
+			"label": "Déjeuner au cercle de la famille",
+			"description": "Des fauteuils en cuir, un service qui connaît votre nom de famille et des voisins de table qui siègent dans trois conseils d’administration. La cotisation est réglée depuis votre naissance.",
+			"timeCost": 25,
+			"maxPerTurn": 1,
+			"costs": [
+				{
+					"resource": "personalCashCents",
+					"amount": 20000
+				}
+			],
+			"requires": {
+				"op": "origin",
+				"origin": "origin.upper_class"
+			},
+			"unavailableReason": "Réservé à qui vient de la grande bourgeoisie.",
+			"effects": [
+				{
+					"op": "addSupport",
+					"group": "support.business",
+					"value": 1
+				},
+				{
+					"op": "addResource",
+					"resource": "influence",
+					"value": 3
+				},
+				{
+					"op": "addSupport",
+					"group": "support.working_class",
+					"value": -1
+				}
+			]
+		},
+		{
+			"id": "media.estate_feature",
+			"category": "media",
+			"card": "rotation",
+			"icon": "house",
+			"label": "Ouvrir le domaine familial à un magazine",
+			"description": "Six pages en papier glacé, la bibliothèque, le parc et vous, en pull sur les épaules, « à l’écoute des territoires ». Les lecteurs du magazine adorent ; ceux de la presse locale découpent les photos.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "origin",
+				"origin": "origin.upper_class"
+			},
+			"unavailableReason": "Réservé à qui vient de la grande bourgeoisie.",
+			"effects": [
+				{
+					"op": "addStat",
+					"stat": "player.exposure",
+					"value": 3
+				},
+				{
+					"op": "addSupport",
+					"group": "support.wealthy",
+					"value": 1
+				},
+				{
+					"op": "addSupport",
+					"group": "support.working_class",
+					"value": -1
+				},
+				{
+					"op": "addStat",
+					"stat": "player.stress",
+					"value": 1
+				}
+			]
+		},
+		{
+			"id": "party.family_loyalists",
+			"category": "party",
+			"card": "rotation",
+			"icon": "handshake",
+			"label": "Déjeuner avec les fidèles de la famille",
+			"description": "D’anciens adjoints, deux secrétaires de section et la personne qui garde les fichiers depuis trente ans. Ils vous racontent les congrès d’autrefois, et ce qu’ils attendent de vous.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "origin",
+				"origin": "origin.political_dynasty"
+			},
+			"unavailableReason": "Réservé à qui vient d’une dynastie politique.",
+			"effects": [
+				{
+					"op": "addSupport",
+					"group": "support.apparatus",
+					"value": 2
+				},
+				{
+					"op": "addResource",
+					"resource": "influence",
+					"value": 1
+				},
+				{
+					"op": "addStat",
+					"stat": "player.stress",
+					"value": 1
+				}
+			]
+		},
+		{
+			"id": "activism.family_round",
+			"category": "activism",
+			"card": "rotation",
+			"icon": "user-check",
+			"label": "Refaire la tournée des marchés de la famille",
+			"description": "Les mêmes marchés, les mêmes poignées de main et la même boucherie qu’il y a vingt ans. On vous reconnaît avant de vous connaître, et on vous compare avant de vous écouter.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "origin",
+				"origin": "origin.political_dynasty"
+			},
+			"unavailableReason": "Réservé à qui vient d’une dynastie politique.",
+			"effects": [
+				{
+					"op": "addSupport",
+					"group": "support.working_class",
+					"value": 1
+				},
+				{
+					"op": "addResource",
+					"resource": "influence",
+					"value": 1
+				},
+				{
+					"op": "addStat",
+					"stat": "player.stress",
+					"value": 1
+				}
+			]
 		}
 	]
 }

@@ -242,3 +242,32 @@ describe('origines dans la durée (B-13, D-10)', () => {
 		expect(popular.lasting).toContain('Gains des actions « Terrain » + 25 %');
 	});
 });
+
+describe('contenu propre à chaque origine (B-16c)', () => {
+	const mentions = (condition: unknown, origin: string): boolean =>
+		JSON.stringify(condition ?? null).includes(`"origin":"${origin}"`);
+
+	it('chaque origine a ses événements, ses cartes de rotation et ses offres d’emploi', () => {
+		for (const origin of Object.keys(content.origins)) {
+			const events = Object.values(content.events).filter(
+				(event) => event.id.startsWith('origins.') && mentions(event.when, origin)
+			);
+			const cards = Object.values(content.actions).filter(
+				(action) => action.card === 'rotation' && mentions(action.requires, origin)
+			);
+			const jobs = Object.values(content.jobs).filter((job) => mentions(job.requires, origin));
+			expect(events.length, origin).toBeGreaterThanOrEqual(3);
+			expect(cards.length, origin).toBeGreaterThanOrEqual(2);
+			expect(jobs.length, origin).toBeGreaterThanOrEqual(2);
+		}
+	});
+
+	it('chaque terrain d’engagement a au moins deux offres d’emploi', () => {
+		for (const engagement of Object.keys(content.engagements)) {
+			const jobs = Object.values(content.jobs).filter((job) =>
+				JSON.stringify(job.requires ?? null).includes(`"engagement":"${engagement}"`)
+			);
+			expect(jobs.length, engagement).toBeGreaterThanOrEqual(2);
+		}
+	});
+});

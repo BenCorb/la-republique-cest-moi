@@ -1,6 +1,6 @@
 # Promesses de campagne
 
-> Fiche de fonctionnalité — état au 29 novembre 2026 (B-14). **Statut beta : en chantier (B-14 fait, contenu en B-16c).** Modèle et mode d’emploi : [README](README.md).
+> Fiche de fonctionnalité — état au 29 novembre 2026 (B-16c). **Statut beta : en chantier (B-14 et B-16c faits, playtest en B-18).** Modèle et mode d’emploi : [README](README.md).
 
 ## Rôle dans le jeu
 
@@ -25,7 +25,7 @@ Engagements pris en campagne, suivis une fois élu : tenus, partiellement tenus 
 
 ## Règles en vigueur
 
-**Catalogue.** Huit thèmes (fiscalité, sécurité, écologie, services publics, institutions, logement, emploi, transports), chacun avec une icône et ses « sujets du moment ». Une promesse type est une **déclinaison** d’un thème pour une seule élection (municipales, régionales, législatives, sénatoriales), avec un intitulé, une description (`{place}` : lieu du scrutin), un levier (mandats qui permettent de la tenir), un dilemme et des effets certains à l’annonce et à chaque issue. Chaque déclinaison a une **couleur** : un axe (économie, société, souveraineté) et un côté, ou `null` (consensuelle). Au plus trois déclinaisons par thème et par élection, de couleurs distinctes (validation). Catalogue actuel : 44 déclinaisons, deux par thème décliné ; 6 thèmes aux municipales et aux législatives, 5 aux régionales et aux sénatoriales.
+**Catalogue.** Huit thèmes (fiscalité, sécurité, écologie, services publics, institutions, logement, emploi, transports), chacun avec une icône et ses « sujets du moment ». Une promesse type est une **déclinaison** d’un thème pour une seule élection (municipales, régionales, législatives, sénatoriales), avec un intitulé, une description (`{place}` : lieu du scrutin), un levier (mandats qui permettent de la tenir), un dilemme et des effets certains à l’annonce et à chaque issue. Chaque déclinaison a une **couleur** : un axe (économie, société, souveraineté) et un côté, ou `null` (consensuelle). Au plus trois déclinaisons par thème et par élection, de couleurs distinctes (validation). Catalogue actuel (B-16c) : 96 déclinaisons, trois par thème et par scrutin, les huit thèmes sur les quatre scrutins.
 
 **Tirage à la déclaration (B-14, D-06).** Chaque campagne reçoit quatre engagements possibles :
 
@@ -49,11 +49,10 @@ Tous les chiffres sont dans `promises.json` (`balance`, `balance.draw`) et reste
 - Sujets du moment tirés des **traits de la commune** et de l’**époque** seulement, pas encore des événements ni de l’actualité du trimestre. Poids par thème dans `themes[].topical`. Décision déléguée, provisoire.
 - Contre-emploi : 15 % par thème ; « à la couleur » = position du parti du même signe que la déclinaison, une position nulle comptant comme à la couleur. Décision déléguée, provisoire.
 - Trois engagements au plus sur quatre tirés (maquette). Décision déléguée, provisoire.
-- Les 22 déclinaisons ajoutées par B-14 réutilisent les quatre dilemmes génériques ; B-16c complète à trois déclinaisons et comble les thèmes absents d’un scrutin.
+- Les déclinaisons ajoutées par B-14 et B-16c (74 sur 96) réutilisent les quatre dilemmes génériques ; leurs effets suivent le barème de la [fiche de commande](../content/promesses.md#5-effets). Décision déléguée, provisoire, à équilibrer en B-17.
 
 ## Limites connues
 
-- Deux thèmes par scrutin ne sont pas déclinés (par exemple emploi et transports aux municipales) : B-16c.
 - Les sujets du moment ne réagissent pas à l’actualité (plan social, scandale) : à voir après B-18.
 
 ## Chantier beta
@@ -63,4 +62,5 @@ Tous les chiffres sont dans `promises.json` (`balance`, `balance.draw`) et reste
 - [x] Problèmes UX/UI relevés : toutes les promesses du scrutin proposées, toujours les mêmes (PT-B02-006)
 - [x] Plan de consolidation annoncé au créateur (29 novembre 2026), décisions provisoires ci-dessus
 - [x] Mise en œuvre, tests et fiche à jour (B-14) : tirage, couleurs, cartes d’engagement, `docs/content/promesses.md`
-- [ ] Déclinaisons complètes (B-16c) et playtest (B-18)
+- [x] Déclinaisons complètes (B-16c)
+- [ ] Playtest (B-18)

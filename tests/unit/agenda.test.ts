@@ -79,12 +79,15 @@ describe('agenda regroupé par thème', () => {
 			'activism.neighbourhood_walk',
 			'activism.fair_stand',
 			'activism.storm_visit',
-			'activism.half_marathon'
+			'activism.half_marathon',
+			'activism.garage_sale'
 		]);
 		// Le comice n'a lieu qu'au troisième trimestre (P3-24).
 		expect(activism.outOfReach.map((action) => action.id)).toEqual([
 			'activism.agricultural_show',
-			'activism.public_meeting'
+			'activism.public_meeting',
+			'activism.home_estate',
+			'activism.family_round'
 		]);
 		expect(activism.outOfReach[1]?.outOfReach).toBe(true);
 		expect(activism.outOfReach[1]?.reason).toContain('10 points d’influence');
