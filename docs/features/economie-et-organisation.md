@@ -1,6 +1,6 @@
 # Ressources, économie et organisation
 
-> Fiche de fonctionnalité. **Statut beta : montants recalés (B-08), financement politique à venir (B-09).** Modèle et mode d’emploi : [README](README.md).
+> Fiche de fonctionnalité. **Statut beta : montants recalés (B-08), financement politique (B-09).** Modèle et mode d’emploi : [README](README.md).
 
 ## Rôle dans le jeu
 
@@ -16,11 +16,11 @@ Influence, budget politique et argent personnel ; les améliorations de l’orga
 
 ## Code
 
-- Moteur (`src/lib/game/engine/`) : `economy.ts`, `selectors.ts`, `career.ts` (`staffCreditCents`), `staff.ts` (paie)
-- Contenu (`src/lib/game/content/data/`) : `upgrades.json`, `balance.json` (`economy.moneyBands`), `career.json` ; relevé et rapport : `content/economy.ts`, `content/report.ts`
-- Projection (`src/lib/game/app/`, module `view/organisation.ts`) : `ResourceView`, `ProducerView`, `OrganisationGroupView`, `UpgradeView`
-- Interface (`src/lib/components/`) : `organisation/Organisation.svelte`, `common/ResourceTile.svelte`, `common/ResourceIcon.svelte`, `shell/HeaderStat.svelte`
-- Tests (`tests/`) : `unit/economy.test.ts`, `unit/organisation.test.ts`, `unit/content-economy.test.ts`, `unit/staff.test.ts` (crédit), `scenarios/economy-origins.test.ts`
+- Moteur (`src/lib/game/engine/`) : `economy.ts`, `selectors.ts`, `career.ts` (`staffCreditCents`), `staff.ts` (paie), `finance.ts` (parti, prêts, payer de sa poche), `plan.ts` (démarches de financement, complément de poche)
+- Contenu (`src/lib/game/content/data/`) : `upgrades.json`, `balance.json` (`economy.moneyBands`, `finance`), `career.json`, `world.json` (`rebatePercent`), `actions.json` (`finance` : rallonge, prêts ; `family.donation`) ; relevé et rapport : `content/economy.ts`, `content/report.ts`
+- Projection (`src/lib/game/app/`, modules `view/organisation.ts`, `view/shell.ts`, `view/career.ts`, `view/wealth.ts`, `view/journal.ts`) : `ResourceView`, `ProducerView`, `OrganisationGroupView`, `UpgradeView`, « Fixe ce trimestre », prêt de campagne, emprunts ; offre de poche du contrôleur (`Notice.pocket`)
+- Interface (`src/lib/components/`) : `organisation/Organisation.svelte`, `common/ResourceTile.svelte`, `common/ResourceIcon.svelte`, `shell/HeaderStat.svelte`, `shell/SaveBanner.svelte` (payer de sa poche), `career/CareerPanel.svelte` (prêt de campagne), `wealth/Wealth.svelte` (emprunts)
+- Tests (`tests/`) : `unit/economy.test.ts`, `unit/organisation.test.ts`, `unit/content-economy.test.ts`, `unit/staff.test.ts` (crédit, dotation avant les salaires), `unit/finance.test.ts`, `scenarios/economy-origins.test.ts`
 
 ## État V1
 
@@ -34,9 +34,11 @@ Influence, budget politique et argent personnel ; les améliorations de l’orga
 - Chaque trimestre, dans l’ordre du tour :
   - charges puis production des améliorations (`upgrades.json`) ;
   - indemnités des mandats (`career.json`) ;
+  - dotation du parti au budget politique, reversement d’une part des indemnités au parti (B-09) ;
   - salaires de l’équipe, payés d’abord sur le **crédit collaborateurs** des mandats, puis sur le budget politique (`entourage.json` ; courbe de salaire selon la compétence dans `balance.json`) ;
+  - échéances des prêts sur l’argent personnel (B-09) ;
   - cotisations (5 € par militant) et frais des paliers militants (150 € à 10 000 €).
-  Une charge impayée suspend la production.
+  Une charge impayée suspend la production. Après les scrutins (étape 5), le remboursement public d’une candidature solde d’abord son prêt de campagne.
 - **Crédit collaborateurs** (`staffCreditCents` d’un mandat) :
   - il n’est pas cumulable et la part non utilisée dans le trimestre est perdue, jamais versée au budget ;
   - il réduit la réserve exigée pour recruter (deux trimestres de salaires non couverts) et l’alerte de paie ;
@@ -63,21 +65,9 @@ Influence, budget politique et argent personnel ; les améliorations de l’orga
 | Collecte modeste / soutenue / majeure (gain moyen, coût déduit) | 1 000 / 6 000 / 34 500 € |
 | Tracts ; réunion en salle des fêtes / congrès / Zénith | 200 € ; 1 000 / 8 000 / 60 000 € |
 
-## Audit B-09 (financement politique, 29 novembre 2026)
+## Financement politique (B-09)
 
-- **Recettes politiques actuelles** : frais de mandat (`career.json`), cotisations des militants (5 € par militant), collectes (actions), mission « Lever des fonds » de la trésorerie (12 000 €), remboursement forfaitaire de campagne au-delà de 5 % au premier tour, dons et avances personnels. **Aucune recette du parti**, aucun prêt.
-- **Dons à son organisation** (`family.donation`, démarches) : 500 / 3 000 / 15 000 €, un format par trimestre, plafond annuel commun de **30 000 €** (`annualCap`, contrôlé par `previewPlan` sur l’historique de l’année civile). Ce plafond est quatre fois celui de la loi (7 500 € par an et par personne, 50 000 F de la loi du 19 janvier 1995).
-- **Avance à sa campagne** (`family.campaign_advance`) : 5 000 / 20 000 / 60 000 € d’argent personnel versés au budget, une avance par campagne, rendue au joueur s’il obtient au moins 10 % (`advanceRepayMinPercent`), perdue sinon. Ce n’est pas un prêt bancaire : aucun intérêt, aucun échéancier.
-- **Budget insuffisant** : `previewPlan` refuse toute étape qui rendrait une ressource négative (`insufficient_resource`) ; aucun complément sur l’argent personnel (PT-B02-004).
-- **« Fixe ce trimestre »** (`app/view/shell.ts`) : train de vie, organisation, indemnités, crédit collaborateurs, salaires au-delà du crédit, base militante ; aucune ligne de dette.
-- **Problèmes relevés** :
-  - PT-B02-011 : trop peu de sources de financement politique (parti, banque) ;
-  - PT-B02-004 : une action trop chère est impossible, le joueur veut payer de sa poche en prenant un risque judiciaire ;
-  - simulation B-08 : la stratégie patrimoniale garde un attaché de presse (6 000 € par trimestre) impayé pendant 200 trimestres faute de recettes politiques.
-
-## Plan B-09 validé par le créateur (29 novembre 2026)
-
-Montants nets par trimestre ; estimations sauf mention d’une source.
+Barèmes validés par le créateur le 29 novembre 2026 (D-04, D-11), dans `balance.finance` et `world.json`. Montants nets par trimestre ; estimations sauf mention d’une source.
 
 - **Dotation du parti** selon sa taille (intentions de vote : petit < 8 %, moyen 8–18 %, grand ≥ 18 %) et la place du joueur :
 
@@ -95,18 +85,25 @@ Montants nets par trimestre ; estimations sauf mention d’une source.
 - **Défaut de paiement** : pénalité de 10 % de l’échéance ajoutée à la dette, stress + 4, soutien des milieux d’affaires − 2 ; au troisième défaut, saisie et vente du bien le moins cher au prix de revente.
 - **Dons légaux** : plafond annuel de 7 500 €, le plafond légal (50 000 F, loi du 19 janvier 1995 ; [vie-publique](https://www.vie-publique.fr/fiches/24004-comment-les-partis-politiques-sont-ils-finances)) ; formats 500 / 2 500 / 7 500 €. L’avance à sa campagne reste hors plafond (apport personnel).
 - **Payer de sa poche** : complément exact sur l’argent personnel ; fait de financement occulte de gravité 1 sous 5 000 €, 2 jusqu’à 30 000 €, 3 au-delà, + 1 en campagne, + 1 après deux faits de ce type dans les huit derniers trimestres (plafond 3). La trésorerie retire un point de gravité (minimum 1), les affaires juridiques ajoutent 5 points de défense ; avertissement qualitatif, jamais de probabilité.
-- **Stratégie patrimoniale du simulateur** : corrigée pour se séparer d’un collaborateur qu’elle ne peut pas payer, plutôt que de gonfler la dotation.
-- **Sans parti** : un indépendant vit de prêts, de dons et de collectes.
+- **Mise en œuvre** :
+  - la rallonge, les prêts et les dons sont des démarches (sans temps, appliquées à la résolution). Un refus du parti ou de la banque bloque la démarche avec son motif (code `refused`), sans masquer la fiche ;
+  - le prêt de campagne se signe sous la candidature (onglet Politique), les prêts personnels dans le patrimoine (« Emprunts »), la rallonge parmi les démarches au parti ;
+  - payer de sa poche est un drapeau d’étape (`fromPocket`) : quand un ajout est refusé faute de budget et que l’argent personnel suffit, l’avis propose « Payer N € de ma poche ». Le complément est calculé par la prévision et repris tel quel à la résolution ; l’étape du carnet le rappelle ;
+  - « Fixe ce trimestre » affiche la dotation (taille du parti et place), le reversement, chaque échéance avec le reste dû, et le prêt de campagne en attente du remboursement ; le journal relève dotation, reversement, échéances, défauts, saisies et remboursements affectés.
+- Un indépendant vit de prêts, de dons, de collectes et de ses frais de mandat.
 
 ## Décisions provisoires à confirmer
 
 - Ordres de grandeur sourcés (décision 0003) ; les ajustements fins sont délégués et provisoires, à confirmer par B-17.
 - Crédit de cabinet des membres du gouvernement : décision déléguée, provisoire. Il évite qu’une nomination mette l’équipe d’un ancien député au chômage.
-- Jusqu’à B-09 (dotation du parti), payer une équipe sans mandat parlementaire est difficile : durcissement accepté avec le plan B-08. En simulation, la stratégie patrimoniale garde un attaché de presse qu’elle ne peut pas payer, faute de recettes politiques (production suspendue la plupart des trimestres).
+- Barèmes du financement (B-09) : estimations validées par le créateur, à confirmer par B-17. Seuls le plafond des dons (loi du 19 janvier 1995) et l’aide publique aux partis ont une source.
+- La valeur nette ne déduit pas les dettes : la banque juge le patrimoine sur l’argent personnel et les biens. Décision déléguée, provisoire.
+- Payer une équipe sans mandat parlementaire ni place dans l’appareil reste difficile : un adhérent d’un grand parti reçoit 1 000 € par trimestre.
 
 ## Limites connues
 
-- Pas de dotation du parti, de prêt ni de plafond des dons légaux avant B-09.
+- Montages financiers élaborés (association écran, prête-noms) : après la beta v2 (D-04).
+- Le simulateur ne paie jamais de sa poche ni n’emprunte à titre personnel : ces deux règles ne sont mesurées que par les tests.
 
 ## Chantier beta
 
@@ -115,4 +112,5 @@ Montants nets par trimestre ; estimations sauf mention d’une source.
 - [ ] Problèmes UX/UI relevés (captures, retours de playtest)
 - [x] Plan B-09 validé par le créateur (29 novembre 2026)
 - [x] Plan B-08 validé par le créateur (29 novembre 2026)
-- [x] Mise en œuvre B-08, tests et fiche à jour ; B-09 à venir
+- [x] Mise en œuvre B-08, tests et fiche à jour
+- [x] Mise en œuvre B-09, tests et fiche à jour (29 novembre 2026)

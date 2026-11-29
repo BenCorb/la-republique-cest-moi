@@ -44,8 +44,15 @@ Mesurer avant d’ajuster : lots de carrières seedées par stratégie, durée a
   - budget politique final médian : ≈ 14 900 € → ≈ 309 000 € ; argent personnel final médian : ≈ 499 000 € → ≈ 1 340 000 € ;
   - Matignon comme plus haut mandat : 9 → 15 carrières sur 50, à surveiller en B-17 (accès à Matignon) ;
   - stratégie patrimoniale : trimestres avec production suspendue (médiane) 8 → 200, à cause d’un attaché de presse non payé (voir [economie-et-organisation](economie-et-organisation.md)).
+- Mesure du financement politique B-09 (mêmes paramètres, 29 novembre 2026), avant (`main` après B-08) → après :
+  - 50 carrières terminées, aucune plafonnée, en erreur ni en violation ;
+  - durée active estimée médiane : 62 → 63 min ;
+  - budget politique final médian : ≈ 309 000 € → ≈ 1 279 000 € (mixte : ≈ 174 000 € → ≈ 2 746 000 €, rallonges et dotation triplée en campagne) ; argent personnel final médian : ≈ 1 340 000 € → ≈ 1 197 000 € (reversements) ;
+  - stratégie patrimoniale : trimestres avec production suspendue (médiane) 200 → 8. La dotation n’y est pour rien (elle n’adhère à aucun parti) : la stratégie se sépare désormais d’un élément aux charges impayées et n’achète que ce qu’elle peut entretenir quatre trimestres (décision du créateur) ; les 8 trimestres restants sont ceux des premiers achats ;
+  - Matignon comme plus haut mandat : 15 → 7 carrières sur 50, ministère 5 → 9 ; écart à surveiller en B-17 (petit lot, tirages décalés par les nouvelles démarches) ;
+  - le payer de sa poche et le prêt personnel ne sont joués par aucune stratégie : seuls les tests les mesurent.
 - Le scénario `economy-origins` vérifie que des carrières du milieu populaire et de la grande bourgeoisie restent complètes et peuvent être élues.
-- Dernier rapport (29 novembre 2026), à reprendre en B-16b :
+- Dernier rapport (29 novembre 2026, B-09), à reprendre en B-16b ; le prêt personnel de 100 000 € y figure au-delà de la fourchette habituelle des actions, comme attendu pour un emprunt :
   - deux montants d’événement au-delà de la fourchette habituelle (`chain.developer_opening`, `mandate.lobby_breakfast` : 40 000 €) ;
   - treize mesures de cartes de rotation au-dessus des « toujours là », héritées de la V1 (soutiens du terrain, exposition et influence des médias, mécénat).
 

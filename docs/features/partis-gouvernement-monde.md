@@ -19,7 +19,7 @@ La France alternative qui vit sans le joueur : huit partis fictifs, contexte nat
 ## Code
 
 - Moteur (`src/lib/game/engine/`) : `world.ts`, `party.ts`, `government.ts`
-- Contenu (`src/lib/game/content/data/`) : `world.json`
+- Contenu (`src/lib/game/content/data/`) : `world.json` (dont `rebatePercent`) ; dotation et rallonge : `balance.json` (`finance`), moteur `engine/finance.ts`
 - Projection (`src/lib/game/app/`, module `view/world.ts`) : `WorldView`, `PartyView`, `PartyCareerView`, `AdvanceOfferView`, `IndicatorView`
 - Interface (`src/lib/components/`) : `world/WorldPanel.svelte`
 - Tests (`tests/`) : `unit/world.test.ts`, `unit/party.test.ts`, `unit/government.test.ts`
@@ -30,7 +30,7 @@ La France alternative qui vit sans le joueur : huit partis fictifs, contexte nat
 
 ## Règles en vigueur
 
-_Audit partiel (B-09, 29 novembre 2026) : carrière partisane et argent. Le reste (monde, gouvernement, Matignon) sera condensé après la beta v2._
+_Audit partiel (B-09, 29 novembre 2026) : carrière partisane et argent, à jour de B-09. Le reste (monde, gouvernement, Matignon) sera condensé après la beta v2._
 
 - Huit partis fictifs (`world.json`), force de départ (`baseStrength`) de 3 à 25 ; la force évolue avec le contexte et sert aux intentions de vote (`partyPollShare`).
 - Carrière partisane (`engine/party.ts`, `balance.partyCareer`) :
@@ -38,7 +38,11 @@ _Audit partiel (B-09, 29 novembre 2026) : carrière partisane et argent. Le rest
   - cadre par opportunité : appui de l’appareil ≥ 40, 30 militants, quatre trimestres d’ancienneté, puis 25 % de chance par trimestre ;
   - chef après un congrès gagné (tous les douze trimestres ; chance de 5 à 50 %) ; chef contesté sous 25 d’appareil, renversé à 35 %.
   - Bonus d’investiture : cadre + 10, chef + 30.
-- **Argent** : le parti ne verse rien au joueur et ne prélève rien sur ses indemnités. Adhérer ou quitter un parti n’a pas d’effet financier (PT-B02-011, D-11).
+- **Argent** (B-09, D-11 ; barèmes dans [economie-et-organisation](economie-et-organisation.md#financement-politique-b-09)) :
+  - taille d’un parti selon ses intentions de vote (`partySize` : petit < 8 %, moyen 8–18 %, grand ≥ 18 %) ;
+  - dotation trimestrielle au budget politique selon la taille et la place (adhérent, cadre, direction), triplée pendant une candidature investie par le parti ;
+  - reversement d’une part des indemnités, taux propre à chaque parti (`world.json`, `rebatePercent` : de 5 % à 70 %) ;
+  - « Solliciter une rallonge » (démarche au parti) : une dotation de plus, une fois tous les quatre trimestres, si l’appui de l’appareil atteint 30, au prix de 2 points d’appui.
 
 ## Décisions provisoires à confirmer
 

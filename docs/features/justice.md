@@ -18,7 +18,7 @@ Le cœur satirique : les actes douteux laissent des faits, qui peuvent devenir d
 
 ## Code
 
-- Moteur (`src/lib/game/engine/`) : `justice.ts`
+- Moteur (`src/lib/game/engine/`) : `justice.ts`, `finance.ts` (fait du payer de sa poche)
 - Contenu (`src/lib/game/content/data/`) : `justice.json`, `data/events/justice.json`
 - Projection (`src/lib/game/app/`, module `view/justice.ts`) : `JusticeView`, `CaseView`, `FactView`
 - Interface (`src/lib/components/`) : `dashboard/Dashboard.svelte` (jauges, dossiers), `journal/Journal.svelte`
@@ -33,11 +33,15 @@ Le cœur satirique : les actes douteux laissent des faits, qui peuvent devenir d
 
 _Audit partiel (B-09, 29 novembre 2026) : registre des faits et financement occulte. Les étapes des dossiers seront condensées après la beta v2._
 
-- **Faits** (`recordFact`, `engine/justice.ts`) : infraction, gravité 1 à 3, auteur, complices, fonds détournés (`divertedCents`, cumulés au bilan). Ils naissent seulement de choix d’événements ; aucune action ni démarche n’en inscrit. La capacité exigée par l’infraction se lit sur l’état (financement occulte : activité politique).
+- **Faits** (`recordFact`, `engine/justice.ts`) : infraction, gravité 1 à 3, auteur, complices, fonds détournés (`divertedCents`, cumulés au bilan). Ils naissent de choix d’événements, et d’une étape payée de sa poche (B-09) ; `eventId` désigne alors l’action ou l’amélioration concernée. La capacité exigée par l’infraction se lit sur l’état (financement occulte : activité politique).
 - **Risque judiciaire** (jauge cachée dans sa valeur exacte) : 8 points par point de gravité (50 % pour un complice), décroissant linéairement jusqu’à la prescription (24 trimestres), majoré jusqu’à + 50 % par l’exposition médiatique.
 - **Révélation** : 2 % par point de gravité, majorés par l’exposition ; puis enquête (2 à 6 trimestres), classement sans suite (45 % − 10 % par point de gravité, + 20 % au maximum avec la défense), procès, condamnation (40 / 55 / 70 % selon la gravité, − 30 % de défense au maximum), appel. Peines : amende de 2 000 à 100 000 €, inéligibilité, prison avec sursis ou ferme possible à la gravité 3.
 - **Entourage** : la mission « Désamorcer les ennuis » des affaires juridiques ajoute 5 points de défense par trimestre ; la trésorerie n’agit pas sur la justice.
-- **Financement occulte** (`offense.illegal_financing`) : présent dans trois événements (finances, entourage, relations). D-04 demande qu’il naisse aussi du « payer de sa poche ».
+- **Financement occulte** (`offense.illegal_financing`) : trois événements (finances, entourage, relations), et **payer de sa poche** (B-09, D-04 ; `engine/finance.ts`, `pocketFact`) :
+  - complément exact du budget politique sur l’argent personnel, inscrit comme fait du joueur, sans fonds détournés ;
+  - gravité 1 sous 5 000 €, 2 jusqu’à 30 000 €, 3 au-delà ; + 1 pendant une candidature en cours ; + 1 après deux faits de financement occulte dans les huit derniers trimestres ; plafond 3 ;
+  - une trésorerie en poste retire un point (minimum 1) ; les affaires juridiques ajoutent 5 points de défense ;
+  - l’avertissement est qualitatif (`pocketWarning`), sans probabilité de poursuite.
 
 ## Décisions provisoires à confirmer
 
