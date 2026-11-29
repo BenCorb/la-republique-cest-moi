@@ -81,7 +81,8 @@ describe('simulateur automatique', () => {
 					hints: [],
 					costs: [],
 					available: false,
-					reason: 'Indisponible'
+					reason: 'Indisponible',
+					targets: []
 				},
 				{
 					id: 'available',
@@ -89,7 +90,8 @@ describe('simulateur automatique', () => {
 					hints: [],
 					costs: [],
 					available: true,
-					reason: null
+					reason: null,
+					targets: []
 				}
 			]
 		};
@@ -105,7 +107,8 @@ describe('simulateur automatique', () => {
 			hints,
 			costs: [],
 			available: true,
-			reason: null
+			reason: null,
+			targets: []
 		});
 		const view = {
 			instanceId: 'event.2',
@@ -137,7 +140,8 @@ describe('simulateur automatique', () => {
 					hints: ['Budget en hausse', 'Un dossier qui pourrait intéresser la presse'],
 					costs: [],
 					available: true,
-					reason: null
+					reason: null,
+					targets: []
 				},
 				{
 					id: 'refuse',
@@ -145,7 +149,8 @@ describe('simulateur automatique', () => {
 					hints: ['Conscience tranquille'],
 					costs: [{ resource: 'influence' as const, amount: 2 }],
 					available: true,
-					reason: null
+					reason: null,
+					targets: []
 				}
 			]
 		};

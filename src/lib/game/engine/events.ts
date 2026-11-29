@@ -57,13 +57,16 @@ import {
 	sortedIds
 } from './characters.ts';
 import { applyPoliticalEffect, oppositionPartyId } from './world.ts';
+import { mergeOffers } from './merges.ts';
 import { inEras } from './eras.ts';
 import { partyLedByPlayer } from './party.ts';
 import {
 	applyCareerEffect,
 	careerEffectIssue,
 	decideInvestiture,
+	pendingRunoff,
 	resolveRunoff,
+	runoffIssue,
 	type CareerParts
 } from './career.ts';
 import {
@@ -79,6 +82,7 @@ import {
 import { applyPromiseEffect, expandPromiseEffects } from './promises.ts';
 import { applyFamilyEffect } from './family.ts';
 import type {
+	MergeProximity,
 	Character,
 	ChoiceRecord,
 	DeathCause,
@@ -256,7 +260,8 @@ function applyAutomaticEffects(
 	eventId: string,
 	turn: Turn,
 	fixed: FixedContext,
-	content: Content
+	content: Content,
+	target: string | null = null
 ): EffectOutcome {
 	const current: Record<ResourceId, number> = { ...parts.resources };
 	let { player, world, characters, relationships, career, staff, shortlists, facts, rng } = parts;
@@ -415,7 +420,8 @@ function applyAutomaticEffects(
 				null,
 				turn,
 				rng,
-				content
+				content,
+				{ partnerId: target, world }
 			);
 			for (const resource of RESOURCE_IDS) {
 				const delta = outcome.parts.resources[resource] - current[resource];
@@ -429,6 +435,19 @@ function applyAutomaticEffects(
 			rng = outcome.rng;
 			politics.push(...outcome.politics);
 			people.push(...outcome.people);
+			// Fusion (B-15) : veto du parti bravé, alliance contre-nature acceptée.
+			for (const support of outcome.supports) {
+				const applied = applyPoliticalEffect(
+					{ op: 'addSupport', group: support.group, value: support.value },
+					player,
+					world,
+					turn,
+					null,
+					content
+				);
+				player = applied.player;
+				politics.push(...applied.changes);
+			}
 		} else {
 			const key = gaugeKey(resolved.gauge);
 			const { value, applied } = applyGauge(player[key], resolved.delta);
@@ -939,6 +958,60 @@ export function choiceAvailability(
 	return { available: true, reason: null };
 }
 
+/**
+ * Cible d'un choix (B-15) : une fusion d'entre-deux-tours exige la liste
+ * sollicitée ; un choix sans cible n'en accepte aucune.
+ */
+function choiceTargetIssue(
+	choice: EventChoice,
+	target: string | null,
+	state: GameState,
+	content: Content
+): string | null {
+	const merge = choice.effects.some(
+		(effect) => effect.op === 'runoffDecision' && effect.decision === 'merge'
+	);
+	if (!merge) return target === null ? null : 'Ce choix ne demande pas de cible.';
+	if (target === null) return 'Choisissez la liste à qui proposer la fusion.';
+	return runoffIssue(
+		'merge',
+		null,
+		{ campaigns: state.campaigns, ballots: state.ballots },
+		state.player,
+		content,
+		target
+	);
+}
+
+const PROXIMITY_ORDER: Readonly<Record<MergeProximity, number>> = {
+	natural: 0,
+	compatible: 1,
+	against_nature: 2,
+	unthinkable: 3
+};
+
+/** Cibles possibles d'un choix : listes qu'une fusion peut solliciter (B-15). */
+function choiceTargets(choice: EventChoice, state: GameState, content: Content): string[] {
+	const merge = choice.effects.some(
+		(effect) => effect.op === 'runoffDecision' && effect.decision === 'merge'
+	);
+	if (!merge) return [];
+	const pending = pendingRunoff({ campaigns: state.campaigns, ballots: state.ballots });
+	if (!pending) return [];
+	return mergeOffers(
+		pending.report,
+		{
+			playerPartyId: state.player.partyId,
+			world: state.world,
+			relationships: state.relationships
+		},
+		content
+	)
+		.filter((offer) => offer.issue === null)
+		.sort((a, b) => PROXIMITY_ORDER[a.proximity] - PROXIMITY_ORDER[b.proximity])
+		.map((offer) => offer.contestantId);
+}
+
 function reject(state: GameState, code: CommandError['code'], message: string): TransitionResult {
 	return { ok: false, state, error: { code, message, issues: [] } };
 }
@@ -972,6 +1045,8 @@ export function chooseEvent(
 	if (!availability.available) {
 		return reject(state, 'choice_unavailable', availability.reason ?? 'Choix indisponible.');
 	}
+	const targetIssue = choiceTargetIssue(choice, command.target ?? null, state, content);
+	if (targetIssue) return reject(state, 'choice_unavailable', targetIssue);
 
 	const applied = applyAutomaticEffects(
 		choice.effects,
@@ -1000,7 +1075,8 @@ export function chooseEvent(
 		instance.eventId,
 		state.turn,
 		{ upgrades: state.upgrades, cases: state.cases },
-		content
+		content,
+		command.target ?? null
 	);
 	// Rencontre : chaque acteur encore actif peut laisser voir un trait caché.
 	let characters = applied.characters;
@@ -1120,6 +1196,11 @@ export interface EventChoiceView {
 	readonly costs: readonly ResourceAmount[];
 	readonly available: boolean;
 	readonly reason: string | null;
+	/**
+	 * Cibles possibles, quand le choix en exige une (B-15 : listes qu'une fusion
+	 * peut solliciter, la plus proche d'abord) ; vide sinon.
+	 */
+	readonly targets: readonly string[];
 }
 
 export interface PendingEventView {
@@ -1160,7 +1241,8 @@ export function describePendingEvent(state: GameState, content: Content): Pendin
 			label: render(choice.label),
 			hints: choice.hints.map(render),
 			costs: choice.costs,
-			...choiceAvailability(choice, state, content, instance.actors)
+			...choiceAvailability(choice, state, content, instance.actors),
+			targets: choiceTargets(choice, state, content)
 		})),
 		remaining: state.events.pending.length - 1
 	};

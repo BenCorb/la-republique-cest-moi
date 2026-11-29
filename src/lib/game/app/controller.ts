@@ -538,10 +538,11 @@ export class GameController {
 		return this.run(assignMissionCommand(characterId, missionId), false);
 	}
 
-	choose(choiceId: string): boolean {
+	/** Répond à la décision en tête de file ; `target` : liste sollicitée par une fusion (B-15). */
+	choose(choiceId: string, target?: string): boolean {
 		const instanceId = this.state?.events.pending[0]?.instanceId;
 		if (!instanceId) return false;
-		const done = this.run(chooseEventCommand(instanceId, choiceId), true);
+		const done = this.run(chooseEventCommand(instanceId, choiceId, target), true);
 		// Résultat présenté dans la même fenêtre (P3-14), une seule fois.
 		if (done) {
 			this.outcomeFor = instanceId;

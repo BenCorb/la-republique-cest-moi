@@ -129,7 +129,11 @@ function career(seed: string, turns: number, used: Content = content): GameState
 		state = result.state;
 		for (let view = describePendingEvent(state, used); view;) {
 			const choice = view.choices.find((candidate) => candidate.available)!;
-			const chosen = transition(state, chooseEventCommand(view.instanceId, choice.id), used);
+			const chosen = transition(
+				state,
+				chooseEventCommand(view.instanceId, choice.id, choice.targets[0]),
+				used
+			);
 			if (!chosen.ok) throw new Error(chosen.error.message);
 			state = chosen.state;
 			view = describePendingEvent(state, used);

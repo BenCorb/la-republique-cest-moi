@@ -2102,6 +2102,14 @@ export function validateContent(raw: RawContent): ContentValidation {
 			message: `groupe de soutien inconnu : ${balance.data.campaigns.apparatusGroup}`
 		});
 	}
+	const mergeGroup = balance.data.elections.contests.merge.activistsGroup;
+	if (!groupList.some((group) => group.id === mergeGroup)) {
+		issues.push({
+			source: 'balance.json',
+			path: 'elections.contests.merge.activistsGroup',
+			message: `groupe de soutien inconnu : ${mergeGroup}`
+		});
+	}
 	// Financement politique (B-09) : références du barème.
 	const finance = balance.data.finance;
 	if (!groupList.some((group) => group.id === finance.default.supportGroup)) {

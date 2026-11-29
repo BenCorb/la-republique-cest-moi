@@ -42,6 +42,11 @@ export interface ChooseEventCommand {
 	readonly type: 'chooseEvent';
 	readonly instanceId: string;
 	readonly choiceId: string;
+	/**
+	 * Cible du choix, quand il en demande une : liste sollicitée par une fusion
+	 * d'entre-deux-tours (candidature du procès-verbal, B-15). Absente sinon.
+	 */
+	readonly target?: string;
 }
 
 /**
@@ -97,8 +102,14 @@ export function commitTurn(plan: TurnPlan = { steps: [] }): CommitTurnCommand {
 	return { type: 'commitTurn', plan };
 }
 
-export function chooseEventCommand(instanceId: string, choiceId: string): ChooseEventCommand {
-	return { type: 'chooseEvent', instanceId, choiceId };
+export function chooseEventCommand(
+	instanceId: string,
+	choiceId: string,
+	target?: string
+): ChooseEventCommand {
+	return target === undefined
+		? { type: 'chooseEvent', instanceId, choiceId }
+		: { type: 'chooseEvent', instanceId, choiceId, target };
 }
 
 export function assignMissionCommand(characterId: string, missionId: string): AssignMissionCommand {

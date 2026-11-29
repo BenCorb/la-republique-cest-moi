@@ -135,7 +135,11 @@ describe('alpha : cumul légal à chaque trimestre', { timeout: LONG_SCENARIO_TI
 				const view = describePendingEvent(state, content)!;
 				const choice = chooseSimulationDecision(view, strategy, seed, state.turn);
 				if (!choice) throw new Error(`Décision sans choix : ${view.eventId}`);
-				const chosen = transition(state, chooseEventCommand(view.instanceId, choice.id), content);
+				const chosen = transition(
+					state,
+					chooseEventCommand(view.instanceId, choice.id, choice.targets[0]),
+					content
+				);
 				if (!chosen.ok) throw new Error(chosen.error.message);
 				state = chosen.state;
 				onState(state);

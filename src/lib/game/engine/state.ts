@@ -188,6 +188,20 @@ export interface Memory {
 }
 
 /** Relation orientée : attitude d'un personnage envers le joueur et ses souvenirs. */
+/** Proximité d'une liste partenaire (B-15, D-01). */
+export type MergeProximity = 'natural' | 'compatible' | 'against_nature' | 'unthinkable';
+
+/** Fusion tentée par le joueur entre les deux tours (B-15) : liste sollicitée et réponse. */
+export interface MergeAttempt {
+	/** Candidature sollicitée au procès-verbal. */
+	readonly partnerId: string;
+	readonly partyId: string | null;
+	readonly proximity: MergeProximity;
+	/** Le parti du joueur interdisait l'alliance : passer outre est sanctionné. */
+	readonly forbidden: boolean;
+	readonly accepted: boolean;
+}
+
 export interface Relationship {
 	/** Trimestre de la première rencontre. */
 	readonly metTurn: Turn;
@@ -671,13 +685,14 @@ export type PoliticalChange =
 	  }
 	/** Candidature à la direction déclarée ou renforcée (P3-34). */
 	| { readonly kind: 'partyBid'; readonly posture: PartyPosture; readonly rallies: number }
-	/** Second tour tranché après la décision du joueur (P3-29). */
+	/** Second tour tranché après la décision du joueur (P3-29), fusion tentée comprise (B-15). */
 	| {
 			readonly kind: 'runoff';
 			readonly campaignId: string;
 			readonly decision: 'maintain' | 'merge' | 'withdraw';
 			readonly status: Exclude<CampaignStatus, 'running'>;
 			readonly playerPercent: number | null;
+			readonly merge: MergeAttempt | null;
 	  }
 	| {
 			readonly kind: 'earlyElection';

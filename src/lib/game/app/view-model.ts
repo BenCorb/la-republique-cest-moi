@@ -75,6 +75,7 @@ import { buildTrends } from './view/dashboard.ts';
 import type { EntourageView } from './view/entourage.ts';
 import { buildEntourage } from './view/entourage.ts';
 import type { DecisionView } from './view/events.ts';
+import { buildMergeChoice, mergeChoiceId } from './view/merges.ts';
 import { buildAdvice } from './view/events.ts';
 import type { JournalTurnView, PlanAdjustment } from './view/journal.ts';
 import { buildJournal, targetLabel } from './view/journal.ts';
@@ -154,6 +155,7 @@ export type {
 	StaffPersonView
 } from './view/entourage.ts';
 export type { AdviceView, ChoiceView, DecisionView } from './view/events.ts';
+export type { MergeChoiceView, MergeFactorView, MergePartnerView } from './view/merges.ts';
 export type { JournalLine, JournalTurnView, PlanAdjustment } from './view/journal.ts';
 export type { CaseView, FactView, JusticeView } from './view/justice.ts';
 export type { LogbookEntry, SummaryView } from './view/legacy.ts';
@@ -616,6 +618,10 @@ export function projectView(
 						? (state.ballots
 								.filter((ballot) => ballot.report?.stage === 'runoff_pending')
 								.map((ballot) => ballotReportView(ballot, state, content))[0] ?? null)
+						: null,
+				merge:
+					pending.eventId === content.balance.elections.contests.runoffEvent
+						? buildMergeChoice(state, mergeChoiceId(content.events[pending.eventId]), content)
 						: null
 			}
 		: null;

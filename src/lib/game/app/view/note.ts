@@ -11,6 +11,7 @@ import { caseStepMessage, displayName, formatTurn, renderTemplate } from '../../
 import { formatCompactRange, formatResource } from '../format.ts';
 import type { BallotReportView } from './career.ts';
 import { ballotReportView, runoffReport } from './career.ts';
+import { mergeRefusalText } from './merges.ts';
 import type { PlanAdjustment } from './journal.ts';
 import {
 	characterLines,
@@ -174,9 +175,14 @@ export function buildOutcome(state: GameState, content: Content): OutcomeView | 
 	const label = choice ? render(choice.label) : entry.choiceId;
 	const variants = choice?.outcome ?? [];
 	const written = variants.length > 0;
-	const text = written
-		? render(variants[textHash(entry.instanceId) % variants.length]!)
-		: fallbackOutcome(entry, label);
+	// Fusion refusée (B-15) : le récit du catalogue suppose l'accord, on le remplace.
+	const runoff = entry.politics.find((change) => change.kind === 'runoff');
+	const refused = runoff?.merge && !runoff.merge.accepted ? runoff : null;
+	const text = refused
+		? mergeRefusalText(refused.campaignId, refused.merge!, state, content)
+		: written
+			? render(variants[textHash(entry.instanceId) % variants.length]!)
+			: fallbackOutcome(entry, label);
 	const { chips, details } = effectChips(entry, state, content);
 	if (entry.deathCause) details.push('Fin de carrière.');
 	return {

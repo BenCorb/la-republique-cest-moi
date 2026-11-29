@@ -21,6 +21,7 @@ import {
 } from '../../src/lib/game/engine/ballots.ts';
 import { createRng } from '../../src/lib/game/engine/random.ts';
 import { ballotReportView } from '../../src/lib/game/app/view-model.ts';
+import { buildMergeChoice } from '../../src/lib/game/app/view/merges.ts';
 import { validateContent } from '../../src/lib/game/content/validate.ts';
 import type { Content } from '../../src/lib/game/content/types.ts';
 import {
@@ -146,8 +147,12 @@ describe('second tour et décision du joueur', () => {
 		expect(report.contestants.reduce((sum, c) => sum + (c.secondRound ?? 0), 0)).toBe(1000);
 	});
 
-	it('fusionne la liste du joueur dans la plus proche, qui mène si elle est plus forte', () => {
-		const { report } = runSecondRound(pending, rules, 'merge', createRng('m'), content);
+	it('fusionne la liste du joueur dans la liste choisie, qui mène si elle est plus forte', () => {
+		const { report } = runSecondRound(pending, rules, 'merge', createRng('m'), content, {
+			partnerId: 'c.2',
+			accepted: true,
+			retentionPercent: 90
+		});
 		const own = report.contestants.find((c) => c.player)!;
 		expect(own.status).toBe('merged');
 		expect(report.playerContestantId).toBe(own.mergedInto);
@@ -256,5 +261,52 @@ describe('second tour en partie', () => {
 		expect(transition(state, chooseEventCommand(view.instanceId, 'maintain'), catalog).ok).toBe(
 			false
 		);
+	});
+
+	it('exige la liste sollicitée par une fusion et ne permet qu’une tentative (B-15)', () => {
+		const waiting = firstRunoff();
+		const view = describePendingEvent(waiting, catalog)!;
+		const merge = view.choices.find((choice) => choice.id === 'merge')!;
+		if (!merge.available) return;
+		expect(merge.targets.length).toBeGreaterThan(0);
+		// Projection : proximité et chances en mots, jamais le pourcentage.
+		const choice = buildMergeChoice(waiting, 'merge', catalog)!;
+		expect(choice.partners.map((partner) => partner.id)).toEqual(
+			expect.arrayContaining([...merge.targets])
+		);
+		for (const partner of choice.partners) {
+			expect(partner.proximity).not.toBe('');
+			expect(partner.chance).not.toMatch(/\d/u);
+		}
+		const missing = transition(waiting, chooseEventCommand(view.instanceId, 'merge'), catalog);
+		expect(missing.ok).toBe(false);
+		const unknown = transition(
+			waiting,
+			chooseEventCommand(view.instanceId, 'merge', 'c.99'),
+			catalog
+		);
+		expect(unknown.ok).toBe(false);
+		const decided = transition(
+			waiting,
+			chooseEventCommand(view.instanceId, 'merge', merge.targets[0]),
+			catalog
+		);
+		if (!decided.ok) throw new Error(decided.error.message);
+		const record = decided.log[0]!;
+		const runoff =
+			record.type === 'event.resolved'
+				? record.politics.find((c) => c.kind === 'runoff')
+				: undefined;
+		expect(runoff?.kind === 'runoff' && runoff.merge?.partnerId).toBe(merge.targets[0]);
+		expect(decided.state.ballots[0]?.report?.stage).toBe('final');
+		expect(checkInvariants(decided.state, catalog)).toEqual([]);
+		// Une seule tentative : la décision est consommée.
+		expect(
+			transition(
+				decided.state,
+				chooseEventCommand(view.instanceId, 'merge', merge.targets[0]),
+				catalog
+			).ok
+		).toBe(false);
 	});
 });

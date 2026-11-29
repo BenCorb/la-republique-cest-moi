@@ -423,8 +423,17 @@ export function politicsText(changes: readonly PoliticalChange[], content: Conte
 					return `${PARTY_RANK_REASONS[change.reason]} (${content.parties[change.partyId]?.acronym ?? change.partyId})`;
 				case 'partyBid':
 					return `candidature à la direction, ligne du ${PARTY_POSTURE_LABELS[change.posture].toLocaleLowerCase('fr')} (${change.rallies} ralliement(s))`;
-				case 'runoff':
-					return `second tour : ${RUNOFF_OUTCOMES[change.status]}${change.playerPercent === null ? '' : ` (${change.playerPercent} %)`}`;
+				case 'runoff': {
+					const verdict = `second tour : ${RUNOFF_OUTCOMES[change.status]}${change.playerPercent === null ? '' : ` (${change.playerPercent} %)`}`;
+					if (!change.merge) return verdict;
+					const partner = change.merge.partyId
+						? `la liste ${content.parties[change.merge.partyId]?.acronym ?? change.merge.partyId}`
+						: 'la liste sans étiquette';
+					const merge = change.merge.accepted
+						? `fusion avec ${partner}${change.merge.proximity === 'against_nature' ? ', contre-nature' : ''}`
+						: `fusion refusée par ${partner}`;
+					return `${verdict} ; ${merge}${change.merge.forbidden ? ', malgré l’interdiction du parti' : ''}`;
+				}
 				case 'preparation':
 					return `préparation de campagne + ${change.delta}`;
 				case 'campaignAdvance':

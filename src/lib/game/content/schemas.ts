@@ -857,7 +857,35 @@ export const electionsBalanceSchema: z.ZodType<ElectionsBalance> = z.strictObjec
 		grandElectorBonus: nonNegativeInt,
 		rankSpreadPercent: z.number().int().min(0).max(100),
 		outsiderRankPenalty: z.number().int().min(0).max(100),
-		runoffEvent: contentId
+		runoffEvent: contentId,
+		merge: z
+			.strictObject({
+				naturalDistance: z.number().int().min(0).max(200),
+				compatibleDistance: z.number().int().min(0).max(200),
+				againstNatureDistance: z.number().int().min(0).max(200),
+				naturalChancePercent: z.number().int().min(0).max(100),
+				compatibleChancePercent: z.number().int().min(0).max(100),
+				againstNatureChancePercent: z.number().int().min(0).max(100),
+				scorePoints: z.number().int().min(0).max(100),
+				relationPoints: z.number().int().min(0).max(100),
+				vetoPoints: z.number().int().min(0).max(100),
+				minChancePercent: z.number().int().min(0).max(100),
+				maxChancePercent: z.number().int().min(0).max(100),
+				againstNatureRetentionPercent: z.number().int().min(0).max(100),
+				vetoApparatus: nonNegativeInt,
+				activistsGroup: contentId,
+				againstNatureActivists: nonNegativeInt
+			})
+			.refine(
+				(merge) =>
+					merge.naturalDistance <= merge.compatibleDistance &&
+					merge.compatibleDistance <= merge.againstNatureDistance,
+				{ message: 'les seuils de proximité doivent être croissants', path: ['compatibleDistance'] }
+			)
+			.refine((merge) => merge.minChancePercent <= merge.maxChancePercent, {
+				message: 'la chance minimale dépasse la chance maximale',
+				path: ['minChancePercent']
+			})
 	}),
 	momentum: nonNegativeInt,
 	newGovernmentStability: gaugeValue,

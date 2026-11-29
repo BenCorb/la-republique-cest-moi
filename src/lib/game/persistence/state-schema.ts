@@ -108,7 +108,16 @@ const politicalChange = z.discriminatedUnion('kind', [
 		campaignId: id,
 		decision: z.enum(['maintain', 'merge', 'withdraw']),
 		status: z.enum(['won', 'lost', 'disqualified', 'withdrawn']),
-		playerPercent: int.nullable()
+		playerPercent: int.nullable(),
+		merge: z
+			.strictObject({
+				partnerId: id,
+				partyId: id.nullable(),
+				proximity: z.enum(['natural', 'compatible', 'against_nature', 'unthinkable']),
+				forbidden: z.boolean(),
+				accepted: z.boolean()
+			})
+			.nullable()
 	}),
 	z.strictObject({ kind: z.literal('preparation'), delta: int }),
 	z.strictObject({ kind: z.literal('campaignAdvance'), campaignId: id, cents: int }),

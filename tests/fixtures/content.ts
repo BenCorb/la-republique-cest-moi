@@ -76,7 +76,24 @@ export const fixtureBalance = {
 			grandElectorBonus: 6,
 			rankSpreadPercent: 40,
 			outsiderRankPenalty: 20,
-			runoffEvent: 'test.runoff'
+			runoffEvent: 'test.runoff',
+			merge: {
+				naturalDistance: 25,
+				compatibleDistance: 55,
+				againstNatureDistance: 90,
+				naturalChancePercent: 85,
+				compatibleChancePercent: 60,
+				againstNatureChancePercent: 25,
+				scorePoints: 15,
+				relationPoints: 15,
+				vetoPoints: 15,
+				minChancePercent: 5,
+				maxChancePercent: 95,
+				againstNatureRetentionPercent: 60,
+				vetoApparatus: 15,
+				activistsGroup: 'support.members',
+				againstNatureActivists: 10
+			}
 		}
 	},
 	// Soutiens immobiles par défaut : les tests de soutiens activent le retour à la référence.

@@ -27,11 +27,12 @@ export const SAVE_FORMAT = 'republique-save';
  * politique (prêts, rallonge, relevé du trimestre, complément de poche, B-09) ;
  * version 5 : emploi (emplois du joueur, salaire du trimestre, B-10) ;
  * version 6 : identité du joueur (prénom, nom et accord, B-07) ; version 7 : revenu
- * de famille dans le relevé du trimestre (origines, B-13). Pendant la beta, toute
+ * de famille dans le relevé du trimestre (origines, B-13) ; version 8 : fusion
+ * tentée entre les deux tours dans le journal (B-15). Pendant la beta, toute
  * évolution de l'état incrémente cette version, sans migration : les sauvegardes
  * des versions précédentes sont refusées (décision 0002).
  */
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 /** Première version de la V1 et de la beta ; les précédentes sont des préversions (alpha). */
 export const FIRST_BETA_SAVE_VERSION = 2;
 /** Taille maximale d'une sauvegarde lue ou importée (octets UTF-8). */

@@ -14,8 +14,8 @@ Contraintes : `AGENTS.md`. Sauvegardes : non conservées pendant la beta, sans m
 
 ## 2. État
 
-**Chantier en cours :** B-14 (promesses tirées) fait, en revue ; B-13, B-16b, B-16a, B-07, B-12, B-10, B-09, B-08, B-11, B-05, B-04, B-03 et B-06 fusionnés (PR #64, #63, #61, #62, #60, #59, #58, #57, #56, #55, #54, #52, #51) ; B-02 dépouillé (décisions D-01 à D-12).
-**Prochaine étape :** B-15 (fusions de listes), puis B-19 et B-16c. Un chantier à la fois (souhait du créateur, 29 novembre 2026).
+**Chantier en cours :** B-15 (fusions de listes) fait, en revue ; B-14, B-13, B-16b, B-16a, B-07, B-12, B-10, B-09, B-08, B-11, B-05, B-04, B-03 et B-06 fusionnés (PR #66, #64, #63, #61, #62, #60, #59, #58, #57, #56, #55, #54, #52, #51) ; B-02 dépouillé (décisions D-01 à D-12).
+**Prochaine étape :** B-19 (onglets en tableau de bord), puis B-16c. Un chantier à la fois (souhait du créateur, 29 novembre 2026).
 
 | ID | Chantier | Fiche(s) | Décisions | Dépend de | Critère de fin | État |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -37,8 +37,8 @@ Contraintes : `AGENTS.md`. Sauvegardes : non conservées pendant la beta, sans m
 | B-12 | Effets incertains et prévision par l’entourage | agenda, entourage-et-recrutement | D-03 | B-08, B-11 | Fourchettes ; lecture par poste (direction et intensité sans titulaire) ; compétence qui resserre la fourchette et améliore le résultat ; « la dernière fois » | fait (PR #60) |
 | B-13 | Origines | creation-et-profil | D-10 | B-08, B-10, B-12 | Revenu de famille, biens, train de vie naturel et déclassement, bonus de famille d’actions, lecture d’une ressource, plafonds et événements propres, affaires héritées | fait (PR #64) |
 | **Lot 4 — Campagnes** | | | | | | |
-| B-14 | Promesses tirées | promesses | D-06 | B-05 | Déclinaisons par thème, scrutin et couleur politique ; quatre thèmes tirés à la déclaration ; annonce en démarche ; `docs/content/promesses.md` | fait, en revue |
-| B-15 | Fusions de listes | elections-et-mandats | D-01 | B-05 | Choix du partenaire ; acceptation ou refus ; une tentative ; veto du parti ; coût d’une fusion contre-nature | à faire |
+| B-14 | Promesses tirées | promesses | D-06 | B-05 | Déclinaisons par thème, scrutin et couleur politique ; quatre thèmes tirés à la déclaration ; annonce en démarche ; `docs/content/promesses.md` | fait (PR #66) |
+| B-15 | Fusions de listes | elections-et-mandats | D-01 | B-05 | Choix du partenaire ; acceptation ou refus ; une tentative ; veto du parti ; coût d’une fusion contre-nature | fait, en revue |
 | B-19 | Onglets en tableau de bord | interface-coque | D-02 (résumé puis détail), [maquette](maquettes/2026-11-28-coque-beta-v2.html) | B-14, B-15 | Politique, Vie privée, Mon réseau et La France au gabarit de la maquette : cartes résumées ouvertes sur deux colonnes, détail en second niveau, plus de longs panneaux V1 empilés ni de titres en double ; équipe en postes, relations, campagne (sondage, engagements), emploi en cartes ; pastilles d’alerte sur les onglets ; présentation seulement (ni état ni règles) ; e2e et `@layout` à jour, vérifiés à 1 100, 1 280 et 1 440 px | à faire |
 | **Contenu (en vagues, au fil des chantiers) et validation** | | | | | | |
 | B-16a | Contenu, vague 1 : événements et presse | evenements-et-contenu, medias-et-presse | D-12 | B-06 | Événements, brèves et titres de presse dans les formats V1 ; ton du rush relu ; relecture par échantillon faite. Pendant B-04, B-05 et B-11 : ne pas toucher aux fichiers qu’ils modifient | fait (PR #61) |

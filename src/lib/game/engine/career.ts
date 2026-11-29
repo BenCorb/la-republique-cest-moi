@@ -29,6 +29,7 @@ import { addRelation, generatePerson, meet, sortedIds } from './characters.ts';
 import { hashSeed, nextInt, type RngState } from './random.ts';
 import { localRivalModifier } from './territory.ts';
 import { resolvePartyCareer } from './party.ts';
+import { drawMerge, mergeOffers, type MergeContext } from './merges.ts';
 import {
 	canMerge,
 	colistierParty,
@@ -45,6 +46,7 @@ import {
 	runFirstRound,
 	runSecondRound,
 	seatsFor,
+	type MergeDeal,
 	type PlayerEntry
 } from './ballots.ts';
 import type {
@@ -52,6 +54,7 @@ import type {
 	BallotReport,
 	BallotShare,
 	InvestitureRequest,
+	MergeAttempt,
 	AppointmentOffer,
 	Campaign,
 	CampaignStatus,
@@ -662,7 +665,7 @@ export function careerEffectIssue(
 	effect: Effect,
 	parts: CareerParts,
 	content: Content | null,
-	player: Pick<PlayerState, 'ineligibleUntil' | 'territory'> | null = null,
+	player: Pick<PlayerState, 'ineligibleUntil' | 'territory' | 'partyId'> | null = null,
 	turn: Turn = 0
 ): string | null {
 	if (effect.op === 'appointment') {
@@ -1580,8 +1583,9 @@ export function runoffIssue(
 	decision: RunoffDecision,
 	campaignIdValue: string | null,
 	parts: Pick<CareerParts, 'campaigns' | 'ballots'>,
-	player: Pick<PlayerState, 'territory'>,
-	content: Content
+	player: Pick<PlayerState, 'territory' | 'partyId'>,
+	content: Content,
+	partnerId: string | null = null
 ): string | null {
 	const pending = pendingRunoff(parts);
 	if (!pending || (campaignIdValue !== null && pending.campaign.campaignId !== campaignIdValue)) {
@@ -1599,13 +1603,48 @@ export function runoffIssue(
 		if (rules.mergePerMille <= 0) return 'Aucune fusion possible à ce scrutin.';
 		if (!canMerge(pending.report, rules))
 			return 'Il faut 5 % des suffrages et une liste qualifiée.';
+		// La proximité ne dépend ni des relations ni du monde : appréciation sans eux.
+		const offers = mergeOffers(
+			pending.report,
+			{ playerPartyId: player.partyId, world: { parties: {} }, relationships: {} },
+			content
+		);
+		if (partnerId === null) {
+			return offers.some((offer) => offer.issue === null)
+				? null
+				: 'Aucune liste qualifiée n’accepterait de négocier.';
+		}
+		const offer = offers.find((entry) => entry.contestantId === partnerId);
+		if (!offer) return 'Cette liste ne dispute pas le second tour.';
+		if (offer.issue) return offer.issue;
 	}
 	return null;
 }
 
+/** Soutiens perdus par une fusion : veto du parti bravé, alliance contre-nature acceptée. */
+function mergeSupportDeltas(
+	attempt: MergeAttempt,
+	content: Content
+): { group: string; value: number }[] {
+	const rules = content.balance.elections.contests.merge;
+	const deltas: { group: string; value: number }[] = [];
+	if (attempt.forbidden && rules.vetoApparatus > 0) {
+		deltas.push({ group: content.balance.campaigns.apparatusGroup, value: -rules.vetoApparatus });
+	}
+	if (
+		attempt.accepted &&
+		attempt.proximity === 'against_nature' &&
+		rules.againstNatureActivists > 0
+	) {
+		deltas.push({ group: rules.activistsGroup, value: -rules.againstNatureActivists });
+	}
+	return deltas;
+}
+
 /**
  * Second tour après la décision du joueur (choix de l'événement
- * d'entre-deux-tours) : procès-verbal définitif, puis jugement de la
+ * d'entre-deux-tours) : réponse de la liste sollicitée en cas de fusion
+ * (une seule tentative), procès-verbal définitif, puis jugement de la
  * candidature au trimestre courant. Sans second tour en attente, rien.
  */
 export function resolveRunoff(
@@ -1614,15 +1653,57 @@ export function resolveRunoff(
 	campaignIdValue: string | null,
 	turn: Turn,
 	rng: RngState,
-	content: Content
-): { parts: SettleParts; rng: RngState; politics: PoliticalChange[]; people: PeopleChange[] } {
-	if (runoffIssue(decision, campaignIdValue, parts.career, parts.player, content)) {
-		return { parts, rng, politics: [], people: [] };
+	content: Content,
+	merge: { readonly partnerId: string | null; readonly world: MergeContext['world'] } | null = null
+): {
+	parts: SettleParts;
+	rng: RngState;
+	politics: PoliticalChange[];
+	people: PeopleChange[];
+	supports: { group: string; value: number }[];
+} {
+	const partnerId = merge?.partnerId ?? null;
+	if (
+		runoffIssue(decision, campaignIdValue, parts.career, parts.player, content, partnerId) ||
+		(decision === 'merge' && partnerId === null)
+	) {
+		return { parts, rng, politics: [], people: [], supports: [] };
 	}
 	const pending = pendingRunoff(parts.career)!;
 	const definition = content.elections[pending.campaign.electionId]!;
 	const rules = contestRules(definition, parts.player.territory, content);
-	const second = runSecondRound(pending.report, rules, decision, rng, content);
+	let current = rng;
+	let attempt: MergeAttempt | null = null;
+	let deal: MergeDeal | null = null;
+	if (decision === 'merge' && partnerId !== null) {
+		const offer = mergeOffers(
+			pending.report,
+			{
+				playerPartyId: parts.player.partyId,
+				world: merge!.world,
+				relationships: parts.relationships
+			},
+			content
+		).find((entry) => entry.contestantId === partnerId)!;
+		const answer = drawMerge(offer, current);
+		current = answer.rng;
+		attempt = {
+			partnerId,
+			partyId: offer.partyId,
+			proximity: offer.proximity,
+			forbidden: offer.forbidden,
+			accepted: answer.accepted
+		};
+		deal = {
+			partnerId,
+			accepted: answer.accepted,
+			retentionPercent:
+				offer.proximity === 'against_nature'
+					? content.balance.elections.contests.merge.againstNatureRetentionPercent
+					: content.balance.elections.contests.mergeRetentionPercent
+		};
+	}
+	const second = runSecondRound(pending.report, rules, decision, current, content, deal);
 	const career: CareerParts = {
 		...parts.career,
 		ballots: parts.career.ballots.map((entry) =>
@@ -1646,11 +1727,13 @@ export function resolveRunoff(
 				campaignId: pending.campaign.campaignId,
 				decision,
 				status: settled.record.status,
-				playerPercent: settled.record.playerPercent
+				playerPercent: settled.record.playerPercent,
+				merge: attempt
 			},
 			...settled.mandates
 		],
-		people: settled.people
+		people: settled.people,
+		supports: attempt ? mergeSupportDeltas(attempt, content) : []
 	};
 }
 
