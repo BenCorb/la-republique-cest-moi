@@ -63,6 +63,18 @@ Influence, budget politique et argent personnel ; les améliorations de l’orga
 | Collecte modeste / soutenue / majeure (gain moyen, coût déduit) | 1 000 / 6 000 / 34 500 € |
 | Tracts ; réunion en salle des fêtes / congrès / Zénith | 200 € ; 1 000 / 8 000 / 60 000 € |
 
+## Audit B-09 (financement politique, 29 novembre 2026)
+
+- **Recettes politiques actuelles** : frais de mandat (`career.json`), cotisations des militants (5 € par militant), collectes (actions), mission « Lever des fonds » de la trésorerie (12 000 €), remboursement forfaitaire de campagne au-delà de 5 % au premier tour, dons et avances personnels. **Aucune recette du parti**, aucun prêt.
+- **Dons à son organisation** (`family.donation`, démarches) : 500 / 3 000 / 15 000 €, un format par trimestre, plafond annuel commun de **30 000 €** (`annualCap`, contrôlé par `previewPlan` sur l’historique de l’année civile). Ce plafond est quatre fois celui de la loi (7 500 € par an et par personne, 50 000 F de la loi du 19 janvier 1995).
+- **Avance à sa campagne** (`family.campaign_advance`) : 5 000 / 20 000 / 60 000 € d’argent personnel versés au budget, une avance par campagne, rendue au joueur s’il obtient au moins 10 % (`advanceRepayMinPercent`), perdue sinon. Ce n’est pas un prêt bancaire : aucun intérêt, aucun échéancier.
+- **Budget insuffisant** : `previewPlan` refuse toute étape qui rendrait une ressource négative (`insufficient_resource`) ; aucun complément sur l’argent personnel (PT-B02-004).
+- **« Fixe ce trimestre »** (`app/view/shell.ts`) : train de vie, organisation, indemnités, crédit collaborateurs, salaires au-delà du crédit, base militante ; aucune ligne de dette.
+- **Problèmes relevés** :
+  - PT-B02-011 : trop peu de sources de financement politique (parti, banque) ;
+  - PT-B02-004 : une action trop chère est impossible, le joueur veut payer de sa poche en prenant un risque judiciaire ;
+  - simulation B-08 : la stratégie patrimoniale garde un attaché de presse (6 000 € par trimestre) impayé pendant 200 trimestres faute de recettes politiques.
+
 ## Décisions provisoires à confirmer
 
 - Ordres de grandeur sourcés (décision 0003) ; les ajustements fins sont délégués et provisoires, à confirmer par B-17.

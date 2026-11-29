@@ -31,7 +31,13 @@ Le cœur satirique : les actes douteux laissent des faits, qui peuvent devenir d
 
 ## Règles en vigueur
 
-_À condenser lors de l’audit : les règles et chiffres actuels, tirés du code et des sections d’archive ci-dessus, de façon à ne plus avoir besoin de l’archive._
+_Audit partiel (B-09, 29 novembre 2026) : registre des faits et financement occulte. Les étapes des dossiers seront condensées après la beta v2._
+
+- **Faits** (`recordFact`, `engine/justice.ts`) : infraction, gravité 1 à 3, auteur, complices, fonds détournés (`divertedCents`, cumulés au bilan). Ils naissent seulement de choix d’événements ; aucune action ni démarche n’en inscrit. La capacité exigée par l’infraction se lit sur l’état (financement occulte : activité politique).
+- **Risque judiciaire** (jauge cachée dans sa valeur exacte) : 8 points par point de gravité (50 % pour un complice), décroissant linéairement jusqu’à la prescription (24 trimestres), majoré jusqu’à + 50 % par l’exposition médiatique.
+- **Révélation** : 2 % par point de gravité, majorés par l’exposition ; puis enquête (2 à 6 trimestres), non-lieu (45 % + 10 % par gravité au-delà de 1, + 20 % de défense au maximum), procès, condamnation (40 / 55 / 70 % selon la gravité, − 30 % de défense au maximum), appel. Peines : amende de 2 000 à 100 000 €, inéligibilité, prison avec sursis ou ferme possible à la gravité 3.
+- **Entourage** : la mission « Désamorcer les ennuis » des affaires juridiques ajoute 5 points de défense par trimestre ; la trésorerie n’agit pas sur la justice.
+- **Financement occulte** (`offense.illegal_financing`) : présent dans trois événements (finances, entourage, relations). D-04 demande qu’il naisse aussi du « payer de sa poche ».
 
 ## Décisions provisoires à confirmer
 
@@ -44,7 +50,7 @@ _À relever lors de l’audit (les « décisions déléguées, provisoires » de
 ## Chantier beta
 
 - Décisions du [dépouillement B-02](../playtests/2026-11-28-b-02-reference.md#décisions-par-retour) : D-04 (fait de financement occulte) → B-09 ; D-10 (affaires héritées) → B-13.
-- [ ] Audit : règles en vigueur condensées ci-dessus, décisions provisoires listées, partie jouée sur ce système
+- [ ] Audit : règles en vigueur condensées ci-dessus (partiel : faits et financement occulte, B-09), décisions provisoires listées, partie jouée sur ce système
 - [ ] Problèmes UX/UI relevés (captures, retours de playtest)
 - [ ] Plan de consolidation validé par le créateur
 - [ ] Mise en œuvre, tests et fiche à jour

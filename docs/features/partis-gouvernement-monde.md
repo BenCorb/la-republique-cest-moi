@@ -30,7 +30,15 @@ La France alternative qui vit sans le joueur : huit partis fictifs, contexte nat
 
 ## Règles en vigueur
 
-_À condenser lors de l’audit : les règles et chiffres actuels, tirés du code et des sections d’archive ci-dessus, de façon à ne plus avoir besoin de l’archive._
+_Audit partiel (B-09, 29 novembre 2026) : carrière partisane et argent. Le reste (monde, gouvernement, Matignon) sera condensé après la beta v2._
+
+- Huit partis fictifs (`world.json`), force de départ (`baseStrength`) de 3 à 25 ; la force évolue avec le contexte et sert aux intentions de vote (`partyPollShare`).
+- Carrière partisane (`engine/party.ts`, `balance.partyCareer`) :
+  - militant à l’adhésion ;
+  - cadre par opportunité : appui de l’appareil ≥ 40, 30 militants, quatre trimestres d’ancienneté, puis 25 % de chance par trimestre ;
+  - chef après un congrès gagné (tous les douze trimestres ; chance de 5 à 50 %) ; chef contesté sous 25 d’appareil, renversé à 35 %.
+  - Bonus d’investiture : cadre + 10, chef + 30.
+- **Argent** : le parti ne verse rien au joueur et ne prélève rien sur ses indemnités. Adhérer ou quitter un parti n’a pas d’effet financier (PT-B02-011, D-11).
 
 ## Décisions provisoires à confirmer
 
@@ -43,7 +51,7 @@ _À condenser lors de l’audit : les règles et chiffres actuels, tirés du cod
 ## Chantier beta
 
 - Décisions du [dépouillement B-02](../playtests/2026-11-28-b-02-reference.md#décisions-par-retour) : D-11 (dotation du parti, reversement des indemnités) → B-09.
-- [ ] Audit : règles en vigueur condensées ci-dessus, décisions provisoires listées, partie jouée sur ce système
+- [ ] Audit : règles en vigueur condensées ci-dessus (partiel : carrière partisane et argent, B-09), décisions provisoires listées, partie jouée sur ce système
 - [ ] Problèmes UX/UI relevés (captures, retours de playtest)
 - [ ] Plan de consolidation validé par le créateur
 - [ ] Mise en œuvre, tests et fiche à jour
