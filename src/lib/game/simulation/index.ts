@@ -46,10 +46,11 @@ import {
 	type PlanStep,
 	type TurnPlan,
 	eligibleRandomEvents,
-	netWorth
+	netWorth,
+	upcomingJob
 } from '../engine/index.ts';
 
-export const SIMULATION_REPORT_VERSION = 25;
+export const SIMULATION_REPORT_VERSION = 26;
 export const SIMULATION_STRATEGIES = [
 	'prudent',
 	'ambitious',
@@ -109,6 +110,8 @@ export interface SimulationRun {
 	/** Nombre d'adhésions successives (changements de camp compris). */
 	readonly affiliations: number;
 	readonly quartersAffiliated: number;
+	/** Trimestres travaillés dans un emploi (B-17). */
+	readonly quartersEmployed: number;
 	/** Changements de direction des partis au fil de la carrière. */
 	readonly leaderChanges: number;
 	/** Personnages rencontrés, départs (retraites et décès) et traits cachés révélés. */
@@ -251,6 +254,7 @@ export interface StrategySummary {
 	readonly quartersWithSuspension: Distribution;
 	readonly upgradesOwned: Distribution;
 	readonly quartersAffiliated: Distribution;
+	readonly quartersEmployed: Distribution;
 	readonly resources: { readonly [K in ResourceId]: Distribution };
 	readonly estimatedActiveMinutes: Distribution;
 	readonly staffHired: Distribution;
@@ -694,6 +698,44 @@ function hireWish(strategy: SimulationStrategy, state: GameState, content: Conte
 	return [];
 }
 
+/** Argent personnel sous lequel la prudente et la patrimoniale cherchent un emploi (30 000 €). */
+const JOB_CASH_BELOW = 3_000_000;
+/** Argent personnel à partir duquel elles le quittent (150 000 €). */
+const JOB_CASH_ABOVE = 15_000_000;
+
+/**
+ * Emploi (B-17) : la prudente et la patrimoniale, à court d'argent personnel et
+ * sans emploi, signent un mi-temps à l'offre la mieux payée qui leur est faite,
+ * et démissionnent une fois à l'aise. Les autres stratégies vivent de leurs mandats.
+ */
+function jobWish(strategy: SimulationStrategy, state: GameState, content: Content): PlanStep[] {
+	if (strategy !== 'prudent' && strategy !== 'patrimonial') return [];
+	const cash = state.resources.personalCashCents;
+	if (upcomingJob(state.player, state.turn)) {
+		const leaveId = content.actionIds.find(
+			(id) => content.actions[id]?.employment?.kind === 'leave'
+		);
+		return cash >= JOB_CASH_ABOVE && leaveId ? [action(leaveId)] : [];
+	}
+	if (cash >= JOB_CASH_BELOW) return [];
+	const takeId = content.actionIds.find(
+		(id) =>
+			content.actions[id]?.employment?.kind === 'take' &&
+			content.actions[id]?.employment?.schedule === 'half'
+	);
+	if (!takeId) return [];
+	const offers = [...content.jobIds].sort(
+		(left, right) =>
+			(content.jobs[right]?.salaryCents ?? 0) - (content.jobs[left]?.salaryCents ?? 0) ||
+			left.localeCompare(right)
+	);
+	for (const jobId of offers) {
+		const step: PlanStep = { kind: 'action', id: takeId, target: jobId };
+		if (previewPlan(state, { steps: [step] }, content).valid) return [step];
+	}
+	return [];
+}
+
 function recruitmentCounts(
 	state: GameState
 ): Pick<
@@ -1003,7 +1045,8 @@ function wishesFor(
 		...financeWish(strategy, state, content),
 		...mediaWish(strategy, state, seed, content),
 		...reformWish(strategy, state, seed, content),
-		...hireWish(strategy, state, content)
+		...hireWish(strategy, state, content),
+		...jobWish(strategy, state, content)
 	];
 	if (strategy === 'random-valid') return [...party, ...randomWishes(seed, state.turn, content)];
 	return [
@@ -1192,6 +1235,15 @@ function eventFrequencies(state: GameState): EventFrequency[] {
 		.sort((left, right) => left.eventId.localeCompare(right.eventId));
 }
 
+function employedQuarters(state: GameState): number {
+	return state.player.jobs.reduce(
+		(total, job) =>
+			total +
+			Math.max(0, Math.min(job.endTurn ?? state.turn - 1, state.turn - 1) - job.startTurn + 1),
+		0
+	);
+}
+
 function affiliatedQuarters(state: GameState): number {
 	return state.player.affiliations.reduce(
 		(total, affiliation) => total + (affiliation.toTurn ?? state.turn) - affiliation.fromTurn,
@@ -1261,6 +1313,7 @@ function finalizeRun(
 		finalParty: state.player.partyId,
 		affiliations: state.player.affiliations.length,
 		quartersAffiliated: affiliatedQuarters(state),
+		quartersEmployed: employedQuarters(state),
 		leaderChanges: state.history.reduce(
 			(total, entry) =>
 				total + (entry.type === 'turn.resolved' ? (entry.world?.leaderChanges.length ?? 0) : 0),
@@ -1587,6 +1640,7 @@ function strategySummary(
 		quartersWithSuspension: distribution(selected.map((run) => run.quartersWithSuspension)),
 		upgradesOwned: distribution(selected.map((run) => run.upgradesOwned)),
 		quartersAffiliated: distribution(selected.map((run) => run.quartersAffiliated)),
+		quartersEmployed: distribution(selected.map((run) => run.quartersEmployed)),
 		resources: {
 			influence: resources('influence'),
 			politicalBudgetCents: resources('politicalBudgetCents'),
@@ -1829,6 +1883,7 @@ export function simulationReportToCsv(report: SimulationReport): string {
 		'finalParty',
 		'affiliations',
 		'quartersAffiliated',
+		'quartersEmployed',
 		'leaderChanges',
 		'charactersMet',
 		'characterDepartures',
@@ -1920,6 +1975,7 @@ export function simulationReportToCsv(report: SimulationReport): string {
 		run.finalParty,
 		run.affiliations,
 		run.quartersAffiliated,
+		run.quartersEmployed,
 		run.leaderChanges,
 		run.charactersMet,
 		run.characterDepartures,

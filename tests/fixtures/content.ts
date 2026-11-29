@@ -246,6 +246,8 @@ export const fixtureBalance = {
 		primeMinisterStature: 100,
 		primeMinisterChancePercent: 10,
 		leaderPrimeMinisterPercent: 100,
+		primeMinisterKeepPercent: 100,
+		leaderPrimeMinisterStature: 0,
 		reshuffleStability: 55,
 		reshuffleChancePercent: 0,
 		keepPopularity: 30,
