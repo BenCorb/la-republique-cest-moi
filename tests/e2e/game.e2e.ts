@@ -1132,7 +1132,9 @@ test.describe('résultats et note de cabinet (P3-14)', () => {
 
 	test('met en scène un résultat d’élection dans la note, avec son graphique', async ({ page }) => {
 		// Vraie campagne municipale : candidature au T1 2000, scrutin à la fin du T1 2001.
-		await startCareer(page, 'e2e-scrutin');
+		// Seed choisie pour un scrutin tranché au premier tour (changée en B-13 : l’ancienne
+		// menait désormais à un second tour, qui a sa propre mise en scène).
+		await startCareer(page, 'e2e-scrutin-2');
 		await openTab(page, 'Politique', 'elections');
 		await page
 			.getByRole('button', { name: 'Se présenter : Élections municipales du T1 2001' })
@@ -1280,9 +1282,10 @@ test.describe('agenda en cartes (B-11)', () => {
 		const detail = page.getByTestId('card-detail');
 		await expect(detail).toContainText('Soutenir le club de football local');
 		await expect(detail).toContainText('elle ne s’épingle pas');
-		// Effets incertains (B-12) : sans entourage, direction seulement, et le poste à pourvoir.
+		// Effets incertains (B-12) : sans entourage, la classe moyenne (origine par défaut)
+		// lit les soutiens d’instinct (B-13) ; les autres grandeurs restent non chiffrées.
 		await expect(page.getByTestId('forecast-note-activism.football_club')).toContainText(
-			'Sans titulaire, direction seulement'
+			'Fourchettes chiffrées par : votre instinct (origine).'
 		);
 		await expect(page.getByTestId('last-time-activism.football_club')).toHaveCount(0);
 		await detail
