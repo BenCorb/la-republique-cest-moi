@@ -200,7 +200,7 @@
 					"id": "accountant",
 					"label": "Confier le dossier à un expert-comptable",
 					"hints": ["Coûteux", "Rien ne transpire"],
-					"costs": [{ "resource": "personalCashCents", "amount": 300000 }],
+					"costs": [{ "resource": "personalCashCents", "amount": 600000 }],
 					"effects": [{ "op": "addStat", "stat": "player.stress", "value": -1 }]
 				},
 				{

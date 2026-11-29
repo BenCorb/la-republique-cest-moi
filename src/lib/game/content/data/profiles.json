@@ -44,7 +44,7 @@
 					"tags": []
 				}
 			],
-			"inheritanceCents": 60000
+			"inheritanceCents": 150000
 		},
 		{
 			"id": "origin.middle_class",
@@ -80,7 +80,7 @@
 					"tags": []
 				}
 			],
-			"inheritanceCents": 400000
+			"inheritanceCents": 1000000
 		},
 		{
 			"id": "origin.upper_class",
@@ -90,7 +90,7 @@
 				{
 					"op": "addResource",
 					"resource": "personalCashCents",
-					"value": 1500000
+					"value": 3750000
 				},
 				{
 					"op": "addSupport",
@@ -129,7 +129,7 @@
 					"tags": []
 				}
 			],
-			"inheritanceCents": 5000000
+			"inheritanceCents": 12500000
 		},
 		{
 			"id": "origin.political_dynasty",
@@ -173,7 +173,7 @@
 					"tags": []
 				}
 			],
-			"inheritanceCents": 1200000
+			"inheritanceCents": 3000000
 		}
 	],
 	"engagements": [

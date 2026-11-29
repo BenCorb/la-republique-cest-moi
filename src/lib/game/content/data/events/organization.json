@@ -70,7 +70,7 @@
 					"costs": [
 						{
 							"resource": "politicalBudgetCents",
-							"amount": 4000
+							"amount": 30000
 						}
 					],
 					"effects": [
@@ -208,7 +208,7 @@
 				{
 					"op": "addResource",
 					"resource": "politicalBudgetCents",
-					"value": -6000
+					"value": -50000
 				}
 			]
 		},
@@ -253,7 +253,7 @@
 					"costs": [
 						{
 							"resource": "politicalBudgetCents",
-							"amount": 10000
+							"amount": 80000
 						}
 					],
 					"effects": [

@@ -2,7 +2,7 @@
 	"timeBudgetPerTurn": 100,
 	"startingResources": {
 		"influence": 0,
-		"politicalBudgetCents": 10000,
+		"politicalBudgetCents": 100000,
 		"personalCashCents": 300000
 	},
 	"wellbeing": {
@@ -177,7 +177,7 @@
 				{ "competence": 90, "percent": 250 },
 				{ "competence": 100, "percent": 290 }
 			],
-			"salaryRoundingCents": 1000,
+			"salaryRoundingCents": 10000,
 			"offers": {
 				"low": { "salaryPercent": 80, "interest": -15, "attitude": -5, "bonusPercent": 0 },
 				"standard": { "salaryPercent": 100, "interest": 0, "attitude": 0, "bonusPercent": 0 },
@@ -204,7 +204,7 @@
 		"search": {
 			"levels": {
 				"simple": {
-					"costCents": 80000,
+					"costCents": 300000,
 					"delayTurns": 1,
 					"candidates": 2,
 					"findPercent": 90,
@@ -213,7 +213,7 @@
 					"vetting": null
 				},
 				"targeted": {
-					"costCents": 300000,
+					"costCents": 1000000,
 					"delayTurns": 2,
 					"candidates": 2,
 					"findPercent": 80,
@@ -222,7 +222,7 @@
 					"vetting": null
 				},
 				"headhunt": {
-					"costCents": 1000000,
+					"costCents": 3000000,
 					"delayTurns": 3,
 					"candidates": 2,
 					"findPercent": 70,
@@ -257,7 +257,7 @@
 		}
 	},
 	"family": {
-		"childCostCents": 40000,
+		"childCostCents": 150000,
 		"childIndependenceAge": 20,
 		"neglectThreshold": 90,
 		"neglectAttitude": -2,
@@ -318,7 +318,7 @@
 		"discontentDivisor": 2,
 		"overCapacityAttritionPercent": 10,
 		"recruitsPerVoteTenths": 3,
-		"duesCents": 150,
+		"duesCents": 500,
 		"partyMachinePercent": 40,
 		"mobilizationWeight": 15,
 		"tiers": [
@@ -335,28 +335,28 @@
 				"label": "Comité local",
 				"min": 25,
 				"fieldMultiplier": 2,
-				"upkeepCents": 3000
+				"upkeepCents": 15000
 			},
 			{
 				"id": "tier.section",
 				"label": "Section implantée",
 				"min": 100,
 				"fieldMultiplier": 3,
-				"upkeepCents": 15000
+				"upkeepCents": 75000
 			},
 			{
 				"id": "tier.regional",
 				"label": "Réseau régional",
 				"min": 400,
 				"fieldMultiplier": 4,
-				"upkeepCents": 60000
+				"upkeepCents": 300000
 			},
 			{
 				"id": "tier.national",
 				"label": "Organisation nationale",
 				"min": 1500,
 				"fieldMultiplier": 5,
-				"upkeepCents": 200000
+				"upkeepCents": 1000000
 			}
 		]
 	}

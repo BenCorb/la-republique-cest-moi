@@ -436,7 +436,7 @@
 						{
 							"op": "addResource",
 							"resource": "personalCashCents",
-							"value": 150000
+							"value": 300000
 						},
 						{
 							"op": "recordFact",
@@ -1158,7 +1158,7 @@
 					"costs": [
 						{
 							"resource": "politicalBudgetCents",
-							"amount": 30000
+							"amount": 240000
 						}
 					],
 					"effects": [
@@ -1767,7 +1767,7 @@
 						{
 							"op": "addResource",
 							"resource": "personalCashCents",
-							"value": 2000000
+							"value": 4000000
 						},
 						{
 							"op": "addRelation",

@@ -124,7 +124,7 @@
 		{
 			"id": "obituary.prison_diverted",
 			"causes": ["prison"],
-			"criteria": [{ "metric": "divertedCents", "cmp": "gte", "value": 50000 }],
+			"criteria": [{ "metric": "divertedCents", "cmp": "gte", "value": 500000 }],
 			"headline": "Les caisses étaient trop noires",
 			"text": "Fonds détournés, comptes opaques, mémoire défaillante : la justice a fini par additionner. Après {years} ans de carrière, la seule caisse encore accessible est celle de la cantine pénitentiaire."
 		}
@@ -193,8 +193,8 @@
 		{
 			"id": "distinction.slush_fund",
 			"label": "Les Caisses noires",
-			"description": "Au moins 500 € de fonds détournés.",
-			"criteria": [{ "metric": "divertedCents", "cmp": "gte", "value": 50000 }]
+			"description": "Au moins 5 000 € de fonds détournés.",
+			"criteria": [{ "metric": "divertedCents", "cmp": "gte", "value": 500000 }]
 		},
 		{
 			"id": "distinction.word_kept",

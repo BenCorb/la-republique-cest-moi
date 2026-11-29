@@ -63,7 +63,7 @@
 					"costs": [
 						{
 							"resource": "politicalBudgetCents",
-							"amount": 20000
+							"amount": 160000
 						}
 					],
 					"effects": [
@@ -461,7 +461,7 @@
 					"costs": [
 						{
 							"resource": "personalCashCents",
-							"amount": 500000
+							"amount": 1000000
 						}
 					],
 					"effects": [

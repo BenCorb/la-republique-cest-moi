@@ -9,9 +9,9 @@
 			"treasury": "politicalBudgetCents",
 			"timeCost": 30,
 			"maxOwned": 1,
-			"price": [{ "resource": "politicalBudgetCents", "amount": 5000 }],
+			"price": [{ "resource": "politicalBudgetCents", "amount": 50000 }],
 			"upkeep": [],
-			"production": [{ "resource": "politicalBudgetCents", "amount": 12000 }],
+			"production": [{ "resource": "politicalBudgetCents", "amount": 100000 }],
 			"requires": { "op": "gte", "stat": "resources.influence", "value": 10 },
 			"unavailableReason": "Il faut au moins 10 points d’influence pour que des donateurs vous répondent."
 		},
@@ -24,8 +24,8 @@
 			"treasury": "politicalBudgetCents",
 			"timeCost": 30,
 			"maxOwned": 1,
-			"price": [{ "resource": "politicalBudgetCents", "amount": 150000 }],
-			"upkeep": [{ "resource": "politicalBudgetCents", "amount": 20000 }],
+			"price": [{ "resource": "politicalBudgetCents", "amount": 1000000 }],
+			"upkeep": [{ "resource": "politicalBudgetCents", "amount": 250000 }],
 			"production": [],
 			"requires": { "op": "gte", "stat": "resources.influence", "value": 20 },
 			"unavailableReason": "Il faut au moins 20 points d’influence pour justifier une permanence.",
@@ -40,8 +40,8 @@
 			"treasury": "politicalBudgetCents",
 			"timeCost": 30,
 			"maxOwned": 3,
-			"price": [{ "resource": "politicalBudgetCents", "amount": 800000 }],
-			"upkeep": [{ "resource": "politicalBudgetCents", "amount": 150000 }],
+			"price": [{ "resource": "politicalBudgetCents", "amount": 6000000 }],
+			"upkeep": [{ "resource": "politicalBudgetCents", "amount": 1200000 }],
 			"production": [],
 			"requires": { "op": "gte", "stat": "player.activists", "value": 100 },
 			"unavailableReason": "Il faut une section implantée (au moins 100 militants) pour structurer une fédération.",
@@ -57,7 +57,7 @@
 			"timeCost": 20,
 			"maxOwned": 1,
 			"price": [],
-			"upkeep": [{ "resource": "politicalBudgetCents", "amount": 90000 }],
+			"upkeep": [{ "resource": "politicalBudgetCents", "amount": 600000 }],
 			"production": [{ "resource": "influence", "amount": 6 }],
 			"requires": { "op": "gte", "stat": "resources.influence", "value": 35 },
 			"unavailableReason": "Il faut au moins 35 points d’influence pour intéresser un attaché de presse."
@@ -73,7 +73,7 @@
 			"timeCost": 15,
 			"maxOwned": 1,
 			"price": [],
-			"upkeep": [{ "resource": "politicalBudgetCents", "amount": 80000 }],
+			"upkeep": [{ "resource": "politicalBudgetCents", "amount": 500000 }],
 			"production": [{ "resource": "influence", "amount": 5 }],
 			"requires": { "op": "gte", "stat": "resources.influence", "value": 20 },
 			"unavailableReason": "Il faut au moins 20 points d’influence pour qu’on vous suive en ligne."
@@ -89,7 +89,7 @@
 			"timeCost": 5,
 			"maxOwned": 1,
 			"price": [],
-			"upkeep": [{ "resource": "politicalBudgetCents", "amount": 30000 }],
+			"upkeep": [{ "resource": "politicalBudgetCents", "amount": 150000 }],
 			"production": [{ "resource": "influence", "amount": 3 }]
 		},
 		{
@@ -102,8 +102,8 @@
 			"treasury": "politicalBudgetCents",
 			"timeCost": 10,
 			"maxOwned": 1,
-			"price": [{ "resource": "politicalBudgetCents", "amount": 100000 }],
-			"upkeep": [{ "resource": "politicalBudgetCents", "amount": 150000 }],
+			"price": [{ "resource": "politicalBudgetCents", "amount": 800000 }],
+			"upkeep": [{ "resource": "politicalBudgetCents", "amount": 1000000 }],
 			"production": [{ "resource": "influence", "amount": 8 }],
 			"requires": { "op": "gte", "stat": "resources.influence", "value": 40 },
 			"unavailableReason": "Il faut au moins 40 points d’influence pour obtenir une autorisation de survol."
@@ -117,8 +117,8 @@
 			"treasury": "personalCashCents",
 			"timeCost": 10,
 			"maxOwned": 1,
-			"price": [{ "resource": "personalCashCents", "amount": 30000 }],
-			"upkeep": [{ "resource": "personalCashCents", "amount": 5000 }],
+			"price": [{ "resource": "personalCashCents", "amount": 250000 }],
+			"upkeep": [{ "resource": "personalCashCents", "amount": 40000 }],
 			"production": [{ "resource": "influence", "amount": 1 }]
 		},
 		{
@@ -130,8 +130,8 @@
 			"treasury": "personalCashCents",
 			"timeCost": 10,
 			"maxOwned": 3,
-			"price": [{ "resource": "personalCashCents", "amount": 6000000 }],
-			"upkeep": [{ "resource": "personalCashCents", "amount": 60000 }],
+			"price": [{ "resource": "personalCashCents", "amount": 15000000 }],
+			"upkeep": [{ "resource": "personalCashCents", "amount": 150000 }],
 			"production": [],
 			"asset": {
 				"annualYieldPercent": 4,
@@ -152,8 +152,8 @@
 			"treasury": "personalCashCents",
 			"timeCost": 10,
 			"maxOwned": 1,
-			"price": [{ "resource": "personalCashCents", "amount": 12000000 }],
-			"upkeep": [{ "resource": "personalCashCents", "amount": 150000 }],
+			"price": [{ "resource": "personalCashCents", "amount": 20000000 }],
+			"upkeep": [{ "resource": "personalCashCents", "amount": 250000 }],
 			"production": [],
 			"asset": {
 				"annualYieldPercent": 0,
@@ -196,7 +196,7 @@
 			"treasury": "personalCashCents",
 			"timeCost": 10,
 			"maxOwned": 3,
-			"price": [{ "resource": "personalCashCents", "amount": 3000000 }],
+			"price": [{ "resource": "personalCashCents", "amount": 5000000 }],
 			"upkeep": [],
 			"production": [],
 			"asset": {
@@ -218,8 +218,8 @@
 			"treasury": "personalCashCents",
 			"timeCost": 10,
 			"maxOwned": 1,
-			"price": [{ "resource": "personalCashCents", "amount": 20000000 }],
-			"upkeep": [{ "resource": "personalCashCents", "amount": 300000 }],
+			"price": [{ "resource": "personalCashCents", "amount": 60000000 }],
+			"upkeep": [{ "resource": "personalCashCents", "amount": 900000 }],
 			"production": [],
 			"asset": {
 				"annualYieldPercent": 5,
@@ -240,8 +240,8 @@
 			"treasury": "personalCashCents",
 			"timeCost": 15,
 			"maxOwned": 1,
-			"price": [{ "resource": "personalCashCents", "amount": 5000000 }],
-			"upkeep": [{ "resource": "personalCashCents", "amount": 150000 }],
+			"price": [{ "resource": "personalCashCents", "amount": 30000000 }],
+			"upkeep": [{ "resource": "personalCashCents", "amount": 600000 }],
 			"production": [{ "resource": "influence", "amount": 2 }]
 		},
 		{
@@ -253,8 +253,8 @@
 			"treasury": "personalCashCents",
 			"timeCost": 15,
 			"maxOwned": 1,
-			"price": [{ "resource": "personalCashCents", "amount": 60000000 }],
-			"upkeep": [{ "resource": "personalCashCents", "amount": 500000 }],
+			"price": [{ "resource": "personalCashCents", "amount": 1500000000 }],
+			"upkeep": [{ "resource": "personalCashCents", "amount": 5000000 }],
 			"production": [],
 			"asset": {
 				"annualYieldPercent": 3,
@@ -276,8 +276,8 @@
 			"treasury": "personalCashCents",
 			"timeCost": 15,
 			"maxOwned": 1,
-			"price": [{ "resource": "personalCashCents", "amount": 25000000 }],
-			"upkeep": [{ "resource": "personalCashCents", "amount": 200000 }],
+			"price": [{ "resource": "personalCashCents", "amount": 100000000 }],
+			"upkeep": [{ "resource": "personalCashCents", "amount": 1000000 }],
 			"production": [],
 			"asset": {
 				"annualYieldPercent": 4,

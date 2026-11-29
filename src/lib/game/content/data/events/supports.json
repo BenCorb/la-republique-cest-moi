@@ -63,7 +63,7 @@
 						{
 							"op": "addResource",
 							"resource": "politicalBudgetCents",
-							"value": 20000
+							"value": 160000
 						}
 					]
 				},
@@ -130,7 +130,7 @@
 					"costs": [
 						{
 							"resource": "personalCashCents",
-							"amount": 3000
+							"amount": 6000
 						}
 					],
 					"effects": [

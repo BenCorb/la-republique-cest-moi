@@ -36,7 +36,7 @@
 						{
 							"op": "addResource",
 							"resource": "politicalBudgetCents",
-							"value": 50000
+							"value": 400000
 						},
 						{
 							"op": "addSupport",
@@ -168,7 +168,7 @@
 						{
 							"op": "addResource",
 							"resource": "politicalBudgetCents",
-							"value": 300000
+							"value": 2400000
 						},
 						{
 							"op": "addSupport",
@@ -189,7 +189,7 @@
 					"costs": [
 						{
 							"resource": "politicalBudgetCents",
-							"amount": 50000
+							"amount": 400000
 						}
 					],
 					"effects": [
@@ -263,7 +263,7 @@
 					"costs": [
 						{
 							"resource": "politicalBudgetCents",
-							"amount": 150000
+							"amount": 1200000
 						}
 					],
 					"effects": [
@@ -524,7 +524,7 @@
 					"costs": [
 						{
 							"resource": "politicalBudgetCents",
-							"amount": 100000
+							"amount": 800000
 						}
 					],
 					"effects": [
@@ -577,7 +577,7 @@
 						{
 							"op": "addResource",
 							"resource": "politicalBudgetCents",
-							"value": 500000
+							"value": 4000000
 						},
 						{
 							"op": "addSupport",
@@ -755,7 +755,7 @@
 					"costs": [
 						{
 							"resource": "politicalBudgetCents",
-							"amount": 80000
+							"amount": 640000
 						}
 					],
 					"effects": [

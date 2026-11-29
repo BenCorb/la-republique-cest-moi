@@ -34,7 +34,7 @@ function commit(state: GameState, steps: PlanStep[] = []): GameState {
 }
 
 /** Carrière émergente avec une présélection pour la direction de cabinet. */
-function withShortlist(seed: string, budgetCents = 5_000_000): GameState {
+function withShortlist(seed: string, budgetCents = 30_000_000): GameState {
 	const start = createGame({ seed }, content);
 	const ready = commit({
 		...start,
@@ -70,8 +70,9 @@ describe('salaire selon la compétence', () => {
 
 	it('décline trois offres : réduite, standard, généreuse avec prime', () => {
 		const asked = askedSalaryCents(CHIEF, 60, content);
-		// Arrondi à 10 € comme la prétention.
-		const rounded = (cents: number): number => Math.round(cents / 1_000) * 1_000;
+		// Même arrondi que la prétention (`salaryRoundingCents`).
+		const step = content.balance.entourage.recruitment.salaryRoundingCents;
+		const rounded = (cents: number): number => Math.round(cents / step) * step;
 		expect(offeredSalaryCents(CHIEF, 60, 'low', content)).toBe(rounded(asked * 0.8));
 		expect(offeredSalaryCents(CHIEF, 60, 'standard', content)).toBe(asked);
 		const generous = offeredSalaryCents(CHIEF, 60, 'generous', content);

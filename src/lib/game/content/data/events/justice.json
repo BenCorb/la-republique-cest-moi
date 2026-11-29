@@ -28,7 +28,7 @@
 					"id": "lawyer",
 					"label": "Engager un ténor du barreau",
 					"hints": ["Une défense solide", "Des honoraires à la hauteur du talent"],
-					"costs": [{ "resource": "personalCashCents", "amount": 500000 }],
+					"costs": [{ "resource": "personalCashCents", "amount": 1000000 }],
 					"effects": [
 						{ "op": "addStat", "stat": "player.defense", "value": 40 },
 						{ "op": "addStat", "stat": "player.stress", "value": 2 }
