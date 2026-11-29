@@ -23,6 +23,7 @@ import {
 } from '../content/types.ts';
 import { ageAt, type Turn } from './calendar.ts';
 import { addRelation, generatePerson, meet } from './characters.ts';
+import { familyIncomeCents } from './origins.ts';
 import type { RngState } from './random.ts';
 import type {
 	Character,
@@ -257,6 +258,8 @@ export function shiftFamily(
 export interface FamilyRecord {
 	/** Héritage reçu (centimes) au décès d'un parent. */
 	readonly inheritance: number;
+	/** Revenu de famille de l'origine (centimes, B-13). */
+	readonly familyIncome: number;
 	/** Dépense des enfants à charge (centimes, négative). */
 	readonly childCosts: number;
 	/** Variation de stress due au partenaire. */
@@ -314,6 +317,10 @@ export function resolveFamily(
 	}
 	current.personalCashCents += inheritance;
 
+	// Revenu de famille de l'origine (B-13), tant qu'un parent vivait au début du trimestre.
+	const familyIncome = familyIncomeCents(player, characters, turn, content);
+	current.personalCashCents += familyIncome;
+
 	// Veuvage.
 	let widowed: string | null = null;
 	const partnerId = player.family.partnerId;
@@ -369,6 +376,6 @@ export function resolveFamily(
 		parts: { player, characters, relationships },
 		resources: current,
 		// `0 - cost` : jamais de -0, qui ne survivrait pas à une sauvegarde JSON.
-		record: { inheritance, childCosts: 0 - cost, stress, neglected, widowed }
+		record: { inheritance, familyIncome, childCosts: 0 - cost, stress, neglected, widowed }
 	};
 }

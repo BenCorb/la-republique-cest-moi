@@ -14,8 +14,8 @@ Contraintes : `AGENTS.md`. Sauvegardes : non conservées pendant la beta, sans m
 
 ## 2. État
 
-**Chantier en cours :** aucun ; B-16a, B-07, B-12, B-10, B-09, B-08, B-11, B-05, B-04, B-03 et B-06 fusionnés (PR #61, #62, #60, #59, #58, #57, #56, #55, #54, #52, #51) ; B-02 dépouillé (décisions D-01 à D-12).
-**Prochaine étape :** B-13 (origines, dépendances B-08, B-10 et B-12). Un chantier à la fois (souhait du créateur, 29 novembre 2026).
+**Chantier en cours :** B-13 (origines) fait, en revue ; B-16a, B-07, B-12, B-10, B-09, B-08, B-11, B-05, B-04, B-03 et B-06 fusionnés (PR #61, #62, #60, #59, #58, #57, #56, #55, #54, #52, #51) ; B-02 dépouillé (décisions D-01 à D-12).
+**Prochaine étape :** B-14 (promesses tirées), puis B-15 et B-16b. Un chantier à la fois (souhait du créateur, 29 novembre 2026).
 
 | ID | Chantier | Fiche(s) | Décisions | Dépend de | Critère de fin | État |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -28,14 +28,14 @@ Contraintes : `AGENTS.md`. Sauvegardes : non conservées pendant la beta, sans m
 | B-05 | Démarches sans temps | agenda, tour-et-acceleration | D-02 (démarches), D-08 | B-04 | Liste des démarches sortie de l’agenda ; application à la résolution dans l’ordre du tour ; annulation avant le tour ; « Démarches signées » au carnet ; retraite en démarche | fait (PR #55) |
 | B-11 | Agenda en cartes | agenda | D-02 (cartes, épingles) | B-05 | Sept thèmes, cinq cartes au gabarit unique, panneau de détail, icône par action, types (toujours là, contexte, rotation, ce trimestre), rotation seedée, règles d’épinglage ; `docs/content/actions.md` | fait (PR #56) |
 | B-06 | Guide commun de contenu et modèle de commande | evenements-et-contenu | D-12 | — | `docs/content/README.md` (ton, langue, interdits, longueurs, procédure, relecture par échantillon) ; `docs/content/BRIEF.md` révisé pour y renvoyer | fait (PR #51) |
-| B-07 | Nom du personnage et diversité des noms | creation-et-profil, personnages-et-relations | D-09 | B-03 | Prénom, nom et accord à la création, tirage seedé ; catalogue élargi et diversifié ; exclusion des personnalités réelles validée ; textes à la 3ᵉ personne accordés | fait, en revue |
+| B-07 | Nom du personnage et diversité des noms | creation-et-profil, personnages-et-relations | D-09 | B-03 | Prénom, nom et accord à la création, tirage seedé ; catalogue élargi et diversifié ; exclusion des personnalités réelles validée ; textes à la 3ᵉ personne accordés | fait (PR #62) |
 | **Lot 2 — Économie** | | | | | | |
 | B-08 | Montants réalistes | economie-et-organisation, patrimoine, equilibrage | D-11 (montants, frais du député), D-12 (rapport), [0003](decisions/0003-bareme-realiste.md) | B-05 | Barème trimestriel sourcé ; coût de la vie ; salaires de l’équipe ; frais de mandat et crédit collaborateurs ; `npm run content:report` (rendement par point de temps, volumes par thème) | fait (PR #57) |
 | B-09 | Financement politique | economie-et-organisation, partis-gouvernement-monde, justice | D-11 (parti, prêts), D-04 | B-08 | Dotation du parti et rallonge ; reversement des indemnités ; prêts de campagne et personnel ; plafond des dons légaux ; payer de sa poche avec fait de financement occulte | fait (PR #58) |
 | B-10 | Emploi | patrimoine, creation-et-profil | D-05 | B-05, B-08 | Offres selon parcours ; mi-temps ou plein temps réservé comme un mandat ; préavis d’un trimestre ; emplois de complaisance ; fin à la nomination au gouvernement | fait (PR #59) |
 | **Lot 3 — Effets et profils** | | | | | | |
 | B-12 | Effets incertains et prévision par l’entourage | agenda, entourage-et-recrutement | D-03 | B-08, B-11 | Fourchettes ; lecture par poste (direction et intensité sans titulaire) ; compétence qui resserre la fourchette et améliore le résultat ; « la dernière fois » | fait (PR #60) |
-| B-13 | Origines | creation-et-profil | D-10 | B-08, B-10, B-12 | Revenu de famille, biens, train de vie naturel et déclassement, bonus de famille d’actions, lecture d’une ressource, plafonds et événements propres, affaires héritées | à faire |
+| B-13 | Origines | creation-et-profil | D-10 | B-08, B-10, B-12 | Revenu de famille, biens, train de vie naturel et déclassement, bonus de famille d’actions, lecture d’une ressource, plafonds et événements propres, affaires héritées | fait, en revue |
 | **Lot 4 — Campagnes** | | | | | | |
 | B-14 | Promesses tirées | promesses | D-06 | B-05 | Déclinaisons par thème, scrutin et couleur politique ; quatre thèmes tirés à la déclaration ; annonce en démarche ; `docs/content/promesses.md` | à faire |
 | B-15 | Fusions de listes | elections-et-mandats | D-01 | B-05 | Choix du partenaire ; acceptation ou refus ; une tentative ; veto du parti ; coût d’une fusion contre-nature | à faire |
@@ -46,7 +46,7 @@ Contraintes : `AGENTS.md`. Sauvegardes : non conservées pendant la beta, sans m
 | B-17 | Équilibrage de la beta v2 | equilibrage | — | B-08 à B-15, B-16c | Simulation sur les nouvelles règles ; écart entre origines jouable ; accès à Matignon tranché ; durée simulée dans 60–90 min | à faire |
 | B-18 | Playtest de la beta v2 | toutes | — | B-17 | Deux carrières chronométrées (milieu populaire, grande bourgeoisie) ; retours triés par fiche | à faire |
 
-**Ordre et dépendances (délégué, provisoire, à valider par le créateur).** D’abord ce qui change la forme de tout le reste : sauvegardes, coque, démarches, puis l’agenda en cartes, avancé dans le lot 1 pour livrer d’un bloc la refonte visuelle (décision déléguée au 28 novembre 2026 : les cartes lisent les montants du catalogue, que B-08 recalera sans les refaire). Puis l’économie, parce que ses barèmes conditionnent l’emploi, les origines, les fourchettes et le rapport d’équilibrage. Puis les effets incertains et les origines, les campagnes, et enfin l’équilibrage et le playtest. Le contenu se produit en trois vagues (B-16a, b, c) dès que le guide commun (B-06) et le format de chaque système existent : les montants ne bloquent pas, B-08 recale tout le catalogue d’un coup ; deux modifications simultanées d’un même fichier restent interdites. Chaque chantier commence par l’audit de sa fiche (§3) : les fiches qu’il touche en sortent consolidées.
+**Ordre et dépendances (validé par le créateur le 29 novembre 2026).** D’abord ce qui change la forme de tout le reste : sauvegardes, coque, démarches, puis l’agenda en cartes, avancé dans le lot 1 pour livrer d’un bloc la refonte visuelle (décision déléguée au 28 novembre 2026 : les cartes lisent les montants du catalogue, que B-08 recalera sans les refaire). Puis l’économie, parce que ses barèmes conditionnent l’emploi, les origines, les fourchettes et le rapport d’équilibrage. Puis les effets incertains et les origines, les campagnes, et enfin l’équilibrage et le playtest. Le contenu se produit en trois vagues (B-16a, b, c) dès que le guide commun (B-06) et le format de chaque système existent : les montants ne bloquent pas, B-08 recale tout le catalogue d’un coup ; deux modifications simultanées d’un même fichier restent interdites. Chaque chantier commence par l’audit de sa fiche (§3) : les fiches qu’il touche en sortent consolidées.
 
 **Hors beta v2.** Les fiches peu touchées par B-02 (justice hors D-04, institutions, médias et presse, santé et fin, bilan et carnet, soutiens et militants, sauvegarde hors B-03) seront consolidées après la beta v2, dans un ordre fixé après B-18.
 
@@ -69,7 +69,7 @@ Ajouts du dépouillement B-02 : montages financiers élaborés (association écr
 
 ## 5. Décisions attendues du créateur
 
-- Validation de l’ordre des chantiers B-03 à B-18 (§2).
+Tranchées le 29 novembre 2026 : l’ordre des chantiers (§2) est validé ; la beta v2 sera publiée en version `0.2.0` (`package.json` reste en `0.0.1` jusque-là).
+
 - Accès à Matignon (décision provisoire du protocole B-02, à trancher en B-17).
-- Version affichée de la beta (`package.json` est encore en `0.0.1`) ; proposition : `0.2.0` au terme de la beta v2.
 - Déplacement du dépôt local hors de `~/Documents` (iCloud) : des copies « nom 2.ext » apparaissent encore dans `build/`.

@@ -142,13 +142,16 @@ export function readStat(context: ConditionContext, stat: StatId): number {
 export function hasCapability(context: ConditionContext, capability: CapabilityId): boolean {
 	const mandates = activeMandates(context.mandates);
 	const staff = context.staff.some((member) => member.status === 'active');
+	// Une organisation : améliorations hors patrimoine personnel (les biens de
+	// départ d'une origine, B-13, ne font pas une organisation).
+	const organization = context.upgrades.some((upgrade) => upgrade.valueCents === null);
 	switch (capability) {
 		case 'political_activity':
 			return (
 				context.player.partyId !== null ||
 				mandates.length > 0 ||
 				context.campaigns.some((campaign) => campaign.status === 'running') ||
-				context.upgrades.length > 0 ||
+				organization ||
 				staff
 			);
 		case 'local_power':
@@ -156,7 +159,7 @@ export function hasCapability(context: ConditionContext, capability: CapabilityI
 		case 'public_office':
 			return mandates.length > 0;
 		case 'organization_funds':
-			return context.upgrades.length > 0 || staff;
+			return organization || staff;
 		case 'real_hire':
 			return false;
 		default: {

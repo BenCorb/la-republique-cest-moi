@@ -100,6 +100,8 @@ export interface CatalogItemView {
 	readonly effectChips: readonly ChipView[];
 	/** Bonus de la base militante pour une action de terrain (P3-19), en clair. */
 	readonly fieldBonus?: string | null;
+	/** Bonus de l'origine sur les gains de ce thème (B-13), en clair, déjà compris dans les effets. */
+	readonly originBonus?: string | null;
 	/** Lecture des fourchettes par l'entourage (B-12), en clair ; `null` pour une action exacte. */
 	readonly forecastNote?: string | null | undefined;
 	/** « La dernière fois » (B-12, D-03) : résultat réel de la dernière exécution. */

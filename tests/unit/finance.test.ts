@@ -100,8 +100,9 @@ function settle(state: GameState): GameState {
 	return current;
 }
 
+/** Dernier trimestre résolu (un événement répondu ensuite le suit au journal). */
 const lastEntry = (state: GameState) => {
-	const entry = state.history.at(-1);
+	const entry = state.history.findLast((candidate) => candidate.type === 'turn.resolved');
 	if (entry?.type !== 'turn.resolved') throw new Error('trimestre attendu');
 	return entry;
 };

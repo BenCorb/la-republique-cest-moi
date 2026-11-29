@@ -1169,7 +1169,9 @@ function crossCheckProfiles(
 	engagements: readonly EngagementDefinition[],
 	defaults: { readonly origin: string; readonly engagement: string },
 	refs: Refs,
-	knownIds: Set<string>
+	knownIds: Set<string>,
+	upgrades: readonly UpgradeDefinition[],
+	themeIds: ReadonlySet<string>
 ): ContentIssue[] {
 	const issues: ContentIssue[] = [];
 	const source = 'profiles.json';
@@ -1197,6 +1199,43 @@ function crossCheckProfiles(
 	};
 	check(origins, 'origins');
 	check(engagements, 'engagements');
+	// Effets durables des origines (B-13) : biens, train de vie, thème et soutiens connus.
+	origins.forEach((origin, index) => {
+		const path = `origins[${index}].lasting`;
+		const { lasting } = origin;
+		lasting.startingAssets.forEach((assetId, assetIndex) => {
+			if (!upgrades.find((upgrade) => upgrade.id === assetId)?.asset) {
+				issues.push({
+					source,
+					path: `${path}.startingAssets[${assetIndex}]`,
+					message: `bien patrimonial inconnu : ${assetId}`
+				});
+			}
+		});
+		if (!refs.lifestyles.has(lasting.naturalLifestyle)) {
+			issues.push({
+				source,
+				path: `${path}.naturalLifestyle`,
+				message: `train de vie inconnu : ${lasting.naturalLifestyle}`
+			});
+		}
+		if (lasting.actionBonus && !themeIds.has(lasting.actionBonus.theme)) {
+			issues.push({
+				source,
+				path: `${path}.actionBonus.theme`,
+				message: `thème de l’agenda inconnu : ${lasting.actionBonus.theme}`
+			});
+		}
+		lasting.supportCaps.forEach((cap, capIndex) => {
+			if (!refs.groups.has(cap.group)) {
+				issues.push({
+					source,
+					path: `${path}.supportCaps[${capIndex}].group`,
+					message: `groupe de soutien inconnu : ${cap.group}`
+				});
+			}
+		});
+	});
 	if (!refs.origins.has(defaults.origin)) {
 		issues.push({
 			source,
@@ -2178,7 +2217,9 @@ export function validateContent(raw: RawContent): ContentValidation {
 			profileData.engagements,
 			profileData.defaults,
 			refs,
-			knownIds
+			knownIds,
+			upgradeList,
+			new Set(agendaThemes.map((theme) => theme.id))
 		)
 	);
 	issues.push(
@@ -2352,6 +2393,7 @@ export function validateContent(raw: RawContent): ContentValidation {
 			wealth: {
 				defaultLifestyle: wealthCatalog.data.defaultLifestyle,
 				unpaidLifestyleStress: wealthCatalog.data.unpaidLifestyleStress,
+				downgradeStressPerLevel: wealthCatalog.data.downgradeStressPerLevel,
 				employment: wealthCatalog.data.employment
 			},
 			jobs: Object.fromEntries(wealthCatalog.data.jobs.map((job) => [job.id, job])),

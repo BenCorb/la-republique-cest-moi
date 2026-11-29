@@ -212,7 +212,7 @@ function commitTurn(
 		resolvedTurn,
 		execution.rng,
 		content.balance.wellbeing,
-		comfortStress(economy, content)
+		comfortStress(economy, content, state.player.origin)
 	);
 	const nextTurn = resolvedTurn + 1;
 

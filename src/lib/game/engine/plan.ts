@@ -39,12 +39,14 @@ import {
 	forecastAction,
 	forecastRange,
 	forecastReaders,
+	originReading,
 	withValue,
 	worstValue,
 	type EffectForecast
 } from './forecast.ts';
 import { forecastWellbeing, type WellbeingForecast } from './health.ts';
 import { assetProceeds, comfortStress } from './wealth.ts';
+import { familyIncomeCents, originAction } from './origins.ts';
 import {
 	campaignLoanCents,
 	campaignLoanIssue,
@@ -477,6 +479,7 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 	const issues: PlanIssue[] = [];
 	// Lecteurs des effets (B-12) : titulaires en poste au début du trimestre.
 	const readers = forecastReaders(state.staff, state.characters, content);
+	const reading = originReading(state.player.origin, content);
 	const totals = zeroRanges();
 
 	const items: unknown = (plan as { steps?: unknown } | null)?.steps;
@@ -511,7 +514,7 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 				reserved,
 				state.turn,
 				content.balance.wellbeing,
-				comfortStress(economy, content)
+				comfortStress(economy, content, state.player.origin)
 			),
 			resourceChanges: totals
 		};
@@ -616,13 +619,15 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 		});
 
 		if (step.kind === 'action') {
-			const definition = definitionOf(content.actions, step.id);
-			if (!definition) {
+			const catalogDefinition = definitionOf(content.actions, step.id);
+			if (!catalogDefinition) {
 				fail('unknown_action', `Action inconnue : ${step.id}.`);
 				issues.push(...stepIssues);
 				stepPreviews.push({ ...empty, kind: step.kind, id: step.id, issues: stepIssues });
 				return;
 			}
+			// Bonus de l'origine (B-13) : gains majorés pour les activités de son thème.
+			const definition = originAction(catalogDefinition, state.player.origin, content);
 			({ label, timeCost, costs, requires, unavailableReason } = definition);
 			if (definition.procedure === true && step.pinned === true) {
 				fail('invalid_plan', `« ${label} » est une démarche : elle ne s’épingle pas.`);
@@ -638,7 +643,7 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 			if (!eraReached(definition.fromEra, state.turn, content)) {
 				fail('condition_not_met', `« ${label} » n’existe pas encore à cette époque.`);
 			}
-			const forecasts = forecastAction(definition, readers, content);
+			const forecasts = forecastAction(definition, readers, content, reading);
 			forecastOf = (effect) => {
 				const position = definition.effects.indexOf(effect);
 				return position < 0 ? null : (forecasts[position] ?? null);
@@ -1137,6 +1142,13 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 		});
 	}
 	const withFamily: Record<ResourceId, number> = { ...repaid.resources };
+	// Revenu de famille de l'origine (B-13), versé avec la famille à la frontière.
+	withFamily.personalCashCents += familyIncomeCents(
+		staffed.player,
+		workingEntourage.characters,
+		state.turn + 1,
+		content
+	);
 	withFamily.personalCashCents -= Math.min(
 		withFamily.personalCashCents,
 		dependantsCostCents(staffed.player, workingEntourage.characters, state.turn + 1, content)
@@ -1175,7 +1187,7 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 		timeUsed + reserved,
 		state.turn,
 		content.balance.wellbeing,
-		comfortStress(economy, content)
+		comfortStress(economy, content, state.player.origin)
 	);
 	warnings.push(...pocketWarnings);
 	if (wellbeing.stress >= content.balance.wellbeing.highStressThreshold) {
@@ -1252,6 +1264,7 @@ export function executePlan(
 	const facts: Fact[] = [];
 	// Lecteurs des effets (B-12) : les mêmes qu'à la prévision, au début du trimestre.
 	const readers = forecastReaders(state.staff, state.characters, content);
+	const reading = originReading(state.player.origin, content);
 
 	for (const position of resolutionOrder(steps, content)) {
 		const step = steps[position]!;
@@ -1289,8 +1302,9 @@ export function executePlan(
 		}
 
 		if (step.kind === 'action') {
-			const definition = definitionOf(content.actions, step.id);
-			if (!definition) throw new Error(`Action non validée : ${step.id}`);
+			const catalogDefinition = definitionOf(content.actions, step.id);
+			if (!catalogDefinition) throw new Error(`Action non validée : ${step.id}`);
+			const definition = originAction(catalogDefinition, state.player.origin, content);
 			timeUsed += definition.timeCost;
 			for (const cost of definition.costs) add(cost.resource, -cost.amount);
 			// Démarches de financement (B-09) : montant lu sur l'état, comme à la prévision.
@@ -1329,7 +1343,7 @@ export function executePlan(
 				player = leaveJob(player, state.turn);
 			}
 			// Fourchettes (B-12) : tirage dans la fourchette prévue, dérivé de la graine.
-			const forecasts = forecastAction(definition, readers, content);
+			const forecasts = forecastAction(definition, readers, content, reading);
 			const drawn = definition.effects.map((effect, index) => {
 				const forecast = forecasts[index];
 				return forecast

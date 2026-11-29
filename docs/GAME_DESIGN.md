@@ -114,6 +114,8 @@ Ces revenus restent inférieurs ou proches de la mission générique « Prestati
 
 Exemples d’origines : milieu populaire, classe moyenne, grande bourgeoisie, dynastie politique. Les bonus sont liés aux expériences fictives du personnage plutôt qu’à des jugements automatiques sur les catégories sociales.
 
+**Origines dans la durée (beta, D-10, décision du créateur du 28 novembre 2026, B-13) :** l’origine ne joue plus seulement au départ. Elle apporte un revenu de famille trimestriel (la grande bourgeoisie peut se passer d’emploi, le milieu populaire non), des biens de départ, un train de vie naturel dont on ne descend pas sans stress (déclassement), un bonus de + 25 % sur une famille d’actions (terrain, réseau et argent, parti ; aucun pour la classe moyenne), la lecture d’une grandeur sans collaborateur, des plafonds de soutien et des événements propres ; pour la dynastie, les affaires du parent peuvent ressurgir. La difficulté n’est pas affichée à la création. Chiffres provisoires : fiche [creation-et-profil](features/creation-et-profil.md).
+
 **Hypothèses provisoires de l’alpha (P2-08, 24 novembre 2026, choix délégués) :** quatre origines (milieu populaire, classe moyenne, grande bourgeoisie, dynastie politique) et six professions (ouvrier, enseignant, avocat, journaliste, entrepreneur, haut fonctionnaire ; remplacées par les terrains d’engagement en P3-17), chacune avec des effets de départ chiffrés (argent, influence, soutiens, stress) et une action propre ; l’origine fixe la famille de départ et l’héritage. Âge de départ toujours 25 ans. Valeurs modifiables à l’équilibrage.
 
 ### 3.2 Orientation politique

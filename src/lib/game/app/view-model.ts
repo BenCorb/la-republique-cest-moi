@@ -25,6 +25,9 @@ import {
 	forecastAction,
 	forecastRange,
 	forecastReaders,
+	hasOriginBonus,
+	originAction,
+	originReading,
 	formatTurn,
 	isProcedure,
 	pinnableAction,
@@ -53,7 +56,7 @@ import { addability, agendaTargets, buildAgenda, groupActions } from './view/age
 import type { CareerView } from './view/career.ts';
 import { ballotReportView, buildCareer } from './view/career.ts';
 import type { FirstStepsView, TerritoryView } from './view/creation.ts';
-import { buildFirstSteps, buildTerritory } from './view/creation.ts';
+import { buildFirstSteps, buildTerritory, originBonusText } from './view/creation.ts';
 import {
 	forecastChip,
 	forecastNote,
@@ -376,8 +379,13 @@ export function projectView(
 
 	// Prévision par l'entourage (B-12) : titulaires en poste au début du trimestre.
 	const readers = forecastReaders(state.staff, state.characters, content);
-	const effectChipsOf = (action: ActionDefinition) => {
-		const forecasts = forecastAction(action, readers, content);
+	// Origine (B-13) : lecture d'une grandeur sans collaborateur et bonus d'un thème.
+	const reading = originReading(state.player.origin, content);
+	const lived = (action: ActionDefinition): ActionDefinition =>
+		originAction(action, state.player.origin, content);
+	const effectChipsOf = (catalogAction: ActionDefinition) => {
+		const action = lived(catalogAction);
+		const forecasts = forecastAction(action, readers, content, reading);
 		return action.effects.map((effect, position) => {
 			const forecast = forecasts[position] ?? null;
 			return forecastChip(
@@ -491,7 +499,10 @@ export function projectView(
 					: action.fieldwork
 						? `Action de terrain : bonus à partir du palier « ${content.balance.activists.tiers.find((tier) => tier.fieldMultiplier > 0)?.label ?? 'Noyau'} »`
 						: null,
-			forecastNote: forecastNote(forecastAction(action, readers, content), content),
+			originBonus: hasOriginBonus(action, state.player.origin, content)
+				? originBonusText(state.player.origin, content)
+				: null,
+			forecastNote: forecastNote(forecastAction(lived(action), readers, content, reading), content),
 			lastTime: lastTime(
 				family ? familyFormats(family.id, content).map((format) => format.id) : [id],
 				state,

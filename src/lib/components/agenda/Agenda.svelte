@@ -329,6 +329,11 @@
 								{card.item.fieldBonus}
 							</p>
 						{/if}
+						{#if card.item.originBonus}
+							<p class="text-xs text-primary" data-testid="origin-bonus-{card.id}">
+								{card.item.originBonus}
+							</p>
+						{/if}
 						{#if card.item.familyNote}
 							<p class="text-xs text-muted">{card.item.familyNote}</p>
 						{/if}

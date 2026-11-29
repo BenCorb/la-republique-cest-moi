@@ -26,12 +26,25 @@ export type ForecastFavor = 'up' | 'down' | 'center';
 /** Compétence du titulaire de chaque poste, `null` si le poste est vacant. */
 export type ForecastReaders = Readonly<Record<string, number | null>>;
 
+/** Grandeur que l'origine du joueur lit sans collaborateur (B-13, D-10). */
+export interface OriginReading {
+	readonly quantity: ForecastQuantity;
+	readonly competence: number;
+}
+
+/** Lecture propre à l'origine du joueur, ou `null`. */
+export function originReading(originId: string, content: Content): OriginReading | null {
+	return content.origins[originId]?.lasting.reading ?? null;
+}
+
 export interface EffectForecast {
 	readonly quantity: ForecastQuantity;
 	/** Poste qui lit la grandeur. */
 	readonly postId: string;
 	/** Compétence du titulaire ; `null` sans titulaire (direction et intensité seulement). */
 	readonly competence: number | null;
+	/** Grandeur lue par l'origine du joueur, sans collaborateur plus compétent (B-13). */
+	readonly byOrigin: boolean;
 	readonly favor: ForecastFavor;
 	/** Fourchette du tirage, resserrée par la compétence du titulaire. */
 	readonly min: number;
@@ -136,13 +149,20 @@ function tighten(
 export function forecastEffect(
 	effect: Effect,
 	readers: ForecastReaders,
-	content: Content
+	content: Content,
+	origin: OriginReading | null = null
 ): EffectForecast | null {
 	const quantity = quantityOf(effect);
 	if (quantity === null) return null;
 	const ranged = effect as RangedEffect;
 	const reader = content.balance.forecast.quantities[quantity];
-	const competence = readers[reader.post] ?? null;
+	const staffCompetence = readers[reader.post] ?? null;
+	// L'origine lit sa grandeur tant qu'aucun titulaire n'est plus compétent (B-13).
+	const byOrigin =
+		origin !== null &&
+		origin.quantity === quantity &&
+		(staffCompetence === null || staffCompetence < origin.competence);
+	const competence = byOrigin ? origin.competence : staffCompetence;
 	const favor = favorOf(quantity);
 	const base = baseRange(ranged, quantity, content);
 	// Une fourchette réduite à une valeur n'a rien d'incertain : l'effet reste exact.
@@ -151,7 +171,7 @@ export function forecastEffect(
 		competence === null
 			? base
 			: tighten(base, favor, competence, stepOf(quantity, content), content);
-	return { quantity, postId: reader.post, competence, favor, ...range };
+	return { quantity, postId: reader.post, competence, byOrigin, favor, ...range };
 }
 
 /**
@@ -161,10 +181,11 @@ export function forecastEffect(
 export function forecastAction(
 	definition: ActionDefinition,
 	readers: ForecastReaders,
-	content: Content
+	content: Content,
+	origin: OriginReading | null = null
 ): (EffectForecast | null)[] {
 	if (definition.procedure === true) return definition.effects.map(() => null);
-	return definition.effects.map((effect) => forecastEffect(effect, readers, content));
+	return definition.effects.map((effect) => forecastEffect(effect, readers, content, origin));
 }
 
 /** Effet concret de valeur `value` (tirée ou pire cas). */
