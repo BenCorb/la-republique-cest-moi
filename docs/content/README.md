@@ -40,6 +40,7 @@ Le contenu **raconte** (la carrière se lit dans les événements, la presse et 
   - événements : préfixe du fichier ou du sujet (`press.`, `family.`, `epoch.`, `promise.`, `mandate.`, `relations.`…) ; deux cas à part : `chain.` pour une chaîne sur plusieurs événements, `unique.` pour une scène qui n’arrive qu’une fois par carrière.
 - **Stabilité** : les sauvegardes référencent les identifiants. Un identifiant publié ne se renomme pas, ne se supprime pas et **ne se réutilise jamais** pour une autre entrée, même après retrait. Corriger un texte ne change pas son identifiant.
 - **Variables** : seulement `{role}`, en minuscules, et seulement les rôles que le type sait résoudre (déclarés dans `actors` pour un événement, ou fournis par le moteur : `{subject}` en presse, `{promise}`, `{place}`, `{years}`…). Copier les variables d’une entrée voisine ; la validation refuse toute autre accolade.
+- **Accord du joueur** (B-07) : le joueur est une femme ou un homme, au choix. Tout mot qui s’accorde avec lui s’écrit sous ses deux formes, masculin puis féminin, entre accolades : `vous êtes {élu|élue}`, `{seul|seule}`, `{Le Locataire|La Locataire} de Matignon`. Pas d’écriture inclusive (« élu·e »), pas de forme vide (`{|e}`) : deux formes complètes, sans espace en bordure ; la validation refuse toute autre barre entre accolades. À défaut, une tournure neutre (« votre élection », « sans allié »). Les nécrologies nomment le joueur par `{name}`. Les autres personnages générés n’ont pas de genre enregistré : leurs textes restent neutres.
 
 ## 4. Interdits
 
