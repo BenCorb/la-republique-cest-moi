@@ -53,4 +53,5 @@ _À relever lors de l’audit (les « décisions déléguées, provisoires » de
 - [ ] Audit : règles en vigueur condensées ci-dessus (partiel : faits et financement occulte, B-09), décisions provisoires listées, partie jouée sur ce système
 - [ ] Problèmes UX/UI relevés (captures, retours de playtest)
 - [ ] Plan de consolidation validé par le créateur
+- [x] Plan B-09 (payer de sa poche) validé par le créateur le 29 novembre 2026 : courbe de gravité dans [economie-et-organisation](economie-et-organisation.md#plan-b-09-validé-par-le-créateur-29-novembre-2026)
 - [ ] Mise en œuvre, tests et fiche à jour

@@ -75,6 +75,29 @@ Influence, budget politique et argent personnel ; les améliorations de l’orga
   - PT-B02-004 : une action trop chère est impossible, le joueur veut payer de sa poche en prenant un risque judiciaire ;
   - simulation B-08 : la stratégie patrimoniale garde un attaché de presse (6 000 € par trimestre) impayé pendant 200 trimestres faute de recettes politiques.
 
+## Plan B-09 validé par le créateur (29 novembre 2026)
+
+Montants nets par trimestre ; estimations sauf mention d’une source.
+
+- **Dotation du parti** selon sa taille (intentions de vote : petit < 8 %, moyen 8–18 %, grand ≥ 18 %) et la place du joueur :
+
+| Place | Petit | Moyen | Grand |
+| --- | --- | --- | --- |
+| Adhérent | 0 € | 500 € | 1 000 € |
+| Cadre | 1 500 € | 3 000 € | 5 000 € |
+| Direction | 6 000 € | 12 000 € | 25 000 € |
+
+  × 3 pendant une candidature investie par le parti ; rien pour un dissident ou un indépendant. Repère : aide publique de l’État aux partis de 80,3 M€ en 2002, en deux fractions, voix et parlementaires ([décret du 11 février 2002](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000000403104)).
+- **Rallonge** (démarche) : une dotation trimestrielle (au moins 1 000 €), une fois tous les quatre trimestres, accordée si l’appui de l’appareil atteint 30 (refus motivé sinon), − 2 d’appui de l’appareil.
+- **Reversement des indemnités au parti** : LTI 70 %, PCF 60 %, LVD 15 %, PS et FN 10 %, UDF, RPR et CPNA 5 %.
+- **Prêt de campagne** (démarche) : candidature en cours remboursable (pas les sénatoriales), jusqu’au remboursement public de l’élection ; accordé si l’estimation donne au moins 5 % ou si le patrimoine net couvre le montant ; frais de dossier 2 %, intérêts 1,5 % par trimestre ; soldé d’abord par le remboursement public, le reste en dette personnelle payée en huit échéances.
+- **Prêt personnel** (démarche) : 10 000, 30 000 ou 100 000 €, un seul à la fois ; accordé avec une indemnité ou un patrimoine au moins double ; environ 7 % par an sur huit trimestres.
+- **Défaut de paiement** : pénalité de 10 % de l’échéance ajoutée à la dette, stress + 4, soutien des milieux d’affaires − 2 ; au troisième défaut, saisie et vente du bien le moins cher au prix de revente.
+- **Dons légaux** : plafond annuel de 7 500 €, le plafond légal (50 000 F, loi du 19 janvier 1995 ; [vie-publique](https://www.vie-publique.fr/fiches/24004-comment-les-partis-politiques-sont-ils-finances)) ; formats 500 / 2 500 / 7 500 €. L’avance à sa campagne reste hors plafond (apport personnel).
+- **Payer de sa poche** : complément exact sur l’argent personnel ; fait de financement occulte de gravité 1 sous 5 000 €, 2 jusqu’à 30 000 €, 3 au-delà, + 1 en campagne, + 1 après deux faits de ce type dans les huit derniers trimestres (plafond 3). La trésorerie retire un point de gravité (minimum 1), les affaires juridiques ajoutent 5 points de défense ; avertissement qualitatif, jamais de probabilité.
+- **Stratégie patrimoniale du simulateur** : corrigée pour se séparer d’un collaborateur qu’elle ne peut pas payer, plutôt que de gonfler la dotation.
+- **Sans parti** : un indépendant vit de prêts, de dons et de collectes.
+
 ## Décisions provisoires à confirmer
 
 - Ordres de grandeur sourcés (décision 0003) ; les ajustements fins sont délégués et provisoires, à confirmer par B-17.
@@ -90,5 +113,6 @@ Influence, budget politique et argent personnel ; les améliorations de l’orga
 - Décisions du [dépouillement B-02](../playtests/2026-11-28-b-02-reference.md#décisions-par-retour) : D-04 (payer de sa poche, plafond des dons) → B-09 ; D-11 (montants, financement politique) → B-08, B-09.
 - [x] Audit des montants (B-08) : écarts non uniformes au réel, de × 1 (indemnités parlementaires) à × 20 (remboursements de campagne)
 - [ ] Problèmes UX/UI relevés (captures, retours de playtest)
+- [x] Plan B-09 validé par le créateur (29 novembre 2026)
 - [x] Plan B-08 validé par le créateur (29 novembre 2026)
 - [x] Mise en œuvre B-08, tests et fiche à jour ; B-09 à venir
