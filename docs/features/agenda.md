@@ -159,4 +159,4 @@ Validé par le créateur le 28 novembre 2026, puis ajusté à la mise en œuvre 
 - [x] Audit B-12 (effets incertains) : 110 actions sur 126 n’avaient que des effets fixes (PT-B02-003) ; les fourchettes existantes (16 actions) n’étaient lues par personne ; le conseil d’événement (`adviceCategories`) est un autre système, inchangé
 - [x] Plan B-12 annoncé au créateur le 29 novembre 2026 (règles ci-dessus ; détails délégués, provisoires)
 - [x] Mise en œuvre, tests et fiche à jour (B-12, PR #60)
-- [x] B-16b (contenu, vague 2) : 41 cartes (28 rotations, 13 opportunités), au moins cinq cartes tirées par thème ; rareté des opportunités ; rapport sans rotation au-delà de sa référence ; plan annoncé au créateur le 29 novembre 2026 (PR en revue)
+- [x] B-16b (contenu, vague 2) : 41 cartes (28 rotations, 13 opportunités), au moins cinq cartes tirées par thème ; rareté des opportunités ; rapport sans rotation au-delà de sa référence ; plan annoncé au créateur le 29 novembre 2026 (PR #63)
