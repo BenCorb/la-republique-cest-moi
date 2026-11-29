@@ -1444,7 +1444,17 @@ export function carryOverPlan(
 		step.kind === 'action' &&
 		step.pinned === true &&
 		pinnableAction(definitionOf(content.actions, step.id));
-	const pinned = plan.steps.filter(kept);
+	// Payer de sa poche (B-09) se décide à chaque trimestre : le drapeau n'est pas reconduit.
+	const pinned = plan.steps.filter(kept).map((step): PlanStep =>
+		step.kind === 'action' && step.fromPocket
+			? {
+					kind: 'action',
+					id: step.id,
+					...(step.target === undefined ? {} : { target: step.target }),
+					...(step.pinned ? { pinned: true as const } : {})
+				}
+			: step
+	);
 	const expired = plan.steps.filter((step) => !kept(step));
 	const pruned = prunePlan(state, { steps: pinned }, content);
 	return { plan: pruned.plan, expired, removed: pruned.removed };

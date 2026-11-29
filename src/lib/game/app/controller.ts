@@ -29,7 +29,6 @@ import {
 	chooseEventCommand,
 	isProcedure,
 	pinnableAction,
-	pocketWarning,
 	previewPlan,
 	prunePlan,
 	commitTurn,
@@ -55,7 +54,8 @@ import {
 	type SaveError,
 	type WriteError
 } from '../persistence/index.ts';
-import { formatMoney, formatSavedAt } from './format.ts';
+import { formatSavedAt } from './format.ts';
+import { pocketOffer } from './view/agenda.ts';
 import {
 	creationOptions,
 	projectView,
@@ -330,7 +330,7 @@ export class GameController {
 				level: 'warning',
 				text: `« ${this.stepLabel(step)} » n’a pas été ajoutée au plan.`,
 				details: [issue.message],
-				...this.pocketOffer(step, next, position, issue.code)
+				...this.pocketOffer(step, issue.code)
 			};
 			this.changed();
 			return false;
@@ -348,25 +348,10 @@ export class GameController {
 	}
 
 	/** Complément possible sur l'argent personnel d'une étape refusée faute de budget (D-04). */
-	private pocketOffer(
-		step: PlanStep,
-		next: readonly PlanStep[],
-		position: number,
-		code: string
-	): Pick<Notice, 'pocket'> {
-		if (code !== 'insufficient_resource' || step.fromPocket || !this.state) return {};
-		const pocketStep: PlanStep = { ...step, fromPocket: true };
-		const steps = next.map((entry, index) => (index === position ? pocketStep : entry));
-		const preview = previewPlan(this.state, { steps }, this.deps.content);
-		const previewed = preview.steps[position];
-		if (!previewed || previewed.issues.length > 0 || previewed.pocketCents <= 0) return {};
-		return {
-			pocket: {
-				step: pocketStep,
-				label: `Payer ${formatMoney(previewed.pocketCents)} de ma poche`,
-				warning: pocketWarning(this.state.staff, this.deps.content)
-			}
-		};
+	private pocketOffer(step: PlanStep, code: string): Pick<Notice, 'pocket'> {
+		if (code !== 'insufficient_resource' || !this.state) return {};
+		const offer = pocketOffer(this.state, this.plan, step, this.deps.content);
+		return offer ? { pocket: offer } : {};
 	}
 
 	removeStep(index: number): void {
@@ -410,10 +395,13 @@ export class GameController {
 		// Ni achat, ni démarche (B-05), ni carte tirée (B-11, rotation, opportunité).
 		if (!step || step.kind !== 'action' || !pinnableAction(this.deps.content.actions[step.id]))
 			return;
-		const base: PlanStep =
-			step.target === undefined
-				? { kind: 'action', id: step.id }
-				: { kind: 'action', id: step.id, target: step.target };
+		const base: PlanStep = {
+			kind: 'action',
+			id: step.id,
+			...(step.target === undefined ? {} : { target: step.target }),
+			// Le complément de poche (B-09) reste attaché à l'étape de ce trimestre.
+			...(step.fromPocket ? { fromPocket: true as const } : {})
+		};
 		this.plan = this.plan.map((entry, position) =>
 			position === index ? (step.pinned ? base : { ...base, pinned: true }) : entry
 		);

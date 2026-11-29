@@ -9,6 +9,7 @@ import {
 	activeMandates,
 	activistTier,
 	dueInstallment,
+	investedCampaign,
 	mandateIncome,
 	partyGrantCents,
 	partySize,
@@ -110,7 +111,7 @@ export function buildFixedLines(state: GameState, content: Content): FixedLineVi
 		const size = PARTY_SIZE_LABELS[partySize(partyId, state.world, content)];
 		lines.push({
 			key: 'party-grant',
-			label: `Dotation du ${party.acronym} (${size}, ${rank})`,
+			label: `Dotation du ${party.acronym} (${size}, ${rank}${investedCampaign(state.player, state.campaigns) ? `, × ${content.balance.finance.campaignMultiplier} en campagne investie` : ''})`,
 			chips: amountChips(grant > 0 ? [{ resource: 'politicalBudgetCents', amount: grant }] : [], 1)
 		});
 		const income = mandateIncome(state.mandates, state.turn, content).income;

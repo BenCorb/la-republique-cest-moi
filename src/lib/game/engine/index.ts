@@ -478,6 +478,7 @@ export {
 	activeLoans,
 	campaignLoanCents,
 	dueInstallment,
+	investedCampaign,
 	partyGrantCents,
 	partySize,
 	PARTY_SIZE_LABELS,

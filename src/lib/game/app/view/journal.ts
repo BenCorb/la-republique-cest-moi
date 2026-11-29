@@ -253,6 +253,13 @@ export function targetLabel(target: string, state: GameState, content: Content):
 	}
 	const mandate = state.mandates.find((entry) => entry.instanceId === target);
 	if (mandate) return mandateName(mandate.mandateId, state, content, mandate.portfolio);
+	// Candidature (avance ou prêt de campagne) : l'élection visée et sa date.
+	const campaign = state.campaigns.find((entry) => entry.campaignId === target);
+	if (campaign) {
+		const date = state.ballots.find((entry) => entry.ballotId === campaign.ballotId)?.turn;
+		const label = electionName(campaign.electionId, state, content);
+		return date === undefined ? label : `${label} du ${formatTurn(date)}`;
+	}
 	const ballot = state.ballots.find((entry) => entry.ballotId === target);
 	if (ballot) {
 		const label = electionName(ballot.electionId, state, content);

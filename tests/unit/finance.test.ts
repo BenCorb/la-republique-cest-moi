@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { loadContentFromFiles } from '../../src/lib/game/content/load-node.ts';
 import {
+	carryOverPlan,
 	checkInvariants,
 	chooseEventCommand,
 	commitTurn,
@@ -433,6 +434,12 @@ describe('payer de sa poche (D-04)', () => {
 		});
 		expect(checkInvariants(next)).toEqual([]);
 		expect(gameStateSchema.safeParse(JSON.parse(JSON.stringify(next))).success).toBe(true);
+	});
+
+	it('ne reconduit jamais le complément d’une étape épinglée', () => {
+		const pinned: PlanStep = { ...leaflets, pinned: true, fromPocket: true };
+		const carried = carryOverPlan(base(), { steps: [pinned] }, content);
+		expect(carried.plan.steps).toEqual([{ ...leaflets, pinned: true }]);
 	});
 
 	it('aggrave le fait avec le montant, la campagne et la répétition ; l’entourage atténue', () => {
