@@ -204,10 +204,35 @@
 									? 'bg-primary text-surface'
 									: 'hover:bg-surface'}"
 								aria-current={tab === item.id ? 'page' : undefined}
+								aria-describedby={item.id !== 'quarter' &&
+								item.id !== 'journal' &&
+								view.tabBadges[item.id]
+									? `tab-badge-${item.id}`
+									: undefined}
 								onclick={() => onTab(item.id)}
 							>
 								<item.icon class="size-4 shrink-0" aria-hidden="true" />
 								{TAB_LABELS[item.id]}
+								{#if item.id !== 'quarter' && item.id !== 'journal' && view.tabBadges[item.id]}
+									{@const badge = view.tabBadges[item.id]!}
+									<span
+										class="ml-auto rounded-sm px-1 text-[10px] leading-4 font-bold tracking-wider uppercase {tab ===
+										item.id
+											? 'bg-surface'
+											: 'text-surface'} {badge.level === 'danger'
+											? tab === item.id
+												? 'text-danger'
+												: 'bg-danger'
+											: tab === item.id
+												? 'text-warning'
+												: 'bg-warning'}"
+										id="tab-badge-{item.id}"
+										data-testid="tab-badge-{item.id}"
+										aria-hidden="true"
+									>
+										{badge.label}
+									</span>
+								{/if}
 							</button>
 						</li>
 					{/each}

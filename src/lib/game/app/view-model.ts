@@ -65,11 +65,11 @@ import {
 	unreadTotalChip,
 	unreadTotalText
 } from './view/forecast.ts';
-import type { FixedLineView, SectionId } from './view/shell.ts';
-export type { FixedLineView, SectionId } from './view/shell.ts';
+import type { BadgedTab, FixedLineView, SectionId, TabBadgeView } from './view/shell.ts';
+export type { BadgedTab, FixedLineView, SectionId, TabBadgeView } from './view/shell.ts';
 export type { Gender } from '../content/types.ts';
 export type { PlayerIdentity } from '../engine/index.ts';
-import { buildFixedLines, buildSectionSummaries } from './view/shell.ts';
+import { buildFixedLines, buildSectionSummaries, buildTabBadges } from './view/shell.ts';
 import type { TrendView } from './view/dashboard.ts';
 import { buildTrends } from './view/dashboard.ts';
 import type { EntourageView } from './view/entourage.ts';
@@ -213,6 +213,8 @@ export interface PlayerView {
 	readonly fixed: readonly FixedLineView[];
 	/** Ligne de résumé de chaque section des onglets (D-02). */
 	readonly sections: Readonly<Record<SectionId, string>>;
+	/** Pastilles d'alerte des onglets (B-19), `null` quand rien ne presse. */
+	readonly tabBadges: Readonly<Record<BadgedTab, TabBadgeView | null>>;
 	/** Tendances des derniers trimestres (P3-08), vides en début de carrière. */
 	readonly trends: readonly TrendView[];
 	/** Résultat du dernier choix d'événement (P3-14), `null` avant le premier. */
@@ -684,7 +686,7 @@ export function projectView(
 		});
 	}
 
-	const view: Omit<PlayerView, 'sections'> = {
+	const view: Omit<PlayerView, 'sections' | 'tabBadges'> = {
 		fixed: buildFixedLines(state, content),
 		trends: buildTrends(state),
 		lastOutcome: buildOutcome(state, content),
@@ -782,7 +784,7 @@ export function projectView(
 	};
 	// Accords (B-07) : toutes les chaînes de la projection, d'après l'accord choisi.
 	return agreeDeep(
-		{ ...view, sections: buildSectionSummaries(view) },
+		{ ...view, sections: buildSectionSummaries(view), tabBadges: buildTabBadges(view) },
 		state.player.identity.gender
 	);
 }

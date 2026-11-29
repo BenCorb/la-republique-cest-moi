@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { ringOf } from '#lib/components/common/avatar-ring.ts';
 	import Avatar from '#lib/components/common/Avatar.svelte';
 	import TierBadge from '#lib/components/common/TierBadge.svelte';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
@@ -22,21 +23,10 @@
 		warning: 'var(--color-warning)',
 		danger: 'var(--color-danger)'
 	} as const;
-
-	/** Liseré du médaillon selon le rôle public. */
-	function ringOf(role: string): 'family' | 'party' | 'rival' | 'staff' | 'media' | 'other' {
-		const lower = role.toLocaleLowerCase('fr');
-		if (lower.startsWith('famille')) return 'family';
-		if (lower.includes('adversaire') || lower.includes('rival')) return 'rival';
-		if (lower.includes('journal') || lower.includes('presse')) return 'media';
-		if (lower.includes('parti') || lower.includes('dirigeant')) return 'party';
-		if (lower.includes('collabor') || lower.includes('équipe')) return 'staff';
-		return 'other';
-	}
 </script>
 
 <section aria-labelledby="relations-title">
-	<h2 id="relations-title" class="section-title">Relations</h2>
+	<h2 id="relations-title" class="sr-only">Relations</h2>
 	{#if people.length === 0}
 		<p class="mt-2 text-sm text-muted">
 			Vous n’avez encore croisé personne de marquant. Les événements vous feront rencontrer des

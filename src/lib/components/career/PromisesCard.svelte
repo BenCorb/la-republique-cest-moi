@@ -16,15 +16,29 @@
 	interface Props {
 		session: GameSession;
 		promises: PromisesView;
+		/**
+		 * Partie affichée (B-19) : engagements des campagnes en cours (carte de la
+		 * campagne, sans cadre), registre des promesses (détail), ou les deux.
+		 */
+		mode?: 'offers' | 'pledges' | 'all';
 	}
 
-	let { session, promises }: Props = $props();
+	let { session, promises, mode = 'all' }: Props = $props();
 </script>
 
-<section class="card flex flex-col gap-3" aria-labelledby="promesses-title">
-	<h2 id="promesses-title" class="section-title flex items-center gap-2">
-		<ScrollText class="size-4" aria-hidden="true" /> Promesses
-	</h2>
+{#if mode === 'offers'}
+	{@render offers()}
+{:else}
+	<section class="card flex flex-col gap-3" aria-labelledby="promesses-title">
+		<h2 id="promesses-title" class="section-title flex items-center gap-2">
+			<ScrollText class="size-4" aria-hidden="true" /> Promesses
+		</h2>
+		{#if mode === 'all'}{@render offers()}{/if}
+		{@render pledges()}
+	</section>
+{/if}
+
+{#snippet offers()}
 	{#each promises.campaigns as campaign (campaign.campaignId)}
 		{@const topical = campaign.offers.filter((offer) => offer.origin === 'topical').length}
 		<section
@@ -119,6 +133,9 @@
 			{/if}
 		</section>
 	{/each}
+{/snippet}
+
+{#snippet pledges()}
 	{#if promises.pledges.length === 0}
 		<p class="text-sm text-muted">
 			Aucune promesse pour l’instant. Les engagements se prennent pendant une campagne.
@@ -187,4 +204,4 @@
 			{/each}
 		</ul>
 	{/if}
-</section>
+{/snippet}

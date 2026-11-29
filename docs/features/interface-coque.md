@@ -1,6 +1,6 @@
 # Coque d’interface et système visuel
 
-> Fiche de fonctionnalité — état au tag `v1.0.0`. **Statut beta : en chantier (B-04, en revue).** Modèle et mode d’emploi : [README](README.md).
+> Fiche de fonctionnalité — état au tag `v1.0.0`. **Statut beta : en chantier (B-19, en revue).** Modèle et mode d’emploi : [README](README.md).
 
 ## Rôle dans le jeu
 
@@ -23,7 +23,7 @@ Ce qui est commun à tous les écrans : en-tête, onglets, alertes, carnet du pl
 - Moteur (`src/lib/game/engine/`) : —
 - Contenu (`src/lib/game/content/data/`) : —
 - Projection (`src/lib/game/app/`, modules `view/shared.ts`, `view/shell.ts`, `view/dashboard.ts`, `view-model.ts`) : `PlayerView` (`fixed`, `sections`), `Alert`, `ChipView`, `TrendView` ; `app/format.ts`
-- Interface (`src/lib/components/`) : `shell/*` (GameLayout, GameShell, HeaderStat, AlertBar, SaveBanner, TurnControls, tabs.ts), `tabs/*` (QuarterTab, PoliticsTab, PrivateTab, NetworkTab, FranceTab, Section, FixedCard, sections.svelte.ts), `common/*` (identity.ts, EffectChip, StatBar, ScoreBars, Sparkline…), `dashboard/*`, `routes/+page.svelte`, `routes/layout.css`
+- Interface (`src/lib/components/`) : `shell/*` (GameLayout, GameShell, HeaderStat, AlertBar, SaveBanner, TurnControls, tabs.ts), `tabs/*` (QuarterTab, PoliticsTab, PrivateTab, NetworkTab, FranceTab, Section, Tile, Meter, FixedCard, sections.svelte.ts), `common/*` (identity.ts, EffectChip, StatBar, ScoreBars, Sparkline…), `dashboard/*`, `routes/+page.svelte`, `routes/layout.css`
 - Tests (`tests/`) : `unit/interface.test.ts`, `unit/shell-view.test.ts`, `unit/visual-identity.test.ts`, `unit/controller.test.ts`, `e2e/game.e2e.ts`
 
 ## État V1
@@ -41,7 +41,13 @@ Ce qui est commun à tous les écrans : en-tête, onglets, alertes, carnet du pl
   - **Mon réseau** : « Équipe », « Organisation et financement », « Relations » ;
   - **La France** : « Contexte national », « Partis et intentions de vote », « Institutions », « Presse » ;
   - **Journal**.
-- **Sections** (`tabs/Section.svelte`) : titre et une ligne de résumé calculée par la projection (`PlayerView.sections`, `app/view/shell.ts`) ; le détail se déplie à la demande ; l’état déplié survit au changement d’onglet pendant la session (état d’interface, hors sauvegarde). « Fixe ce trimestre » est déplié d’office.
+- **Sections de Trimestre** (`tabs/Section.svelte`) : titre et une ligne de résumé calculée par la projection (`PlayerView.sections`, `app/view/shell.ts`) ; le détail se déplie à la demande ; l’état déplié survit au changement d’onglet pendant la session (état d’interface, hors sauvegarde). « Fixe ce trimestre » est déplié d’office.
+- **Onglets en tableau de bord** (B-19, maquette) : Politique, Vie privée, Mon réseau et La France rangent leurs sections en **cartes résumées ouvertes** (`tabs/Tile.svelte`) sur deux colonnes (une seule sous 672 px de contenu, soit vers 1 100 px de fenêtre), les cartes principales en pleine largeur. Chaque carte porte un seul titre visible, la ligne de résumé et l’essentiel ; le panneau complet (démarches, recrutement, réformes…) se déplie en second niveau sous un bouton « › … » en bas de carte, replié par défaut, même mémoire de session que les sections.
+  - **Politique** : la campagne en cours en tête, liseré terrain et tampon « Campagne » (scrutin, investiture, enjeu ; préparation en barre ; sondage en fourchette face à l’adversaire principal ; engagements en cartes à annoncer), sinon les trois prochains scrutins ; puis Mandat, Parti (liseré du parti) et Médias (ceux qui vous suivent d’abord). Détail : calendrier et candidatures, résultats, registre des promesses ; mandats et cumul ; étiquette et congrès ; lignes éditoriales et interviews.
+  - **Vie privée** : Emploi en pleine largeur (emploi en bandeau avec la démission, offres selon le parcours en cartes à accepter, complaisance signalée) ; Santé et famille (barres, proches et leur attitude) ; Patrimoine (valeur nette, train de vie ; train de vie, emprunts, biens et investissements en détail) ; Exposition et justice (barres, dossiers, registre).
+  - **Mon réseau** : l’équipe en cinq postes (titulaire, compétence et salaire, ou poste fermé, recherche en cours, candidats à examiner, vacance), attractivité en palier ; Organisation et financement (militants sur la capacité d’accueil, budget politique, améliorations) ; Relations (quatre personnes actives, attitude en mots).
+  - **La France** : Intentions de vote (barres) et Contexte national (gouvernement, époque, indicateurs en paliers) côte à côte ; la presse du trimestre en coupures (trois au plus, toutes les actualités en détail) ; Institutions (niveau de chaque paramètre).
+- **Pastilles d’onglet** (`PlayerView.tabBadges`, B-19) : un mot court à droite de l’onglet, rouge ou ocre, lu comme description du bouton ; aucune quand rien ne presse ni en fin de carrière.
 - **« Fixe ce trimestre »** (`PlayerView.fixed`) : revenus et charges certains du trimestre en préparation, hors actions du plan, dans l’ordre du tour : train de vie, organisation (production nette par amélioration active), indemnités de mandat, salaires de l’équipe, base militante (cotisations et accueil). Vide une fois la carrière terminée.
 - **Carnet du plan** permanent en colonne droite de 300 px dès 1 100 px (`PlanNotebook`) ; en dessous, bouton compact qui ouvre le panneau `PlanSheet`.
 - **Barre du bas** (`TurnControls`) : à gauche « Se retirer de la vie politique » (ou « Retraite annoncée… Renoncer ») ; temps utilisé, rappel des épinglages, état de sauvegarde, motif de blocage ; Accueil, Exporter, « Trimestre suivant ».
@@ -53,11 +59,14 @@ Ce qui est commun à tous les écrans : en-tête, onglets, alertes, carnet du pl
 - Sections repliées par défaut sauf « Fixe ce trimestre » ; résumés en une ligne tronquée (B-04, délégué).
 - « Fixe ce trimestre » ne compte pas les missions de l’équipe ni les effets d’événements, incertains (B-04, délégué).
 - Carnet du plan conservé en colonne droite (D-02, délégué).
+- Pastilles d’onglet (B-19, décision déléguée, provisoire) : Politique « Campagne » (candidature en cours) ; Vie privée « Justice » (dossier ouvert), « Inéligible », « Santé » (santé au rouge) ou « Stress » (stress au rouge), la plus grave seule ; Mon réseau « N CV » (candidats à examiner) ; La France « Presse » (article critique vous concernant au dernier trimestre). Trimestre et Journal n’en portent pas.
+- Sondage de la carte de campagne (B-19, décision déléguée, provisoire) : la maquette montre toutes les listes ; le jeu ne publie que la fourchette du joueur face à l’adversaire principal, seule donnée de sondage de la projection. Un sondage par liste demanderait une règle nouvelle, hors B-19.
+- Contenu des cartes résumées (B-19, délégué, provisoire) : quatre relations, quatre médias, trois scrutins, trois coupures de presse au plus ; la carte Relations ne montre que les personnes actives, les autres restent dans le détail.
 
 ## Limites connues
 
-- Les cartes d’un panneau gardent leur propre titre sous celui de la section (titres en double, par exemple « Institutions ») : à reprendre avec l’agenda en cartes (B-11).
-- La maquette prévoit des onglets avec pastilles d’alerte : non livrées.
+- Le détail déplié reprend les panneaux V1 (cartes dans la carte, en tiroir sur fond de page) ; leurs titres internes en double sont masqués visuellement mais gardés pour les lecteurs d’écran.
+- L’onglet Trimestre garde ses sections repliables (B-04) ; seule la maquette des quatre autres onglets est livrée (B-19).
 - Pas d’audit automatisé d’accessibilité ; zoom à 125 % non testé.
 
 ## Chantier beta
@@ -74,3 +83,4 @@ Ce qui est commun à tous les écrans : en-tête, onglets, alertes, carnet du pl
   - Journal ;
   - chaque section s’ouvre sur une ligne de résumé calculée par la projection, le détail à la demande ; carnet inchangé à droite.
 - [x] Mise en œuvre, tests et fiche à jour (B-04)
+- [x] Onglets en tableau de bord au gabarit de la maquette, pastilles d’onglet (B-19)
