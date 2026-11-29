@@ -6,6 +6,7 @@
  * Avec le contenu, vérifie aussi les références vers le catalogue.
  */
 import {
+	GENDERS,
 	ATTITUDE_MAX,
 	ATTITUDE_MIN,
 	FACT_SEVERITY_MAX,
@@ -22,6 +23,7 @@ import {
 	type Content
 } from '../content/types.ts';
 import { RNG_ALGORITHM, validateSeed } from './random.ts';
+import { normalizeName } from './identity.ts';
 import { activeMandates, conflictingMandates, cumulatedMandates } from './career.ts';
 import { computePopularity } from './supports.ts';
 import { caseInstanceId, factInstanceId } from './justice.ts';
@@ -1085,6 +1087,16 @@ export function checkContentReferences(state: GameState, content: Content): stri
 	}
 	if (state.player.popularity !== computePopularity(state.player.supports, content)) {
 		violations.push(`popularité incohérente avec les soutiens : ${state.player.popularity}`);
+	}
+	// Identité (B-07) : prénom et nom nettoyés, non vides ; accord connu.
+	const { identity } = state.player;
+	for (const part of [identity.firstName, identity.lastName]) {
+		if (part === '' || normalizeName(part) !== part) {
+			violations.push(`nom du joueur invalide : « ${part} »`);
+		}
+	}
+	if (!(GENDERS as readonly string[]).includes(identity.gender)) {
+		violations.push(`accord du joueur inconnu : ${identity.gender}`);
 	}
 	if (!Object.hasOwn(content.origins, state.player.origin)) {
 		violations.push(`origine inconnue du catalogue : ${state.player.origin}`);

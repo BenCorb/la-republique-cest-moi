@@ -30,6 +30,7 @@ import { gaugeKey } from './effects.ts';
 import { createWorld } from './world.ts';
 import { startingParameters } from './reforms.ts';
 import { createTerritory, territoryEffects, type TerritoryState } from './territory.ts';
+import { resolveIdentity, type IdentityRequest, type PlayerIdentity } from './identity.ts';
 
 /** Version interne du format de l'état ; la compatibilité des sauvegardes suit `SAVE_VERSION` (persistance). */
 export const STATE_SCHEMA_VERSION = 1;
@@ -52,6 +53,8 @@ export interface Affiliation {
 }
 
 export interface PlayerState {
+	/** Prénom, nom et accord choisis ou tirés à la création (B-07, D-09). */
+	readonly identity: PlayerIdentity;
 	/** Trimestre de naissance ; l'âge en est toujours dérivé. */
 	readonly birthTurn: Turn;
 	/** Santé, entier de 0 à 100 ; 0 signifie le décès. */
@@ -1303,6 +1306,8 @@ export interface NewGameConfig {
 	readonly region?: string;
 	/** Ambition de départ (P3-38), facultative. */
 	readonly ambition?: string;
+	/** Prénom, nom et accord (B-07) ; ce qui manque est tiré depuis la seed. */
+	readonly identity?: IdentityRequest;
 }
 
 export function createGame(config: NewGameConfig, content: Content): GameState {
@@ -1322,6 +1327,7 @@ export function createGame(config: NewGameConfig, content: Content): GameState {
 
 	// Profil : effets de l'origine puis de le terrain d’engagement, dans cet ordre.
 	let player: PlayerState = {
+		identity: resolveIdentity(config.seed, config.identity, content),
 		birthTurn: START_TURN - PROTOTYPE_STARTING_AGE * TURNS_PER_YEAR,
 		health: content.balance.wellbeing.startingHealth,
 		stress: content.balance.wellbeing.startingStress,

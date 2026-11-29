@@ -29,6 +29,8 @@ import {
 	worldSchema
 } from './schemas.ts';
 import {
+	AGREEMENT_PATTERN,
+	type NameCatalog,
 	JOB_SCHEDULES,
 	ARTICLE_TONES,
 	ARTICLE_TOPICS,
@@ -89,7 +91,44 @@ import { actionMoneyAmounts, eventMoneyAmounts, MONEY_RESOURCES } from './econom
 import { contentFingerprint } from './version.ts';
 
 /** Variables de texte : `{role}`. Toute autre accolade est interdite. */
-export const TEMPLATE_VARIABLE = /\{([^{}]*)\}/g;
+/** Variable de texte `{role}` ; un accord `{masculin|féminin}` (B-07) n'en est pas une. */
+export const TEMPLATE_VARIABLE = /\{([^{}|]*)\}/g;
+const AGREEMENT = new RegExp(AGREEMENT_PATTERN, 'gu');
+
+/**
+ * Accords (B-07) : dans tous les textes du catalogue, un groupe entre accolades
+ * qui contient une barre doit avoir exactement deux formes non vides, sans
+ * espace en bordure (`{élu|élue}`).
+ */
+function checkAgreements(raw: RawContent): ContentIssue[] {
+	const issues: ContentIssue[] = [];
+	const visit = (value: unknown, source: string, path: string): void => {
+		if (typeof value === 'string') {
+			for (const match of value.matchAll(/\{[^{}]*\|[^{}]*\}/gu)) {
+				const parts = match[0].slice(1, -1).split('|');
+				if (parts.length !== 2 || parts.some((part) => part === '' || part.trim() !== part)) {
+					issues.push({ source, path, message: `accord mal formé : ${match[0]}` });
+				}
+			}
+		} else if (Array.isArray(value)) {
+			value.forEach((item, index) => visit(item, source, `${path}[${index}]`));
+		} else if (value !== null && typeof value === 'object') {
+			for (const [key, item] of Object.entries(value)) {
+				visit(item, source, path === '' ? key : `${path}.${key}`);
+			}
+		}
+	};
+	for (const [key, value] of Object.entries(raw)) {
+		if (key === 'events') {
+			for (const [file, catalog] of Object.entries(value as Record<string, unknown>)) {
+				visit(catalog, file, '');
+			}
+		} else {
+			visit(value, `${key}.json`, '');
+		}
+	}
+	return issues;
+}
 
 export interface ContentIssue {
 	/** Fichier ou catalogue concerné, par exemple `actions.json`. */
@@ -308,14 +347,95 @@ function crossCheckWorld(
 			message: `parti inconnu : ${world.startingGoverningParty}`
 		});
 	}
-	// Assez de combinaisons de noms pour renouveler les directions sans doublon.
-	const combinations = new Set(world.names.first).size * new Set(world.names.last).size;
-	if (combinations < world.parties.length * 10) {
+	issues.push(...checkNames(world.names, world.parties.length, source));
+	return issues;
+}
+
+/** Clé de comparaison des noms : casse et forme Unicode ignorées. */
+function nameKey(text: string): string {
+	return text.normalize('NFC').replace(/\s+/gu, ' ').trim().toLocaleLowerCase('fr');
+}
+
+/**
+ * Catalogue de noms (B-07, D-09) : pas de doublon, aucun nom de famille exclu,
+ * assez de combinaisons pour renouveler les directions sans homonyme.
+ */
+function checkNames(names: NameCatalog, partyCount: number, source: string): ContentIssue[] {
+	const issues: ContentIssue[] = [];
+	for (const key of ['female', 'male', 'last'] as const) {
+		const seen = new Set<string>();
+		names[key].forEach((name, index) => {
+			const normalized = nameKey(name);
+			if (seen.has(normalized)) {
+				issues.push({ source, path: `names.${key}[${index}]`, message: `nom en double : ${name}` });
+			}
+			seen.add(normalized);
+		});
+	}
+	const sharedFirst = names.female.filter((name) =>
+		names.male.some((other) => nameKey(other) === nameKey(name))
+	);
+	for (const name of sharedFirst) {
+		issues.push({
+			source,
+			path: 'names.male',
+			message: `prénom présent dans les deux genres : ${name}`
+		});
+	}
+	const excludedLast = new Set(names.excluded.lastNames.map(nameKey));
+	names.last.forEach((name, index) => {
+		if (excludedLast.has(nameKey(name))) {
+			issues.push({
+				source,
+				path: `names.last[${index}]`,
+				message: `nom de famille exclu (personnalité réelle) : ${name}`
+			});
+		}
+	});
+	const first = new Set([...names.female, ...names.male].map(nameKey));
+	const last = new Set(names.last.map(nameKey));
+	const excludedCombinations = names.excluded.fullNames.filter((full) => {
+		const words = nameKey(full).split(' ');
+		return words.some(
+			(_word, cut) =>
+				cut > 0 && first.has(words.slice(0, cut).join(' ')) && last.has(words.slice(cut).join(' '))
+		);
+	}).length;
+	const combinations = first.size * last.size - excludedCombinations;
+	if (combinations < partyCount * 10) {
 		issues.push({
 			source,
 			path: 'names',
-			message: `trop peu de combinaisons de noms (${combinations}) pour ${world.parties.length} partis`
+			message: `trop peu de combinaisons de noms (${combinations}) pour ${partyCount} partis`
 		});
+	}
+	return issues;
+}
+
+/**
+ * Personnalités réelles (B-07, D-09) : aucun nom fixe de la distribution ni des
+ * partis ne contient un nom complet exclu ou un nom de famille exclu.
+ */
+function checkRealPeople(
+	names: NameCatalog,
+	labelled: readonly { readonly source: string; readonly path: string; readonly text: string }[]
+): ContentIssue[] {
+	const issues: ContentIssue[] = [];
+	const words = (text: string): string => ` ${nameKey(text).replace(/[^\p{L}\p{M}'’-]+/gu, ' ')} `;
+	const banned = [
+		...names.excluded.fullNames.map((full) => ({ needle: words(full), label: full })),
+		...names.excluded.lastNames.map((last) => ({ needle: words(last), label: last }))
+	];
+	for (const entry of labelled) {
+		const haystack = words(entry.text);
+		const hit = banned.find((ban) => haystack.includes(ban.needle));
+		if (hit) {
+			issues.push({
+				source: entry.source,
+				path: entry.path,
+				message: `nom d’une personnalité réelle exclue : ${hit.label}`
+			});
+		}
 	}
 	return issues;
 }
@@ -1680,7 +1800,7 @@ function crossCheckEvents(
 					});
 				}
 			}
-			if (/[{}]/.test(text.replace(TEMPLATE_VARIABLE, ''))) {
+			if (/[{}]/.test(text.replace(AGREEMENT, '').replace(TEMPLATE_VARIABLE, ''))) {
 				issues.push({ source, path: textPath, message: 'accolade isolée dans le texte' });
 			}
 		};
@@ -1792,6 +1912,7 @@ export function validateContent(raw: RawContent): ContentValidation {
 		.map((source) => ({ source, parsed: eventCatalogSchema.safeParse(raw.events[source]) }));
 
 	const issues: ContentIssue[] = [];
+	issues.push(...checkAgreements(raw));
 	if (!balance.success) issues.push(...zodIssues('balance.json', balance.error));
 	if (!actionCatalog.success) issues.push(...zodIssues('actions.json', actionCatalog.error));
 	if (!upgradeCatalog.success) issues.push(...zodIssues('upgrades.json', upgradeCatalog.error));
@@ -1912,6 +2033,16 @@ export function validateContent(raw: RawContent): ContentValidation {
 		)
 	);
 	issues.push(...crossCheckWorld(world.data, balance.data, knownIds));
+	issues.push(
+		...checkRealPeople(
+			world.data.names,
+			castCatalog.data.cast.map((member, index) => ({
+				source: 'cast.json',
+				path: `cast[${index}].name`,
+				text: member.name
+			}))
+		)
+	);
 	issues.push(...crossCheckEras(world.data, actionList, upgradeList, sourcedEvents));
 	const career = careerCatalog.data;
 	issues.push(
