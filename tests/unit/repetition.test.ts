@@ -92,10 +92,15 @@ describe('pioche sans remise des titres (P3-15)', () => {
 	});
 
 	it('signale les pools de titres trop petits sans bloquer la validation', () => {
-		const report = headlinePoolReport(content);
-		expect(report.length).toBeGreaterThan(0);
-		for (const pool of report) expect(pool.size).toBeLessThan(3);
+		const strict = headlinePoolReport(content, 6);
+		expect(strict.length).toBeGreaterThan(0);
+		for (const pool of strict) expect(pool.size).toBeLessThan(6);
 		expect(headlinePoolReport(content, 1)).toEqual([]);
+	});
+
+	it('offre au moins quatre titres à chaque pool publiable du catalogue (B-16a)', () => {
+		expect(headlinePoolReport(content)).toEqual([]);
+		expect(headlinePoolReport(content, 4)).toEqual([]);
 	});
 });
 

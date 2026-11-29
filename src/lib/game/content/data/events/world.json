@@ -96,6 +96,106 @@
 			"unique": false,
 			"actors": [],
 			"effects": []
+		},
+		{
+			"id": "world.smoking_ban",
+			"category": "world",
+			"title": "Plus de fumée dans les cafés",
+			"text": "L’interdiction de fumer dans les lieux publics entre en vigueur. Les terrasses deviennent des salles de réunion, et les réunions de section raccourcissent de moitié.",
+			"blocking": false,
+			"trigger": "random",
+			"weight": 4,
+			"priority": 0,
+			"eras": ["era.decade_2000"],
+			"cooldownTurns": 0,
+			"unique": true,
+			"actors": [],
+			"effects": []
+		},
+		{
+			"id": "world.speed_cameras",
+			"category": "world",
+			"title": "Les radars automatiques",
+			"text": "Les radars automatiques fleurissent au bord des routes. Le conseil général en réclame un, puis demande qu’on l’installe plutôt à l’entrée de la commune voisine.",
+			"blocking": false,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"eras": ["era.decade_2000"],
+			"cooldownTurns": 0,
+			"unique": true,
+			"actors": [],
+			"effects": []
+		},
+		{
+			"id": "world.voting_machines",
+			"category": "world",
+			"title": "Des machines à voter",
+			"text": "Trois communes testent des machines à voter. Les résultats tombent en quatre minutes, la première contestation en cinq.",
+			"blocking": false,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"eras": ["era.decade_2000"],
+			"cooldownTurns": 0,
+			"unique": true,
+			"actors": [],
+			"effects": []
+		},
+		{
+			"id": "world.digital_tv",
+			"category": "world",
+			"title": "La télévision passe au numérique",
+			"text": "Le signal analogique s’éteint. Les campagnes découvrent vingt chaînes de plus, dont dix-neuf de débats, et réclament l’ancienne.",
+			"blocking": false,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"eras": ["era.decade_2010"],
+			"cooldownTurns": 0,
+			"unique": true,
+			"actors": [],
+			"effects": []
+		},
+		{
+			"id": "world.winter_storm",
+			"category": "world",
+			"title": "Tempête d’hiver",
+			"text": "Une tempête couche les arbres et les lignes électriques sur la moitié du pays. Les élus locaux découvrent les groupes électrogènes, les préfets les nuits blanches.",
+			"blocking": false,
+			"trigger": "random",
+			"weight": 2,
+			"priority": 0,
+			"availableFromTurn": 4,
+			"cooldownTurns": 24,
+			"unique": false,
+			"when": {
+				"op": "eq",
+				"stat": "calendar.quarter",
+				"value": 4
+			},
+			"actors": [],
+			"effects": [
+				{
+					"op": "addStat",
+					"stat": "player.stress",
+					"value": 2
+				}
+			]
+		},
+		{
+			"id": "world.olympic_bid",
+			"category": "world",
+			"title": "La candidature olympique",
+			"text": "Le pays dépose sa candidature aux Jeux olympiques. Un comité de soutien de quatre cents personnalités se forme ; la moitié apprend ensuite qu’elle en fait partie.",
+			"blocking": false,
+			"trigger": "random",
+			"weight": 2,
+			"priority": 0,
+			"cooldownTurns": 40,
+			"unique": false,
+			"actors": [],
+			"effects": []
 		}
 	]
 }

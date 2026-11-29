@@ -56,7 +56,7 @@
 				{
 					"id": "fair",
 					"label": "Laisser jouer la concurrence",
-					"hints": ["Rien à se reprocher", "Une amitié refroidie"],
+					"hints": ["La procédure, rien que la procédure", "Une amitié refroidie"],
 					"costs": [],
 					"effects": [
 						{

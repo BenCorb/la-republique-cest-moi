@@ -57,7 +57,7 @@
 				{
 					"id": "defy",
 					"label": "Ironiser sur l’opposition",
-					"hints": ["Un bon mot au journal de 20 heures", "La tension reste vive"],
+					"hints": ["Un bon mot au journal de 20 h", "La tension reste vive"],
 					"costs": [],
 					"effects": [
 						{
@@ -86,7 +86,7 @@
 			"id": "matignon.censure_adopted",
 			"category": "career",
 			"title": "Le gouvernement est renversé",
-			"text": "La motion de censure est adoptée : pour la première fois depuis longtemps, l’Assemblée renverse le gouvernement. Il vous reste à porter votre démission à l’Élysée.",
+			"text": "La motion de censure est adoptée à quelques voix. Les huissiers ressortent d’un tiroir un protocole qui n’avait pas servi depuis longtemps. Il vous reste à porter votre démission à l’Élysée, en voiture de fonction, une dernière fois.",
 			"blocking": false,
 			"trigger": "random",
 			"weight": 6,
@@ -451,7 +451,7 @@
 				{
 					"id": "train",
 					"label": "Prendre le train comme tout le monde",
-					"hints": ["Exemplaire", "Moins confortable"],
+					"hints": ["Un trajet sous les regards", "Moins confortable"],
 					"costs": [],
 					"effects": [
 						{
@@ -466,7 +466,7 @@
 						}
 					],
 					"outcome": [
-						"Seconde classe, voiture 14. Un voyageur vous reconnaît et prend un selfie ; la photo fait le tour des réseaux, à votre avantage."
+						"Seconde classe, voiture 14. Un voyageur vous reconnaît et le raconte à toute la voiture ; l’anecdote finit dans le journal local, à votre avantage."
 					]
 				}
 			]
@@ -527,7 +527,7 @@
 				{
 					"id": "decline",
 					"label": "Décliner poliment",
-					"hints": ["Rien à se reprocher", "La fédération boude"],
+					"hints": ["Aucun cadeau à déclarer", "La fédération boude"],
 					"costs": [],
 					"effects": [
 						{
@@ -546,7 +546,7 @@
 			"id": "government.interior_riots",
 			"category": "career",
 			"title": "Une nuit de violences urbaines",
-			"text": "Des voitures brûlent dans trois villes, les images tournent en boucle et l’opposition réclame votre démission avant le journal de 13 heures.",
+			"text": "Des voitures brûlent dans trois villes, les images tournent en boucle et l’opposition réclame votre démission avant le journal de 13 h.",
 			"blocking": true,
 			"trigger": "random",
 			"weight": 4,
@@ -876,7 +876,7 @@
 				},
 				{
 					"id": "persist",
-					"label": "Tenir bon",
+					"label": "Ne rien céder",
 					"hints": ["Fermeté", "Les parents vous en veulent"],
 					"costs": [],
 					"effects": [
@@ -992,7 +992,7 @@
 			"choices": [
 				{
 					"id": "site",
-					"label": "Se rendre sur place en bottes",
+					"label": "Aller sur la plage, en ciré",
 					"hints": ["Présent", "Les images ne pardonnent rien"],
 					"costs": [],
 					"effects": [
@@ -1115,7 +1115,7 @@
 			"id": "career.party_federation_feud",
 			"category": "career",
 			"title": "Deux fédérations, une seule circonscription",
-			"text": "Le secrétaire fédéral du Nord et celle du Sud revendiquent la même investiture pour leurs protégés, menacent de démissionner, puis de ne pas démissionner. Le bureau national attend votre arbitrage avant le journal de vingt heures.",
+			"text": "Le secrétaire fédéral du Nord et celle du Sud revendiquent la même investiture pour leurs protégés, menacent de démissionner, puis de ne pas démissionner. Le bureau national attend votre arbitrage avant le journal de 20 h.",
 			"blocking": true,
 			"trigger": "random",
 			"weight": 4,
@@ -1692,7 +1692,7 @@
 				{
 					"id": "refuse",
 					"label": "Défendre les commerces du centre",
-					"hints": ["Le centre-ville vous remercie", "Un promoteur vexé"],
+					"hints": ["Le centre-ville vous remercie", "Une poignée de main qui refroidit"],
 					"costs": [],
 					"effects": [
 						{
@@ -1793,7 +1793,7 @@
 				{
 					"id": "pay",
 					"label": "Décliner et couper le ruban",
-					"hints": ["Rien à se reprocher", "Le promoteur s’étonne"],
+					"hints": ["Un ruban, et rien d’autre", "{developer} s’étonne"],
 					"costs": [],
 					"effects": [
 						{
@@ -2079,7 +2079,7 @@
 			"id": "unique.senator_luxembourg",
 			"category": "career",
 			"title": "Premiers pas au palais du Luxembourg",
-			"text": "Les dorures, le jardin et un restaurant où l’on parle bas. Un sénateur chevronné vous prend par le bras : « Ici, mon cher, on a le temps. »",
+			"text": "Les dorures, le jardin et un restaurant où l’on parle bas. Un sénateur chevronné vous prend par le bras : « Ici, voyez-vous, on a le temps. »",
 			"blocking": true,
 			"trigger": "random",
 			"weight": 8,

@@ -449,7 +449,7 @@
 			"tone": "critical",
 			"kinds": ["news_channel"],
 			"details": ["revealed", "indicted"],
-			"text": "ALERTE — Affaire de {subject} : notre envoyé spécial en direct devant un domicile depuis 6 heures"
+			"text": "ALERTE — Affaire de {subject} : notre envoyé spécial en direct devant un domicile depuis 6 h"
 		},
 		{
 			"id": "headline.justice_indicted",
@@ -518,7 +518,7 @@
 			"tone": "neutral",
 			"kinds": ["satirical"],
 			"details": ["kept"],
-			"text": "« {subject} » : un élu tient une promesse, une enquête est ouverte"
+			"text": "« {subject} » : une promesse a été tenue, une enquête est ouverte"
 		},
 		{
 			"id": "headline.promise_partial",
@@ -573,7 +573,7 @@
 			"tone": "favorable",
 			"kinds": ["regional"],
 			"details": ["won"],
-			"text": "{subject} : victoire d’un enfant du pays, fête à la salle polyvalente"
+			"text": "{subject} : victoire à domicile, fête à la salle polyvalente"
 		},
 		{
 			"id": "headline.election_channel",
@@ -612,7 +612,8 @@
 			"topic": "lifestyle",
 			"tone": "critical",
 			"kinds": ["satirical"],
-			"text": "Plan de sobriété : désormais, une seule piscine chauffée par résidence secondaire"
+			"text": "Plan de sobriété : désormais, une seule piscine chauffée par résidence secondaire",
+			"fromYear": 2022
 		},
 		{
 			"id": "headline.interview_critical",
@@ -637,7 +638,7 @@
 			"topic": "interview",
 			"tone": "critical",
 			"kinds": ["news_channel"],
-			"text": "Sur notre plateau, un invité quitte le studio au bout de six minutes"
+			"text": "Sur notre plateau, une chaise vide après six minutes d’entretien"
 		},
 		{
 			"id": "headline.interview_regional",
@@ -681,7 +682,8 @@
 			"id": "headline.ambient_pool",
 			"topic": "ambient",
 			"tone": "neutral",
-			"text": "Le ministre de la Sobriété énergétique inaugure sa troisième piscine chauffée"
+			"text": "Le ministre de la Sobriété énergétique inaugure sa troisième piscine chauffée",
+			"fromYear": 2022
 		},
 		{
 			"id": "headline.ambient_poll",
@@ -757,7 +759,7 @@
 			"id": "headline.interview_notes",
 			"topic": "interview",
 			"tone": "critical",
-			"text": "Interview : l’invité lisait ses fiches, parfois dans le bon ordre"
+			"text": "Entretien : des fiches lues avec soin, parfois dans le bon ordre"
 		},
 		{
 			"id": "headline.interview_reference_critical",
@@ -771,14 +773,14 @@
 			"topic": "interview",
 			"tone": "critical",
 			"kinds": ["popular"],
-			"text": "On l’a cuisiné : « Le prix de la baguette ? Je préfère parler des vrais sujets »"
+			"text": "Sur le gril : « Le prix de la baguette ? Je préfère parler des vrais sujets »"
 		},
 		{
 			"id": "headline.interview_satire",
 			"topic": "interview",
 			"tone": "critical",
 			"kinds": ["satirical"],
-			"text": "Grand entretien : quarante minutes de réponses, une seule idée, déjà prise par quelqu’un d’autre"
+			"text": "Grand entretien : une heure de réponses, une seule idée, déjà prise par quelqu’un d’autre"
 		},
 		{
 			"id": "headline.interview_too_early",
@@ -1050,14 +1052,14 @@
 			"tone": "critical",
 			"kinds": ["satirical"],
 			"details": ["won"],
-			"text": "{subject} : le vainqueur promet de tenir ses promesses, à commencer par les plus faciles"
+			"text": "{subject} : promesse de tenir ses promesses, à commencer par les plus faciles"
 		},
 		{
 			"id": "headline.election_lost_honourable",
 			"topic": "election",
 			"tone": "neutral",
 			"details": ["lost"],
-			"text": "{subject} : une défaite honorable, selon l’intéressé et son entourage"
+			"text": "{subject} : une défaite honorable, de l’avis de son entourage"
 		},
 		{
 			"id": "headline.election_lost_posters",
@@ -1337,6 +1339,765 @@
 			"tone": "favorable",
 			"kinds": ["regional"],
 			"text": "{subject} : l’avenir du titre assuré, la rédaction respire"
+		},
+		{
+			"id": "headline.justice_revealed_documents",
+			"topic": "justice",
+			"tone": "critical",
+			"text": "Affaire de {subject} : des documents, des dates et un silence très éloquent",
+			"details": ["revealed"]
+		},
+		{
+			"id": "headline.justice_revealed_market",
+			"topic": "justice",
+			"tone": "critical",
+			"text": "Affaire de {subject} : stupeur au marché, où personne n’avait « rien remarqué »",
+			"details": ["revealed"],
+			"kinds": ["regional"]
+		},
+		{
+			"id": "headline.justice_revealed_known",
+			"topic": "justice",
+			"tone": "neutral",
+			"text": "Affaire de {subject} : ce que l’on sait, ce que l’on ignore encore",
+			"details": ["revealed"]
+		},
+		{
+			"id": "headline.justice_revealed_denials",
+			"topic": "justice",
+			"tone": "neutral",
+			"text": "Affaire de {subject} : premières révélations, premières dénégations",
+			"details": ["revealed"]
+		},
+		{
+			"id": "headline.justice_revealed_misunderstanding",
+			"topic": "justice",
+			"tone": "favorable",
+			"text": "Affaire de {subject} : l’entourage évoque « un simple malentendu comptable »",
+			"details": ["revealed"]
+		},
+		{
+			"id": "headline.justice_revealed_thin",
+			"topic": "justice",
+			"tone": "favorable",
+			"text": "Affaire de {subject} : un dossier bien mince, selon des proches qui ne l’ont pas lu",
+			"details": ["revealed"]
+		},
+		{
+			"id": "headline.justice_indicted_friday",
+			"topic": "justice",
+			"tone": "critical",
+			"text": "Affaire de {subject} : la mise en examen tombe un vendredi, le communiqué un lundi",
+			"details": ["indicted"]
+		},
+		{
+			"id": "headline.justice_indicted_hearings",
+			"topic": "justice",
+			"tone": "neutral",
+			"text": "Affaire de {subject} : mise en examen prononcée, le juge poursuit ses auditions",
+			"details": ["indicted"]
+		},
+		{
+			"id": "headline.justice_indicted_reminder",
+			"topic": "justice",
+			"tone": "neutral",
+			"text": "Affaire de {subject} : « une mise en examen n’est pas une condamnation »",
+			"details": ["indicted"]
+		},
+		{
+			"id": "headline.justice_indicted_explain",
+			"topic": "justice",
+			"tone": "favorable",
+			"text": "Affaire de {subject} : une mise en examen « qui permettra enfin de s’expliquer »",
+			"details": ["indicted"]
+		},
+		{
+			"id": "headline.justice_indicted_smile",
+			"topic": "justice",
+			"tone": "favorable",
+			"text": "Affaire de {subject} : en sortant du bureau du juge, un sourire pour les caméras",
+			"details": ["indicted"]
+		},
+		{
+			"id": "headline.justice_convicted_farewell",
+			"topic": "justice",
+			"tone": "critical",
+			"text": "Affaire de {subject} : la condamnation est prononcée, le pot de départ reporté",
+			"details": ["convicted"]
+		},
+		{
+			"id": "headline.justice_convicted_office",
+			"topic": "justice",
+			"tone": "critical",
+			"text": "Affaire de {subject} : une peine, une amende et un bureau à vider",
+			"details": ["convicted"]
+		},
+		{
+			"id": "headline.justice_convicted_ten_days",
+			"topic": "justice",
+			"tone": "neutral",
+			"text": "Affaire de {subject} : jugement rendu, appel possible sous dix jours",
+			"details": ["convicted"]
+		},
+		{
+			"id": "headline.justice_convicted_study",
+			"topic": "justice",
+			"tone": "neutral",
+			"text": "Affaire de {subject} : le tribunal tranche, la défense étudie le jugement",
+			"details": ["convicted"]
+		},
+		{
+			"id": "headline.justice_convicted_suspended",
+			"topic": "justice",
+			"tone": "favorable",
+			"text": "Affaire de {subject} : une peine avec sursis, accueillie comme une victoire",
+			"details": ["convicted"]
+		},
+		{
+			"id": "headline.justice_convicted_partial",
+			"topic": "justice",
+			"tone": "favorable",
+			"text": "Affaire de {subject} : une partie des faits seulement, souligne la défense",
+			"details": ["convicted"]
+		},
+		{
+			"id": "headline.justice_cleared_questions",
+			"topic": "justice",
+			"tone": "critical",
+			"text": "Affaire de {subject} : fin des poursuites, mais les questions restent posées",
+			"details": ["acquitted", "dismissed"]
+		},
+		{
+			"id": "headline.justice_cleared_suspicion",
+			"topic": "justice",
+			"tone": "critical",
+			"text": "Affaire de {subject} : la justice passe, le soupçon reste",
+			"details": ["acquitted", "dismissed"]
+		},
+		{
+			"id": "headline.justice_acquitted_doubt",
+			"topic": "justice",
+			"tone": "critical",
+			"text": "Affaire de {subject} : une relaxe au bénéfice du doute, insiste l’opposition",
+			"details": ["acquitted"]
+		},
+		{
+			"id": "headline.justice_cleared_closed",
+			"topic": "justice",
+			"tone": "neutral",
+			"text": "Affaire de {subject} : le dossier se referme, sans suite pénale",
+			"details": ["acquitted", "dismissed"]
+		},
+		{
+			"id": "headline.justice_cleared_square_one",
+			"topic": "justice",
+			"tone": "neutral",
+			"text": "Affaire de {subject} : après des mois de procédure, retour à la case départ",
+			"details": ["acquitted", "dismissed"]
+		},
+		{
+			"id": "headline.justice_cleared_empty",
+			"topic": "justice",
+			"tone": "favorable",
+			"text": "Affaire de {subject} : « J’ai toujours dit que ce dossier était vide »",
+			"details": ["acquitted", "dismissed"]
+		},
+		{
+			"id": "headline.justice_cleared_tunnel",
+			"topic": "justice",
+			"tone": "favorable",
+			"text": "Affaire de {subject} : la fin d’un long tunnel, salue l’entourage",
+			"details": ["acquitted", "dismissed"]
+		},
+		{
+			"id": "headline.justice_appealed_spotlight",
+			"topic": "justice",
+			"tone": "critical",
+			"text": "Affaire de {subject} : l’appel, et deux années de plus sous les projecteurs",
+			"details": ["appealed"]
+		},
+		{
+			"id": "headline.justice_appealed_version",
+			"topic": "justice",
+			"tone": "critical",
+			"text": "Affaire de {subject} : en appel, la défense change d’avocat et de version",
+			"details": ["appealed"]
+		},
+		{
+			"id": "headline.justice_appealed_date",
+			"topic": "justice",
+			"tone": "neutral",
+			"text": "Affaire de {subject} : la cour d’appel fixe une date, puis une autre",
+			"details": ["appealed"]
+		},
+		{
+			"id": "headline.justice_appealed_suspended",
+			"topic": "justice",
+			"tone": "neutral",
+			"text": "Affaire de {subject} : appel déposé, le premier jugement attendra",
+			"details": ["appealed"]
+		},
+		{
+			"id": "headline.justice_appealed_truth",
+			"topic": "justice",
+			"tone": "favorable",
+			"text": "Affaire de {subject} : un appel « pour que toute la vérité soit dite »",
+			"details": ["appealed"]
+		},
+		{
+			"id": "headline.justice_appealed_new_element",
+			"topic": "justice",
+			"tone": "favorable",
+			"text": "Affaire de {subject} : la défense croit tenir l’élément qui changera tout",
+			"details": ["appealed"]
+		},
+		{
+			"id": "headline.promise_kept_bill",
+			"topic": "promise",
+			"tone": "critical",
+			"text": "« {subject} » : promesse tenue, facture reportée au mandat suivant",
+			"details": ["kept"]
+		},
+		{
+			"id": "headline.promise_kept_problem",
+			"topic": "promise",
+			"tone": "critical",
+			"text": "« {subject} » : c’est fait, et c’est bien le problème, selon l’opposition",
+			"details": ["kept"]
+		},
+		{
+			"id": "headline.promise_kept_measure",
+			"topic": "promise",
+			"tone": "neutral",
+			"text": "« {subject} » : engagement rempli, effets à mesurer",
+			"details": ["kept"]
+		},
+		{
+			"id": "headline.promise_kept_leaflet",
+			"topic": "promise",
+			"tone": "favorable",
+			"text": "« {subject} » : ce qui était écrit sur le tract existe désormais",
+			"details": ["kept"]
+		},
+		{
+			"id": "headline.promise_kept_reality",
+			"topic": "promise",
+			"tone": "favorable",
+			"text": "« {subject} » : une promesse de campagne passe l’épreuve du réel",
+			"details": ["kept"]
+		},
+		{
+			"id": "headline.promise_partial_committee",
+			"topic": "promise",
+			"tone": "critical",
+			"text": "« {subject} » : la moitié promise, le reste en commission",
+			"details": ["partial"]
+		},
+		{
+			"id": "headline.promise_partial_site",
+			"topic": "promise",
+			"tone": "neutral",
+			"text": "« {subject} » : un chantier engagé, loin d’être achevé",
+			"details": ["partial"]
+		},
+		{
+			"id": "headline.promise_partial_direction",
+			"topic": "promise",
+			"tone": "favorable",
+			"text": "« {subject} » : à mi-chemin, mais dans la bonne direction",
+			"details": ["partial"]
+		},
+		{
+			"id": "headline.promise_partial_usual",
+			"topic": "promise",
+			"tone": "favorable",
+			"text": "« {subject} » : moins que promis, plus que d’habitude",
+			"details": ["partial"]
+		},
+		{
+			"id": "headline.promise_abandoned_speeches",
+			"topic": "promise",
+			"tone": "critical",
+			"text": "« {subject} » : retirée des discours, puis des mémoires",
+			"details": ["abandoned"]
+		},
+		{
+			"id": "headline.promise_abandoned_reasons",
+			"topic": "promise",
+			"tone": "neutral",
+			"text": "« {subject} » : abandon officiel, justifications multiples",
+			"details": ["abandoned"]
+		},
+		{
+			"id": "headline.promise_abandoned_courage",
+			"topic": "promise",
+			"tone": "favorable",
+			"text": "« {subject} » : renoncer à une promesse coûteuse, un courage rare",
+			"details": ["abandoned"]
+		},
+		{
+			"id": "headline.promise_abandoned_explained",
+			"topic": "promise",
+			"tone": "favorable",
+			"text": "« {subject} » : un renoncement assumé, et pour une fois expliqué",
+			"details": ["abandoned"]
+		},
+		{
+			"id": "headline.promise_abandoned_relief",
+			"topic": "promise",
+			"tone": "favorable",
+			"text": "« {subject} » : le projet abandonné, les finances locales soulagées",
+			"details": ["abandoned"]
+		},
+		{
+			"id": "headline.election_won_ballots",
+			"topic": "election",
+			"tone": "critical",
+			"text": "{subject} : la victoire, à quelques bulletins près",
+			"details": ["won"]
+		},
+		{
+			"id": "headline.election_won_arithmetic",
+			"topic": "election",
+			"tone": "critical",
+			"text": "{subject} : un succès arithmétique, une majorité à construire",
+			"details": ["won"]
+		},
+		{
+			"id": "headline.election_won_monday",
+			"topic": "election",
+			"tone": "neutral",
+			"text": "{subject} : victoire confirmée, première réunion dès lundi",
+			"details": ["won"]
+		},
+		{
+			"id": "headline.election_won_sceptics",
+			"topic": "election",
+			"tone": "favorable",
+			"text": "{subject} : un score qui fait taire les sceptiques, pour quelques semaines",
+			"details": ["won"]
+		},
+		{
+			"id": "headline.election_won_congratulations",
+			"topic": "election",
+			"tone": "favorable",
+			"text": "{subject} : une soirée de victoire, des adversaires qui félicitent du bout des lèvres",
+			"details": ["won"]
+		},
+		{
+			"id": "headline.election_lost_costly",
+			"topic": "election",
+			"tone": "critical",
+			"text": "{subject} : une campagne coûteuse pour un score modeste",
+			"details": ["lost"]
+		},
+		{
+			"id": "headline.election_lost_base",
+			"topic": "election",
+			"tone": "favorable",
+			"text": "{subject} : la défaite, mais un socle qui grandit",
+			"details": ["lost"]
+		},
+		{
+			"id": "headline.election_lost_dignified",
+			"topic": "election",
+			"tone": "favorable",
+			"text": "{subject} : un revers digne, salué jusque dans le camp adverse",
+			"details": ["lost"]
+		},
+		{
+			"id": "headline.lifestyle_cellar",
+			"topic": "lifestyle",
+			"tone": "critical",
+			"text": "Train de vie : un mandat modeste, une cave qui l’est moins"
+		},
+		{
+			"id": "headline.lifestyle_expenses",
+			"topic": "lifestyle",
+			"tone": "critical",
+			"text": "Dîners, voyages, voiturier : la note de frais comme art de vivre"
+		},
+		{
+			"id": "headline.lifestyle_who_pays",
+			"topic": "lifestyle",
+			"tone": "neutral",
+			"text": "Train de vie : la politique coûte cher, quelqu’un finit toujours par payer"
+		},
+		{
+			"id": "headline.lifestyle_week",
+			"topic": "lifestyle",
+			"tone": "neutral",
+			"text": "Enquête : à quoi ressemble la semaine d’une figure politique locale"
+		},
+		{
+			"id": "headline.lifestyle_hospitality",
+			"topic": "lifestyle",
+			"tone": "favorable",
+			"text": "Réceptions : un sens de l’hospitalité qui fait des envieux, et quelques convertis"
+		},
+		{
+			"id": "headline.lifestyle_assumed",
+			"topic": "lifestyle",
+			"tone": "favorable",
+			"text": "Art de vivre : une personnalité politique qui assume de bien recevoir"
+		},
+		{
+			"id": "headline.ownership_gardening",
+			"topic": "ownership",
+			"tone": "critical",
+			"text": "{subject} change de mains : la rubrique politique s’inquiète, le jardinage aussi"
+		},
+		{
+			"id": "headline.ownership_friends",
+			"topic": "ownership",
+			"tone": "critical",
+			"text": "{subject} : le nouveau propriétaire a des amis, la rédaction des questions"
+		},
+		{
+			"id": "headline.ownership_weather",
+			"topic": "ownership",
+			"tone": "critical",
+			"text": "{subject} passe sous contrôle politique, l’éditorial du jour parle de la météo"
+		},
+		{
+			"id": "headline.ownership_confidential",
+			"topic": "ownership",
+			"tone": "neutral",
+			"text": "{subject} : la vente est conclue, le montant reste confidentiel"
+		},
+		{
+			"id": "headline.ownership_portfolio",
+			"topic": "ownership",
+			"tone": "neutral",
+			"text": "Médias : {subject} rejoint le patrimoine d’une personnalité politique"
+		},
+		{
+			"id": "headline.ownership_salaries",
+			"topic": "ownership",
+			"tone": "favorable",
+			"text": "{subject} : un repreneur, des investissements promis et des salaires versés"
+		},
+		{
+			"id": "headline.ownership_offices",
+			"topic": "ownership",
+			"tone": "favorable",
+			"text": "{subject} : la rédaction garde ses bureaux, et ses journalistes"
+		},
+		{
+			"id": "headline.ownership_kiosks",
+			"topic": "ownership",
+			"tone": "favorable",
+			"text": "{subject} : les kiosques respirent, le titre est sauvé"
+		},
+		{
+			"id": "headline.ambient_fax",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "Préfecture : le fax tombe en panne, les services découvrent une semaine de calme"
+		},
+		{
+			"id": "headline.ambient_answering_machine",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "Un maire laisse un message sur son propre répondeur et promet de se rappeler"
+		},
+		{
+			"id": "headline.ambient_census",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "Recensement : quatre habitants de plus, le maire réclame un second rond-point"
+		},
+		{
+			"id": "headline.ambient_mobiles",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "Conseil municipal : les portables priés de rester au vestiaire, avec les parapluies"
+		},
+		{
+			"id": "headline.ambient_tombola",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "Foire régionale : personne ne réclame le gros lot, un week-end chez les voisins",
+			"kinds": ["regional"]
+		},
+		{
+			"id": "headline.ambient_horoscope",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "Horoscope : les Balance aborderont une période propice aux remaniements",
+			"kinds": ["popular"]
+		},
+		{
+			"id": "headline.ambient_essay",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "Essai : un philosophe s’interroge en trois tomes sur la fin de la politique",
+			"kinds": ["reference"]
+		},
+		{
+			"id": "headline.ambient_audit",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "La Cour des comptes s’alarme du coût de ses propres rapports",
+			"kinds": ["satirical"]
+		},
+		{
+			"id": "headline.ambient_on_time",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "ALERTE — Un ministre arrive à l’heure : nos équipes sur place",
+			"kinds": ["news_channel"]
+		},
+		{
+			"id": "headline.ambient_hashtag",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "Un mot-dièse municipal reste en tête des tendances pendant onze minutes",
+			"fromYear": 2010
+		},
+		{
+			"id": "headline.ambient_live_council",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "Le conseil municipal diffusé en ligne : quatre spectateurs, dont trois conseillers",
+			"fromYear": 2012
+		},
+		{
+			"id": "headline.ambient_online_vote",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "Le conseil régional vote son budget en ligne, le serveur s’abstient",
+			"fromYear": 2020
+		},
+		{
+			"id": "headline.ambient_charging_point",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "Inauguration d’une borne de recharge : le ruban est coupé, la borne aussi",
+			"fromYear": 2021
+		},
+		{
+			"id": "headline.ambient_dawn_session",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "Canicule de mars : la séance du Sénat avancée à 5 h du matin, l’assiduité inchangée",
+			"fromYear": 2032
+		},
+		{
+			"id": "headline.ambient_merger",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "Fusion de deux communes : le nouveau nom plaît surtout à une troisième"
+		},
+		{
+			"id": "headline.ambient_twin_town",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "Jumelage : la ville jumelle ne se souvient plus de l’accord, mais reçoit bien"
+		},
+		{
+			"id": "headline.ambient_participatory",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "Le budget participatif finance une étude sur la participation au budget participatif"
+		},
+		{
+			"id": "headline.ambient_bike_lane",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "Plan vélo : la piste cyclable s’arrête net à l’entrée de la commune voisine"
+		},
+		{
+			"id": "headline.ambient_library",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "La nouvelle médiathèque ouvre ses portes, ses horaires restent à l’étude"
+		},
+		{
+			"id": "headline.ambient_debate",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "Grand débat local : quarante participants, trente-neuf orateurs"
+		},
+		{
+			"id": "headline.ambient_tramway",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "Le tramway arrive avec dix ans de retard, les riverains regrettent déjà les travaux"
+		},
+		{
+			"id": "headline.ambient_galette",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "Vœux du maire : la galette adoptée à l’unanimité, le reste du discours moins"
+		},
+		{
+			"id": "headline.ambient_bells",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "Les cloches de l’église gênent un nouvel habitant, la mairie ouvre une concertation"
+		},
+		{
+			"id": "headline.ambient_drought",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "Sécheresse : la commune interdit l’arrosage, puis arrose ses ronds-points"
+		},
+		{
+			"id": "headline.ambient_session",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "Rentrée parlementaire : les députés retrouvent leurs sièges, certains leur commission"
+		},
+		{
+			"id": "headline.ambient_close_poll",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "Sondage : les Français veulent des élus proches, mais pas trop"
+		},
+		{
+			"id": "headline.ambient_mayors_fair",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "Salon des maires : affluence record, surtout aux stands de mobilier urbain"
+		},
+		{
+			"id": "headline.ambient_prettiest_town_hall",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "Concours de la plus belle mairie : la lauréate demande une subvention pour le rester"
+		},
+		{
+			"id": "headline.ambient_neighbours",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "Fête des voisins : un immeuble découvre qu’il abrite trois conseillers municipaux"
+		},
+		{
+			"id": "headline.ambient_teleconsultation",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "Un village sans médecin installe une cabine de téléconsultation, mais pas d’antenne",
+			"fromYear": 2018
+		},
+		{
+			"id": "headline.ambient_minister_silence",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "En direct : nos experts analysent depuis deux heures le silence d’un ministre",
+			"kinds": ["news_channel"]
+		},
+		{
+			"id": "headline.ambient_ethics_code",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "Moralisation : le code de déontologie entre en vigueur, sa première dérogation aussi",
+			"kinds": ["satirical"]
+		},
+		{
+			"id": "headline.ambient_roundabout_essay",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "Analyse : la France des ronds-points, essai de géographie politique",
+			"kinds": ["reference"]
+		},
+		{
+			"id": "headline.ambient_canteen",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "Exclusif : on a goûté la soupe de la cantine du ministère",
+			"kinds": ["popular"]
+		},
+		{
+			"id": "headline.ambient_soapbox",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "Course de caisses à savon : le conseil municipal termine dernier, mais uni",
+			"kinds": ["regional"]
+		},
+		{
+			"id": "headline.interview_polls",
+			"topic": "interview",
+			"tone": "neutral",
+			"text": "Entretien : « Je ne commente pas les sondages, sauf quand ils sont bons »"
+		},
+		{
+			"id": "headline.interview_next_step",
+			"topic": "interview",
+			"tone": "neutral",
+			"text": "Entretien : « Je ne pense pas à la suite, je pense aux gens, et un peu à la suite »"
+		},
+		{
+			"id": "headline.interview_no_plan",
+			"topic": "interview",
+			"tone": "neutral",
+			"text": "Entretien : « Je n’ai pas de plan de carrière, seulement un agenda chargé »"
+		},
+		{
+			"id": "headline.interview_tact",
+			"topic": "interview",
+			"tone": "neutral",
+			"text": "Entretien : « Il faut dire la vérité aux gens, avec tact »"
+		},
+		{
+			"id": "headline.interview_not_fooled",
+			"topic": "interview",
+			"tone": "neutral",
+			"text": "Entretien : « Les Français ne sont pas dupes, c’est pour cela qu’ils m’écoutent »"
+		},
+		{
+			"id": "headline.interview_saturday",
+			"topic": "interview",
+			"tone": "neutral",
+			"text": "Rencontre : un café, un agenda et la permanence du samedi"
+		},
+		{
+			"id": "headline.interview_deeds",
+			"topic": "interview",
+			"tone": "critical",
+			"text": "Entretien : « Je préfère les actes aux paroles », en quarante-cinq minutes de paroles"
+		},
+		{
+			"id": "headline.interview_assurance",
+			"topic": "interview",
+			"tone": "critical",
+			"text": "Entretien : beaucoup d’assurance, peu de propositions"
+		},
+		{
+			"id": "headline.interview_cost",
+			"topic": "interview",
+			"tone": "critical",
+			"text": "Entretien : à la question du coût, une réponse sur le sens"
+		},
+		{
+			"id": "headline.interview_figures",
+			"topic": "interview",
+			"tone": "critical",
+			"text": "Entretien : des chiffres, tous différents de ceux de la semaine dernière"
+		},
+		{
+			"id": "headline.interview_precise",
+			"topic": "interview",
+			"tone": "favorable",
+			"text": "Entretien : une parole précise, des chiffres vérifiables, une rareté"
+		},
+		{
+			"id": "headline.interview_disarming",
+			"topic": "interview",
+			"tone": "favorable",
+			"text": "Grand entretien : une franchise qui déroute jusqu’aux adversaires"
+		},
+		{
+			"id": "headline.interview_footnote",
+			"topic": "interview",
+			"tone": "favorable",
+			"text": "Entretien : un dossier maîtrisé jusqu’à la note de bas de page"
+		},
+		{
+			"id": "headline.interview_method_shown",
+			"topic": "interview",
+			"tone": "favorable",
+			"text": "Entretien : une ambition assumée, une méthode exposée"
 		}
 	],
 	"balance": {
