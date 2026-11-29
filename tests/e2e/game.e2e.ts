@@ -104,7 +104,8 @@ test.describe('parcours de jeu', () => {
 	test('planifie, valide un trimestre et le retrouve au journal', async ({ page }) => {
 		const errors: string[] = [];
 		page.on('pageerror', (error) => errors.push(error.message));
-		await startCareer(page);
+		// Seed où le free-lance (rotation) est tiré au premier trimestre (B-16b).
+		await startCareer(page, 'e2e-plan');
 
 		await expect(page.getByTestId('save-status')).toContainText('Sauvegardé');
 		// Agenda en cartes (B-11) : thème, carte, détail ; compteur d'occurrences par thème.
@@ -140,7 +141,7 @@ test.describe('parcours de jeu', () => {
 		// attendues calculées par le même moteur et la même seed.
 		const content = loadContentFromFiles();
 		const expected = transition(
-			createGame({ seed: 'e2e' }, content),
+			createGame({ seed: 'e2e-plan' }, content),
 			commitTurn({
 				steps: [
 					{ kind: 'action', id: 'network.meet_officials' },
@@ -940,7 +941,8 @@ test.describe('plan permanent (P3-13)', () => {
 		'ouvre le panneau sans perdre l’onglet ni le défilement',
 		{ tag: '@layout' },
 		async ({ page }) => {
-			await startCareer(page, 'e2e-panneau');
+			// Seed où le free-lance (rotation) est tiré au premier trimestre (B-16b).
+			await startCareer(page, 'e2e-plan');
 			await openTab(page, 'Trimestre');
 			const main = page.locator('#contenu');
 			await main.evaluate((element) => element.scrollTo(0, 300));
@@ -1271,8 +1273,14 @@ test.describe('agenda en cartes (B-11)', () => {
 			'Vie perso'
 		]);
 		const field = page.getByTestId('cards-field');
-		await expect(field.getByRole('button')).toHaveCount(3);
-		await expect(field.getByTestId('empty-slot')).toHaveCount(2);
+		await expect(field.getByRole('button')).toHaveCount(5);
+		await expect(field.getByTestId('empty-slot')).toHaveCount(0);
+		// Sans notoriété, les Médias n'ont que quatre cartes : un emplacement libre.
+		await page.getByTestId('theme-media').click();
+		const media = page.getByTestId('cards-media');
+		await expect(media.getByRole('button')).toHaveCount(4);
+		await expect(media.getByTestId('empty-slot')).toHaveCount(1);
+		await page.getByTestId('theme-field').click();
 		await expect(page.getByTestId('card-activism.leaflets')).toContainText('Toujours là');
 		const rotation = page.getByTestId('card-activism.football_club');
 		await expect(rotation).toContainText('Rotation');

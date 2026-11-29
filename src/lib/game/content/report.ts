@@ -3,7 +3,8 @@
  * rendement par point de temps des actions de l'agenda (par action et format,
  * par thème et par type de carte), volumes de cartes par thème et par type,
  * montants au-delà de la fourchette habituelle (`balance.economy`) et cartes de
- * rotation plus rentables que la meilleure « toujours là » de leur thème.
+ * rotation plus rentables que la meilleure « toujours là » de leur thème (ou, si
+ * aucune n'en produit, que la médiane des « toujours là » du catalogue, B-16b).
  *
  * Fonction pure du catalogue validé : le rapport signale, il n'échoue jamais ;
  * les bornes strictes appartiennent à `content:validate`. Les rendements sont
@@ -73,7 +74,10 @@ export interface RotationAlert {
 	readonly actionId: string;
 	readonly metric: ReportMetric;
 	readonly value: number;
+	/** Valeur de référence : meilleure « toujours là » du thème, ou médiane du catalogue. */
 	readonly bestAlways: number;
+	/** `catalogue` quand aucune « toujours là » du thème ne produit cette grandeur. */
+	readonly reference: 'theme' | 'catalogue';
 }
 
 export interface ContentReport {
@@ -229,21 +233,31 @@ export function buildContentReport(content: Content): ContentReport {
 		];
 	});
 
+	// Référence (B-16b) : la meilleure « toujours là » du thème ; si aucune n'en produit,
+	// la médiane des « toujours là » du catalogue qui en produisent.
+	const catalogueAlways = actions.filter((entry) => entry.card === 'always');
+	const catalogueReference = Object.fromEntries(
+		REPORT_METRICS.map((metric) => [
+			metric,
+			median(catalogueAlways.map((entry) => entry.perPoint[metric]).filter((value) => value > 0))
+		])
+	) as MetricValues;
 	const rotationAboveAlways: RotationAlert[] = [];
 	for (const theme of content.agendaThemes) {
 		const inTheme = actions.filter((entry) => entry.theme === theme.id);
 		const always = inTheme.filter((entry) => entry.card === 'always');
-		if (always.length === 0) continue;
 		for (const entry of inTheme.filter((candidate) => candidate.card === 'rotation')) {
 			for (const metric of REPORT_METRICS) {
-				const best = Math.max(...always.map((candidate) => candidate.perPoint[metric]));
-				if (entry.perPoint[metric] > 0 && entry.perPoint[metric] > best) {
+				const best = Math.max(0, ...always.map((candidate) => candidate.perPoint[metric]));
+				const reference = best > 0 ? best : catalogueReference[metric];
+				if (entry.perPoint[metric] > 0 && entry.perPoint[metric] > reference) {
 					rotationAboveAlways.push({
 						theme: theme.id,
 						actionId: entry.id,
 						metric,
 						value: entry.perPoint[metric],
-						bestAlways: best
+						bestAlways: reference,
+						reference: best > 0 ? 'theme' : 'catalogue'
 					});
 				}
 			}
@@ -362,17 +376,18 @@ export function renderContentReport(report: ContentReport): string {
 					))
 	);
 	sections.push(
-		'## Cartes de rotation plus rentables que la meilleure « Toujours là » du thème\n' +
+		'## Cartes de rotation plus rentables que leur référence « Toujours là »\n' +
 			(report.rotationAboveAlways.length === 0
 				? 'Aucune.'
 				: table(
-						['Action', 'Thème', 'Mesure', 'Valeur', 'Meilleure « Toujours là »'],
+						['Action', 'Thème', 'Mesure', 'Valeur', 'Référence', 'Source'],
 						report.rotationAboveAlways.map((entry) => [
 							entry.actionId,
 							entry.theme,
 							METRIC_HEADERS[entry.metric],
 							formatMetric(entry.metric, entry.value),
-							formatMetric(entry.metric, entry.bestAlways)
+							formatMetric(entry.metric, entry.bestAlways),
+							entry.reference === 'theme' ? 'thème' : 'catalogue (médiane)'
 						])
 					))
 	);

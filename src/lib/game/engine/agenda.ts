@@ -4,7 +4,9 @@
  * Chaque thème de l'agenda présente cinq cartes : les cartes « toujours là » et
  * de contexte dont la condition est remplie, toujours présentes (au-delà de cinq,
  * elles débordent : décision du créateur), puis la rotation et les opportunités
- * dans les emplacements restants.
+ * dans les emplacements restants. Une opportunité ne se présente qu'à certains
+ * trimestres (`balance.agenda.opportunityChancePercent`, B-16b) ; présente, elle
+ * passe avant la rotation.
  *
  * Le tirage de la rotation est un ordre de priorité dérivé de la graine de la
  * partie, du trimestre et de la carte (hachage FNV-1a, `hashSeed`) : renouvelé à
@@ -63,6 +65,19 @@ export function rotationRank(seed: string, turn: number, key: string): number {
 }
 
 /**
+ * Une opportunité se présente-t-elle ce trimestre ? Tirage dérivé de la graine,
+ * du trimestre et de la carte (B-16b), indépendant du rang de rotation.
+ */
+export function opportunityOffered(
+	seed: string,
+	turn: number,
+	key: string,
+	chancePercent: number
+): boolean {
+	return hashSeed(`${seed}:opportunity:${turn}:${key}`) % 100 < chancePercent;
+}
+
+/**
  * Cartes de l'agenda du trimestre, par thème, dans l'ordre des thèmes du
  * catalogue ; un thème sans carte n'apparaît pas. Les conditions sont évaluées
  * sur l'état de la planification : une carte hors de portée n'occupe aucun
@@ -113,15 +128,21 @@ function composeDraw(state: GameState, content: Content): AgendaThemeDraw[] {
 		const fixed = [...ofKind('always'), ...ofKind('context')];
 		const slots = Math.max(0, AGENDA_SLOTS - fixed.length);
 		const seed = state.rng.seed;
-		const drawn = ofKind('rotation', 'opportunity')
-			.map(([key, definitions]) => ({
-				key,
-				definitions,
-				rank: rotationRank(seed, state.turn, key)
-			}))
-			.sort((left, right) => left.rank - right.rank || left.key.localeCompare(right.key))
-			.slice(0, slots)
-			.map(({ key, definitions }): [string, ActionDefinition[]] => [key, definitions]);
+		const ranked = (entries: [string, ActionDefinition[]][]) =>
+			entries
+				.map(([key, definitions]) => ({
+					key,
+					definitions,
+					rank: rotationRank(seed, state.turn, key)
+				}))
+				.sort((left, right) => left.rank - right.rank || left.key.localeCompare(right.key))
+				.map(({ key, definitions }): [string, ActionDefinition[]] => [key, definitions]);
+		// Une opportunité ne se présente qu'à certains trimestres ; présente, elle passe avant la rotation.
+		const chance = content.balance.agenda.opportunityChancePercent;
+		const opportunities = ofKind('opportunity').filter(([key]) =>
+			opportunityOffered(seed, state.turn, key, chance)
+		);
+		const drawn = [...ranked(opportunities), ...ranked(ofKind('rotation'))].slice(0, slots);
 		const cards = [...fixed, ...drawn].map(([, definitions]) => representative(definitions).id);
 		return cards.length === 0 ? [] : [{ themeId: theme.id, cards }];
 	});

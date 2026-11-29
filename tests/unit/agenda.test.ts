@@ -74,7 +74,12 @@ describe('agenda regroupé par thème', () => {
 		expect(activism.actions.map((action) => action.id)).toEqual([
 			'activism.sunday_market',
 			'activism.football_club',
-			'activism.leaflets'
+			'activism.leaflets',
+			'activism.station_leafleting',
+			'activism.neighbourhood_walk',
+			'activism.fair_stand',
+			'activism.storm_visit',
+			'activism.half_marathon'
 		]);
 		// Le comice n'a lieu qu'au troisième trimestre (P3-24).
 		expect(activism.outOfReach.map((action) => action.id)).toEqual([

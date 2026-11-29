@@ -1293,6 +1293,17 @@ export interface Balance {
 	readonly finance: FinanceBalance;
 	/** Fourchettes des effets et lecture par l'entourage (B-12, D-03). */
 	readonly forecast: ForecastBalance;
+	/** Agenda en cartes : rareté des opportunités (B-16b). */
+	readonly agenda: AgendaBalance;
+}
+
+/** Agenda en cartes (B-16b ; chiffre délégué, provisoire). */
+export interface AgendaBalance {
+	/**
+	 * Chance, en %, qu'une opportunité à portée se présente un trimestre donné
+	 * (tirage seedé par carte et par trimestre). Présente, elle passe avant la rotation.
+	 */
+	readonly opportunityChancePercent: number;
 }
 
 /**

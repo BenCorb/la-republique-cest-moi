@@ -10,7 +10,7 @@
  */
 
 /** Version des règles du moteur, enregistrée plus tard dans les sauvegardes. */
-export const RULES_VERSION = '0.57.0';
+export const RULES_VERSION = '0.58.0';
 
 export { candidacyRoleOf } from './plan.ts';
 export {
@@ -42,6 +42,7 @@ export {
 	drawnThisQuarter,
 	isDrawnCard,
 	pinnableAction,
+	opportunityOffered,
 	rotationRank,
 	type AgendaThemeDraw
 } from './agenda.ts';
