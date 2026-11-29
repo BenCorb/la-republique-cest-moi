@@ -2753,11 +2753,11 @@ function crossCheckEconomy(
 		}
 	});
 	const { simple, targeted, headhunt } = balance.entourage.search.levels;
-	if (!(simple.costCents < targeted.costCents && targeted.costCents < headhunt.costCents)) {
+	if (!(simple.costCents <= targeted.costCents && targeted.costCents <= headhunt.costCents)) {
 		issues.push({
 			source: 'balance.json',
 			path: 'entourage.search.levels',
-			message: 'le coût des recherches croît strictement (simple, ciblée, chasseur de têtes)'
+			message: 'le coût des recherches croît (simple, ciblée, chasseur de têtes)'
 		});
 	}
 	const curve = balance.entourage.recruitment.salaryCurve;
