@@ -177,7 +177,7 @@ interface SaveEnvelope {
 | Niveau             | Couverture                                                                                   |
 | ------------------ | -------------------------------------------------------------------------------------------- |
 | Unitaire (Vitest)  | Calendrier, PRNG, validation, plan, économie, santé, prédicats, effets, un fichier par système |
-| Scénario moteur    | Déterminisme, carrière complète, reprise de sauvegarde, accélération, catalogue réel         |
+| Scénario moteur    | Déterminisme, carrière complète, reprise de sauvegarde, accélération, catalogue réel (couverture des événements : carrières simulées jusqu’à ce que chaque événement attendu soit vu, délai propre de 120 s) |
 | Contenu            | Schémas, références, textes résolus pour toutes les distributions d’acteurs, choix de repli  |
 | Sauvegarde         | Aller-retour, ancienne version refusée, données invalides, décision en attente, quota, non-double application |
 | E2E (Playwright)   | Parcours de jeu contre le build statique, à la racine et sous `BASE_PATH`                    |
