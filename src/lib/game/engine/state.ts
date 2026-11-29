@@ -25,6 +25,7 @@ import { createCalendar } from './career.ts';
 import { createCast } from './characters.ts';
 import { computePopularity, startingSupports } from './supports.ts';
 import { EMPTY_FAMILY, createFamily, type FamilyRecord } from './family.ts';
+import { startingAssets } from './origins.ts';
 import { applyPoliticalEffect } from './world.ts';
 import { gaugeKey } from './effects.ts';
 import { createWorld } from './world.ts';
@@ -1335,7 +1336,8 @@ export function createGame(config: NewGameConfig, content: Content): GameState {
 		activists: content.balance.activists.start,
 		defense: 0,
 		ineligibleUntil: null,
-		lifestyle: content.wealth.defaultLifestyle,
+		// Train de vie naturel de l'origine (B-13).
+		lifestyle: origin.lasting.naturalLifestyle,
 		partyCareer: null,
 		ambition:
 			config.ambition && content.ambitions[config.ambition]
@@ -1380,6 +1382,7 @@ export function createGame(config: NewGameConfig, content: Content): GameState {
 		cast.rng,
 		content
 	);
+	const assets = startingAssets(originId, 1, START_TURN, content);
 	return {
 		schemaVersion: STATE_SCHEMA_VERSION,
 		turn: START_TURN,
@@ -1387,8 +1390,9 @@ export function createGame(config: NewGameConfig, content: Content): GameState {
 		phase: 'planning',
 		player: family.parts.player,
 		resources,
-		upgrades: [],
-		nextInstanceNumber: 1,
+		// Biens de départ de l'origine (B-13), qui produisent dès le premier trimestre.
+		upgrades: assets,
+		nextInstanceNumber: assets.length + 1,
 		events: { pending: [], scheduled: [], occurrences: {} },
 		world: world.world,
 		characters: family.parts.characters,

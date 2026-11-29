@@ -322,7 +322,7 @@ export function staffLines(
 	];
 }
 
-/** Famille à la frontière (P2-08) : héritage, veuvage, dépenses et disponibilité. */
+/** Famille à la frontière (P2-08) : héritage, revenu de famille (B-13), veuvage, dépenses et disponibilité. */
 export function familyLines(record: FamilyRecord | null, state: GameState): JournalLine[] {
 	if (!record) return [];
 	const lines: JournalLine[] = [];
@@ -330,6 +330,12 @@ export function familyLines(record: FamilyRecord | null, state: GameState): Jour
 		lines.push({
 			kind: 'people',
 			text: `Héritage familial — ${RESOURCE_NAMES.personalCashCents} ${formatDelta('personalCashCents', record.inheritance)}`
+		});
+	}
+	if (record.familyIncome > 0) {
+		lines.push({
+			kind: 'economy',
+			text: `Revenu de famille — ${RESOURCE_NAMES.personalCashCents} ${formatDelta('personalCashCents', record.familyIncome)}`
 		});
 	}
 	if (record.widowed) {

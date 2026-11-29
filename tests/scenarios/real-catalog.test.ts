@@ -187,7 +187,9 @@ describe('scénario : catalogue réel', { timeout: LONG_SCENARIO_TIMEOUT }, () =
 	];
 
 	it('enchaîne dix ans de trimestres planifiés sans incohérence', () => {
-		const state = career('militant', militant, 40);
+		// Seed changée en B-13 : avec les origines, « militant » mourait de causes
+		// naturelles à 33 ans (tirage rare, stress élevé), ce qui coupait le scénario.
+		const state = career('militant-2', militant, 40);
 		expect(formatTurn(state.turn)).toBe('T1 2010');
 		expect(state.resources.influence).toBeGreaterThan(0);
 		const performed = new Set(

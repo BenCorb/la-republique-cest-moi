@@ -16,6 +16,7 @@
 import type { Content, Resources } from '../content/types.ts';
 import { nextFloat, nextInt, type RngState } from './random.ts';
 import type { OwnedUpgrade, WealthRecord, WorldState } from './state.ts';
+import { downgradeStress } from './origins.ts';
 
 /** Valeur nette : argent personnel et valeur des actifs, en centimes. */
 export function netWorth(
@@ -85,18 +86,26 @@ export function revalueAssets(
 
 /**
  * Effet du confort sur le stress du trimestre : train de vie payé (ou stress
- * d'une dépense impayée) et actifs actifs qui apaisent (résidence, vignoble).
+ * d'une dépense impayée), déclassement sous le train de vie naturel de
+ * l'origine (B-13) et actifs actifs qui apaisent (résidence, vignoble).
  */
 export function comfortStress(
 	economy: {
 		readonly lifestyle: { readonly lifestyleId: string; readonly unpaid: boolean };
 		readonly producers: readonly { readonly upgradeId: string; readonly status: string }[];
 	},
-	content: Content
+	content: Content,
+	/** Origine du joueur : vivre sous son train de vie naturel coûte du stress (B-13). */
+	originId: string | null = null
 ): number {
-	const lifestyle = economy.lifestyle.unpaid
-		? content.wealth.unpaidLifestyleStress
-		: (content.lifestyles[economy.lifestyle.lifestyleId]?.stressPerTurn ?? 0);
+	const lived = economy.lifestyle.unpaid
+		? content.wealth.defaultLifestyle
+		: economy.lifestyle.lifestyleId;
+	const lifestyle =
+		(economy.lifestyle.unpaid
+			? content.wealth.unpaidLifestyleStress
+			: (content.lifestyles[economy.lifestyle.lifestyleId]?.stressPerTurn ?? 0)) +
+		(originId === null ? 0 : downgradeStress(lived, originId, content));
 	return economy.producers.reduce(
 		(sum, producer) =>
 			producer.status === 'active'

@@ -367,6 +367,16 @@ export const fixtureBalance = {
 	}
 };
 
+/** Effets durables neutres (B-13) : les tests d'origine construisent les leurs. */
+export const NEUTRAL_LASTING = {
+	familyIncomeCents: 0,
+	startingAssets: [] as string[],
+	naturalLifestyle: 'lifestyle.test_modest',
+	actionBonus: null,
+	reading: null,
+	supportCaps: [] as { group: string; max: number }[]
+};
+
 /**
  * Profils de test : par défaut, une origine et un terrain d’engagement sans effet ni
  * famille (les autres tests restent indépendants de la création) ; une origine
@@ -380,7 +390,8 @@ export const fixtureProfiles = {
 			description: 'Origine de test sans effet.',
 			effects: [],
 			family: [],
-			inheritanceCents: 0
+			inheritanceCents: 0,
+			lasting: NEUTRAL_LASTING
 		},
 		{
 			id: 'origin.heirs',
@@ -395,7 +406,8 @@ export const fixtureProfiles = {
 				{ relation: 'parent', minAge: 60, maxAge: 60, attitude: 20, tags: ['politician'] },
 				{ relation: 'sibling', minAge: 28, maxAge: 28, attitude: 5, tags: [] }
 			],
-			inheritanceCents: 1_000_000
+			inheritanceCents: 1_000_000,
+			lasting: NEUTRAL_LASTING
 		}
 	],
 	engagements: [
@@ -1707,6 +1719,7 @@ export const fixtureWealth = {
 	],
 	defaultLifestyle: 'lifestyle.test_modest',
 	unpaidLifestyleStress: 6,
+	downgradeStressPerLevel: 3,
 	// Emploi (B-10) : une offre ouverte, une réservée à la presse, un emploi de complaisance.
 	employment: {
 		halfTimePerTurn: 40,

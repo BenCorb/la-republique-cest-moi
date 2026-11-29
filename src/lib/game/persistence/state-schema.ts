@@ -220,6 +220,7 @@ const turnEntry = z.strictObject({
 	family: z
 		.strictObject({
 			inheritance: int,
+			familyIncome: int,
 			childCosts: int,
 			stress: int,
 			neglected: z.boolean(),

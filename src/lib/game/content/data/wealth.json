@@ -30,6 +30,7 @@
 	],
 	"defaultLifestyle": "lifestyle.modest",
 	"unpaidLifestyleStress": 6,
+	"downgradeStressPerLevel": 3,
 	"employment": {
 		"halfTimePerTurn": 40,
 		"fullTimePerTurn": 70,

@@ -4,7 +4,8 @@
  * Partie de la projection publique (`PlayerView`, ARCHITECTURE.md §9) : fonctions pures,
  * sans PRNG ni information cachée. Point d’entrée : `../view-model.ts`.
  */
-import type { Condition, Content, Effect } from '../../content/types.ts';
+import type { Condition, Content, Effect, ForecastQuantity } from '../../content/types.ts';
+import { formatMoney } from '../format.ts';
 import type { GameState } from '../../engine/index.ts';
 import { effectRange, placeOf } from '../../engine/index.ts';
 import { describeEffect, joinFrench } from './shared.ts';
@@ -42,6 +43,71 @@ export interface ProfileOptionView {
 	readonly effects: readonly string[];
 	/** Actions propres ouvertes par ce choix (terrain d'engagement, P3-17). */
 	readonly actions: readonly string[];
+	/** Effets durables d'une origine (B-13), en clair et sans jugement de difficulté. */
+	readonly lasting: readonly string[];
+}
+
+const READING_NAMES: Readonly<Record<ForecastQuantity, string>> = {
+	influence: 'l’influence',
+	money: 'l’argent',
+	support: 'les soutiens',
+	'player.stress': 'le stress',
+	'player.health': 'la santé',
+	'player.exposure': 'l’exposition',
+	'player.defense': 'la défense'
+};
+
+/** Bonus de l'origine sur un thème de l'agenda (B-13), en clair, ou `null`. */
+export function originBonusText(originId: string, content: Content): string | null {
+	const bonus = content.origins[originId]?.lasting.actionBonus;
+	if (!bonus) return null;
+	const theme =
+		content.agendaThemes.find((entry) => entry.id === bonus.theme)?.label ?? bonus.theme;
+	const origin = content.origins[originId]?.label ?? originId;
+	return `${origin} : gains « ${theme} » + ${bonus.percent} % (déjà comptés)`;
+}
+
+/** Effets durables d'une origine (B-13, D-10), dans l'ordre de la fiche. */
+export function originLasting(originId: string, content: Content): string[] {
+	const origin = content.origins[originId];
+	if (!origin) return [];
+	const { lasting } = origin;
+	const lines: string[] = [];
+	lines.push(
+		lasting.familyIncomeCents > 0
+			? `Revenu de famille : ${formatMoney(lasting.familyIncomeCents)} par trimestre, tant que vos parents vivent`
+			: 'Pas de revenu de famille'
+	);
+	if (lasting.startingAssets.length > 0) {
+		const assets = lasting.startingAssets.map(
+			(id) => content.upgrades[id]?.ownedLabel ?? content.upgrades[id]?.label ?? id
+		);
+		lines.push(`Biens de départ : ${joinFrench(assets)}`);
+	}
+	const lifestyle = content.lifestyles[lasting.naturalLifestyle];
+	if (lifestyle) {
+		lines.push(
+			lifestyle.level > 0
+				? `${lifestyle.label} par habitude ; vivre plus sobrement vous pèsera`
+				: lifestyle.label
+		);
+	}
+	if (lasting.actionBonus) {
+		const theme =
+			content.agendaThemes.find((entry) => entry.id === lasting.actionBonus!.theme)?.label ??
+			lasting.actionBonus.theme;
+		lines.push(`Gains des actions « ${theme} » + ${lasting.actionBonus.percent} %`);
+	}
+	if (lasting.reading) {
+		lines.push(
+			`Vous jaugez ${READING_NAMES[lasting.reading.quantity]} d’instinct, sans collaborateur`
+		);
+	}
+	for (const cap of lasting.supportCaps) {
+		const group = content.supportGroups[cap.group]?.label ?? cap.group;
+		lines.push(`Soutien plafonné : ${group.toLocaleLowerCase('fr')} (${cap.max} au plus)`);
+	}
+	return lines;
 }
 
 /** Région proposée à la création (P3-16) : nom et départements, la commune étant tirée. */
@@ -159,7 +225,8 @@ export function creationOptions(content: Content): {
 		actions: content.actionIds
 			.map((id) => content.actions[id]!)
 			.filter((action) => engagementOf(action.requires) === entry.id)
-			.map((action) => action.label)
+			.map((action) => action.label),
+		lasting: originLasting(entry.id, content)
 	});
 	return {
 		origins: content.originIds.map((id) => option(content.origins[id]!)),

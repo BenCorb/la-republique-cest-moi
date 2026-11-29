@@ -166,7 +166,7 @@ Les règles de chaque système (économie, santé, scrutins, justice, presse…)
 ```ts
 interface SaveEnvelope {
   format: 'republique-save';
-  saveVersion: number;   // SAVE_VERSION = 6 (identité du joueur, B-07) ; 5 = emploi (B-10) ; 4 = financement politique (B-09) ; 3 = crédit collaborateurs (B-08) ; 2 = format de la V1
+  saveVersion: number;   // SAVE_VERSION = 7 (revenu de famille, B-13) ; 6 = identité du joueur (B-07) ; 5 = emploi (B-10) ; 4 = financement politique (B-09) ; 3 = crédit collaborateurs (B-08) ; 2 = format de la V1
   rulesVersion: string;  // informatif
   contentVersion: string; // empreinte FNV-1a des catalogues, informative
   savedAt: string;       // métadonnée d’interface, jamais lue par la simulation

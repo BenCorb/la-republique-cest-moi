@@ -161,6 +161,11 @@
 							{#if option.effects.length > 0}
 								<span class="mt-1 block text-xs">{option.effects.join(' · ')}</span>
 							{/if}
+							{#if option.lasting.length > 0}
+								<span class="mt-1 block text-xs text-muted" data-testid="origin-lasting">
+									Dans la durée : {option.lasting.join(' · ')}
+								</span>
+							{/if}
 						</span>
 					</label>
 				{/each}

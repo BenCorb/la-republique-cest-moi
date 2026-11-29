@@ -14,6 +14,7 @@
  */
 import { AXIS_IDS, GAUGE_MAX, GAUGE_MIN, type Content } from '../content/types.ts';
 import { activeMandates } from './career.ts';
+import { supportCap } from './origins.ts';
 import type { MandateInstance, PlayerState } from './state.ts';
 
 function clamp(value: number): number {
@@ -91,12 +92,15 @@ export function supportReference(
 		group.kind === 'electoral'
 			? Math.min(notorietyMax, Math.floor(influence / influencePerPoint))
 			: 0;
-	return clamp(
-		group.startingSupport +
-			notoriety +
-			alignment +
-			(affiliated ? group.affiliationBonus : 0) +
-			group.mandateBonus * activeMandates(mandates).length
+	return Math.min(
+		supportCap(groupId, player.origin, content),
+		clamp(
+			group.startingSupport +
+				notoriety +
+				alignment +
+				(affiliated ? group.affiliationBonus : 0) +
+				group.mandateBonus * activeMandates(mandates).length
+		)
 	);
 }
 

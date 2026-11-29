@@ -15,6 +15,7 @@ import {
 	ACTION_ICONS,
 	AGENDA_CARD_KINDS,
 	AGENDA_TARGETS,
+	FORECAST_QUANTITIES,
 	HIRE_OFFERS,
 	PARTY_POSTURES,
 	ARTICLE_TONES,
@@ -511,6 +512,7 @@ export const wealthCatalogSchema: z.ZodType<WealthDefinition> = z.strictObject({
 	lifestyles: z.array(lifestyleSchema).min(1),
 	defaultLifestyle: contentId,
 	unpaidLifestyleStress: nonNegativeInt,
+	downgradeStressPerLevel: nonNegativeInt,
 	jobs: z.array(jobSchema).min(1),
 	employment: z.strictObject({
 		halfTimePerTurn: positiveInt,
@@ -1451,7 +1453,24 @@ export const originSchema: z.ZodType<OriginDefinition> = z.strictObject({
 	description: frenchText,
 	effects: z.array(effectSchema),
 	family: z.array(familyTemplateSchema),
-	inheritanceCents: nonNegativeInt
+	inheritanceCents: nonNegativeInt,
+	lasting: z.strictObject({
+		familyIncomeCents: nonNegativeInt,
+		startingAssets: z.array(contentId),
+		naturalLifestyle: contentId,
+		actionBonus: z
+			.strictObject({ theme: shortId, percent: z.number().int().min(1).max(100) })
+			.nullable(),
+		reading: z
+			.strictObject({
+				quantity: z.enum(FORECAST_QUANTITIES),
+				competence: z.number().int().min(1).max(100)
+			})
+			.nullable(),
+		supportCaps: z.array(
+			z.strictObject({ group: contentId, max: z.number().int().min(0).max(100) })
+		)
+	})
 });
 
 /** Fragment toponymique : mot français à majuscule, traits d'union et apostrophes permis. */

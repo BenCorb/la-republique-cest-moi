@@ -1144,6 +1144,8 @@ export interface WealthDefinition {
 	readonly defaultLifestyle: string;
 	/** Stress d'un trimestre où le train de vie n'a pas pu être payé. */
 	readonly unpaidLifestyleStress: number;
+	/** Stress par trimestre et par niveau sous le train de vie naturel de l'origine (B-13). */
+	readonly downgradeStressPerLevel: number;
 }
 
 /**
@@ -2097,6 +2099,28 @@ export interface OriginDefinition {
 	readonly family: readonly FamilyTemplate[];
 	/** Patrimoine des parents, partagé entre eux, versé au décès de chacun. */
 	readonly inheritanceCents: number;
+	/** Effets durables de l'origine (B-13, D-10). */
+	readonly lasting: OriginLasting;
+}
+
+/**
+ * Effets durables d'une origine (B-13, D-10 ; chiffres délégués, provisoires) :
+ * revenu de famille, biens et train de vie de départ, bonus d'une famille
+ * d'actions, lecture d'une grandeur sans collaborateur, plafonds de soutien.
+ */
+export interface OriginLasting {
+	/** Revenu de famille versé chaque trimestre sur l'argent personnel, tant qu'un parent vit. */
+	readonly familyIncomeCents: number;
+	/** Biens possédés au départ (améliorations patrimoniales), produisant dès le premier trimestre. */
+	readonly startingAssets: readonly string[];
+	/** Train de vie de départ ; vivre en dessous coûte du stress (déclassement). */
+	readonly naturalLifestyle: string;
+	/** Bonus sur les gains des activités d'un thème de l'agenda, ou `null`. */
+	readonly actionBonus: { readonly theme: string; readonly percent: number } | null;
+	/** Grandeur lue sans collaborateur, comme par un titulaire de cette compétence. */
+	readonly reading: { readonly quantity: ForecastQuantity; readonly competence: number } | null;
+	/** Soutien maximal de certains groupes. */
+	readonly supportCaps: readonly { readonly group: string; readonly max: number }[];
 }
 
 /** Département réel d'une région (millésime figé du COG Insee, P3-16). */

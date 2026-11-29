@@ -76,7 +76,14 @@ describe('scénario : passage du temps', () => {
 					raiseRequests: [],
 					counterLapsed: []
 				},
-				family: { inheritance: 0, childCosts: 0, stress: 0, neglected: false, widowed: null },
+				family: {
+					inheritance: 0,
+					familyIncome: 0,
+					childCosts: 0,
+					stress: 0,
+					neglected: false,
+					widowed: null
+				},
 				wellbeing: { contributions: [], deathCause: null },
 				characters: { departures: [], arrivals: [] },
 				world: { indicators: [], parties: [], leaderChanges: [], president: null },

@@ -36,6 +36,11 @@ function postLabel(postId: string, content: Content): string {
 	return content.posts[postId]?.label ?? postId;
 }
 
+/** Lecteur d'une fourchette chiffrée : le poste, ou l'instinct que donne l'origine (B-13). */
+function readerLabel(forecast: EffectForecast, content: Content): string {
+	return forecast.byOrigin ? 'votre instinct (origine)' : postLabel(forecast.postId, content);
+}
+
 /**
  * Pastille d'un effet prévu : chiffrée si un titulaire la lit (ou si l'effet est
  * exact), sinon la flèche de direction et d'intensité, avec le poste à pourvoir.
@@ -48,7 +53,10 @@ export function forecastChip(
 	const chip = effectChip(range, content);
 	if (forecast === null) return chip;
 	if (forecast.competence !== null)
-		return { ...chip, text: `${chip.text} (lu par : ${postLabel(forecast.postId, content)})` };
+		return {
+			...chip,
+			text: `${chip.text} (lu par : ${readerLabel(forecast, content)})`
+		};
 	const arrow = forecastArrow(forecast, content);
 	return {
 		...chip,
@@ -70,7 +78,8 @@ export function forecastNote(
 	const vacant = new Set<string>();
 	for (const forecast of forecasts) {
 		if (!forecast) continue;
-		(forecast.competence === null ? vacant : read).add(postLabel(forecast.postId, content));
+		if (forecast.competence === null) vacant.add(postLabel(forecast.postId, content));
+		else read.add(readerLabel(forecast, content));
 	}
 	if (read.size === 0 && vacant.size === 0) return null;
 	const parts: string[] = [];

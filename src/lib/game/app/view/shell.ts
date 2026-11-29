@@ -11,7 +11,9 @@ import {
 	jobSalaryCents,
 	jobTime,
 	activistTier,
+	downgradeStress,
 	dueInstallment,
+	familyIncomeCents,
 	investedCampaign,
 	mandateIncome,
 	partyGrantCents,
@@ -196,6 +198,28 @@ export function buildFixedLines(state: GameState, content: Content): FixedLineVi
 				chips: amountChips(due > 0 ? [{ resource: 'personalCashCents', amount: due }] : [], -1)
 			});
 		}
+	}
+
+	// Origine (B-13) : revenu de famille à la frontière, stress du déclassement.
+	const familyIncome = familyIncomeCents(state.player, state.characters, state.turn + 1, content);
+	if (familyIncome > 0) {
+		lines.push({
+			key: 'family-income',
+			label: 'Revenu de famille',
+			chips: amountChips([{ resource: 'personalCashCents', amount: familyIncome }], 1)
+		});
+	}
+	const downgrade = downgradeStress(
+		economy.lifestyle.unpaid ? content.wealth.defaultLifestyle : state.player.lifestyle,
+		state.player.origin,
+		content
+	);
+	if (downgrade > 0) {
+		lines.push({
+			key: 'downgrade',
+			label: `Déclassement : + ${downgrade} de stress, sous le train de vie de votre milieu`,
+			chips: []
+		});
 	}
 	return lines;
 }

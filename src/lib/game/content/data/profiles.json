@@ -44,7 +44,26 @@
 					"tags": []
 				}
 			],
-			"inheritanceCents": 150000
+			"inheritanceCents": 500000,
+			"lasting": {
+				"familyIncomeCents": 0,
+				"startingAssets": [],
+				"naturalLifestyle": "lifestyle.modest",
+				"actionBonus": {
+					"theme": "field",
+					"percent": 25
+				},
+				"reading": {
+					"quantity": "money",
+					"competence": 40
+				},
+				"supportCaps": [
+					{
+						"group": "support.wealthy",
+						"max": 70
+					}
+				]
+			}
 		},
 		{
 			"id": "origin.middle_class",
@@ -80,7 +99,18 @@
 					"tags": []
 				}
 			],
-			"inheritanceCents": 1000000
+			"inheritanceCents": 8000000,
+			"lasting": {
+				"familyIncomeCents": 100000,
+				"startingAssets": ["wealth.stock_portfolio"],
+				"naturalLifestyle": "lifestyle.modest",
+				"actionBonus": null,
+				"reading": {
+					"quantity": "support",
+					"competence": 40
+				},
+				"supportCaps": []
+			}
 		},
 		{
 			"id": "origin.upper_class",
@@ -129,7 +159,26 @@
 					"tags": []
 				}
 			],
-			"inheritanceCents": 12500000
+			"inheritanceCents": 150000000,
+			"lasting": {
+				"familyIncomeCents": 1200000,
+				"startingAssets": ["wealth.city_flat", "wealth.stock_portfolio"],
+				"naturalLifestyle": "lifestyle.comfortable",
+				"actionBonus": {
+					"theme": "network",
+					"percent": 25
+				},
+				"reading": {
+					"quantity": "influence",
+					"competence": 40
+				},
+				"supportCaps": [
+					{
+						"group": "support.working_class",
+						"max": 60
+					}
+				]
+			}
 		},
 		{
 			"id": "origin.political_dynasty",
@@ -173,7 +222,26 @@
 					"tags": []
 				}
 			],
-			"inheritanceCents": 3000000
+			"inheritanceCents": 30000000,
+			"lasting": {
+				"familyIncomeCents": 900000,
+				"startingAssets": ["wealth.stock_portfolio"],
+				"naturalLifestyle": "lifestyle.comfortable",
+				"actionBonus": {
+					"theme": "party",
+					"percent": 25
+				},
+				"reading": {
+					"quantity": "player.exposure",
+					"competence": 40
+				},
+				"supportCaps": [
+					{
+						"group": "support.activists",
+						"max": 80
+					}
+				]
+			}
 		}
 	],
 	"engagements": [
@@ -1351,7 +1419,10 @@
 			"id": "ambition.mayor_for_life",
 			"label": "Maire à vie",
 			"description": "Une écharpe, une mairie, et la ferme intention de ne plus jamais la quitter.",
-			"goal": { "op": "holdsMandate", "mandate": "mandate.mayor" }
+			"goal": {
+				"op": "holdsMandate",
+				"mandate": "mandate.mayor"
+			}
 		},
 		{
 			"id": "ambition.minister",
@@ -1360,8 +1431,14 @@
 			"goal": {
 				"op": "any",
 				"conditions": [
-					{ "op": "holdsMandate", "mandate": "mandate.minister" },
-					{ "op": "holdsMandate", "mandate": "mandate.prime_minister" }
+					{
+						"op": "holdsMandate",
+						"mandate": "mandate.minister"
+					},
+					{
+						"op": "holdsMandate",
+						"mandate": "mandate.prime_minister"
+					}
 				]
 			}
 		},
@@ -1369,21 +1446,36 @@
 			"id": "ambition.matignon",
 			"label": "Matignon",
 			"description": "Rien de moins que l’hôtel de la rue de Varenne et son jardin, le plus grand de Paris après l’Élysée.",
-			"goal": { "op": "holdsMandate", "mandate": "mandate.prime_minister" }
+			"goal": {
+				"op": "holdsMandate",
+				"mandate": "mandate.prime_minister"
+			}
 		},
 		{
 			"id": "ambition.fortune",
 			"label": "Fortune faite",
 			"description": "La politique comme ascenseur social, et l’ascenseur jusqu’au dernier étage : un patrimoine d’un million d’euros.",
-			"goal": { "op": "gte", "stat": "player.netWorthCents", "value": 100000000 }
+			"goal": {
+				"op": "gte",
+				"stat": "player.netWorthCents",
+				"value": 100000000
+			}
 		},
 		{
 			"id": "ambition.clean_hands",
 			"label": "Les mains propres",
 			"description": "Exercer des mandats sans jamais rien avoir à se reprocher. Une ambition rare, et plus difficile qu’elle n’en a l’air.",
-			"goal": { "op": "gte", "stat": "player.mandatesHeld", "value": 1 },
+			"goal": {
+				"op": "gte",
+				"stat": "player.mandatesHeld",
+				"value": 1
+			},
 			"judgeAtEnd": true,
-			"betrayal": { "op": "gte", "stat": "player.facts", "value": 1 }
+			"betrayal": {
+				"op": "gte",
+				"stat": "player.facts",
+				"value": 1
+			}
 		}
 	]
 }

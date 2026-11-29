@@ -25,6 +25,7 @@ import {
 import { ageAt, type Turn } from './calendar.ts';
 import { generatePerson } from './characters.ts';
 import { withPopularity } from './supports.ts';
+import { supportCap } from './origins.ts';
 import { resolveMediaRef } from './territory.ts';
 import { createRng, nextFloat, nextInt, type RngState } from './random.ts';
 import type {
@@ -524,7 +525,9 @@ export function applyPoliticalEffect(
 		}
 		case 'addSupport': {
 			const value = player.supports[effect.group] ?? 0;
-			const next = clamp(value + effect.value, GAUGE_MIN, GAUGE_MAX);
+			// Plafond de l'origine (B-13) : un soutien déjà au-dessus ne baisse pas pour autant.
+			const cap = Math.max(value, supportCap(effect.group, player.origin, content));
+			const next = clamp(value + effect.value, GAUGE_MIN, Math.min(GAUGE_MAX, cap));
 			if (next === value) return { player, world, changes: [] };
 			return {
 				player: withPopularity(
