@@ -488,6 +488,33 @@ describe('crédit collaborateurs des mandats (B-08)', () => {
 		expect(staff.production[0]?.status).toBe('unpaid');
 	});
 
+	it('paie les salaires avec la dotation du parti, versée avant eux (B-09)', () => {
+		const used = credited(0);
+		const state = staffedDeputy(used, 0);
+		const unpaid = quarterLog(commit(state, [], used)).staff!;
+		expect(unpaid.production[0]?.status).toBe('unpaid');
+		const partyId = 'party.left';
+		const member: GameState = {
+			...state,
+			player: {
+				...state.player,
+				partyId,
+				affiliations: [{ partyId, fromTurn: 0, toTurn: null }],
+				partyCareer: {
+					rank: 'member',
+					rankSince: 0,
+					nextCongressTurn: 6,
+					bid: null,
+					retryTurn: null
+				}
+			}
+		};
+		const log = quarterLog(commit(member, [], used));
+		expect(log.finance.grantCents).toBeGreaterThanOrEqual(1_000);
+		expect(log.staff!.payroll).toEqual([{ resource: 'politicalBudgetCents', delta: -1_000 }]);
+		expect(log.staff!.production[0]?.status).toBe('active');
+	});
+
 	it('déduit le crédit de la réserve exigée pour recruter', () => {
 		const used = credited(1_500);
 		expect(hireReserveCents([], 1_000, used, 0, 1_500)).toBe(0);
