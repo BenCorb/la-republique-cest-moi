@@ -228,6 +228,18 @@
 								>
 									<Plus class="size-3.5" aria-hidden="true" /> Planifier l’achat
 								</button>
+								{#if !upgrade.addable && upgrade.pocket}
+									{@const pocket = upgrade.pocket}
+									<button
+										type="button"
+										class="btn-secondary btn-small self-end"
+										data-testid="pocket-{upgrade.id}"
+										onclick={() => session.controller.addStep(pocket.step)}
+									>
+										{pocket.label}
+									</button>
+									<p class="text-right text-xs text-muted">{pocket.warning}</p>
+								{/if}
 							</div>
 						</li>
 					{/each}

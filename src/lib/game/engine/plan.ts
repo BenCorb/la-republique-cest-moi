@@ -35,9 +35,25 @@ import { evaluateCondition, type ConditionContext } from './conditions.ts';
 import { resolveEconomy, type ProducerForecast } from './economy.ts';
 import { applyGauge, effectRange, gaugeKey, resolveEffect, type EffectRange } from './effects.ts';
 import { forecastWellbeing, type WellbeingForecast } from './health.ts';
-import { comfortStress } from './wealth.ts';
+import { assetProceeds, comfortStress } from './wealth.ts';
+import {
+	campaignLoanCents,
+	campaignLoanIssue,
+	newLoan,
+	personalIncome,
+	personalLoanIssue,
+	pocketFactOf,
+	pocketWarning,
+	resolveLoans,
+	resolvePartyFunding,
+	topUpCents,
+	topUpIssue,
+	type LoanContext
+} from './finance.ts';
 import type { RngState } from './random.ts';
 import type {
+	Fact,
+	FinanceState,
 	GameState,
 	GaugeChange,
 	OwnedUpgrade,
@@ -105,7 +121,9 @@ export type PlanIssueCode =
 	/** Plafond annuel d'une famille d'actions à l'échelle atteint (P3-23). */
 	| 'annual_cap'
 	/** Carte de rotation ou opportunité non tirée ce trimestre (B-11). */
-	| 'not_on_agenda';
+	| 'not_on_agenda'
+	/** Démarche refusée par le parti ou la banque (B-09). */
+	| 'refused';
 
 export interface PlanIssue {
 	/** Position de l'étape dans le plan, ou `null` pour un problème global. */
@@ -119,7 +137,15 @@ export interface PlanIssue {
 
 /** Avertissement non bloquant : le plan reste valide. */
 export interface PlanWarning {
-	readonly code: 'upkeep_at_risk' | 'stress_high' | 'lifestyle_unpaid' | 'salary_unpaid';
+	readonly code:
+		| 'upkeep_at_risk'
+		| 'stress_high'
+		| 'lifestyle_unpaid'
+		| 'salary_unpaid'
+		/** Budget complété sur l'argent personnel (B-09, D-04). */
+		| 'pocket'
+		/** Échéance de prêt non couverte (B-09). */
+		| 'loan_default';
 	/** Exemplaire concerné (`upkeep_at_risk`), sinon `null`. */
 	readonly instanceId: string | null;
 	readonly upgradeId: string | null;
@@ -147,6 +173,8 @@ export interface PlanStepPreview {
 	readonly effects: readonly EffectRange[];
 	/** Instance qui sera créée par un achat (actif à partir du trimestre suivant). */
 	readonly instanceId: string | null;
+	/** Budget politique payé sur l'argent personnel (B-09, D-04), 0 sinon. */
+	readonly pocketCents: number;
 	readonly issues: readonly PlanIssue[];
 }
 
@@ -186,18 +214,22 @@ function zeroRanges(): Record<ResourceId, { min: number; max: number }> {
 
 function readStep(item: unknown): PlanStep | null {
 	if (typeof item !== 'object' || item === null) return null;
-	const { kind, id, target, pinned } = item as {
+	const { kind, id, target, pinned, fromPocket } = item as {
 		kind?: unknown;
 		id?: unknown;
 		target?: unknown;
 		pinned?: unknown;
+		fromPocket?: unknown;
 	};
 	if ((kind !== 'action' && kind !== 'purchase') || typeof id !== 'string' || id.length === 0) {
 		return null;
 	}
 	if (pinned !== undefined && (pinned !== true || kind !== 'action')) return null;
-	const flag = pinned === true ? { pinned: true as const } : {};
-	if (target === undefined) return kind === 'action' ? { kind, id, ...flag } : { kind, id };
+	if (fromPocket !== undefined && fromPocket !== true) return null;
+	const pocket = fromPocket === true ? { fromPocket: true as const } : {};
+	const flag = pinned === true ? { pinned: true as const, ...pocket } : pocket;
+	if (target === undefined)
+		return kind === 'action' ? { kind, id, ...flag } : { kind, id, ...pocket };
 	if (kind !== 'action' || typeof target !== 'string' || target.length === 0) return null;
 	return { kind, id, target, ...flag };
 }
@@ -253,12 +285,7 @@ function expandRelease(
 	};
 }
 
-/** Produit de la revente d'un actif, en centimes (0 pour un autre exemplaire). */
-export function assetProceeds(owned: OwnedUpgrade | undefined, content: Content): number {
-	const asset = owned ? content.upgrades[owned.upgradeId]?.asset : undefined;
-	if (!owned || !asset || owned.valueCents === null) return 0;
-	return Math.floor((owned.valueCents * asset.salePercent) / 100 / 100) * 100;
-}
+export { assetProceeds } from './wealth.ts';
 
 /**
  * Problème de cible d'un départ : un exemplaire possédé avant ce trimestre, actif
@@ -479,6 +506,10 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 	let workingWorld: WorldState = state.world;
 	let workingCareer: CareerParts = careerOf(state);
 	let workingEntourage: EntourageParts = entourageOf(state);
+	// Financement (B-09) : prêts et rallonge signés, faits occultes du plan.
+	let workingFinance: FinanceState = state.finance;
+	const workingFacts: Fact[] = [...state.facts];
+	const pocketWarnings: PlanWarning[] = [];
 	const upgrades: OwnedUpgrade[] = [...state.upgrades];
 	let nextInstanceNumber = state.nextInstanceNumber;
 	const actionCounts = new Map<string, number>();
@@ -497,7 +528,8 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 			timeCost: 0,
 			costs: [],
 			effects: [],
-			instanceId: null
+			instanceId: null,
+			pocketCents: 0
 		};
 		if (step === null) {
 			const issue: PlanIssue = {
@@ -525,6 +557,7 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 		let actionEffects: readonly Effect[] = [];
 		let released: string | null = null;
 		let drawnCard = false;
+		let financed: ((finance: FinanceState) => FinanceState) | null = null;
 		const target = targetOf(step);
 		const stepContext = (): ConditionContext => ({
 			turn: state.turn,
@@ -539,6 +572,18 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 			facts: state.facts,
 			cases: state.cases,
 			promises: workingCareer.promises
+		});
+
+		const loanContext = (): LoanContext => ({
+			player: workingPlayer,
+			world: workingWorld,
+			resources: working,
+			upgrades,
+			mandates: workingCareer.mandates,
+			campaigns: workingCareer.campaigns,
+			characters: workingEntourage.characters,
+			finance: workingFinance,
+			turn: state.turn
 		});
 
 		if (step.kind === 'action') {
@@ -573,6 +618,28 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 			if (definition.target === 'party') {
 				if (target === null || !Object.hasOwn(content.parties, target)) {
 					fail('invalid_target', `« ${label} » : choisissez un parti existant.`);
+				}
+			} else if (definition.target === 'campaign' && definition.finance?.kind === 'campaignLoan') {
+				// Prêt de campagne (B-09) : la banque juge les chances et le patrimoine.
+				const issue =
+					target === null
+						? 'choisissez une candidature'
+						: campaignLoanIssue(target, loanContext(), content);
+				const campaign = workingCareer.campaigns.find((entry) => entry.campaignId === target);
+				if (issue) {
+					fail(
+						campaign && campaign.status === 'running' ? 'refused' : 'invalid_target',
+						`« ${label} » : ${issue}.`
+					);
+				} else if (campaign) {
+					const amount = campaignLoanCents(campaign, content);
+					actionEffects = [
+						...actionEffects,
+						{ op: 'addResource', resource: 'politicalBudgetCents', value: amount }
+					];
+					ranges = actionEffects.map(effectRange);
+					financed = (finance) =>
+						newLoan(finance, 'campaign', step.id, target, amount, state.turn, content);
 				}
 			} else if (definition.target === 'campaign') {
 				const issue =
@@ -728,6 +795,33 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 					}
 				}
 			}
+			// Rallonge et prêt personnel (B-09) : accord du parti ou de la banque.
+			const finance = definition.finance;
+			if (finance?.kind === 'topUp') {
+				const issue = topUpIssue(workingPlayer, workingFinance, state.turn, content);
+				if (issue) {
+					fail('refused', `« ${label} » : ${issue}.`);
+				} else {
+					actionEffects = [
+						...actionEffects,
+						{
+							op: 'addResource',
+							resource: 'politicalBudgetCents',
+							value: topUpCents(workingPlayer, workingCareer.campaigns, workingWorld, content)
+						}
+					];
+					ranges = actionEffects.map(effectRange);
+					financed = (current) => ({ ...current, lastTopUpTurn: state.turn });
+				}
+			} else if (finance?.kind === 'personalLoan') {
+				const issue = personalLoanIssue(finance.amountCents, loanContext(), content);
+				if (issue) {
+					fail('refused', `« ${label} » : ${issue}.`);
+				} else {
+					financed = (current) =>
+						newLoan(current, 'personal', step.id, null, finance.amountCents, state.turn, content);
+				}
+			}
 		} else {
 			const definition = definitionOf(content.upgrades, step.id);
 			if (!definition) {
@@ -785,11 +879,21 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 		for (const range of ranges) {
 			if (range.kind === 'resource') after[range.resource] += Math.min(0, range.min);
 		}
+		// Payer de sa poche (B-09, D-04) : le budget qui manque, au centime près.
+		let pocketCents = 0;
+		if (step.fromPocket === true && after.politicalBudgetCents < 0) {
+			pocketCents = -after.politicalBudgetCents;
+			after.politicalBudgetCents = 0;
+			after.personalCashCents -= pocketCents;
+		}
 		for (const resource of RESOURCE_IDS) {
 			if (after[resource] < 0) {
+				const pocketable =
+					resource === 'politicalBudgetCents' &&
+					after.politicalBudgetCents + after.personalCashCents >= 0;
 				fail(
 					'insufficient_resource',
-					`${RESOURCE_LABELS[resource]} insuffisant pour « ${label} ».`
+					`${RESOURCE_LABELS[resource]} insuffisant pour « ${label} »${pocketable ? ' : vous pouvez compléter sur votre argent personnel' : ''}.`
 				);
 			}
 		}
@@ -806,6 +910,7 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 			costs,
 			effects: ranges,
 			instanceId,
+			pocketCents,
 			issues: stepIssues
 		});
 		if (!valid) {
@@ -821,6 +926,35 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 			totals[cost.resource].min -= cost.amount;
 			totals[cost.resource].max -= cost.amount;
 		}
+		if (pocketCents > 0) {
+			working.politicalBudgetCents += pocketCents;
+			working.personalCashCents -= pocketCents;
+			for (const [resource, sign] of [
+				['politicalBudgetCents', 1],
+				['personalCashCents', -1]
+			] as const) {
+				totals[resource].min += sign * pocketCents;
+				totals[resource].max += sign * pocketCents;
+			}
+			workingFacts.push(
+				pocketFactOf(
+					step.id,
+					pocketCents,
+					workingFacts,
+					workingCareer,
+					workingEntourage,
+					state.turn,
+					content
+				).fact
+			);
+			pocketWarnings.push({
+				code: 'pocket',
+				instanceId: null,
+				upgradeId: null,
+				message: `« ${label} » : ${formatAmount({ resource: 'personalCashCents', amount: pocketCents })} de votre poche. ${pocketWarning(workingEntourage.staff, content)}`
+			});
+		}
+		if (financed !== null) workingFinance = financed(workingFinance);
 		for (const range of ranges) {
 			if (range.kind === 'gauge') {
 				// Les effets sur les jauges sont toujours certains.
@@ -902,9 +1036,18 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 	// héritages, remboursements de recherche) restent hors de la prévision.
 	const frontier: Record<ResourceId, number> = { ...economy.resources };
 	for (const amount of mandates.income) frontier[amount.resource] += amount.amount;
+	// Dotation du parti et reversement des indemnités (B-09), avant les salaires.
+	const funding = resolvePartyFunding(
+		frontier,
+		workingPlayer,
+		workingCareer.campaigns,
+		workingWorld,
+		personalIncome(mandates.income),
+		content
+	);
 	const staffed = resolveStaffProduction(
 		{
-			resources: frontier,
+			resources: funding.resources,
 			player: stressed,
 			world: workingWorld,
 			career: workingCareer,
@@ -914,7 +1057,27 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 		content,
 		mandates.staffCreditCents
 	);
-	const withFamily: Record<ResourceId, number> = { ...staffed.resources };
+	// Échéances des prêts (B-09), sur l'argent personnel.
+	const repaid = resolveLoans(
+		{
+			resources: staffed.resources,
+			player: staffed.player,
+			world: workingWorld,
+			upgrades,
+			finance: workingFinance
+		},
+		state.turn,
+		content
+	);
+	for (const loan of repaid.record.loans.filter((entry) => entry.defaulted)) {
+		warnings.push({
+			code: 'loan_default',
+			instanceId: null,
+			upgradeId: null,
+			message: `Échéance du prêt non couverte par votre argent personnel : pénalité, stress et défiance des milieux d’affaires${repaid.record.seized.some((entry) => entry.loanId === loan.loanId) ? ', et saisie d’un bien' : ''}.`
+		});
+	}
+	const withFamily: Record<ResourceId, number> = { ...repaid.resources };
 	withFamily.personalCashCents -= Math.min(
 		withFamily.personalCashCents,
 		dependantsCostCents(staffed.player, workingEntourage.characters, state.turn + 1, content)
@@ -949,12 +1112,13 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 	// Santé et stress à la frontière du trimestre (partie certaine uniquement).
 	// Le temps réservé par les mandats compte dans la charge de travail.
 	const wellbeing = forecastWellbeing(
-		staffed.player,
+		repaid.player,
 		timeUsed + reserved,
 		state.turn,
 		content.balance.wellbeing,
 		comfortStress(economy, content)
 	);
+	warnings.push(...pocketWarnings);
 	if (wellbeing.stress >= content.balance.wellbeing.highStressThreshold) {
 		warnings.push({
 			code: 'stress_high',
@@ -992,6 +1156,10 @@ export interface PlanExecution {
 	readonly upgrades: readonly OwnedUpgrade[];
 	readonly nextInstanceNumber: number;
 	readonly records: readonly StepRecord[];
+	/** Prêts et rallonge signés (B-09). */
+	readonly finance: FinanceState;
+	/** Faits de financement occulte inscrits par le plan (payer de sa poche, B-09). */
+	readonly facts: readonly Fact[];
 }
 
 /**
@@ -1004,7 +1172,11 @@ export interface PlanExecution {
 export function executePlan(
 	state: GameState,
 	steps: readonly PlanStep[],
-	content: Content
+	content: Content,
+	/** Compléments sur l'argent personnel par position au plan, tels que prévus (B-09). */
+	pockets: readonly number[] = previewPlan(state, { steps }, content).steps.map(
+		(step) => step.pocketCents
+	)
 ): PlanExecution {
 	const current: Record<ResourceId, number> = { ...state.resources };
 	let player = state.player;
@@ -1016,6 +1188,8 @@ export function executePlan(
 	const upgrades: OwnedUpgrade[] = [...state.upgrades];
 	let nextInstanceNumber = state.nextInstanceNumber;
 	const records: StepRecord[] = [];
+	let finance = state.finance;
+	const facts: Fact[] = [];
 
 	for (const position of resolutionOrder(steps, content)) {
 		const step = steps[position]!;
@@ -1028,15 +1202,71 @@ export function executePlan(
 		const gauges: GaugeChange[] = [];
 		const politics: PoliticalChange[] = [];
 		const target = targetOf(step);
+		// Payer de sa poche (B-09, D-04) : le complément prévu, puis le fait occulte.
+		const pocketCents = pockets[position] ?? 0;
+		let factId: string | null = null;
+		if (pocketCents > 0) {
+			add('personalCashCents', -pocketCents);
+			add('politicalBudgetCents', pocketCents);
+			const recorded = pocketFactOf(
+				step.id,
+				pocketCents,
+				[...state.facts, ...facts],
+				career,
+				entourage,
+				state.turn,
+				content
+			);
+			facts.push(recorded.fact);
+			factId = recorded.fact.factId;
+			if (recorded.defense > 0) {
+				const applied = applyGaugeEffect(player, 'player.defense', recorded.defense);
+				player = applied.player;
+				if (applied.delta !== 0) gauges.push({ gauge: 'player.defense', delta: applied.delta });
+			}
+		}
 
 		if (step.kind === 'action') {
 			const definition = definitionOf(content.actions, step.id);
 			if (!definition) throw new Error(`Action non validée : ${step.id}`);
 			timeUsed += definition.timeCost;
 			for (const cost of definition.costs) add(cost.resource, -cost.amount);
+			// Démarches de financement (B-09) : montant lu sur l'état, comme à la prévision.
+			const financeEffects: Effect[] = [];
+			if (definition.finance?.kind === 'topUp') {
+				financeEffects.push({
+					op: 'addResource',
+					resource: 'politicalBudgetCents',
+					value: topUpCents(player, career.campaigns, world, content)
+				});
+				finance = { ...finance, lastTopUpTurn: state.turn };
+			} else if (definition.finance?.kind === 'personalLoan') {
+				finance = newLoan(
+					finance,
+					'personal',
+					step.id,
+					null,
+					definition.finance.amountCents,
+					state.turn,
+					content
+				);
+			} else if (definition.finance?.kind === 'campaignLoan') {
+				const campaign = career.campaigns.find((entry) => entry.campaignId === target);
+				const amount = campaign ? campaignLoanCents(campaign, content) : 0;
+				financeEffects.push({
+					op: 'addResource',
+					resource: 'politicalBudgetCents',
+					value: amount
+				});
+				finance = newLoan(finance, 'campaign', step.id, target, amount, state.turn, content);
+			}
 			const expanded = expandRelease(
 				expandPromiseEffects(
-					[...definition.effects, ...fieldworkEffects(definition, state.player.activists, content)],
+					[
+						...definition.effects,
+						...fieldworkEffects(definition, state.player.activists, content),
+						...financeEffects
+					],
 					target,
 					career.promises,
 					content
@@ -1116,7 +1346,17 @@ export function executePlan(
 			const delta = deltas.get(resource) ?? 0;
 			return delta === 0 ? [] : [{ resource, delta }];
 		});
-		records.push({ kind: step.kind, id: step.id, instanceId, changes, gauges, target, politics });
+		records.push({
+			kind: step.kind,
+			id: step.id,
+			instanceId,
+			changes,
+			gauges,
+			target,
+			politics,
+			pocketCents,
+			factId
+		});
 	}
 
 	return {
@@ -1129,7 +1369,9 @@ export function executePlan(
 		rng,
 		upgrades,
 		nextInstanceNumber,
-		records
+		records,
+		finance,
+		facts
 	};
 }
 
@@ -1202,7 +1444,17 @@ export function carryOverPlan(
 		step.kind === 'action' &&
 		step.pinned === true &&
 		pinnableAction(definitionOf(content.actions, step.id));
-	const pinned = plan.steps.filter(kept);
+	// Payer de sa poche (B-09) se décide à chaque trimestre : le drapeau n'est pas reconduit.
+	const pinned = plan.steps.filter(kept).map((step): PlanStep =>
+		step.kind === 'action' && step.fromPocket
+			? {
+					kind: 'action',
+					id: step.id,
+					...(step.target === undefined ? {} : { target: step.target }),
+					...(step.pinned ? { pinned: true as const } : {})
+				}
+			: step
+	);
 	const expired = plan.steps.filter((step) => !kept(step));
 	const pruned = prunePlan(state, { steps: pinned }, content);
 	return { plan: pruned.plan, expired, removed: pruned.removed };

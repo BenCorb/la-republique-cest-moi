@@ -55,6 +55,7 @@ import {
 	type WriteError
 } from '../persistence/index.ts';
 import { formatSavedAt } from './format.ts';
+import { pocketOffer } from './view/agenda.ts';
 import {
 	creationOptions,
 	projectView,
@@ -102,6 +103,11 @@ export interface Notice {
 	readonly level: 'error' | 'warning' | 'info';
 	readonly text: string;
 	readonly details: readonly string[];
+	/**
+	 * Payer de sa poche (B-09, D-04) : étape refusée faute de budget politique,
+	 * possible en complétant sur l'argent personnel ; montant et avertissement.
+	 */
+	readonly pocket?: { readonly step: PlanStep; readonly label: string; readonly warning: string };
 }
 
 export interface ControllerSnapshot {
@@ -323,7 +329,8 @@ export class GameController {
 			this.notice = {
 				level: 'warning',
 				text: `« ${this.stepLabel(step)} » n’a pas été ajoutée au plan.`,
-				details: [issue.message]
+				details: [issue.message],
+				...this.pocketOffer(step, issue.code)
 			};
 			this.changed();
 			return false;
@@ -332,6 +339,19 @@ export class GameController {
 		this.notice = null;
 		this.changed();
 		return true;
+	}
+
+	/** Ajoute l'étape proposée par l'avis, complétée sur l'argent personnel (B-09). */
+	addFromPocket(): boolean {
+		const offer = this.notice?.pocket;
+		return offer ? this.addStep(offer.step) : false;
+	}
+
+	/** Complément possible sur l'argent personnel d'une étape refusée faute de budget (D-04). */
+	private pocketOffer(step: PlanStep, code: string): Pick<Notice, 'pocket'> {
+		if (code !== 'insufficient_resource' || !this.state) return {};
+		const offer = pocketOffer(this.state, this.plan, step, this.deps.content);
+		return offer ? { pocket: offer } : {};
 	}
 
 	removeStep(index: number): void {
@@ -375,10 +395,13 @@ export class GameController {
 		// Ni achat, ni démarche (B-05), ni carte tirée (B-11, rotation, opportunité).
 		if (!step || step.kind !== 'action' || !pinnableAction(this.deps.content.actions[step.id]))
 			return;
-		const base: PlanStep =
-			step.target === undefined
-				? { kind: 'action', id: step.id }
-				: { kind: 'action', id: step.id, target: step.target };
+		const base: PlanStep = {
+			kind: 'action',
+			id: step.id,
+			...(step.target === undefined ? {} : { target: step.target }),
+			// Le complément de poche (B-09) reste attaché à l'étape de ce trimestre.
+			...(step.fromPocket ? { fromPocket: true as const } : {})
+		};
 		this.plan = this.plan.map((entry, position) =>
 			position === index ? (step.pinned ? base : { ...base, pinned: true }) : entry
 		);

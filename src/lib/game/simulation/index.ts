@@ -523,13 +523,51 @@ function promiseWish(
  */
 function advanceWish(strategy: SimulationStrategy, state: GameState, content: Content): PlanStep[] {
 	if (strategy !== 'ambitious' && strategy !== 'mixed') return [];
-	const formats = content.actionIds.filter((id) => content.actions[id]?.target === 'campaign');
+	const formats = content.actionIds.filter(
+		(id) => content.actions[id]?.target === 'campaign' && !content.actions[id]?.finance
+	);
 	const order = strategy === 'ambitious' ? [...formats].reverse() : formats.slice(0, 1);
 	return state.campaigns
 		.filter((campaign) => campaign.status === 'running' && campaign.advanceCents === 0)
 		.flatMap((campaign) =>
 			order.map((id): PlanStep => ({ kind: 'action', id, target: campaign.campaignId }))
 		);
+}
+
+/**
+ * Financement politique (B-09) : l'ambitieuse emprunte pour chaque campagne et
+ * sollicite une rallonge dès que possible, la mixte seulement la rallonge ; la
+ * patrimoniale se sépare d'un élément de l'organisation dont les charges sont
+ * restées impayées le trimestre passé. Aucune ne paie de sa poche.
+ */
+function financeWish(strategy: SimulationStrategy, state: GameState, content: Content): PlanStep[] {
+	const finance = (kind: string) =>
+		content.actionIds.filter((id) => content.actions[id]?.finance?.kind === kind);
+	if (strategy === 'patrimonial') {
+		const last = state.history.findLast((entry) => entry.type === 'turn.resolved');
+		const releaseId = content.actionIds.find((id) => content.actions[id]?.target === 'upgrade');
+		if (last?.type !== 'turn.resolved' || !releaseId) return [];
+		return last.economy.producers
+			.filter((producer) => producer.suspended > 0)
+			.flatMap((producer) => {
+				const owned = state.upgrades.findLast((entry) => entry.upgradeId === producer.upgradeId);
+				return owned ? [{ kind: 'action', id: releaseId, target: owned.instanceId } as const] : [];
+			});
+	}
+	if (strategy !== 'ambitious' && strategy !== 'mixed') return [];
+	const loans =
+		strategy === 'ambitious'
+			? state.campaigns
+					.filter((campaign) => campaign.status === 'running')
+					.flatMap((campaign) =>
+						finance('campaignLoan').map((id): PlanStep => ({
+							kind: 'action',
+							id,
+							target: campaign.campaignId
+						}))
+					)
+			: [];
+	return [...loans, ...finance('topUp').map(action)];
 }
 
 /**
@@ -959,6 +997,7 @@ function wishesFor(
 		...candidacyWish(strategy, state, content),
 		...promiseWish(strategy, state, seed, content),
 		...advanceWish(strategy, state, content),
+		...financeWish(strategy, state, content),
 		...mediaWish(strategy, state, seed, content),
 		...reformWish(strategy, state, seed, content),
 		...hireWish(strategy, state, content)
@@ -973,12 +1012,24 @@ function wishesFor(
 					: Object.hasOwn(content.upgrades, step.id)) &&
 				// Le gala épuise : seulement quand le budget politique est bas.
 				(step.id !== GALA_ACTION || state.resources.politicalBudgetCents < GALA_BUDGET_BELOW) &&
+				// Sans recettes politiques (B-09), la patrimoniale n'achète que ce qu'elle
+				// peut entretenir quatre trimestres sur son budget politique.
+				(strategy !== 'patrimonial' ||
+					step.kind !== 'purchase' ||
+					4 * budgetUpkeep(step.id, content) <= state.resources.politicalBudgetCents) &&
 				// Un train de vie plus coûteux : seulement avec dix trimestres d'avance.
 				(!step.id.startsWith('lifestyle.') ||
 					state.resources.personalCashCents >=
 						10 * lifestyleCost(step.id.replace('adopt_', ''), content))
 		)
 	];
+}
+
+/** Charges trimestrielles d'une amélioration sur le budget politique. */
+function budgetUpkeep(upgradeId: string, content: Content): number {
+	return (content.upgrades[upgradeId]?.upkeep ?? [])
+		.filter((cost) => cost.resource === 'politicalBudgetCents')
+		.reduce((sum, cost) => sum + cost.amount, 0);
 }
 
 /** Dépense trimestrielle d'un train de vie (identifiant `lifestyle.*`), 0 s'il est inconnu. */

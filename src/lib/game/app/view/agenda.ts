@@ -6,7 +6,14 @@
  */
 import type { ActionIcon, AgendaCardKind, Content } from '../../content/types.ts';
 import type { AgendaThemeDraw, GameState, PlanStep } from '../../engine/index.ts';
-import { agendaThemeOf, isDrawnCard, previewPlan, searchTarget } from '../../engine/index.ts';
+import {
+	agendaThemeOf,
+	isDrawnCard,
+	pocketWarning,
+	previewPlan,
+	searchTarget
+} from '../../engine/index.ts';
+import { formatMoney } from '../format.ts';
 import type { GaugeDescription } from '../format.ts';
 import type { EntourageView } from './entourage.ts';
 import type { MediaView } from './media.ts';
@@ -103,6 +110,8 @@ export interface CatalogItemView {
 	 * blocage du trimestre (temps, argent, limite atteinte).
 	 */
 	readonly outOfReach: boolean;
+	/** Payer de sa poche (B-09, D-04) : possible quand seul le budget politique manque. */
+	readonly pocket?: PocketOffer | null | undefined;
 	/**
 	 * Famille à l'échelle (P3-23) : les trois formats sous cette seule ligne, du
 	 * modeste au majeur ; absent pour une action ordinaire.
@@ -185,6 +194,7 @@ export interface ActionFormatView {
 	readonly addable: boolean;
 	readonly reason: string | null;
 	readonly outOfReach: boolean;
+	readonly pocket?: PocketOffer | null | undefined;
 }
 
 /** Thème de l'agenda : actions à portée, et actions hors de portée affichées à la demande. */
@@ -205,6 +215,38 @@ export interface UpgradeView extends CatalogItemView {
 	readonly maxOwned: number;
 }
 
+/**
+ * Offre de payer de sa poche (B-09, D-04) : étape à ajouter avec le complément,
+ * montant exact et avertissement qualitatif (jamais de probabilité).
+ */
+export interface PocketOffer {
+	readonly step: PlanStep;
+	readonly label: string;
+	readonly warning: string;
+}
+
+/**
+ * Complément possible sur l'argent personnel d'une étape refusée faute de budget
+ * politique, ou `null` : l'étape devient valide avec le drapeau `fromPocket`.
+ */
+export function pocketOffer(
+	state: GameState,
+	plan: readonly PlanStep[],
+	step: PlanStep,
+	content: Content
+): PocketOffer | null {
+	if (state.phase !== 'planning' || step.fromPocket) return null;
+	const pocketStep: PlanStep = { ...step, fromPocket: true };
+	const preview = previewPlan(state, { steps: [...plan, pocketStep] }, content);
+	const last = preview.steps.at(-1);
+	if (!last || last.issues.length > 0 || last.pocketCents <= 0) return null;
+	return {
+		step: pocketStep,
+		label: `Payer ${formatMoney(last.pocketCents)} de ma poche`,
+		warning: pocketWarning(state.staff, content)
+	};
+}
+
 export function addability(
 	state: GameState,
 	plan: readonly PlanStep[],
@@ -221,9 +263,13 @@ export function addability(
 	const last = preview.steps.at(-1);
 	const issue = last?.issues[0];
 	const outOfReach = last?.issues.some((item) => item.code === 'condition_not_met') ?? false;
-	return issue
-		? { addable: false, reason: issue.message, outOfReach }
-		: { addable: true, reason: null, outOfReach: false };
+	if (!issue) return { addable: true, reason: null, outOfReach: false, pocket: null };
+	// Seul le budget manque (B-09) : la carte propose de compléter de sa poche.
+	const pocket =
+		last?.issues.every((item) => item.code === 'insufficient_resource') === true
+			? pocketOffer(state, plan, step, content)
+			: null;
+	return { addable: false, reason: issue.message, outOfReach, pocket };
 }
 
 const OTHER_ACTIONS = { id: 'other', label: 'Autres actions' } as const;

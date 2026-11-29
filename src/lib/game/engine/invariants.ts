@@ -136,7 +136,7 @@ export function checkInvariants(state: GameState, content?: Content): string[] {
 	violations.push(...checkEventInvariants(state, instanceIds));
 	violations.push(...checkWorldInvariants(state));
 	violations.push(...checkCareerInvariants(state));
-	violations.push(...checkFactInvariants(state));
+	violations.push(...checkFactInvariants(state), ...checkFinanceInvariants(state));
 	violations.push(...checkCaseInvariants(state));
 	violations.push(...checkPromiseInvariants(state));
 	violations.push(...checkMediaInvariants(state));
@@ -348,6 +348,55 @@ function checkCaseInvariants(state: GameState): string[] {
 	) {
 		violations.push('fin de carrière en prison sans peine ferme');
 	}
+	return violations;
+}
+
+/** Prêts (B-09) : rangs en séquence, montants positifs, prêt soldé à zéro, campagne connue. */
+function checkFinanceInvariants(state: GameState): string[] {
+	const violations: string[] = [];
+	const { loans, nextLoanNumber, lastTopUpTurn } = state.finance;
+	if (!Number.isSafeInteger(nextLoanNumber) || nextLoanNumber !== loans.length + 1) {
+		violations.push('numérotation des prêts incohérente');
+	}
+	if (lastTopUpTurn !== null && (lastTopUpTurn < START_TURN || lastTopUpTurn > state.turn)) {
+		violations.push('date de la dernière rallonge invalide');
+	}
+	loans.forEach((loan, index) => {
+		if (loan.loanId !== `loan.${index + 1}`) {
+			violations.push(`prêt hors séquence : ${loan.loanId} en position ${index}`);
+		}
+		const amounts = [
+			loan.principalCents,
+			loan.balanceCents,
+			loan.installmentCents,
+			loan.rateBasisPoints,
+			loan.defaults
+		];
+		if (amounts.some((value) => !Number.isSafeInteger(value) || value < 0)) {
+			violations.push(`montants de prêt invalides : ${loan.loanId}`);
+		}
+		if (loan.takenTurn < START_TURN || loan.takenTurn > state.turn) {
+			violations.push(`date de prêt invalide : ${loan.loanId}`);
+		}
+		if ((loan.status === 'repaid') !== (loan.closedTurn !== null)) {
+			violations.push(`clôture de prêt incohérente : ${loan.loanId}`);
+		}
+		if (loan.status === 'repaid' && loan.balanceCents !== 0) {
+			violations.push(`prêt soldé avec un reste dû : ${loan.loanId}`);
+		}
+		if ((loan.kind === 'campaign') !== (loan.campaignId !== null)) {
+			violations.push(`candidature d’un prêt incohérente : ${loan.loanId}`);
+		}
+		if (
+			loan.campaignId !== null &&
+			!state.campaigns.some((campaign) => campaign.campaignId === loan.campaignId)
+		) {
+			violations.push(`candidature inconnue pour ${loan.loanId} : ${loan.campaignId}`);
+		}
+		if (loan.status === 'awaiting_refund' && loan.kind !== 'campaign') {
+			violations.push(`prêt personnel en attente de remboursement public : ${loan.loanId}`);
+		}
+	});
 	return violations;
 }
 
@@ -892,8 +941,18 @@ export function checkContentReferences(state: GameState, content: Content): stri
 		if (!Object.hasOwn(content.offenses, fact.offenseId)) {
 			violations.push(`infraction inconnue du catalogue : ${fact.offenseId}`);
 		}
-		if (!Object.hasOwn(content.events, fact.eventId)) {
+		// Un fait naît d'un choix d'événement, ou d'une étape payée de sa poche (B-09).
+		if (
+			!Object.hasOwn(content.events, fact.eventId) &&
+			!Object.hasOwn(content.actions, fact.eventId) &&
+			!Object.hasOwn(content.upgrades, fact.eventId)
+		) {
 			violations.push(`événement inconnu du catalogue pour ${fact.factId} : ${fact.eventId}`);
+		}
+	}
+	for (const loan of state.finance.loans) {
+		if (!Object.hasOwn(content.actions, loan.actionId)) {
+			violations.push(`démarche inconnue du catalogue pour ${loan.loanId} : ${loan.actionId}`);
 		}
 	}
 	const counts = new Map<string, number>();

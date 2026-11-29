@@ -383,10 +383,10 @@ describe('catalogue réel (P3-23)', () => {
 		const donation = ['personal.donate', 'personal.donate_sustained', 'personal.donate_major'].map(
 			(id) => content.actions[id]!
 		);
-		expect(donation.map((action) => action.costs[0]?.amount)).toEqual([50_000, 300_000, 1_500_000]);
+		expect(donation.map((action) => action.costs[0]?.amount)).toEqual([50_000, 250_000, 750_000]);
 		expect(content.actionFamilies['family.donation']?.annualCap).toEqual({
 			resource: 'personalCashCents',
-			amount: 3_000_000
+			amount: 750_000
 		});
 		// Soutien de l'appareil par millier d'euros : décroissant d'un format au suivant.
 		const apparatus = donation.map((action) => {

@@ -383,6 +383,7 @@
 					{#if !card.item.targets}
 						{@const addable = format ? format.addable : card.item.addable}
 						{@const label = format ? format.label : card.item.label}
+						{@const pocket = format ? format.pocket : card.item.pocket}
 						<div class="flex shrink-0 flex-col items-end gap-1 self-center">
 							<button
 								type="button"
@@ -395,6 +396,21 @@
 							>
 								<Plus class="size-4" aria-hidden="true" /> Ajouter au trimestre
 							</button>
+							{#if !addable && pocket}
+								<!-- Payer de sa poche (B-09, D-04) : seul le budget politique manque. -->
+								<button
+									type="button"
+									class="btn-secondary btn-small"
+									data-testid="pocket-{card.id}"
+									aria-describedby="pocket-warning-{card.id}"
+									onclick={() => session.controller.addStep(pocket.step)}
+								>
+									{pocket.label}
+								</button>
+								<span class="max-w-56 text-right text-xs text-muted" id="pocket-warning-{card.id}">
+									{pocket.warning}
+								</span>
+							{/if}
 							{#if card.item.planned > 0}
 								<span class="flex items-center gap-1 text-xs text-muted">
 									<CircleCheck class="size-3.5 text-positive" aria-hidden="true" />

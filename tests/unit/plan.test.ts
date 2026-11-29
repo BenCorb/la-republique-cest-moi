@@ -190,7 +190,9 @@ describe('validation du trimestre avec un plan', () => {
 				changes: [{ resource: 'personalCashCents', delta: 50_000 }],
 				gauges: [],
 				target: null,
-				politics: []
+				politics: [],
+				pocketCents: 0,
+				factId: null
 			},
 			{
 				kind: 'action',
@@ -202,7 +204,9 @@ describe('validation du trimestre avec un plan', () => {
 				],
 				gauges: [],
 				target: null,
-				politics: []
+				politics: [],
+				pocketCents: 0,
+				factId: null
 			},
 			{
 				kind: 'action',
@@ -214,7 +218,9 @@ describe('validation du trimestre avec un plan', () => {
 				],
 				gauges: [],
 				target: null,
-				politics: []
+				politics: [],
+				pocketCents: 0,
+				factId: null
 			}
 		]);
 		// Aucun effet aléatoire : le PRNG n'avance pas.

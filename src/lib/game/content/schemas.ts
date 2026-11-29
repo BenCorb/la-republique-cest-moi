@@ -320,7 +320,14 @@ export const actionSchema: z.ZodType<ActionDefinition> = z
 		costs: z.array(resourceAmountSchema),
 		requires: conditionSchema.optional(),
 		unavailableReason: frenchText.optional(),
-		effects: z.array(effectSchema).min(1),
+		effects: z.array(effectSchema),
+		finance: z
+			.discriminatedUnion('kind', [
+				z.strictObject({ kind: z.literal('topUp') }),
+				z.strictObject({ kind: z.literal('campaignLoan') }),
+				z.strictObject({ kind: z.literal('personalLoan'), amountCents: positiveInt })
+			])
+			.optional(),
 		fieldwork: fieldworkSchema.optional(),
 		scale: z.strictObject({ family: contentId, format: z.enum(ACTION_FORMATS) }).optional(),
 		target: z
@@ -348,6 +355,15 @@ export const actionSchema: z.ZodType<ActionDefinition> = z
 		card: z.enum(AGENDA_CARD_KINDS).optional(),
 		icon: z.enum(ACTION_ICONS).optional(),
 		contextNote: frenchText.max(48, 'mention de contexte : 48 caractères au plus').optional()
+	})
+	// Un prêt de campagne (B-09) tire tout son effet de l'état : lui seul peut n'en déclarer aucun.
+	.refine((action) => action.effects.length > 0 || action.finance?.kind === 'campaignLoan', {
+		message: 'une action déclare au moins un effet',
+		path: ['effects']
+	})
+	.refine((action) => action.finance === undefined || action.procedure === true, {
+		message: 'une démarche de financement (« finance ») est une démarche (« procedure »)',
+		path: ['finance']
 	})
 	.refine(
 		(action) => (action.requires === undefined) === (action.unavailableReason === undefined),
@@ -719,7 +735,8 @@ export const partySchema: z.ZodType<PartyDefinition> = z.strictObject({
 		sovereignty: axisPosition
 	}),
 	baseStrength: positiveInt,
-	cordon: z.boolean().optional()
+	cordon: z.boolean().optional(),
+	rebatePercent: z.number().int().min(0).max(100)
 });
 
 const axisSchema: z.ZodType<AxisDefinition> = z.strictObject({
@@ -1599,5 +1616,51 @@ export const balanceSchema: z.ZodType<Balance> = z.strictObject({
 		leaderOustChancePercent: z.number().int().min(0).max(100),
 		cadreInvestitureBonus: nonNegativeInt,
 		leaderInvestitureBonus: nonNegativeInt
+	}),
+	finance: z.strictObject({
+		partySizePercent: z.strictObject({
+			medium: z.number().int().min(1).max(100),
+			large: z.number().int().min(1).max(100)
+		}),
+		grantCents: z.strictObject({
+			member: z.tuple([nonNegativeInt, nonNegativeInt, nonNegativeInt]),
+			cadre: z.tuple([nonNegativeInt, nonNegativeInt, nonNegativeInt]),
+			leader: z.tuple([nonNegativeInt, nonNegativeInt, nonNegativeInt])
+		}),
+		campaignMultiplier: positiveInt,
+		topUp: z.strictObject({
+			minCents: nonNegativeInt,
+			cooldownTurns: positiveInt,
+			minApparatus: z.number().int().min(0).max(100)
+		}),
+		campaignLoan: z.strictObject({
+			feePercent: z.number().int().min(0).max(100),
+			rateBasisPoints: nonNegativeInt,
+			installments: positiveInt,
+			minPollPercent: z.number().int().min(0).max(100)
+		}),
+		personalLoan: z.strictObject({
+			rateBasisPoints: nonNegativeInt,
+			installments: positiveInt,
+			collateralMultiplier: positiveInt
+		}),
+		default: z.strictObject({
+			penaltyPercent: z.number().int().min(0).max(100),
+			stress: nonNegativeInt,
+			supportGroup: contentId,
+			support: safeInt,
+			seizeAfter: positiveInt
+		}),
+		pocket: z.strictObject({
+			offense: contentId,
+			severityThresholdsCents: z.tuple([positiveInt, positiveInt]),
+			campaignSeverity: nonNegativeInt,
+			repeatWindowTurns: positiveInt,
+			repeatCount: positiveInt,
+			repeatSeverity: nonNegativeInt,
+			treasurerPost: contentId,
+			legalPost: contentId,
+			legalDefense: nonNegativeInt
+		})
 	})
 });

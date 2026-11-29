@@ -2,6 +2,7 @@
 	import { Gem, Minus, Plus, Scale } from '@lucide/svelte';
 	import ResourceIcon from '#lib/components/common/ResourceIcon.svelte';
 	import ProcedureButton from '#lib/components/common/ProcedureButton.svelte';
+	import ProcedureList from '#lib/components/common/ProcedureList.svelte';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
 
 	/**
@@ -78,6 +79,29 @@
 					{/each}
 				</div>
 				<p class="text-xs text-muted">Démarche sans temps, appliquée à la fin du trimestre.</p>
+			</section>
+
+			<!-- Emprunts (B-09) : prêts en cours, puis démarches pour emprunter. -->
+			<section class="card flex flex-col gap-3" aria-labelledby="loans-title">
+				<h2 id="loans-title" class="section-title">Emprunts</h2>
+				{#if wealth.loans.length > 0}
+					<ul class="flex flex-col gap-2" data-testid="loans">
+						{#each wealth.loans as loan (loan.key)}
+							<li class="rounded border border-line p-3">
+								<p class="text-sm font-medium">{loan.label}</p>
+								<p class="text-xs text-muted">{loan.detail}</p>
+							</li>
+						{/each}
+					</ul>
+				{:else}
+					<p class="text-sm text-muted">Aucun prêt en cours.</p>
+				{/if}
+				<p class="text-xs text-muted">
+					Échéances prélevées chaque trimestre sur l’argent personnel. Une échéance impayée coûte
+					une pénalité, du stress et la confiance des milieux d’affaires ; à la troisième, la banque
+					saisit votre bien le moins cher.
+				</p>
+				<ProcedureList {session} groupId="loans" />
 			</section>
 
 			<section aria-labelledby="assets-title">

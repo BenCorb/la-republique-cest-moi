@@ -10,7 +10,7 @@
  */
 
 /** Version des règles du moteur, enregistrée plus tard dans les sauvegardes. */
-export const RULES_VERSION = '0.54.0';
+export const RULES_VERSION = '0.55.0';
 
 export { candidacyRoleOf } from './plan.ts';
 export {
@@ -474,3 +474,14 @@ export {
 } from './acceleration.ts';
 export { assertInvariants, checkContentReferences, checkInvariants } from './invariants.ts';
 export { cappedCost, familyFormats, familyOf, familySpentThisYear, formatAmount } from './scale.ts';
+export {
+	activeLoans,
+	campaignLoanCents,
+	dueInstallment,
+	investedCampaign,
+	partyGrantCents,
+	partySize,
+	PARTY_SIZE_LABELS,
+	pocketWarning,
+	rebateCents
+} from './finance.ts';

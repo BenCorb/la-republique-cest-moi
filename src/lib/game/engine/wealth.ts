@@ -28,6 +28,13 @@ export function netWorth(
 	);
 }
 
+/** Produit de la revente d'un actif, en centimes (0 pour un autre exemplaire). */
+export function assetProceeds(owned: OwnedUpgrade | undefined, content: Content): number {
+	const asset = owned ? content.upgrades[owned.upgradeId]?.asset : undefined;
+	if (!owned || !asset || owned.valueCents === null) return 0;
+	return Math.floor((owned.valueCents * asset.salePercent) / 100 / 100) * 100;
+}
+
 /** Valeur totale des actifs, en centimes. */
 export function assetsValue(upgrades: readonly OwnedUpgrade[]): number {
 	return netWorth({ personalCashCents: 0 }, upgrades);

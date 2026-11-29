@@ -74,6 +74,19 @@
 					{/each}
 				</ul>
 			{/if}
+			{#if snapshot.notice.pocket}
+				<!-- Payer de sa poche (B-09, D-04) : complément exact, avertissement sans probabilité. -->
+				<div class="mt-3 flex flex-wrap items-center gap-3" data-testid="pocket-offer">
+					<button
+						type="button"
+						class="btn-secondary btn-small"
+						onclick={() => session.controller.addFromPocket()}
+					>
+						{snapshot.notice.pocket.label}
+					</button>
+					<span class="text-xs text-muted">{snapshot.notice.pocket.warning}</span>
+				</div>
+			{/if}
 		</div>
 		<button
 			type="button"

@@ -1,6 +1,6 @@
 # Patrimoine et train de vie
 
-> Fiche de fonctionnalité. **Statut beta : montants recalés (B-08) ; emploi (B-10) et origines (B-13) à venir.** Modèle et mode d’emploi : [README](README.md).
+> Fiche de fonctionnalité. **Statut beta : montants recalés (B-08), prêt personnel (B-09) ; emploi (B-10) et origines (B-13) à venir.** Modèle et mode d’emploi : [README](README.md).
 
 ## Rôle dans le jeu
 
@@ -19,7 +19,7 @@ Ce que devient l’argent personnel : actifs, revenus passifs, valeur nette, tra
 - Moteur (`src/lib/game/engine/`) : `wealth.ts`
 - Contenu (`src/lib/game/content/data/`) : `wealth.json`, `upgrades.json`
 - Projection (`src/lib/game/app/`, module `view/wealth.ts`) : `WealthView`, `AssetView`
-- Interface (`src/lib/components/`) : `wealth/Wealth.svelte`
+- Interface (`src/lib/components/`) : `wealth/Wealth.svelte` (dont « Emprunts »)
 - Tests (`tests/`) : `unit/wealth.test.ts`
 
 ## État V1
@@ -29,6 +29,7 @@ Ce que devient l’argent personnel : actifs, revenus passifs, valeur nette, tra
 ## Règles en vigueur
 
 - Un actif est une amélioration personnelle avec valeur de marché : revenu trimestriel proportionnel (rendement annuel / 4), réévaluation à chaque frontière (tendance, conjoncture, aléa, rare perte totale), revente à un pourcentage de la valeur (`upgrades.json`, `engine/wealth.ts`). Valeur nette = argent personnel + actifs.
+- **Prêt personnel** (B-09, D-11, démarches « Emprunts » du patrimoine) : 10 000, 30 000 ou 100 000 €, un seul à la fois, accordé avec une indemnité ou un patrimoine au moins double du montant ; 1,75 % par trimestre (environ 7 % par an) en huit échéances constantes sur l’argent personnel, à partir du trimestre suivant (30 000 € : 4 052 € par trimestre). Une échéance impayée ajoute 10 % de pénalité, 4 de stress et − 2 de soutien des milieux d’affaires ; au troisième impayé, le bien le moins cher est saisi et vendu au prix de revente, le surplus revient à l’argent personnel. La valeur nette ne déduit pas les dettes (décision déléguée, provisoire). Détail : [economie-et-organisation](economie-et-organisation.md#financement-politique-b-09).
 - Train de vie payé chaque trimestre sur l’argent personnel ; impayé : retour au modeste et stress (+ 6). Le modeste est gratuit (D-11, contrôlé par la validation) : les revenus affichés sont ce qui reste une fois la vie courante payée. Enfants à charge : 1 500 € par trimestre jusqu’à 20 ans.
 - Barème réaliste (B-08, [décision 0003](../decisions/0003-bareme-realiste.md)), par trimestre ou à l’achat :
 

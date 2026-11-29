@@ -758,6 +758,65 @@ export interface PromisesRecord {
  * n'est jamais supprimé. Il ne dit rien d'une enquête ni d'une culpabilité
  * établie : ce sont des états distincts (ARCHITECTURE.md §8.4).
  */
+/** Prêt bancaire du joueur (B-09). */
+export interface Loan {
+	/** `loan.N`, N étant le rang de souscription (jamais réutilisé). */
+	readonly loanId: string;
+	readonly kind: 'campaign' | 'personal';
+	/** Démarche qui l'a souscrit. */
+	readonly actionId: string;
+	/** Candidature financée (prêt de campagne), sinon `null`. */
+	readonly campaignId: string | null;
+	readonly takenTurn: Turn;
+	/** Montant versé, en centimes. */
+	readonly principalCents: number;
+	/** Reste dû, intérêts, frais et pénalités compris. */
+	readonly balanceCents: number;
+	/** Échéance trimestrielle, prélevée sur l'argent personnel ; 0 en attente du remboursement public. */
+	readonly installmentCents: number;
+	/** Taux trimestriel, en points de base. */
+	readonly rateBasisPoints: number;
+	readonly status: 'awaiting_refund' | 'repaying' | 'repaid';
+	/** Échéances impayées depuis la souscription ou la dernière saisie. */
+	readonly defaults: number;
+	readonly closedTurn: Turn | null;
+}
+
+/** Financement politique du joueur (B-09) : prêts et rallonges du parti. */
+export interface FinanceState {
+	readonly loans: readonly Loan[];
+	readonly nextLoanNumber: number;
+	/** Trimestre de la dernière rallonge accordée, sinon `null`. */
+	readonly lastTopUpTurn: Turn | null;
+}
+
+/** Financement du trimestre (B-09) : dotation, reversement, prêts. */
+export interface FinanceRecord {
+	/** Parti du joueur pendant le trimestre, sinon `null`. */
+	readonly partyId: string | null;
+	/** Dotation du parti versée au budget politique. */
+	readonly grantCents: number;
+	/** Part des indemnités reversée au parti, prélevée sur l'argent personnel. */
+	readonly rebateCents: number;
+	/** Échéances, intérêts et défauts, prêt par prêt. */
+	readonly loans: readonly {
+		readonly loanId: string;
+		readonly interestCents: number;
+		readonly paidCents: number;
+		readonly defaulted: boolean;
+		readonly penaltyCents: number;
+	}[];
+	/** Remboursements publics de campagne affectés à un prêt. */
+	readonly refunds: readonly { readonly loanId: string; readonly cents: number }[];
+	/** Biens saisis après des défauts répétés. */
+	readonly seized: readonly {
+		readonly loanId: string;
+		readonly instanceId: string;
+		readonly upgradeId: string;
+		readonly proceedsCents: number;
+	}[];
+}
+
 export interface Fact {
 	/** `fact.N`, N étant le rang d'inscription (jamais réutilisé). */
 	readonly factId: string;
@@ -941,6 +1000,10 @@ export interface StepRecord {
 	/** Cible choisie dans le plan (parti), sinon `null`. */
 	readonly target: string | null;
 	readonly politics: readonly PoliticalChange[];
+	/** Budget politique payé sur l'argent personnel (B-09, D-04), 0 sinon. */
+	readonly pocketCents: number;
+	/** Fait de financement occulte inscrit par ce complément, sinon `null`. */
+	readonly factId: string | null;
 }
 
 /**
@@ -1080,6 +1143,8 @@ export interface HistoryEntry {
 	readonly institutions: InstitutionsRecord | null;
 	/** Base militante (arrivées, départs, cotisations), `null` si la carrière s'est terminée avant. */
 	readonly activists: ActivistsRecord | null;
+	/** Financement politique du trimestre (B-09). */
+	readonly finance: FinanceRecord;
 	/** Événements créés (ou suites annulées) au passage à T+1. */
 	readonly events: readonly EventRecord[];
 	/** Situation à l'issue du trimestre, pour les tendances du tableau de bord (P3-08). */
@@ -1188,6 +1253,8 @@ export interface GameState {
 	readonly cases: readonly LegalCase[];
 	/** Registre des promesses, dans l'ordre d'annonce (P3-04). */
 	readonly promises: readonly PromiseRecord[];
+	/** Financement politique : prêts et rallonges (B-09). */
+	readonly finance: FinanceState;
 	/** Journal : trimestres résolus et choix, dans l'ordre chronologique. */
 	readonly history: readonly JournalEntry[];
 	readonly end: EndState | null;
@@ -1314,6 +1381,7 @@ export function createGame(config: NewGameConfig, content: Content): GameState {
 		facts: [],
 		cases: [],
 		promises: [],
+		finance: { loans: [], nextLoanNumber: 1, lastTopUpTurn: null },
 		history: [],
 		end: null
 	};

@@ -19,7 +19,7 @@ La France alternative qui vit sans le joueur : huit partis fictifs, contexte nat
 ## Code
 
 - Moteur (`src/lib/game/engine/`) : `world.ts`, `party.ts`, `government.ts`
-- Contenu (`src/lib/game/content/data/`) : `world.json`
+- Contenu (`src/lib/game/content/data/`) : `world.json` (dont `rebatePercent`) ; dotation et rallonge : `balance.json` (`finance`), moteur `engine/finance.ts`
 - Projection (`src/lib/game/app/`, module `view/world.ts`) : `WorldView`, `PartyView`, `PartyCareerView`, `AdvanceOfferView`, `IndicatorView`
 - Interface (`src/lib/components/`) : `world/WorldPanel.svelte`
 - Tests (`tests/`) : `unit/world.test.ts`, `unit/party.test.ts`, `unit/government.test.ts`
@@ -30,7 +30,19 @@ La France alternative qui vit sans le joueur : huit partis fictifs, contexte nat
 
 ## Règles en vigueur
 
-_À condenser lors de l’audit : les règles et chiffres actuels, tirés du code et des sections d’archive ci-dessus, de façon à ne plus avoir besoin de l’archive._
+_Audit partiel (B-09, 29 novembre 2026) : carrière partisane et argent, à jour de B-09. Le reste (monde, gouvernement, Matignon) sera condensé après la beta v2._
+
+- Huit partis fictifs (`world.json`), force de départ (`baseStrength`) de 3 à 25 ; la force évolue avec le contexte et sert aux intentions de vote (`partyPollShare`).
+- Carrière partisane (`engine/party.ts`, `balance.partyCareer`) :
+  - militant à l’adhésion ;
+  - cadre par opportunité : appui de l’appareil ≥ 40, 30 militants, quatre trimestres d’ancienneté, puis 25 % de chance par trimestre ;
+  - chef après un congrès gagné (tous les douze trimestres ; chance de 5 à 50 %) ; chef contesté sous 25 d’appareil, renversé à 35 %.
+  - Bonus d’investiture : cadre + 10, chef + 30.
+- **Argent** (B-09, D-11 ; barèmes dans [economie-et-organisation](economie-et-organisation.md#financement-politique-b-09)) :
+  - taille d’un parti selon ses intentions de vote (`partySize` : petit < 8 %, moyen 8–18 %, grand ≥ 18 %) ;
+  - dotation trimestrielle au budget politique selon la taille et la place (adhérent, cadre, direction), triplée pendant une candidature investie par le parti ;
+  - reversement d’une part des indemnités, taux propre à chaque parti (`world.json`, `rebatePercent` : de 5 % à 70 %) ;
+  - « Solliciter une rallonge » (démarche au parti) : une dotation de plus, une fois tous les quatre trimestres, si l’appui de l’appareil atteint 30, au prix de 2 points d’appui.
 
 ## Décisions provisoires à confirmer
 
@@ -43,7 +55,9 @@ _À condenser lors de l’audit : les règles et chiffres actuels, tirés du cod
 ## Chantier beta
 
 - Décisions du [dépouillement B-02](../playtests/2026-11-28-b-02-reference.md#décisions-par-retour) : D-11 (dotation du parti, reversement des indemnités) → B-09.
-- [ ] Audit : règles en vigueur condensées ci-dessus, décisions provisoires listées, partie jouée sur ce système
+- [ ] Audit : règles en vigueur condensées ci-dessus (partiel : carrière partisane et argent, B-09), décisions provisoires listées, partie jouée sur ce système
 - [ ] Problèmes UX/UI relevés (captures, retours de playtest)
 - [ ] Plan de consolidation validé par le créateur
+- [x] Plan B-09 (dotation, rallonge, reversement) validé par le créateur le 29 novembre 2026 : barèmes dans [economie-et-organisation](economie-et-organisation.md#plan-b-09-validé-par-le-créateur-29-novembre-2026)
 - [ ] Mise en œuvre, tests et fiche à jour
+- [x] Mise en œuvre B-09 (dotation, reversement, rallonge), tests et fiche à jour

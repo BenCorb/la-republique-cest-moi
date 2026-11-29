@@ -106,6 +106,14 @@ describe('scénario : passage du temps', () => {
 					duesCents: 0,
 					upkeepCents: 0
 				},
+				finance: {
+					partyId: null,
+					grantCents: 0,
+					rebateCents: 0,
+					loans: [],
+					refunds: [],
+					seized: []
+				},
 				events: [],
 				snapshot: {
 					...result.state.resources,

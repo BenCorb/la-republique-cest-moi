@@ -98,15 +98,15 @@ accelerate(state, { plan, maxTurns }, content);          // boucle de transition
 projectView(state, plan, content): PlayerView;           // app/view-model.ts, pas le moteur
 ```
 
-Les commandes sont des unions discriminées. Validation et exécution d’un plan réutilisent les mêmes règles et le même ordre de résolution. Une démarche ne s’épingle pas (refus `invalid_plan`) et `carryOverPlan` ne la reconduit jamais. Une commande refusée renvoie des erreurs typées en français et **l’état d’entrée à l’identique, PRNG compris** ; aucun effet partiel. Les effets aléatoires des actions ne sont résolus qu’à la validation et ne financent pas d’autres actions du même plan. `RULES_VERSION` (`engine/index.ts`) est incrémentée à chaque changement de règle.
+Les commandes sont des unions discriminées. Validation et exécution d’un plan réutilisent les mêmes règles et le même ordre de résolution. Une démarche ne s’épingle pas (refus `invalid_plan`) et `carryOverPlan` ne la reconduit jamais ; il retire aussi le drapeau `fromPocket` d’une étape reconduite (B-09). Une commande refusée renvoie des erreurs typées en français et **l’état d’entrée à l’identique, PRNG compris** ; aucun effet partiel. Les effets aléatoires des actions ne sont résolus qu’à la validation et ne financent pas d’autres actions du même plan. `RULES_VERSION` (`engine/index.ts`) est incrémentée à chaque changement de règle.
 
 ### 5.1 Ordre de résolution d’un trimestre (verrouillé par tests)
 
 1. Vérifier phase `planning`, références, éligibilité, coûts et limites ; refuser sans rien modifier.
 2. Capturer producteurs, mandats et charges actifs au début de T ; appliquer d’abord les démarches (actions du catalogue marquées `procedure`, sans temps, B-05) dans l’ordre de signature, puis les activités dans l’ordre du plan (`resolutionOrder`, partagé par `previewPlan` et `executePlan`). **Un producteur recruté ou acquis en T ne produit qu’à partir de T+1.**
-3. Délégation et productions ; revenus, charges et effets récurrents de T (charges et production des améliorations, indemnités des mandats, puis salaires de l’entourage payés d’abord sur le crédit collaborateurs des mandats, non cumulable, puis sur le budget politique, B-08) ; insolvabilité et départs explicites.
+3. Délégation et productions ; revenus, charges et effets récurrents de T (charges et production des améliorations, indemnités des mandats, dotation du parti et reversement des indemnités (B-09), puis salaires de l’entourage payés d’abord sur le crédit collaborateurs des mandats, non cumulable, puis sur le budget politique (B-08), puis échéances des prêts sur l’argent personnel, défauts et saisies (B-09)) ; insolvabilité et départs explicites.
 4. Contexte national, relations, personnages ; stress, récupération et vieillissement à la frontière T/T+1 ; décès et causes terminales vérifiés avant tout nouveau mandat.
-5. Échéances de fin de T dans un ordre fixe : fins de droits/mandats, scrutins et nominations, autres échéances ; réformes différées activées à leur date ; candidats revalidés à l’échéance.
+5. Échéances de fin de T dans un ordre fixe : fins de droits/mandats, scrutins et nominations, remboursement public affecté au prêt de campagne (B-09), autres échéances ; réformes différées activées à leur date ; candidats revalidés à l’échéance.
 6. Passer à T+1 exactement une fois ; produire le journal de T ; sélectionner les événements éligibles, créer leurs instances, figer leurs acteurs, les mettre en file. Une fin de partie interrompt la suite et clôt le bilan.
 7. Phase `decision` s’il existe un choix bloquant, sinon `planning`. Résoudre un choix ne réexécute jamais les étapes 1–6 ; les événements en attente sont revalidés et annulés avec motif s’ils deviennent impossibles.
 
@@ -137,6 +137,8 @@ Un effet terminal survenu avant la frontière est daté de T, après elle de T+1
 
 - **Barème économique (B-08)** : montants en centimes, nets, par trimestre, au [barème de la décision 0003](decisions/0003-bareme-realiste.md). `balance.economy.moneyBands` fixe, par portée (action, événement) et par ressource, une borne stricte (`maxCents`, refusée par la validation) et le haut de la fourchette habituelle (`typicalMaxCents`, signalé par `content:report`). La validation vérifie aussi la croissance des barèmes : gain des formats d’une famille, frais des paliers militants, trains de vie (le plus sobre gratuit), recherches de candidats, courbe de salaire. Relevé commun : `content/economy.ts`. Un mandat déclare son crédit collaborateurs (`staffCreditCents`).
 
+- **Financement politique (B-09)** : `balance.finance` (dotation par taille et place, majoration de campagne, rallonge, prêts, défaut, gravité du payer de sa poche), `rebatePercent` de chaque parti (`world.json`). Une démarche de financement porte `finance` (`topUp`, `campaignLoan`, `personalLoan` avec `amountCents`) : son montant dépend de l’état (rallonge, prêt de campagne) ou est déclaré par l’effet (prêt personnel, contrôlé égal). Une étape de plan peut porter `fromPocket` : la prévision calcule le budget manquant (`PlanStepPreview.pocketCents`), l’exécution le reprend tel quel et inscrit le fait (`StepRecord.pocketCents`, `factId`). Moteur : `engine/finance.ts`, fonctions pures sans aléa partagées par la prévision et la résolution. État : `GameState.finance` (prêts, dernière rallonge) ; journal : `HistoryEntry.finance`.
+
 Règles d’écriture et catalogue : fiche [evenements-et-contenu](features/evenements-et-contenu.md).
 
 ## 8. Systèmes de jeu
@@ -157,7 +159,7 @@ Les règles de chaque système (économie, santé, scrutins, justice, presse…)
 ```ts
 interface SaveEnvelope {
   format: 'republique-save';
-  saveVersion: number;   // SAVE_VERSION = 3 (crédit collaborateurs dans les relevés, B-08) ; 2 = format de la V1
+  saveVersion: number;   // SAVE_VERSION = 4 (financement politique, B-09) ; 3 = crédit collaborateurs (B-08) ; 2 = format de la V1
   rulesVersion: string;  // informatif
   contentVersion: string; // empreinte FNV-1a des catalogues, informative
   savedAt: string;       // métadonnée d’interface, jamais lue par la simulation
@@ -183,11 +185,11 @@ interface SaveEnvelope {
 | E2E (Playwright)   | Parcours de jeu contre le build statique, à la racine et sous `BASE_PATH`                    |
 | Simulation Node    | Lots seedés par stratégie, rapport JSON/CSV, seeds problématiques                            |
 
-**Rapport de contenu** (`content/report.ts`, `npm run content:report`, B-08) : fonction pure du catalogue validé, en texte ou en JSON (`--format json`, `--output`). Il mesure le rendement moyen par point de temps des actions de l’agenda (par action et format, par thème, par type de carte), les volumes de cartes par thème et par type, les montants au-delà de la fourchette habituelle et les rotations plus rentables que les « toujours là » de leur thème. Il signale sans échouer. Testé par `unit/content-economy.test.ts`. Méthode : fiche [equilibrage](features/equilibrage.md).
+**Rapport de contenu** (`content/report.ts`, `npm run content:report`, B-08) : fonction pure du catalogue validé, en texte ou en JSON (`--format json`, `--output`). Il mesure le rendement moyen par point de temps des actions de l’agenda (par action et format, par thème, par type de carte), les volumes de cartes par thème et par type, les montants au-delà de la fourchette habituelle et les rotations plus rentables que les « toujours là » de leur thème. Il signale sans échouer ; un prêt personnel de 100 000 € y figure au-delà de la fourchette habituelle des actions, comme attendu pour un emprunt (sous la borne stricte). Testé par `unit/content-economy.test.ts`. Méthode : fiche [equilibrage](features/equilibrage.md).
 
 Cas incontournables : même seed et commandes → égalité structurelle ; preview sans effet ; plan rejeté sans coût ; 4 tours = 1 an ; achat T → production T+1 ; accélération = tours unitaires ; choix bloquant résolu une seule fois après rechargement ; aucune commande après la fin.
 
-**Simulateur** (`simulation/index.ts`, `npm run simulate`) : appelle exclusivement `createGame`, `previewPlan` et `transition` ; stratégies `prudent`, `ambitious`, `patrimonial`, `mixed`, `random-valid` ; elles ne lisent que la projection publique. Une carrière plafonnée, une erreur ou une violation d’invariant apparaît dans `problemSeeds` et fait échouer la commande. La CI lance un petit lot. La durée humaine se mesure en playtest ; le rapport n’en donne qu’une estimation provisoire. Méthode et derniers chiffres : fiche [equilibrage](features/equilibrage.md).
+**Simulateur** (`simulation/index.ts`, `npm run simulate`) : appelle exclusivement `createGame`, `previewPlan` et `transition` ; stratégies `prudent`, `ambitious`, `patrimonial`, `mixed`, `random-valid` ; elles ne lisent que la projection publique. Depuis B-09, l’ambitieuse emprunte pour ses campagnes et sollicite des rallonges, la mixte des rallonges ; la patrimoniale se sépare d’un élément aux charges impayées et n’achète que ce qu’elle peut entretenir quatre trimestres ; aucune ne paie de sa poche. Une carrière plafonnée, une erreur ou une violation d’invariant apparaît dans `problemSeeds` et fait échouer la commande. La CI lance un petit lot. La durée humaine se mesure en playtest ; le rapport n’en donne qu’une estimation provisoire. Méthode et derniers chiffres : fiche [equilibrage](features/equilibrage.md).
 
 ## 12. Outils de développement, build et hébergement
 

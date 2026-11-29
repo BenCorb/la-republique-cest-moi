@@ -91,6 +91,14 @@ describe('contrôle des invariants', () => {
 						press: null,
 						institutions: null,
 						activists: null,
+						finance: {
+							partyId: null,
+							grantCents: 0,
+							rebateCents: 0,
+							loans: [],
+							refunds: [],
+							seized: []
+						},
 						snapshot: {
 							influence: 0,
 							politicalBudgetCents: 0,
@@ -127,6 +135,14 @@ describe('contrôle des invariants', () => {
 						press: null,
 						institutions: null,
 						activists: null,
+						finance: {
+							partyId: null,
+							grantCents: 0,
+							rebateCents: 0,
+							loans: [],
+							refunds: [],
+							seized: []
+						},
 						snapshot: {
 							influence: 0,
 							politicalBudgetCents: 0,

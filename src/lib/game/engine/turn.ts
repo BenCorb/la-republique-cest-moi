@@ -48,6 +48,12 @@ import { resolveGovernment } from './government.ts';
 import { updateAmbition } from './ambition.ts';
 import { resolveStaffFrontier, resolveStaffProduction } from './staff.ts';
 import { resolveFamily } from './family.ts';
+import {
+	personalIncome,
+	resolveLoans,
+	resolvePartyFunding,
+	settleCampaignLoans
+} from './finance.ts';
 import type {
 	AssignMissionCommand,
 	CommandError,
@@ -105,7 +111,14 @@ function commitTurn(
 
 	// 2. Démarches signées puis activités dans l'ordre annoncé (B-05) ; effets
 	// aléatoires tirés ici, achats en attente.
-	const execution = executePlan(state, command.plan.steps, content);
+	const execution = executePlan(
+		state,
+		command.plan.steps,
+		content,
+		preview.steps.map((step) => step.pocketCents)
+	);
+	// Faits du registre, plan compris (payer de sa poche, B-09).
+	const facts = [...state.facts, ...execution.facts];
 
 	// 3. Charges puis production des améliorations acquises avant T.
 	const resolvedTurn = state.turn;
@@ -134,10 +147,20 @@ function commitTurn(
 		stress: stressed.applied
 	};
 
+	// 3 bis (suite). Dotation du parti et reversement des indemnités (B-09).
+	const funding = resolvePartyFunding(
+		afterMandates,
+		householdPlayer,
+		execution.career.campaigns,
+		execution.world,
+		personalIncome(mandates.income),
+		content
+	);
+
 	// 3 ter. Salaires puis missions des collaborateurs embauchés avant T.
-	const production = resolveStaffProduction(
+	const staffed = resolveStaffProduction(
 		{
-			resources: afterMandates,
+			resources: funding.resources,
 			player: { ...householdPlayer, stress: stressed.value },
 			world: execution.world,
 			career: execution.career,
@@ -147,6 +170,25 @@ function commitTurn(
 		content,
 		mandates.staffCreditCents
 	);
+
+	// 3 quater. Échéances des prêts sur l'argent personnel, défauts et saisies (B-09).
+	const loans = resolveLoans(
+		{
+			resources: staffed.resources,
+			player: staffed.player,
+			world: staffed.world,
+			upgrades: execution.upgrades,
+			finance: execution.finance
+		},
+		resolvedTurn,
+		content
+	);
+	const production = {
+		...staffed,
+		resources: loans.resources,
+		player: loans.player,
+		world: loans.world
+	};
 
 	// 4. Stress, santé, vieillissement et décès à la frontière T/T+1. Le temps
 	// réservé par les mandats (en début de trimestre) compte dans la charge.
@@ -192,13 +234,13 @@ function commitTurn(
 					turn: nextTurn,
 					player: wellbeing.player,
 					resources: production.resources,
-					upgrades: execution.upgrades,
+					upgrades: loans.upgrades,
 					world: world.world,
 					mandates: production.career.mandates,
 					campaigns: production.career.campaigns,
 					institutions: production.career.institutions,
 					staff: production.entourage.staff,
-					facts: state.facts,
+					facts,
 					cases: state.cases,
 					promises: production.career.promises
 				},
@@ -268,6 +310,21 @@ function commitTurn(
 				)
 			: null;
 
+	// 5 (suite). Prêts de campagne soldés par le remboursement public (B-09).
+	const loanSettlement = deadlines
+		? settleCampaignLoans(
+				loans.finance,
+				deadlines.resources,
+				deadlines.career.campaigns,
+				deadlines.career.ballots,
+				resolvedTurn,
+				content
+			)
+		: null;
+	if (deadlines && loanSettlement) {
+		deadlines = { ...deadlines, resources: loanSettlement.resources };
+	}
+
 	// 5 bis-0. Gouvernement : formation après des législatives, remaniements (P3-35).
 	const government = deadlines
 		? resolveGovernment(
@@ -310,7 +367,7 @@ function commitTurn(
 						characters: deadlines.characters,
 						relationships: deadlines.relationships
 					},
-					facts: state.facts,
+					facts,
 					cases: state.cases,
 					rng: deadlines.rng
 				},
@@ -323,7 +380,7 @@ function commitTurn(
 	// 5 ter. Patrimoine : réévaluation des actifs (tendance, conjoncture, aléa).
 	const wealth =
 		settled && !justice!.end
-			? revalueAssets(execution.upgrades, settled.world, resolvedTurn, settled.rng, content)
+			? revalueAssets(loans.upgrades, settled.world, resolvedTurn, settled.rng, content)
 			: null;
 
 	// 5 quater. Promesses : élus ou battus, échéances de réalisation, rappels en campagne.
@@ -489,6 +546,14 @@ function commitTurn(
 		press: press?.record ?? null,
 		institutions: reforms?.record ?? null,
 		activists: activists?.record ?? null,
+		finance: {
+			partyId: householdPlayer.partyId,
+			grantCents: funding.grantCents,
+			rebateCents: funding.rebateCents,
+			loans: loans.record.loans,
+			refunds: loanSettlement?.refunds ?? [],
+			seized: loans.record.seized
+		},
 		events: frontier?.records ?? [],
 		snapshot: {
 			...finalResources,
@@ -544,6 +609,7 @@ function commitTurn(
 				settled?.career.institutions ??
 				production.career.institutions,
 			promises: frontier?.career.promises ?? settled?.career.promises ?? production.career.promises,
+			finance: loanSettlement?.finance ?? loans.finance,
 			investitures:
 				frontier?.career.investitures ??
 				settled?.career.investitures ??
@@ -552,8 +618,8 @@ function commitTurn(
 				frontier?.career.appointment ??
 				settled?.career.appointment ??
 				production.career.appointment,
-			upgrades: wealth?.upgrades ?? execution.upgrades,
-			facts: frontier?.facts ?? state.facts,
+			upgrades: wealth?.upgrades ?? loans.upgrades,
+			facts: frontier?.facts ?? facts,
 			cases: settled?.cases ?? state.cases,
 			nextInstanceNumber: frontier?.nextInstanceNumber ?? execution.nextInstanceNumber,
 			events,

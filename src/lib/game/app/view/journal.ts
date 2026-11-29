@@ -253,6 +253,13 @@ export function targetLabel(target: string, state: GameState, content: Content):
 	}
 	const mandate = state.mandates.find((entry) => entry.instanceId === target);
 	if (mandate) return mandateName(mandate.mandateId, state, content, mandate.portfolio);
+	// Candidature (avance ou prêt de campagne) : l'élection visée et sa date.
+	const campaign = state.campaigns.find((entry) => entry.campaignId === target);
+	if (campaign) {
+		const date = state.ballots.find((entry) => entry.ballotId === campaign.ballotId)?.turn;
+		const label = electionName(campaign.electionId, state, content);
+		return date === undefined ? label : `${label} du ${formatTurn(date)}`;
+	}
 	const ballot = state.ballots.find((entry) => entry.ballotId === target);
 	if (ballot) {
 		const label = electionName(ballot.electionId, state, content);
@@ -342,6 +349,56 @@ export function familyLines(record: FamilyRecord | null, state: GameState): Jour
 	return lines;
 }
 
+/** Financement du trimestre (B-09) : dotation, reversement, prêts, saisies. */
+function financeLines(
+	finance: HistoryEntry['finance'],
+	state: GameState,
+	content: Content
+): JournalLine[] {
+	const lines: JournalLine[] = [];
+	const party = finance.partyId ? content.parties[finance.partyId]?.acronym : undefined;
+	if (finance.grantCents > 0) {
+		lines.push({
+			kind: 'economy',
+			text: `Dotation du ${party ?? 'parti'} — ${formatMoney(finance.grantCents)} au budget politique`
+		});
+	}
+	if (finance.rebateCents > 0) {
+		lines.push({
+			kind: 'economy',
+			text: `Reversement au ${party ?? 'parti'} — ${formatMoney(finance.rebateCents)} prélevés sur vos indemnités`
+		});
+	}
+	for (const refund of finance.refunds) {
+		lines.push({
+			kind: 'economy',
+			text: `Remboursement public affecté au prêt de campagne — ${formatMoney(refund.cents)}`
+		});
+	}
+	for (const loan of finance.loans) {
+		const kind = state.finance.loans.find((entry) => entry.loanId === loan.loanId)?.kind;
+		const name = kind === 'campaign' ? 'Prêt de campagne' : 'Prêt personnel';
+		if (loan.defaulted) {
+			lines.push({
+				kind: 'career',
+				text: `${name} : échéance impayée — pénalité de ${formatMoney(loan.penaltyCents)}, et la banque s’impatiente`
+			});
+		} else if (loan.paidCents > 0) {
+			lines.push({
+				kind: 'economy',
+				text: `${name} : échéance de ${formatMoney(loan.paidCents)} sur votre argent personnel`
+			});
+		}
+	}
+	for (const seizure of finance.seized) {
+		lines.push({
+			kind: 'career',
+			text: `Saisie : ${upgradeLabel(seizure.upgradeId, state, content, false)} vendu ${formatMoney(seizure.proceedsCents)} pour rembourser la banque`
+		});
+	}
+	return lines;
+}
+
 export function journalOfQuarter(
 	entry: HistoryEntry,
 	state: GameState,
@@ -360,6 +417,12 @@ export function journalOfQuarter(
 			politicsText(step.politics, content)
 		);
 		lines.push({ kind: 'step', text: effects ? `${label} — ${effects}` : label });
+		if (step.pocketCents > 0) {
+			lines.push({
+				kind: 'career',
+				text: `${formatMoney(step.pocketCents)} payés de votre poche pour « ${content.actions[step.id]?.label ?? upgradeLabel(step.id, state, content, false)} », hors des règles du financement politique`
+			});
+		}
 	}
 	for (const producer of entry.economy.producers) {
 		const label = upgradeLabel(producer.upgradeId, state, content, true);
@@ -433,6 +496,7 @@ export function journalOfQuarter(
 			text: `Indemnités et moyens des mandats — ${changesText(entry.mandates.changes)}`
 		});
 	}
+	lines.push(...financeLines(entry.finance, state, content));
 	const activistsLine = activistsJournalLine(entry.activists, content);
 	if (activistsLine) lines.push(activistsLine);
 	for (const event of entry.events) {
