@@ -839,6 +839,7 @@ export const mandateSchema: z.ZodType<MandateDefinition> = z.strictObject({
 	requires: z.array(contentId),
 	timePerTurn: nonNegativeInt,
 	income: z.array(resourceAmountSchema),
+	staffCreditCents: nonNegativeInt,
 	stressPerTurn: nonNegativeInt
 });
 

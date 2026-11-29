@@ -171,6 +171,7 @@ describe('alertes d’entourage et de budget', () => {
 		const state = withLastQuarter(base, {
 			staff: {
 				payroll: [],
+				creditUsedCents: 0,
 				production: [],
 				departures: [{ characterId: someone, postId: 'post.aide', reason: 'resigned' }],
 				shortlisted: ['post.aide'],

@@ -14,7 +14,7 @@
  */
 import type { Content } from '../content/types.ts';
 import { formatTurn } from './calendar.ts';
-import { candidacyIssue, runningCampaigns } from './career.ts';
+import { candidacyIssue, runningCampaigns, staffCreditCents } from './career.ts';
 import { commitTurn, type PlanStep, type TurnPlan } from './commands.ts';
 import { carryOverPlan, previewPlan, prunePlan, type PlanIssue, type PlanRemoval } from './plan.ts';
 import type { CaseEventKind, GameState, HistoryEntry, PoliticalChange } from './state.ts';
@@ -244,12 +244,13 @@ function deadlineAlerts(state: GameState, content: Content): AccelerationAlert[]
 }
 
 /** Salaires de l'entourage que le budget politique ne couvre plus. */
-function payrollAlert(state: GameState): AccelerationAlert[] {
+function payrollAlert(state: GameState, content: Content): AccelerationAlert[] {
 	// Salaires convenus et primes encore dues (P3-20).
 	const payroll = state.staff
 		.filter((member) => member.status === 'active')
 		.reduce((sum, member) => sum + member.salaryCents + member.bonusDueCents, 0);
-	if (payroll === 0 || state.resources.politicalBudgetCents >= payroll) return [];
+	const uncovered = payroll - staffCreditCents(state.mandates, state.turn, content);
+	if (uncovered <= 0 || state.resources.politicalBudgetCents >= uncovered) return [];
 	return [
 		{
 			id: 'finances',
@@ -290,7 +291,8 @@ export function accelerationAlerts(
 			message: 'Santé critique : une intervention est recommandée.'
 		});
 	}
-	if (!alerts.some((alert) => alert.id === 'finances')) alerts.push(...payrollAlert(state));
+	if (!alerts.some((alert) => alert.id === 'finances'))
+		alerts.push(...payrollAlert(state, content));
 	alerts.push(...quarterAlerts(state, content));
 	alerts.push(...deadlineAlerts(state, content));
 	return alerts;

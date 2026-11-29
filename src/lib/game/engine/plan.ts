@@ -911,7 +911,8 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 			entourage: workingEntourage
 		},
 		state.turn,
-		content
+		content,
+		mandates.staffCreditCents
 	);
 	const withFamily: Record<ResourceId, number> = { ...staffed.resources };
 	withFamily.personalCashCents -= Math.min(

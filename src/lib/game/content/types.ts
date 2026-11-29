@@ -1787,6 +1787,11 @@ export interface MandateDefinition {
 	readonly timePerTurn: number;
 	/** Revenus et ressources perçus chaque trimestre. */
 	readonly income: readonly ResourceAmount[];
+	/**
+	 * Crédit collaborateurs du trimestre, en centimes (B-08) : il paie d'abord les
+	 * salaires de l'entourage, n'est pas cumulable et ne va jamais au budget politique.
+	 */
+	readonly staffCreditCents: number;
 	/** Stress ajouté chaque trimestre. */
 	readonly stressPerTurn: number;
 }

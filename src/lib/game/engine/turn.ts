@@ -144,7 +144,8 @@ function commitTurn(
 			entourage: execution.entourage
 		},
 		resolvedTurn,
-		content
+		content,
+		mandates.staffCreditCents
 	);
 
 	// 4. Stress, santé, vieillissement et décès à la frontière T/T+1. Le temps

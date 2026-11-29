@@ -699,7 +699,7 @@ export function mandateIncome(
 	mandates: readonly MandateInstance[],
 	turn: Turn,
 	content: Content
-): { income: ResourceAmount[]; stress: number } {
+): { income: ResourceAmount[]; stress: number; staffCreditCents: number } {
 	const totals = new Map<ResourceAmount['resource'], number>();
 	let stress = 0;
 	for (const mandate of activeMandates(mandates)) {
@@ -713,8 +713,25 @@ export function mandateIncome(
 	}
 	return {
 		income: [...totals.entries()].map(([resource, amount]) => ({ resource, amount })),
-		stress
+		stress,
+		staffCreditCents: staffCreditCents(mandates, turn, content)
 	};
+}
+
+/**
+ * Crédit collaborateurs du trimestre `turn` (B-08) : somme des crédits des mandats
+ * exercés. Il paie d'abord les salaires de l'entourage ; la part non utilisée est
+ * perdue (jamais versée au budget politique).
+ */
+export function staffCreditCents(
+	mandates: readonly MandateInstance[],
+	turn: Turn,
+	content: Content
+): number {
+	return activeMandates(mandates).reduce((sum, mandate) => {
+		if (mandate.startTurn > turn) return sum;
+		return sum + (content.mandates[mandate.mandateId]?.staffCreditCents ?? 0);
+	}, 0);
 }
 
 // ---------------------------------------------------------------------------

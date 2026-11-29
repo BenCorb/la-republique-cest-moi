@@ -19,7 +19,7 @@
  * Valeurs provisoires de `balance.entourage.recruitment`.
  */
 import type { Content, HireOffer, SearchLevel, VettingLevel } from '../content/types.ts';
-import { mainMandate } from './career.ts';
+import { mainMandate, staffCreditCents } from './career.ts';
 import { hashSeed } from './random.ts';
 import type { Character, MandateInstance, PlayerState, StaffMember } from './state.ts';
 import type { Resources } from '../content/types.ts';
@@ -100,7 +100,9 @@ export function attractivenessFactors(
 	const average = references.length
 		? references.reduce((total, value) => total + value, 0) / references.length
 		: 0;
-	const payroll = payrollCents(staff) + average;
+	// Le crédit collaborateurs des mandats en cours paie d'abord les salaires (B-08).
+	const credit = staffCreditCents(mandates, Number.MAX_SAFE_INTEGER, content);
+	const payroll = Math.max(0, payrollCents(staff) + average - credit);
 	const covered =
 		payroll > 0 ? resources.politicalBudgetCents / payroll : balance.coveredQuartersForMax;
 	return {

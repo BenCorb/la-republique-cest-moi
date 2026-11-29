@@ -19,6 +19,7 @@ import {
 	offeredSalaryCents,
 	parseSearchTarget,
 	payrollCents,
+	staffCreditCents,
 	postUnlocked,
 	progressionTenths,
 	searchFindPercent,
@@ -471,10 +472,11 @@ export function buildEntourage(
 		},
 		payroll: {
 			total: `${formatResource('politicalBudgetCents', payroll)} par trimestre`,
-			covered:
-				payroll > 0
-					? `${Math.floor(state.resources.politicalBudgetCents / payroll)} trimestre(s) couvert(s) par le budget politique`
-					: null
+			covered: payrollCoverage(
+				payroll,
+				staffCreditCents(state.mandates, state.turn, content),
+				state.resources.politicalBudgetCents
+			)
 		},
 		timeBonus: staffTimeBonus(state.staff, state.characters, state.turn, content),
 		former: state.staff
@@ -486,4 +488,14 @@ export function buildEntourage(
 			}))
 			.reverse()
 	};
+}
+
+/** Couverture de la masse salariale : crédit collaborateurs d'abord (B-08), puis budget. */
+function payrollCoverage(payroll: number, credit: number, budget: number): string | null {
+	if (payroll === 0) return null;
+	const uncovered = payroll - Math.min(credit, payroll);
+	const creditPart =
+		credit > 0 ? `Crédit collaborateurs : ${formatResource('politicalBudgetCents', credit)}. ` : '';
+	if (uncovered === 0) return `${creditPart}Salaires entièrement couverts par le crédit.`;
+	return `${creditPart}${Math.floor(budget / uncovered)} trimestre(s) couvert(s) par le budget politique`;
 }

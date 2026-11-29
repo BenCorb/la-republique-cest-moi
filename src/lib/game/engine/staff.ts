@@ -41,7 +41,7 @@ import {
 	vetHints
 } from './recruitment.ts';
 import type { Turn } from './calendar.ts';
-import { applyCareerEffect, type CareerParts } from './career.ts';
+import { applyCareerEffect, staffCreditCents, type CareerParts } from './career.ts';
 import { addRelation, generatePerson, meet } from './characters.ts';
 import { evaluateCondition, type ConditionContext } from './conditions.ts';
 import { gaugeKey } from './effects.ts';
@@ -142,17 +142,18 @@ function euros(cents: number): string {
 /**
  * Réserve exigée pour recruter : `hireReserveQuarters` trimestres de la masse
  * salariale convenue de l'entourage en poste, augmentée du salaire offert au
- * nouveau venu (P3-20), plus sa prime éventuelle.
+ * nouveau venu (P3-20), diminuée du crédit collaborateurs des mandats (B-08),
+ * plus la prime éventuelle.
  */
 export function hireReserveCents(
 	staff: readonly StaffMember[],
 	salaryCents: number,
 	content: Content,
-	bonusCents = 0
+	bonusCents = 0,
+	creditCents = 0
 ): number {
-	return (
-		(payrollCents(staff) + salaryCents) * content.balance.entourage.hireReserveQuarters + bonusCents
-	);
+	const uncovered = Math.max(0, payrollCents(staff) + salaryCents - creditCents);
+	return uncovered * content.balance.entourage.hireReserveQuarters + bonusCents;
 }
 
 /** Poste pour lequel ce personnage est présélectionné, ou `null`. */
@@ -222,7 +223,13 @@ export function hireIssue(
 		return 'Ce candidat n’est plus disponible.';
 	if (context) {
 		const terms = hireTerms(candidateId, parts, offer, content)!;
-		const reserve = hireReserveCents(parts.staff, terms.salaryCents, content, terms.bonusCents);
+		const reserve = hireReserveCents(
+			parts.staff,
+			terms.salaryCents,
+			content,
+			terms.bonusCents,
+			staffCreditCents(context.mandates, context.turn, content)
+		);
 		if (context.resources.politicalBudgetCents < reserve) {
 			const quarters = content.balance.entourage.hireReserveQuarters;
 			return `Budget politique insuffisant : il faut ${euros(reserve)} pour couvrir ${quarters} trimestre${quarters > 1 ? 's' : ''} de salaires de l’entourage${terms.bonusCents > 0 ? ' et la prime' : ''}.`;
@@ -587,15 +594,22 @@ export interface ProductionParts {
 
 /**
  * Salaires puis missions des collaborateurs embauchés avant `turn`, dans
- * l'ordre d'embauche. Un salaire impayé suspend la mission et baisse la
- * loyauté ; une ressource ne descend jamais sous zéro.
+ * l'ordre d'embauche. Chaque salaire est payé d'abord sur le crédit
+ * collaborateurs du trimestre (`creditCents`, B-08), puis sur le budget
+ * politique ; le crédit restant est perdu. Un salaire impayé suspend la mission
+ * et baisse la loyauté ; une ressource ne descend jamais sous zéro.
  */
 export function resolveStaffProduction(
 	parts: ProductionParts,
 	turn: Turn,
-	content: Content
-): ProductionParts & { record: Pick<StaffRecord, 'payroll' | 'production' | 'progress'> } {
+	content: Content,
+	creditCents = 0
+): ProductionParts & {
+	record: Pick<StaffRecord, 'payroll' | 'creditUsedCents' | 'production' | 'progress'>;
+} {
 	const resources: Record<ResourceId, number> = { ...parts.resources };
+	let credit = creditCents;
+	let creditUsedCents = 0;
 	let { player, world, career, entourage } = parts;
 	const payroll = new Map<ResourceId, number>();
 	const production: StaffProductionRecord[] = [];
@@ -608,7 +622,9 @@ export function resolveStaffProduction(
 		if (!post || !mission || !character) continue;
 		// Salaire convenu, et prime d'arrivée avec le premier salaire (P3-20).
 		const due = member.salaryCents + member.bonusDueCents;
-		if (resources.politicalBudgetCents < due) {
+		const fromCredit = Math.min(credit, due);
+		const fromBudget = due - fromCredit;
+		if (resources.politicalBudgetCents < fromBudget) {
 			const relation = addRelation(
 				entourage.relationships,
 				character,
@@ -628,8 +644,12 @@ export function resolveStaffProduction(
 			});
 			continue;
 		}
-		resources.politicalBudgetCents -= due;
-		payroll.set('politicalBudgetCents', (payroll.get('politicalBudgetCents') ?? 0) - due);
+		credit -= fromCredit;
+		creditUsedCents += fromCredit;
+		resources.politicalBudgetCents -= fromBudget;
+		if (fromBudget > 0) {
+			payroll.set('politicalBudgetCents', (payroll.get('politicalBudgetCents') ?? 0) - fromBudget);
+		}
 		if (member.bonusDueCents > 0) {
 			entourage = {
 				...entourage,
@@ -760,6 +780,7 @@ export function resolveStaffProduction(
 				resource,
 				delta
 			})),
+			creditUsedCents,
 			production,
 			progress
 		}
@@ -1175,7 +1196,9 @@ export function postEffectIssue(
 		const reserve = hireReserveCents(
 			remaining,
 			askedSalaryCents(binding.postId, actor.competence, content),
-			content
+			content,
+			0,
+			staffCreditCents(context.mandates, context.turn, content)
 		);
 		if (context.resources.politicalBudgetCents < reserve) {
 			const quarters = content.balance.entourage.hireReserveQuarters;

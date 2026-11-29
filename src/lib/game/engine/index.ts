@@ -257,6 +257,7 @@ export {
 	isCareerEffect,
 	mainMandate,
 	mandateIncome,
+	staffCreditCents,
 	reservedTime,
 	resolveDeadlines,
 	scheduledBallot,

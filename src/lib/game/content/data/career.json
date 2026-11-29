@@ -13,7 +13,7 @@
 			"headGrant": "mandate.mayor",
 			"requiresAnyMandate": [],
 			"rivalStrength": 30,
-			"campaignRefundCents": 80000,
+			"campaignRefundCents": 1500000,
 			"mobilizationNeed": 10,
 			"system": "list",
 			"turnout": { "min": 50, "max": 72 },
@@ -40,7 +40,7 @@
 				"mandate.regional_councillor"
 			],
 			"rivalStrength": 36,
-			"campaignRefundCents": 50000,
+			"campaignRefundCents": 0,
 			"mobilizationNeed": 5,
 			"system": "senate",
 			"turnout": { "min": 95, "max": 99 },
@@ -64,7 +64,7 @@
 			"investiture": true,
 			"requiresAnyMandate": [],
 			"rivalStrength": 40,
-			"campaignRefundCents": 150000,
+			"campaignRefundCents": 2700000,
 			"mobilizationNeed": 60,
 			"system": "single",
 			"turnout": { "min": 48, "max": 72 },
@@ -86,7 +86,7 @@
 			"grants": "mandate.regional_councillor",
 			"requiresAnyMandate": [],
 			"rivalStrength": 33,
-			"campaignRefundCents": 100000,
+			"campaignRefundCents": 2000000,
 			"mobilizationNeed": 250,
 			"system": "list",
 			"turnout": { "min": 35, "max": 60 },
@@ -107,7 +107,7 @@
 			"requires": [],
 			"timePerTurn": 10,
 			"income": [
-				{ "resource": "politicalBudgetCents", "amount": 5000 },
+				{ "resource": "politicalBudgetCents", "amount": 50000 },
 				{
 					"resource": "influence",
 					"amount": 1
@@ -117,6 +117,7 @@
 					"amount": 30000
 				}
 			],
+			"staffCreditCents": 0,
 			"stressPerTurn": 0
 		},
 		{
@@ -128,16 +129,17 @@
 			"requires": ["mandate.municipal_councillor"],
 			"timePerTurn": 25,
 			"income": [
-				{ "resource": "politicalBudgetCents", "amount": 60000 },
+				{ "resource": "politicalBudgetCents", "amount": 600000 },
 				{
 					"resource": "influence",
 					"amount": 3
 				},
 				{
 					"resource": "personalCashCents",
-					"amount": 300000
+					"amount": 800000
 				}
 			],
+			"staffCreditCents": 0,
 			"stressPerTurn": 2
 		},
 		{
@@ -149,16 +151,17 @@
 			"requires": [],
 			"timePerTurn": 10,
 			"income": [
-				{ "resource": "politicalBudgetCents", "amount": 30000 },
+				{ "resource": "politicalBudgetCents", "amount": 300000 },
 				{
 					"resource": "influence",
 					"amount": 2
 				},
 				{
 					"resource": "personalCashCents",
-					"amount": 150000
+					"amount": 400000
 				}
 			],
+			"staffCreditCents": 0,
 			"stressPerTurn": 1
 		},
 		{
@@ -180,9 +183,10 @@
 				},
 				{
 					"resource": "politicalBudgetCents",
-					"amount": 250000
+					"amount": 1600000
 				}
 			],
+			"staffCreditCents": 2400000,
 			"stressPerTurn": 2
 		},
 		{
@@ -204,9 +208,10 @@
 				},
 				{
 					"resource": "politicalBudgetCents",
-					"amount": 200000
+					"amount": 1800000
 				}
 			],
+			"staffCreditCents": 2100000,
 			"stressPerTurn": 1
 		},
 		{
@@ -219,8 +224,9 @@
 			"timePerTurn": 35,
 			"income": [
 				{ "resource": "influence", "amount": 4 },
-				{ "resource": "personalCashCents", "amount": 2100000 }
+				{ "resource": "personalCashCents", "amount": 3000000 }
 			],
+			"staffCreditCents": 2400000,
 			"stressPerTurn": 3
 		},
 		{
@@ -233,8 +239,9 @@
 			"timePerTurn": 50,
 			"income": [
 				{ "resource": "influence", "amount": 9 },
-				{ "resource": "personalCashCents", "amount": 3600000 }
+				{ "resource": "personalCashCents", "amount": 5000000 }
 			],
+			"staffCreditCents": 4500000,
 			"stressPerTurn": 6
 		},
 		{
@@ -252,9 +259,10 @@
 				},
 				{
 					"resource": "personalCashCents",
-					"amount": 2400000
+					"amount": 3300000
 				}
 			],
+			"staffCreditCents": 3000000,
 			"stressPerTurn": 4
 		}
 	],

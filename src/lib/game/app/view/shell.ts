@@ -10,8 +10,10 @@ import {
 	mandateIncome,
 	payrollCents,
 	resolveEconomy,
+	staffCreditCents,
 	type GameState
 } from '../../engine/index.ts';
+import { formatMoney } from '../format.ts';
 import type { PlayerView } from '../view-model.ts';
 import { amountChips, upgradeLabel, type ChipView } from './shared.ts';
 
@@ -92,12 +94,22 @@ export function buildFixedLines(state: GameState, content: Content): FixedLineVi
 		});
 	}
 
+	// Crédit collaborateurs (B-08) : il paie d'abord les salaires, le reste est perdu.
 	const payroll = payrollCents(state.staff);
-	if (payroll > 0) {
+	const credit = staffCreditCents(state.mandates, state.turn, content);
+	const covered = Math.min(credit, payroll);
+	if (credit > 0) {
+		lines.push({
+			key: 'staff-credit',
+			label: `Crédit collaborateurs : ${formatMoney(credit)}, réservé aux salaires (${formatMoney(covered)} utilisés)`,
+			chips: []
+		});
+	}
+	if (payroll > covered) {
 		lines.push({
 			key: 'payroll',
-			label: 'Salaires de l’équipe',
-			chips: amountChips([{ resource: 'politicalBudgetCents', amount: payroll }], -1)
+			label: covered > 0 ? 'Salaires de l’équipe, au-delà du crédit' : 'Salaires de l’équipe',
+			chips: amountChips([{ resource: 'politicalBudgetCents', amount: payroll - covered }], -1)
 		});
 	}
 

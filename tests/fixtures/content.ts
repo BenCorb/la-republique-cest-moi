@@ -580,6 +580,7 @@ export const fixtureCareer = {
 			requires: [],
 			timePerTurn: 10,
 			income: [{ resource: 'influence', amount: 1 }],
+			staffCreditCents: 0,
 			stressPerTurn: 0
 		},
 		{
@@ -591,6 +592,7 @@ export const fixtureCareer = {
 			requires: ['mandate.councillor'],
 			timePerTurn: 20,
 			income: [{ resource: 'personalCashCents', amount: 50_000 }],
+			staffCreditCents: 0,
 			stressPerTurn: 2
 		},
 		{
@@ -602,6 +604,7 @@ export const fixtureCareer = {
 			requires: [],
 			timePerTurn: 30,
 			income: [{ resource: 'influence', amount: 4 }],
+			staffCreditCents: 0,
 			stressPerTurn: 1
 		},
 		{
@@ -613,6 +616,7 @@ export const fixtureCareer = {
 			requires: [],
 			timePerTurn: 40,
 			income: [{ resource: 'influence', amount: 6 }],
+			staffCreditCents: 0,
 			stressPerTurn: 3
 		}
 	],
