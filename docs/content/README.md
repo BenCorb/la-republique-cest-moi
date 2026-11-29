@@ -139,9 +139,9 @@ for (const [name, texts] of Object.entries(sets)) {
 | Fiche | Type de contenu | Livrée avec | D’ici là |
 | --- | --- | --- | --- |
 | [`actions.md`](actions.md) | Actions d’agenda (cartes, formats, types, rotation) | B-11 (livrée) | — |
-| [`promesses.md`](promesses.md) | Promesses et déclinaisons par thème, scrutin et couleur | B-14 (livrée), puis B-16c | — |
-| `emplois.md` | Offres d’emploi par parcours, emplois de complaisance | B-10, puis B-16c | Pas de format existant : attendre B-10 |
-| `origines.md` | Événements et textes propres à une origine | B-13, puis B-16c | Trois événements voisins ; `profiles.json` pour les origines |
+| [`promesses.md`](promesses.md) | Promesses et déclinaisons par thème, scrutin et couleur | B-14, complétée par B-16c (livrée) | — |
+| [`emplois.md`](emplois.md) | Offres d’emploi par parcours, emplois de complaisance | B-16c (livrée) | — |
+| [`origines.md`](origines.md) | Événements, cartes d’agenda et offres propres à une origine | B-16c (livrée) | — |
 | Noms | Prénoms, noms, liste d’exclusion de personnalités réelles | B-07 | `world.json` (`names`) et `cast.json` ; ne pas ajouter de noms avant B-07 |
 | Événements, presse | Événements, brèves, titres de presse | aucune fiche prévue (B-16a utilise les formats V1) | Trois entrées voisines dans `events/*.json` ou `media.json` (`headlines`, par angle et ton) |
 

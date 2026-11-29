@@ -129,6 +129,8 @@ describe('capacités exigées par les infractions (P3-12)', () => {
 			'mandate.lobby_breakfast › sign',
 			'mandate.municipal_flat › give',
 			'mandate.public_contract_friend › favour',
+			'origins.early_gift › campaign',
+			'origins.stairwell_kitty › pocket',
 			'personal.family_job_request › hire',
 			'personal.family_job_request › replace',
 			'relations.donor_returns › accept',

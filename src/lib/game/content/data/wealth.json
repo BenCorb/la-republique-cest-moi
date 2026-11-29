@@ -41,30 +41,46 @@
 	"jobs": [
 		{
 			"id": "job.temp_agency",
-			"label": "Employé de bureau en intérim",
+			"label": "{Employé|Employée} de bureau en intérim",
 			"description": "Saisie de bons de commande, standard téléphonique et café tiède : des missions qui s’enchaînent, renouvelées chaque mois par une agence au sourire commercial.",
 			"salaryCents": 360000,
 			"offeredTo": "Tout le monde"
 		},
 		{
 			"id": "job.union.technician",
-			"label": "Technicien de maintenance à l’usine",
+			"label": "{Technicien|Technicienne} de maintenance à l’usine",
 			"description": "Les machines, les pannes de nuit et les collègues de l’atelier, qui vous racontent tout et vous demandent quand vous les défendrez ailleurs qu’en réunion.",
 			"salaryCents": 420000,
 			"offeredTo": "Qui vient du syndicalisme",
 			"requires": { "op": "engagement", "engagement": "engagement.union" }
 		},
 		{
+			"id": "job.union.trainer",
+			"label": "{Formateur|Formatrice} au centre de formation syndicale",
+			"description": "Des stages sur le droit du travail, des délégués à former et un rétroprojecteur qui chauffe. Vous enseignez la négociation à des gens qui la pratiquent mieux que vous.",
+			"salaryCents": 420000,
+			"offeredTo": "Qui vient du syndicalisme",
+			"requires": { "op": "engagement", "engagement": "engagement.union" }
+		},
+		{
 			"id": "job.association.coordinator",
-			"label": "Coordinateur d’une fédération d’associations",
+			"label": "{Coordinateur|Coordinatrice} d’une fédération d’associations",
 			"description": "Des subventions à justifier, des bénévoles à remercier et un conseil d’administration qui se réunit le mardi soir, sans faute et sans fin.",
 			"salaryCents": 400000,
 			"offeredTo": "Qui vient de la vie associative",
 			"requires": { "op": "engagement", "engagement": "engagement.association" }
 		},
 		{
+			"id": "job.association.foundation",
+			"label": "{Chargé|Chargée} de projets dans une fondation",
+			"description": "Des appels à projets, des dossiers de quarante pages et un mécène qui veut voir son logo sur chaque photo. Le bien commun, avec reçu fiscal.",
+			"salaryCents": 450000,
+			"offeredTo": "Qui vient de la vie associative",
+			"requires": { "op": "engagement", "engagement": "engagement.association" }
+		},
+		{
 			"id": "job.student.supervisor",
-			"label": "Assistant d’éducation au lycée",
+			"label": "{Assistant|Assistante} d’éducation au lycée",
 			"description": "Surveiller la cour, remplir les billets de retard et écouter les lycéens refaire le monde : une paie modeste et des soirées libres.",
 			"salaryCents": 300000,
 			"offeredTo": "Qui vient du militantisme étudiant, avant 30 ans",
@@ -77,18 +93,42 @@
 			}
 		},
 		{
+			"id": "job.student.phd",
+			"label": "{Doctorant|Doctorante} sous contrat à l’université",
+			"description": "Une thèse sur les élections municipales, des travaux dirigés le jeudi et une direction de thèse que l’on croise plus souvent à la télévision régionale qu’au laboratoire.",
+			"salaryCents": 390000,
+			"offeredTo": "Qui vient du militantisme étudiant",
+			"requires": { "op": "engagement", "engagement": "engagement.student" }
+		},
+		{
 			"id": "job.public_service.attache",
-			"label": "Attaché territorial à la mairie",
+			"label": "{Attaché territorial|Attachée territoriale} à la mairie",
 			"description": "Le service des marchés, des délibérations à relire et un bureau avec vue sur le parking. Pas de mise en disponibilité : qui démissionne quitte la fonction publique pour de bon.",
 			"salaryCents": 480000,
 			"offeredTo": "Qui vient du service public",
 			"requires": { "op": "engagement", "engagement": "engagement.public_service" }
 		},
 		{
+			"id": "job.public_service.tax_office",
+			"label": "{Contrôleur|Contrôleuse} au centre des impôts",
+			"description": "Des déclarations à vérifier, des contribuables à recevoir et une connaissance intime des niches fiscales. Pas de mise en disponibilité : qui démissionne quitte la fonction publique.",
+			"salaryCents": 480000,
+			"offeredTo": "Qui vient du service public",
+			"requires": { "op": "engagement", "engagement": "engagement.public_service" }
+		},
+		{
 			"id": "job.business.manager",
-			"label": "Gérant de votre société de services",
+			"label": "{Gérant|Gérante} de votre société de services",
 			"description": "Vos trois salariés, vos clients et la TVA à déclarer : le revenu dépend de votre présence, et la chambre de commerce note vos absences.",
 			"salaryCents": 750000,
+			"offeredTo": "Qui vient de l’entreprise",
+			"requires": { "op": "engagement", "engagement": "engagement.business" }
+		},
+		{
+			"id": "job.business.sales",
+			"label": "{Commercial|Commerciale} dans une PME du coin",
+			"description": "Une voiture de fonction, des objectifs trimestriels et des clients qui vous demandent des nouvelles de la mairie avant de signer le bon de commande.",
+			"salaryCents": 600000,
 			"offeredTo": "Qui vient de l’entreprise",
 			"requires": { "op": "engagement", "engagement": "engagement.business" }
 		},
@@ -101,6 +141,30 @@
 			"requires": { "op": "engagement", "engagement": "engagement.press" }
 		},
 		{
+			"id": "job.press.communication",
+			"label": "{Chargé|Chargée} de communication de l’agglomération",
+			"description": "Le magazine de l’agglomération, les communiqués de la présidence et les journalistes que vous tutoyiez hier. Vous écrivez désormais ce que vous auriez relu avec méfiance.",
+			"salaryCents": 540000,
+			"offeredTo": "Qui vient de la presse locale",
+			"requires": { "op": "engagement", "engagement": "engagement.press" }
+		},
+		{
+			"id": "job.working_class.warehouse",
+			"label": "{Magasinier|Magasinière} à l’entrepôt de la zone",
+			"description": "Des palettes, des horaires décalés et une équipe d’encadrement qui connaît votre famille depuis trente ans : l’embauche s’est faite sur un coup de téléphone, avant le CV.",
+			"salaryCents": 350000,
+			"offeredTo": "Qui vient d’un milieu populaire",
+			"requires": { "op": "origin", "origin": "origin.working_class" }
+		},
+		{
+			"id": "job.working_class.social_centre",
+			"label": "{Animateur|Animatrice} au centre social du quartier",
+			"description": "L’aide aux devoirs, les sorties du mercredi et les permanences administratives, dans le quartier où vous avez grandi. On vous y appelle encore par votre prénom.",
+			"salaryCents": 330000,
+			"offeredTo": "Qui vient d’un milieu populaire",
+			"requires": { "op": "origin", "origin": "origin.working_class" }
+		},
+		{
 			"id": "job.middle_class.mutual",
 			"label": "Cadre dans une mutuelle",
 			"description": "Tableaux de bord, réunions de service et une carte de cantine : une carrière sans éclat, un salaire sans surprise.",
@@ -109,24 +173,48 @@
 			"requires": { "op": "origin", "origin": "origin.middle_class" }
 		},
 		{
+			"id": "job.middle_class.bank_advisor",
+			"label": "{Conseiller|Conseillère} clientèle à la banque mutualiste",
+			"description": "Des rendez-vous de vingt minutes, des livrets à placer et des clients qui découvrent votre engagement en lisant votre nom sur une affiche.",
+			"salaryCents": 510000,
+			"offeredTo": "Qui vient de la classe moyenne",
+			"requires": { "op": "origin", "origin": "origin.middle_class" }
+		},
+		{
 			"id": "job.upper_class.family_bank",
-			"label": "Fondé de pouvoir à la banque familiale",
+			"label": "{Fondé|Fondée} de pouvoir à la banque familiale",
 			"description": "Un bureau lambrissé, des clients qui ont connu votre grand-père et des journées qui commencent tard. Votre nom fait l’essentiel du travail.",
 			"salaryCents": 1500000,
 			"offeredTo": "Qui vient de la grande bourgeoisie",
 			"requires": { "op": "origin", "origin": "origin.upper_class" }
 		},
 		{
+			"id": "job.upper_class.consulting",
+			"label": "{Consultant|Consultante} en stratégie",
+			"description": "Des présentations de soixante pages, des clients qui paient pour entendre ce qu’ils savaient déjà, et d’anciens camarades de promotion à chaque étage.",
+			"salaryCents": 1350000,
+			"offeredTo": "Qui vient de la grande bourgeoisie",
+			"requires": { "op": "origin", "origin": "origin.upper_class" }
+		},
+		{
 			"id": "job.dynasty.law_firm",
-			"label": "Collaborateur d’un cabinet d’avocats ami de la famille",
+			"label": "{Collaborateur|Collaboratrice} d’un cabinet d’avocats ami de la famille",
 			"description": "On vous appelle « maître » avant l’heure, on vous confie des dossiers d’urbanisme, et l’associé déjeunait avec votre parent.",
 			"salaryCents": 1050000,
 			"offeredTo": "Qui vient d’une dynastie politique",
 			"requires": { "op": "origin", "origin": "origin.political_dynasty" }
 		},
 		{
+			"id": "job.dynasty.foundation",
+			"label": "{Délégué général|Déléguée générale} de la fondation familiale",
+			"description": "Une fondation qui porte le nom de la famille, des colloques à organiser et un conseil où chacun a connu votre parent. Le travail est réel ; le recrutement, moins disputé.",
+			"salaryCents": 750000,
+			"offeredTo": "Qui vient d’une dynastie politique",
+			"requires": { "op": "origin", "origin": "origin.political_dynasty" }
+		},
+		{
 			"id": "job.party.staffer",
-			"label": "Permanent du parti, chargé des fédérations",
+			"label": "{Permanent|Permanente} du parti, {chargé|chargée} des fédérations",
 			"description": "Des trains de nuit, des salles des fêtes et des fédérations à calmer : le parti vous paie pour ce que vous faisiez déjà, en plus de ce que vous faites déjà.",
 			"salaryCents": 540000,
 			"offeredTo": "Cadres et dirigeants d’un parti",
@@ -134,7 +222,7 @@
 		},
 		{
 			"id": "job.sinecure.housing_office",
-			"label": "Chargé de mission à l’office HLM départemental",
+			"label": "{Chargé|Chargée} de mission à l’office HLM départemental",
 			"description": "Un intitulé ronflant, un bureau que personne n’a jamais vu occupé et un salaire versé chaque mois sans question. Le conseil d’administration vous doit bien ça.",
 			"salaryCents": 900000,
 			"offeredTo": "Élus locaux et cadres de parti influents",
@@ -156,7 +244,7 @@
 		},
 		{
 			"id": "job.sinecure.construction_group",
-			"label": "Conseiller spécial d’un groupe de BTP",
+			"label": "{Conseiller spécial|Conseillère spéciale} d’un groupe de BTP",
 			"description": "Une note par an, rédigée par un stagiaire, et une rémunération de dirigeant. Le groupe compte sur votre carnet d’adresses ; la justice, sur ses relevés bancaires.",
 			"salaryCents": 3000000,
 			"offeredTo": "Parlementaires influents",

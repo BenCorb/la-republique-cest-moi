@@ -57,7 +57,8 @@ _Condensé partiel : identité (B-07) et origines (B-13) ; terrain, territoire e
   - **Bonus d’un thème** : les gains (ressources, soutiens, préparation de campagne) des activités du thème sont majorés de 25 %, arrondis au point ou à 10 € ; pertes, coûts, stress et exposition restent ceux du catalogue. Démarches (dons, prêts, train de vie), financement et emploi sont exclus. Les fourchettes affichées comprennent déjà le bonus, rappelé sur la carte.
   - **Lecture** : la grandeur indiquée est chiffrée comme par un titulaire de compétence 40 (« lu par : votre instinct (origine) ») ; un titulaire plus compétent prend le relais.
   - **Plafonds** : un soutien plafonné ne dépasse pas son plafond, par les actions comme par le retour vers la référence ; un soutien déjà au-dessus n’est pas rabaissé.
-  - **Événements propres** (`events/origins.json`, contenu sensible relu par le créateur) : deux par origine sauf la dynastie, qui a déjà son parrainage (`family.dynasty_endorsement`) et reçoit **les vieux dossiers de son parent** (affaires héritées : défendre, prendre ses distances ou laisser passer l’orage, trois fois au plus).
+  - **Événements propres** (`events/origins.json`, contenu sensible relu par le créateur) : quatre par origine, trois pour la dynastie qui a déjà son parrainage (`family.dynasty_endorsement`) ; parmi eux **les vieux dossiers de son parent** (affaires héritées : défendre, prendre ses distances ou laisser passer l’orage, trois fois au plus). Deux tentations inscrivent un fait de financement illégal (cagnotte en espèces, donation au-delà du plafond), seulement une fois la vie politique commencée (B-16c).
+  - **Cartes et emplois propres** (B-16c) : deux cartes de rotation et deux offres d’emploi par origine ; les cartes des autres origines restent « hors de portée ». Contenu et format : fiche de commande [origines](../content/origines.md).
   - La création décrit ces effets en mots (« Dans la durée : … »), sans jugement de difficulté (D-10).
 
 ## Décisions provisoires à confirmer
@@ -76,6 +77,7 @@ _Condensé partiel : identité (B-07) et origines (B-13) ; terrain, territoire e
 - Décisions du [dépouillement B-02](../playtests/2026-11-28-b-02-reference.md#décisions-par-retour) : D-05 (emploi) → B-10, fait : les offres d’emploi dépendent du terrain d’engagement, de l’origine et du parcours politique (fiche [patrimoine](patrimoine.md)) ; D-09 (nom, accord) → B-07, fait ; D-10 (origines) → B-13, fait.
 - [x] Nom, accord et tirage seedé à la création (B-07)
 - [x] Origines dans la durée (B-13) : revenu, biens, train de vie et déclassement, bonus, lecture, plafonds, événements propres
+- [x] Contenu propre à chaque origine (B-16c) : événements, cartes de rotation, offres d’emploi
 - [ ] Audit : règles en vigueur condensées ci-dessus, décisions provisoires listées, partie jouée sur ce système
 - [ ] Problèmes UX/UI relevés (captures, retours de playtest)
 - [ ] Plan de consolidation validé par le créateur

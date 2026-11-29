@@ -493,6 +493,852 @@
 				}
 			],
 			"maxOccurrences": 3
+		},
+		{
+			"id": "origins.stairwell_kitty",
+			"category": "family",
+			"title": "La cagnotte de l’escalier",
+			"text": "Les voisins de {parent} ont fait une collecte pour votre prochaine campagne : 640 € en pièces et en billets froissés, dans une boîte à biscuits. Personne n’a gardé la liste des donateurs.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 4,
+			"priority": 0,
+			"cooldownTurns": 20,
+			"unique": false,
+			"when": {
+				"op": "all",
+				"conditions": [
+					{
+						"op": "origin",
+						"origin": "origin.working_class"
+					},
+					{
+						"op": "capability",
+						"capability": "political_activity"
+					}
+				]
+			},
+			"actors": [
+				{
+					"role": "parent",
+					"tags": ["parent"]
+				}
+			],
+			"choices": [
+				{
+					"id": "receipts",
+					"label": "Faire un reçu à chaque donateur",
+					"outcome": [
+						"Vous passez deux soirées à frapper aux portes, carnet de reçus à la main. On vous offre onze cafés et une part de clafoutis."
+					],
+					"hints": ["Une collecte en règle", "Deux soirées dans l’escalier"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addResource",
+							"resource": "politicalBudgetCents",
+							"value": 64000
+						},
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": 2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 2
+						}
+					]
+				},
+				{
+					"id": "pocket",
+					"label": "Verser la boîte telle quelle",
+					"outcome": [
+						"La trésorerie compte les pièces sans poser de question, ce qui est précisément ce qu’on lui reprochera."
+					],
+					"hints": [
+						"Une campagne mieux dotée",
+						"Des espèces sans reçu, qui pourraient coûter cher"
+					],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addResource",
+							"resource": "politicalBudgetCents",
+							"value": 64000
+						},
+						{
+							"op": "addRelation",
+							"role": "parent",
+							"value": 4,
+							"memory": "Vous avez accepté la cagnotte de l’escalier."
+						},
+						{
+							"op": "recordFact",
+							"offense": "offense.illegal_financing",
+							"severity": 1
+						}
+					]
+				},
+				{
+					"id": "return",
+					"label": "Rendre l’argent avec un mot",
+					"outcome": [
+						"Le mot est affiché dans le hall, à côté du règlement de copropriété. On le trouve digne, et un peu vexant."
+					],
+					"hints": ["Rien à justifier", "Un escalier un peu vexé"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": -1
+						},
+						{
+							"op": "addRelation",
+							"role": "parent",
+							"value": -4,
+							"memory": "Vous avez rendu la cagnotte de l’escalier."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "origins.retirement_drink",
+			"category": "family",
+			"title": "Le pot de départ",
+			"text": "{parent} part à la retraite après quarante-deux ans dans la même entreprise. Le pot a lieu mardi à 17 h à la cantine, et la direction du site, qui a appris votre existence, aimerait que vous disiez un mot.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 4,
+			"priority": 0,
+			"cooldownTurns": 20,
+			"unique": false,
+			"when": {
+				"op": "origin",
+				"origin": "origin.working_class"
+			},
+			"actors": [
+				{
+					"role": "parent",
+					"tags": ["parent"]
+				}
+			],
+			"choices": [
+				{
+					"id": "speak",
+					"label": "Prendre la parole",
+					"outcome": [
+						"Vous parlez des horaires de nuit et des lundis de neige. {parent} regarde ses chaussures ; l’atelier applaudit longtemps."
+					],
+					"hints": ["Une famille fière", "Un discours qui se raconte"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addRelation",
+							"role": "parent",
+							"value": 8,
+							"memory": "Votre discours à son pot de départ."
+						},
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": 2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 1
+						}
+					]
+				},
+				{
+					"id": "back",
+					"label": "Rester au fond, verre à la main",
+					"outcome": [
+						"Vous serrez des mains près du buffet. {parent} vous présente à tout le monde comme « l’enfant de la télé »."
+					],
+					"hints": ["Une présence discrète", "Une fin d’après-midi"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addRelation",
+							"role": "parent",
+							"value": 5,
+							"memory": "Votre présence discrète à son pot de départ."
+						},
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": 1
+						}
+					]
+				},
+				{
+					"id": "skip",
+					"label": "Envoyer des fleurs",
+					"outcome": [
+						"Le bouquet est très beau. Il trône sur la machine à café, entre les cartes des collègues qui, elles, étaient signées sur place."
+					],
+					"hints": ["Votre agenda tient", "Une absence remarquée"],
+					"costs": [
+						{
+							"resource": "personalCashCents",
+							"amount": 6000
+						}
+					],
+					"effects": [
+						{
+							"op": "addRelation",
+							"role": "parent",
+							"value": -6,
+							"memory": "Vous avez manqué son pot de départ."
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 1
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "origins.school_exemption",
+			"category": "family",
+			"title": "La dérogation",
+			"text": "{parent} voudrait que les petits-enfants de la famille entrent au collège du centre plutôt qu’à celui du secteur. Une dérogation, cela se demande ; un coup de fil de votre part, cela s’obtient.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 4,
+			"priority": 0,
+			"cooldownTurns": 20,
+			"unique": false,
+			"when": {
+				"op": "origin",
+				"origin": "origin.middle_class"
+			},
+			"actors": [
+				{
+					"role": "parent",
+					"tags": ["parent"]
+				}
+			],
+			"choices": [
+				{
+					"id": "call",
+					"label": "Appeler le principal",
+					"outcome": [
+						"Le dossier passe en tête de pile. {parent} rayonne ; la fédération de parents d’élèves aussi, pour d’autres raisons."
+					],
+					"hints": ["Une famille reconnaissante", "Un passe-droit qui se raconte"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addRelation",
+							"role": "parent",
+							"value": 8,
+							"memory": "Votre coup de fil pour le collège."
+						},
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": -2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 2
+						}
+					]
+				},
+				{
+					"id": "form",
+					"label": "Remplir le formulaire avec {parent}",
+					"outcome": [
+						"Vous cochez les cases « fratrie » et « option latin ». La commission statuera en juin, comme pour tout le monde."
+					],
+					"hints": ["Une procédure ordinaire", "Une soirée de paperasse"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addRelation",
+							"role": "parent",
+							"value": 2,
+							"memory": "Vous avez rempli le dossier de dérogation ensemble."
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 2
+						}
+					]
+				},
+				{
+					"id": "defend",
+					"label": "Défendre le collège du secteur",
+					"outcome": [
+						"Vous vantez les professeurs du collège du secteur. {parent} vous demande si vous y inscririez vos propres enfants ; la question reste sur la table."
+					],
+					"hints": ["Une cohérence affichée", "Un repas de famille tendu"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addRelation",
+							"role": "parent",
+							"value": -6,
+							"memory": "Vous avez défendu le collège du secteur."
+						},
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": 1
+						},
+						{
+							"op": "addSupport",
+							"group": "support.activists",
+							"value": 1
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "origins.estate_sunday",
+			"category": "family",
+			"title": "Le dimanche au lotissement",
+			"text": "{parent} a invité les voisins du lotissement. Au dessert, la conversation passe des radars à la taxe foncière, puis à l’école ; tous les regards se tournent vers vous.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 4,
+			"priority": 0,
+			"cooldownTurns": 20,
+			"unique": false,
+			"when": {
+				"op": "origin",
+				"origin": "origin.middle_class"
+			},
+			"actors": [
+				{
+					"role": "parent",
+					"tags": ["parent"]
+				}
+			],
+			"choices": [
+				{
+					"id": "argue",
+					"label": "Défendre votre programme",
+					"outcome": [
+						"Vous expliquez le budget communal entre deux parts de tarte. Deux voisins sont convaincus, un troisième vous suit sur le parking."
+					],
+					"hints": ["Des voisins convaincus", "Un dessert qui s’éternise"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": 2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 2
+						},
+						{
+							"op": "addRelation",
+							"role": "parent",
+							"value": -2,
+							"memory": "Vous avez fait campagne au dessert."
+						}
+					]
+				},
+				{
+					"id": "listen",
+					"label": "Prendre des notes",
+					"outcome": [
+						"Vous notez tout dans un carnet. Les voisins se sentent écoutés ; le carnet, lui, se sent débordé."
+					],
+					"hints": ["Une écoute appréciée", "Des attentes notées"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": 1
+						},
+						{
+							"op": "addRelation",
+							"role": "parent",
+							"value": 4,
+							"memory": "Vous avez écouté les voisins du lotissement."
+						}
+					]
+				},
+				{
+					"id": "change",
+					"label": "Parler d’autre chose",
+					"outcome": [
+						"Vous lancez le sujet des vacances. La conversation repart, et l’on dira de vous que vous êtes {resté|restée} simple."
+					],
+					"hints": ["Un dimanche tranquille", "Une occasion manquée"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": -2
+						},
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": -1
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "origins.estate_path",
+			"category": "family",
+			"title": "Le chemin du domaine",
+			"text": "Le domaine familial borde un sentier que les randonneurs empruntent depuis des générations. {parent} veut poser une barrière ; l’association de randonnée a demandé à vous voir.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 4,
+			"priority": 0,
+			"cooldownTurns": 20,
+			"unique": false,
+			"when": {
+				"op": "origin",
+				"origin": "origin.upper_class"
+			},
+			"actors": [
+				{
+					"role": "parent",
+					"tags": ["parent"]
+				}
+			],
+			"choices": [
+				{
+					"id": "open",
+					"label": "Garder le chemin ouvert",
+					"outcome": [
+						"Le sentier reste ouvert et l’association pose un panneau qui vous remercie. {parent} le voit tous les matins depuis la terrasse."
+					],
+					"hints": ["Des randonneurs reconnaissants", "Un froid au domaine"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addRelation",
+							"role": "parent",
+							"value": -8,
+							"memory": "Vous avez refusé la barrière du domaine."
+						},
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": 2
+						},
+						{
+							"op": "addSupport",
+							"group": "support.activists",
+							"value": 1
+						}
+					]
+				},
+				{
+					"id": "close",
+					"label": "Laisser poser la barrière",
+					"outcome": [
+						"La barrière est en chêne, très belle. Elle fait la une de la presse locale, sous un titre qui parle de « seigneurie »."
+					],
+					"hints": ["La famille satisfaite", "Une photo qui circulera"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addRelation",
+							"role": "parent",
+							"value": 6,
+							"memory": "Vous avez soutenu la barrière du domaine."
+						},
+						{
+							"op": "addSupport",
+							"group": "support.wealthy",
+							"value": 1
+						},
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": -2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 3
+						}
+					]
+				},
+				{
+					"id": "convention",
+					"label": "Proposer une convention de passage",
+					"outcome": [
+						"Une convention de passage, signée en mairie : ouvert le jour, fermé la nuit, chiens en laisse. Tout le monde râle un peu, donc tout le monde signe."
+					],
+					"hints": ["Un compromis signé", "Des réunions en plus"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addRelation",
+							"role": "parent",
+							"value": -2,
+							"memory": "Vous avez négocié le chemin du domaine."
+						},
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": 1
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 2
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "origins.early_gift",
+			"category": "family",
+			"title": "La donation anticipée",
+			"text": "{parent} propose une donation anticipée de 25 000 €, « pour vous, ou pour la campagne, comme vous voudrez ». Le notaire a déjà préparé l’acte, et ses honoraires.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 4,
+			"priority": 0,
+			"cooldownTurns": 20,
+			"unique": false,
+			"when": {
+				"op": "all",
+				"conditions": [
+					{
+						"op": "origin",
+						"origin": "origin.upper_class"
+					},
+					{
+						"op": "capability",
+						"capability": "political_activity"
+					}
+				]
+			},
+			"actors": [
+				{
+					"role": "parent",
+					"tags": ["parent"]
+				}
+			],
+			"choices": [
+				{
+					"id": "keep",
+					"label": "Accepter pour vous",
+					"outcome": [
+						"L’acte est signé un jeudi. Votre compte va très bien ; {parent} vous rappelle régulièrement, sans le dire, que le compte va très bien."
+					],
+					"hints": ["Un compte bien garni", "Une dette qui ne se rembourse pas"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addResource",
+							"resource": "personalCashCents",
+							"value": 2500000
+						},
+						{
+							"op": "addRelation",
+							"role": "parent",
+							"value": 4,
+							"memory": "Vous avez accepté sa donation."
+						}
+					]
+				},
+				{
+					"id": "campaign",
+					"label": "Tout verser à la campagne",
+					"outcome": [
+						"La campagne reçoit d’un coup plus que le plafond légal d’un donateur. La trésorerie parle de « prêt familial », sans grande conviction."
+					],
+					"hints": [
+						"Une campagne bien dotée",
+						"Des dons au-delà du plafond, qui pourraient coûter cher"
+					],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addResource",
+							"resource": "politicalBudgetCents",
+							"value": 2500000
+						},
+						{
+							"op": "addRelation",
+							"role": "parent",
+							"value": 4,
+							"memory": "Sa donation a financé votre campagne."
+						},
+						{
+							"op": "recordFact",
+							"offense": "offense.illegal_financing",
+							"severity": 1
+						}
+					]
+				},
+				{
+					"id": "refuse",
+					"label": "Refuser poliment",
+					"outcome": [
+						"Vous expliquez que vous tenez à vous débrouiller {seul|seule}. {parent} trouve cela « très moderne », ce qui n’est pas un compliment."
+					],
+					"hints": ["Votre indépendance", "Un froid au dîner"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addRelation",
+							"role": "parent",
+							"value": -6,
+							"memory": "Vous avez refusé sa donation."
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 1
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "origins.library_name",
+			"category": "family",
+			"title": "Le nom de la médiathèque",
+			"text": "La mairie veut donner le nom de {parent} à la nouvelle médiathèque. On vous invite à couper le ruban et à dire quelques mots devant la plaque, déjà gravée.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 4,
+			"priority": 0,
+			"cooldownTurns": 20,
+			"unique": false,
+			"when": {
+				"op": "origin",
+				"origin": "origin.political_dynasty"
+			},
+			"actors": [
+				{
+					"role": "parent",
+					"tags": ["parent", "politician"]
+				}
+			],
+			"choices": [
+				{
+					"id": "speak",
+					"label": "Couper le ruban et parler",
+					"outcome": [
+						"Vous parlez de transmission devant la plaque. L’appareil applaudit ; la presse locale note que le nom figure aussi sur votre affiche."
+					],
+					"hints": ["La famille honorée", "On parlera d’héritage"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addRelation",
+							"role": "parent",
+							"value": 8,
+							"memory": "Vous avez inauguré la médiathèque à son nom."
+						},
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": 2
+						},
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": -1
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 2
+						}
+					]
+				},
+				{
+					"id": "attend",
+					"label": "Venir sans prendre la parole",
+					"outcome": [
+						"Vous restez au deuxième rang. On vous photographie quand même, de profil, à côté de la plaque."
+					],
+					"hints": ["Une présence sobre", "Une photo de famille"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addRelation",
+							"role": "parent",
+							"value": 3,
+							"memory": "Votre présence à l’inauguration."
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 1
+						}
+					]
+				},
+				{
+					"id": "other_name",
+					"label": "Suggérer le nom d’une figure locale",
+					"outcome": [
+						"Vous proposez le nom d’une institutrice du village. Le conseil municipal hésite ; {parent} vous fait savoir, sans hésiter, ce que la famille en pense."
+					],
+					"hints": ["Une image indépendante", "Une brouille familiale"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addRelation",
+							"role": "parent",
+							"value": -10,
+							"memory": "Vous avez proposé un autre nom pour la médiathèque."
+						},
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": 2
+						},
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": -2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 2
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "origins.old_guard",
+			"category": "family",
+			"title": "Les fidèles de {parent}",
+			"text": "D’anciens collaborateurs de {parent} vous proposent leurs services, leurs fichiers d’adhérents et leurs vieilles rancunes. Ils ont gardé les clés de la permanence.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 4,
+			"priority": 0,
+			"cooldownTurns": 20,
+			"unique": false,
+			"when": {
+				"op": "origin",
+				"origin": "origin.political_dynasty"
+			},
+			"actors": [
+				{
+					"role": "parent",
+					"tags": ["parent", "politician"]
+				}
+			],
+			"choices": [
+				{
+					"id": "accept",
+					"label": "Reprendre le réseau",
+					"outcome": [
+						"Les fichiers arrivent dans des cartons de déménagement, avec les rancunes classées par canton."
+					],
+					"hints": ["Un réseau tout prêt", "Les querelles d’hier en héritage"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": 3
+						},
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": 2
+						},
+						{
+							"op": "addRelation",
+							"role": "parent",
+							"value": 4,
+							"memory": "Vous avez repris ses fidèles."
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 1
+						}
+					]
+				},
+				{
+					"id": "sort",
+					"label": "Garder les fichiers, pas les rancunes",
+					"outcome": [
+						"Vous remerciez tout le monde et ne rappelez que la moitié. L’autre moitié s’en souviendra au prochain congrès."
+					],
+					"hints": ["Une partie du réseau", "Quelques vexés"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": 1
+						},
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": 1
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 2
+						}
+					]
+				},
+				{
+					"id": "decline",
+					"label": "Construire votre propre équipe",
+					"outcome": [
+						"Vous rendez les clés de la permanence. {parent} trouve cela courageux, en public."
+					],
+					"hints": ["Une équipe à vous", "L’appareil déçu"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": -2
+						},
+						{
+							"op": "addRelation",
+							"role": "parent",
+							"value": -5,
+							"memory": "Vous avez décliné ses fidèles."
+						},
+						{
+							"op": "addSupport",
+							"group": "support.activists",
+							"value": 1
+						}
+					]
+				}
+			]
 		}
 	]
 }

@@ -6,7 +6,7 @@ Format des **promesses et de leurs déclinaisons** par thème, scrutin et couleu
 
 À la déclaration de candidature, le jeu tire **quatre thèmes** déclinés pour l’élection (deux sujets du moment, deux au hasard) et, pour chacun, **une déclinaison** à la couleur du parti, parfois à contre-emploi. Le joueur en annonce trois au plus. Une déclinaison est donc lue seule, sur une carte, à côté de trois autres thèmes : elle doit se comprendre sans les autres déclinaisons du même thème.
 
-- **Une déclinaison par thème, scrutin et couleur** : au plus trois par thème et par élection, de couleurs distinctes (la validation le vérifie). Cible de B-16c : trois déclinaisons (gauche, droite, consensuelle ou souverainiste) pour chaque thème et chaque scrutin.
+- **Une déclinaison par thème, scrutin et couleur** : au plus trois par thème et par élection, de couleurs distinctes (la validation le vérifie). Depuis B-16c : trois déclinaisons pour chaque thème et chaque scrutin, avec au moins deux côtés distincts parmi gauche, droite et consensuel (`tests/unit/promise-draw.test.ts`). Une nouvelle déclinaison remplace une existante ou attend un chantier qui relève ce plafond.
 - **Couleur** (`leaning`) : l’axe et le côté que la mesure flatte, tels qu’un électeur les lirait (`economy` : `negative` interventionniste, `positive` libéral ; `society` : progressiste / conservateur ; `sovereignty` : pro-européen / souverainiste), ou `null` pour une mesure consensuelle. Ne pas viser un parti : la couleur suffit, le tirage choisit.
 - **À contre-emploi** : une déclinaison tirée contre la couleur du parti. Elle doit rester plausible dans la bouche de n’importe quel candidat : c’est la satire du pragmatisme électoral, pas une erreur de casting.
 
@@ -14,16 +14,16 @@ Format des **promesses et de leurs déclinaisons** par thème, scrutin et couleu
 
 | Thème (`themes[].id`) | Libellé | Icône | Sujet du moment quand… (`topical`) | Déclinaisons (mun. / rég. / lég. / sén.) |
 | --- | --- | --- | --- | --- |
-| `theme.taxes` | Fiscalité | `calculator` | commune bourgeoise + 3, touristique + 1 | 2 / 0 / 2 / 2 |
-| `theme.security` | Sécurité | `shield` | touristique + 1, bourgeoise + 1, années 2000 + 1 | 2 / 2 / 2 / 0 |
-| `theme.ecology` | Écologie | `leaf` | universitaire + 3, années 2020 et 2030 + 3, années 2010 + 1 | 2 / 2 / 2 / 2 |
-| `theme.public_services` | Services publics | `building` | rurale + 3, ouvrière + 1 | 2 / 2 / 0 / 2 |
-| `theme.institutions` | Institutions | `scale` | années 2010 + 2, universitaire + 1 | 2 / 0 / 2 / 2 |
-| `theme.housing` | Logement | `house` | ouvrière, universitaire, touristique + 2 | 2 / 0 / 2 / 0 |
-| `theme.employment` | Emploi | `factory` | industrielle + 3, ouvrière + 2 | 0 / 2 / 2 / 0 |
-| `theme.transports` | Transports | `train-front` | rurale + 2, touristique + 1 | 0 / 2 / 0 / 2 |
+| `theme.taxes` | Fiscalité | `calculator` | commune bourgeoise + 3, touristique + 1 | 3 / 3 / 3 / 3 |
+| `theme.security` | Sécurité | `shield` | touristique + 1, bourgeoise + 1, années 2000 + 1 | 3 / 3 / 3 / 3 |
+| `theme.ecology` | Écologie | `leaf` | universitaire + 3, années 2020 et 2030 + 3, années 2010 + 1 | 3 / 3 / 3 / 3 |
+| `theme.public_services` | Services publics | `building` | rurale + 3, ouvrière + 1 | 3 / 3 / 3 / 3 |
+| `theme.institutions` | Institutions | `scale` | années 2010 + 2, universitaire + 1 | 3 / 3 / 3 / 3 |
+| `theme.housing` | Logement | `house` | ouvrière, universitaire, touristique + 2 | 3 / 3 / 3 / 3 |
+| `theme.employment` | Emploi | `factory` | industrielle + 3, ouvrière + 2 | 3 / 3 / 3 / 3 |
+| `theme.transports` | Transports | `train-front` | rurale + 2, touristique + 1 | 3 / 3 / 3 / 3 |
 
-Poids de base 1 pour chaque thème (`balance.draw.topicalBaseWeight`). Chaque scrutin doit décliner au moins quatre thèmes (`tests/unit/promise-draw.test.ts`). Ne pas créer de thème sans chantier. État après B-14 (29 novembre 2026) : 44 déclinaisons.
+Poids de base 1 pour chaque thème (`balance.draw.topicalBaseWeight`). Chaque scrutin doit décliner au moins quatre thèmes (`tests/unit/promise-draw.test.ts`). Ne pas créer de thème sans chantier. État après B-16c (29 novembre 2026) : 96 déclinaisons, huit thèmes sur chaque scrutin.
 
 ## 3. Format JSON
 

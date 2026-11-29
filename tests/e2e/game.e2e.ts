@@ -598,10 +598,10 @@ test.describe('parcours de jeu', () => {
 		await startCareer(page, 'e2e-emploi');
 		await openTab(page, 'Vie privée', 'employment');
 		const offer = page.getByTestId('job-job.temp_agency');
-		await expect(offer).toContainText('Employé de bureau en intérim');
+		await expect(offer).toContainText(/Employée? de bureau en intérim/);
 		await expect(offer).toContainText('Plein temps');
 		await offer
-			.getByRole('button', { name: 'Accepter à plein temps : Employé de bureau en intérim' })
+			.getByRole('button', { name: /Accepter à plein temps : Employée? de bureau en intérim/ })
 			.click();
 		await expect(offer).toContainText('Signé');
 		await expect(page.getByTestId('section-summary-employment')).toContainText('Sans emploi');
@@ -610,7 +610,7 @@ test.describe('parcours de jeu', () => {
 		await settleDecisions(page);
 		// T2 : l'emploi a commencé, soixante-dix points réservés et un salaire fixe.
 		await openTab(page, 'Vie privée', 'employment');
-		await expect(page.getByTestId('current-job')).toContainText('Employé de bureau en intérim');
+		await expect(page.getByTestId('current-job')).toContainText(/Employée? de bureau en intérim/);
 		await expect(page.getByTestId('current-job')).toContainText('70 points réservés');
 		await expect(page.getByTestId('section-summary-employment')).toContainText('plein temps');
 		await expect(page.getByTestId('time-reserved')).toContainText(
@@ -1139,9 +1139,9 @@ test.describe('résultats et note de cabinet (P3-14)', () => {
 
 	test('met en scène un résultat d’élection dans la note, avec son graphique', async ({ page }) => {
 		// Vraie campagne municipale : candidature au T1 2000, scrutin à la fin du T1 2001.
-		// Seed choisie pour un scrutin tranché au premier tour (changée en B-13 : l’ancienne
-		// menait désormais à un second tour, qui a sa propre mise en scène).
-		await startCareer(page, 'e2e-scrutin-2');
+		// Seed choisie pour un scrutin tranché au premier tour (changée en B-13, puis en B-16c :
+		// les nouveaux événements d’origine menaient l’ancienne à un second tour).
+		await startCareer(page, 'e2e-scrutin-6');
 		await openTab(page, 'Politique', 'elections');
 		await page
 			.getByRole('button', { name: 'Se présenter : Élections municipales du T1 2001' })

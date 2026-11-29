@@ -33,7 +33,7 @@ Ce que devient l’argent personnel : emploi et salaire, actifs, revenus passifs
 - **Emploi** (B-10, D-05 ; règles dans `engine/employment.ts`, offres dans `wealth.json`) :
   - Une offre se prend à **mi-temps (40 points)** ou à **plein temps (70 points)**, réservés chaque trimestre comme un mandat ; le salaire est fixe et certain, net, le mi-temps payé moitié. Un emploi **de complaisance** se prend tel quel : 10 points, gros salaire.
   - **Préavis d’un trimestre** : une offre signée en T (démarche « Accepter… ») commence en T+1 (premier temps réservé, premier salaire) ; une démission signée en T laisse travailler T, le joueur est libre en T+1. Un seul emploi en cours ou à venir : pour en changer, démissionner puis signer la nouvelle offre, dans le même trimestre si l’on veut. Une prise est refusée si mandats et emploi dépassent 100 points ; un mandat gagné ensuite peut ne plus laisser de temps libre (le joueur démissionne s’il le faut).
-  - **Offres selon le parcours** (`requires` de l’offre, destinataires affichés) : intérim ouvert à tous (3 600 € à plein temps) ; une offre par terrain d’engagement (assistant d’éducation 3 000 € avant 30 ans, technicien 4 200 €, coordinateur associatif 4 000 €, attaché territorial 4 800 €, journaliste 5 400 €, gérant de sa société 7 500 €) ; par origine (classe moyenne : cadre de mutuelle 6 000 € ; dynastie : cabinet d’avocats 10 500 € ; grande bourgeoisie : banque familiale 15 000 €) ; permanent du parti à partir du rang de cadre (5 400 €).
+  - **Offres selon le parcours** (`requires` de l’offre, destinataires affichés) : intérim ouvert à tous (3 600 € à plein temps) ; deux offres par terrain d’engagement et deux par origine (B-16c), de 3 000 à 15 000 € ; permanent du parti à partir du rang de cadre (5 400 €). Liste et format : fiche de commande [emplois](../content/emplois.md). Intitulés accordés au joueur.
   - **Emplois de complaisance** : chargé de mission à l’office HLM (maire, conseiller régional ou cadre de parti, 20 d’influence ; 9 000 €, gravité 1) ; conseiller spécial d’un groupe de BTP (député ou sénateur, 40 d’influence ; 30 000 €, gravité 2). Un fait d’**emploi fictif** est inscrit au premier trimestre travaillé, puis tous les quatre trimestres (fonds détournés : un an de salaire). L’interface l’annonce en mots.
   - **Pas de mise en disponibilité** : un fonctionnaire qui démissionne perd son poste ; une offre reste proposée tant que sa condition tient.
   - **Gouvernement** : une nomination met fin à l’emploi immédiatement (dernier trimestre travaillé : celui d’avant la fonction) ; un emploi signé qui n’a pas commencé est retiré ; aucune offre au gouvernement.
@@ -65,7 +65,6 @@ Ce que devient l’argent personnel : emploi et salaire, actifs, revenus passifs
 ## Limites connues
 
 - Pas d’activités parallèles autres que l’emploi (consultant, auteur, chroniqueur) : après la V1.
-- Offres d’emploi en nombre limité (une par parcours) : la vague de contenu B-16c les étoffe.
 
 ## Chantier beta
 
