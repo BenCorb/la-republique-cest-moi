@@ -474,3 +474,13 @@ export {
 } from './acceleration.ts';
 export { assertInvariants, checkContentReferences, checkInvariants } from './invariants.ts';
 export { cappedCost, familyFormats, familyOf, familySpentThisYear, formatAmount } from './scale.ts';
+export {
+	activeLoans,
+	campaignLoanCents,
+	dueInstallment,
+	partyGrantCents,
+	partySize,
+	PARTY_SIZE_LABELS,
+	pocketWarning,
+	rebateCents
+} from './finance.ts';

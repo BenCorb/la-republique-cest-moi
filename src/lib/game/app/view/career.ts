@@ -15,7 +15,9 @@ import type {
 } from '../../engine/index.ts';
 import {
 	activeMandates,
+	campaignLoanCents,
 	campaignPoll,
+	dueInstallment,
 	candidacyRoleOf,
 	congressAppraisal,
 	countsTowardCumul,
@@ -127,6 +129,10 @@ export interface CampaignView {
 	readonly advance: string | null;
 	/** Formats d'avance possibles pour une candidature en cours (P3-23), vide sinon. */
 	readonly advanceOffers: readonly AdvanceOfferView[];
+	/** Prêt bancaire de la campagne (B-09) : situation, sinon `null`. */
+	readonly loan: string | null;
+	/** Prêt de campagne proposable (candidature en cours, sans prêt), sinon `null`. */
+	readonly loanOffer: AdvanceOfferView | null;
 }
 
 /** Format d'avance de campagne (P3-23) : montant, prérequis et disponibilité. */
@@ -395,6 +401,40 @@ export function buildCareer(
 		(familyId) => familyFormats(familyId, content)[0]?.target === 'campaign'
 	);
 	const advanceFormats = advanceFamily ? familyFormats(advanceFamily, content) : [];
+	// Prêt de campagne (B-09) : la démarche de financement qui cible une candidature.
+	const loanActionId =
+		content.actionIds.find((id) => content.actions[id]?.finance?.kind === 'campaignLoan') ?? null;
+	const loanView = (campaign: GameState['campaigns'][number]) => {
+		const loan = state.finance.loans.find((entry) => entry.campaignId === campaign.campaignId);
+		const label = loan
+			? loan.status === 'awaiting_refund'
+				? `Prêt bancaire de ${formatMoney(loan.principalCents)} : ${formatMoney(loan.balanceCents + dueInstallment(loan, state.turn).interest)} dus, soldés d’abord par le remboursement public`
+				: loan.status === 'repaying'
+					? `Prêt bancaire de ${formatMoney(loan.principalCents)} : reste ${formatMoney(loan.balanceCents)}, remboursé sur votre argent personnel`
+					: `Prêt bancaire de ${formatMoney(loan.principalCents)} soldé`
+			: null;
+		const amount = campaignLoanCents(campaign, content);
+		const step: PlanStep | null = loanActionId
+			? { kind: 'action', id: loanActionId, target: campaign.campaignId }
+			: null;
+		const offer: AdvanceOfferView | null =
+			step && !loan && campaign.status === 'running' && amount > 0
+				? {
+						actionId: step.id,
+						label: `Emprunter ${formatMoney(amount)}`,
+						format: 'Banque',
+						timeCost: 0,
+						planned: plan.some(
+							(entry) =>
+								entry.kind === 'action' &&
+								entry.id === step.id &&
+								entry.target === campaign.campaignId
+						),
+						...addability(state, plan, step, content)
+					}
+				: null;
+		return { loan: label, loanOffer: offer };
+	};
 	const campaignView = (campaign: GameState['campaigns'][number]): CampaignView => {
 		const ballot = state.ballots.find((entry) => entry.ballotId === campaign.ballotId);
 		const rival = campaign.opponentId ? state.characters[campaign.opponentId] : undefined;
@@ -458,6 +498,7 @@ export function buildCareer(
 					: null,
 			outcome,
 			advance: advanceLabel(campaign, content),
+			...loanView(campaign),
 			advanceOffers:
 				campaign.status === 'running' && campaign.advanceCents === 0
 					? advanceFormats.map((action): AdvanceOfferView => {

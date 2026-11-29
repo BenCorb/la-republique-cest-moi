@@ -7,6 +7,7 @@
 import type { Content } from '../../content/types.ts';
 import type { GameState, PlanStep } from '../../engine/index.ts';
 import {
+	activeLoans,
 	assetIncome,
 	assetProceeds,
 	assetsValue,
@@ -49,6 +50,12 @@ export interface WealthView {
 	readonly lifestyleActions: readonly CatalogItemView[];
 	readonly owned: readonly AssetView[];
 	readonly offers: readonly UpgradeView[];
+	/** Prêts en cours (B-09) : reste dû et échéance, du plus ancien au plus récent. */
+	readonly loans: readonly {
+		readonly key: string;
+		readonly label: string;
+		readonly detail: string;
+	}[];
 }
 
 export function buildWealth(
@@ -106,6 +113,14 @@ export function buildWealth(
 			content.actions[item.id]?.effects.some((effect) => effect.op === 'setLifestyle')
 		),
 		owned,
-		offers
+		offers,
+		loans: activeLoans(state.finance).map((loan) => ({
+			key: loan.loanId,
+			label: `${loan.kind === 'campaign' ? 'Prêt de campagne' : 'Prêt personnel'} de ${formatMoney(loan.principalCents)}`,
+			detail:
+				loan.status === 'awaiting_refund'
+					? `${formatMoney(loan.balanceCents)} dus, en attente du remboursement public de la campagne`
+					: `Reste dû : ${formatMoney(loan.balanceCents)} · échéance de ${formatMoney(loan.installmentCents)} par trimestre${loan.defaults > 0 ? ` · ${loan.defaults} échéance${loan.defaults > 1 ? 's' : ''} impayée${loan.defaults > 1 ? 's' : ''}` : ''}`
+		}))
 	};
 }

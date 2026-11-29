@@ -33,6 +33,9 @@ import type {
 	StaffMember
 } from '../../src/lib/game/engine/state.ts';
 import { gameStateSchema } from '../../src/lib/game/persistence/state-schema.ts';
+import { SAVE_KEY, createEnvelope, exportSave } from '../../src/lib/game/persistence/index.ts';
+import { GameController } from '../../src/lib/game/app/controller.ts';
+import { buildFixedLines } from '../../src/lib/game/app/view/shell.ts';
 
 const content = loadContentFromFiles();
 const rules = content.balance.finance;
@@ -83,7 +86,8 @@ function settle(state: GameState): GameState {
 	let current = state;
 	while (current.phase === 'decision') {
 		const pending = current.events.pending[0]!;
-		const choices = content.events[pending.eventId]?.choices ?? [];
+		const definition = content.events[pending.eventId];
+		const choices = definition && 'choices' in definition ? definition.choices : [];
 		const next = choices
 			.map((choice) =>
 				transition(current, chooseEventCommand(pending.instanceId, choice.id), content)
@@ -283,7 +287,7 @@ describe('défaut de paiement (D-11)', () => {
 			}
 		].filter((owned) => content.upgrades[owned.upgradeId]?.asset !== undefined);
 		expect(upgrades).toHaveLength(2);
-		let parts = {
+		let parts: Parameters<typeof resolveLoans>[0] = {
 			resources: { ...start.resources, personalCashCents: 0 },
 			player: start.player,
 			world: start.world,
@@ -463,5 +467,54 @@ describe('payer de sa poche (D-04)', () => {
 			severity: 1,
 			defense: rules.pocket.legalDefense
 		});
+	});
+});
+
+describe('projection : Fixe ce trimestre et payer de sa poche', () => {
+	it('annonce dotation, reversement et échéances dans « Fixe ce trimestre »', () => {
+		const state = commit({ ...member(base(), 'party.ps', 'cadre'), mandates: [deputy] }, [
+			{ kind: 'action', id: 'loans.personal_medium' }
+		]);
+		const lines = buildFixedLines(state, content);
+		const keys = lines.map((line) => line.key);
+		expect(keys).toContain('party-grant');
+		expect(keys).toContain('party-rebate');
+		const grant = lines.find((line) => line.key === 'party-grant')!;
+		expect(grant.label).toBe('Dotation du PS (grand parti, cadre)');
+		expect(lines.find((line) => line.key === 'party-rebate')!.label).toContain('10 %');
+		const loan = lines.find((line) => line.key === 'loan.loan.1')!;
+		expect(loan.label).toContain('Prêt personnel : échéance');
+		expect(loan.chips).toHaveLength(1);
+		// Dotation avant les salaires, échéances après : l'ordre du tour.
+		expect(keys.indexOf('party-grant')).toBeLessThan(keys.indexOf('loan.loan.1'));
+	});
+
+	it('propose au contrôleur de payer la différence, puis l’ajoute au plan', () => {
+		const storage = new Map<string, string>();
+		const start = {
+			...base(),
+			resources: { ...base().resources, politicalBudgetCents: 5_000, personalCashCents: 100_000 }
+		};
+		storage.set(SAVE_KEY, exportSave(createEnvelope(start, content, 'x')).text);
+		const game = new GameController({
+			content,
+			storage: {
+				getItem: (key) => storage.get(key) ?? null,
+				setItem: (key, value) => void storage.set(key, value)
+			},
+			now: () => '2026-11-29T10:00:00.000Z',
+			newSeed: () => 'poche'
+		});
+		expect(game.resume()).toBe(true);
+		expect(game.addStep({ kind: 'action', id: 'activism.leaflets' })).toBe(false);
+		const notice = game.snapshot().notice!;
+		expect(notice.pocket?.label).toMatch(/^Payer 150\s€ de ma poche$/);
+		expect(notice.pocket?.warning).not.toMatch(/%/);
+		expect(game.addFromPocket()).toBe(true);
+		expect(game.snapshot().plan).toEqual([
+			{ kind: 'action', id: 'activism.leaflets', fromPocket: true }
+		]);
+		const step = game.snapshot().view!.plan.steps[0]!;
+		expect(step.note).toMatch(/150\s€ payés de votre poche/);
 	});
 });

@@ -5,10 +5,16 @@
  */
 import type { Content, ResourceAmount } from '../../content/types.ts';
 import {
+	activeLoans,
 	activeMandates,
 	activistTier,
+	dueInstallment,
 	mandateIncome,
+	partyGrantCents,
+	partySize,
+	PARTY_SIZE_LABELS,
 	payrollCents,
+	rebateCents,
 	resolveEconomy,
 	staffCreditCents,
 	type GameState
@@ -26,8 +32,9 @@ export interface FixedLineView {
 
 /**
  * Revenus et charges certains du trimestre en préparation, dans l'ordre du tour :
- * train de vie, organisation (charges et production), indemnités, salaires de
- * l'équipe, base militante (cotisations et accueil). Les achats du plan n'y figurent pas (production à T+1).
+ * train de vie, organisation (charges et production), indemnités, dotation et
+ * reversement du parti (B-09), salaires de l'équipe, échéances des prêts, base
+ * militante (cotisations et accueil). Les achats du plan n'y figurent pas (production à T+1).
  */
 export function buildFixedLines(state: GameState, content: Content): FixedLineView[] {
 	if (state.phase === 'ended') return [];
@@ -94,6 +101,30 @@ export function buildFixedLines(state: GameState, content: Content): FixedLineVi
 		});
 	}
 
+	// Dotation du parti et reversement des indemnités (B-09), avant les salaires.
+	const partyId = state.player.partyId;
+	const party = partyId ? content.parties[partyId] : undefined;
+	if (partyId && party && state.player.partyCareer) {
+		const grant = partyGrantCents(state.player, state.campaigns, state.world, content);
+		const rank = RANK_LABELS[state.player.partyCareer.rank];
+		const size = PARTY_SIZE_LABELS[partySize(partyId, state.world, content)];
+		lines.push({
+			key: 'party-grant',
+			label: `Dotation du ${party.acronym} (${size}, ${rank})`,
+			chips: amountChips(grant > 0 ? [{ resource: 'politicalBudgetCents', amount: grant }] : [], 1)
+		});
+		const income = mandateIncome(state.mandates, state.turn, content).income;
+		const personal = income.find((amount) => amount.resource === 'personalCashCents')?.amount ?? 0;
+		const rebate = rebateCents(personal, partyId, content);
+		if (rebate > 0) {
+			lines.push({
+				key: 'party-rebate',
+				label: `Reversement au ${party.acronym} (${party.rebatePercent} % des indemnités)`,
+				chips: amountChips([{ resource: 'personalCashCents', amount: rebate }], -1)
+			});
+		}
+	}
+
 	// Crédit collaborateurs (B-08) : il paie d'abord les salaires, le reste est perdu.
 	const payroll = payrollCents(state.staff);
 	const credit = staffCreditCents(state.mandates, state.turn, content);
@@ -129,8 +160,29 @@ export function buildFixedLines(state: GameState, content: Content): FixedLineVi
 			]
 		});
 	}
+
+	// Prêts (B-09) : échéance du trimestre, ou attente du remboursement public.
+	for (const loan of activeLoans(state.finance)) {
+		const { interest, due } = dueInstallment(loan, state.turn);
+		const owed = formatMoney(loan.balanceCents + interest - due);
+		if (loan.status === 'awaiting_refund') {
+			lines.push({
+				key: `loan.${loan.loanId}`,
+				label: `Prêt de campagne : ${formatMoney(loan.balanceCents + interest)} dus, soldés d’abord par le remboursement public`,
+				chips: []
+			});
+		} else {
+			lines.push({
+				key: `loan.${loan.loanId}`,
+				label: `${loan.kind === 'campaign' ? 'Prêt de campagne' : 'Prêt personnel'} : échéance (reste dû ensuite : ${owed})`,
+				chips: amountChips(due > 0 ? [{ resource: 'personalCashCents', amount: due }] : [], -1)
+			});
+		}
+	}
 	return lines;
 }
+
+const RANK_LABELS = { member: 'adhérent', cadre: 'cadre', leader: 'direction' } as const;
 
 /** Sections repliables des onglets ; l'agenda et le journal n'en ont pas. */
 export type SectionId =

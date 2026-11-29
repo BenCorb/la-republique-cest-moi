@@ -204,6 +204,42 @@
 											{ballot.campaign.advance}
 										</p>
 									{/if}
+									{#if ballot.campaign.loan}
+										<p class="text-xs" data-testid="loan-{ballot.campaign.campaignId}">
+											{ballot.campaign.loan}
+										</p>
+									{/if}
+									{#if ballot.campaign.loanOffer}
+										{@const offer = ballot.campaign.loanOffer}
+										{@const borrow = {
+											kind: 'action',
+											id: offer.actionId,
+											target: ballot.campaign.campaignId
+										} as const}
+										<div
+											class="mt-1 flex flex-col gap-1"
+											data-testid="loan-offer-{ballot.campaign.campaignId}"
+										>
+											<p class="text-xs text-muted">
+												Emprunter à la banque le remboursement public attendu (frais de dossier et
+												intérêts ; à défaut de remboursement, la dette vous suit) :
+											</p>
+											<div class="flex flex-wrap gap-x-3 gap-y-1">
+												<ProcedureButton
+													label="{offer.format} · {offer.label}"
+													ariaLabel="{offer.label} ({ballot.label})"
+													subject="{offer.label} ({ballot.label})"
+													signed={offer.planned}
+													addable={offer.addable}
+													onsign={() => session.controller.addStep(borrow)}
+													oncancel={() => session.controller.cancelStep(borrow)}
+												/>
+											</div>
+											{#if offer.reason && !offer.planned}
+												<p class="text-xs text-muted">{offer.reason}</p>
+											{/if}
+										</div>
+									{/if}
 									{#if ballot.campaign.advanceOffers.length > 0}
 										<div
 											class="mt-1 flex flex-col gap-1"

@@ -25,6 +25,7 @@ import {
 	RESOURCE_NAMES,
 	describeHealth,
 	describeStress,
+	formatMoney,
 	formatRange,
 	formatResource,
 	formatResourceShort
@@ -304,7 +305,12 @@ export function projectView(
 				)
 			],
 			issues: step.issues.map((issue) => issue.message),
-			note: upgrade ? 'Actif à partir du trimestre prochain.' : null,
+			note:
+				step.pocketCents > 0
+					? `${formatMoney(step.pocketCents)} payés de votre poche, hors des règles du financement politique.`
+					: upgrade
+						? 'Actif à partir du trimestre prochain.'
+						: null,
 			pinned: (() => {
 				const source = plan[step.index];
 				return source?.kind === 'action' && source.pinned === true;
