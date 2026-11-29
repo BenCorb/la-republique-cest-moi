@@ -437,5 +437,6 @@
 			"player.exposure": { "post": "post.communication", "strong": 4 },
 			"player.defense": { "post": "post.legal", "strong": 6 }
 		}
-	}
+	},
+	"agenda": { "opportunityChancePercent": 25 }
 }

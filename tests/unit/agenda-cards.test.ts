@@ -7,13 +7,16 @@ import { GameController } from '../../src/lib/game/app/controller.ts';
 import { projectView } from '../../src/lib/game/app/view-model.ts';
 import { loadContent } from '../../src/lib/game/content/load.ts';
 import { validateContent } from '../../src/lib/game/content/validate.ts';
-import type { ActionDefinition } from '../../src/lib/game/content/types.ts';
+import type { ActionDefinition, Content } from '../../src/lib/game/content/types.ts';
 import { ACTION_ICONS } from '../../src/lib/game/content/types.ts';
 import {
 	AGENDA_SLOTS,
 	agendaDraw,
 	carryOverPlan,
 	createGame,
+	isDrawnCard,
+	opportunityOffered,
+	pinnableAction,
 	previewPlan,
 	turnOf,
 	type GameState,
@@ -120,8 +123,10 @@ describe('composition des cinq cartes', () => {
 			expect(theme.cards.length + theme.emptySlots).toBeGreaterThanOrEqual(AGENDA_SLOTS);
 			expect(theme.emptySlots).toBe(Math.max(0, AGENDA_SLOTS - theme.cards.length));
 		}
+		// En début de partie, sans notoriété, les Médias n'ont pas de quoi remplir cinq cartes.
+		const media = view.agenda.themes.find((theme) => theme.id === 'media')!;
+		expect(media.emptySlots).toBeGreaterThan(0);
 		const field = view.agenda.themes.find((theme) => theme.id === 'field')!;
-		expect(field.emptySlots).toBeGreaterThan(0);
 		expect(field.cards[0]).toMatchObject({
 			kind: 'always',
 			kindLabel: 'Toujours là',
@@ -145,7 +150,11 @@ describe('composition des cinq cartes', () => {
 		expect(cards.slice(0, 2).sort()).toEqual(['activism.leaflets', 'activism.public_meeting']);
 		expect(cards[2]).toBe('activism.agricultural_show');
 		expect(cards).toHaveLength(AGENDA_SLOTS);
-		for (const id of cards.slice(3)) expect(content.actions[id]!.card).toBe('rotation');
+		// Puis les cartes tirées : les opportunités présentes avant la rotation.
+		const drawn = cards.slice(3).map((id) => content.actions[id]!.card);
+		for (const kind of drawn) expect(['rotation', 'opportunity']).toContain(kind);
+		if (drawn.includes('opportunity') && drawn.includes('rotation'))
+			expect(drawn.lastIndexOf('opportunity')).toBeLessThan(drawn.indexOf('rotation'));
 	});
 
 	it('présente une famille à l’échelle comme une seule carte à trois formats', () => {
@@ -164,6 +173,63 @@ describe('composition des cinq cartes', () => {
 		expect(interview.item.targets!.length).toBeGreaterThan(0);
 		expect(interview.item.targets!.some((target) => target.addable)).toBe(true);
 		expect(interview.item.addable).toBe(true);
+	});
+});
+
+describe('opportunités (B-16b)', () => {
+	const start = createGame({ seed: 'opportunites' }, content);
+	const withChance = (opportunityChancePercent: number): Content => ({
+		...content,
+		balance: { ...content.balance, agenda: { opportunityChancePercent } }
+	});
+	const opportunitiesOf = (state: GameState, catalogue: Content): string[] =>
+		agendaDraw(state, catalogue)
+			.flatMap((theme) => theme.cards)
+			.filter((id) => catalogue.actions[id]!.card === 'opportunity');
+
+	it('ne se présentent qu’à certains trimestres, au taux du barème, de façon reproductible', () => {
+		const chance = content.balance.agenda.opportunityChancePercent;
+		const turns = Array.from({ length: 400 }, (_, index) => index);
+		const offered = turns.filter((turn) =>
+			opportunityOffered(start.rng.seed, turn, 'personal.hiking_week', chance)
+		).length;
+		expect(offered / turns.length).toBeGreaterThan(chance / 100 - 0.08);
+		expect(offered / turns.length).toBeLessThan(chance / 100 + 0.08);
+		for (const turn of turns.slice(0, 20))
+			expect(opportunityOffered(start.rng.seed, turn, 'personal.hiking_week', chance)).toBe(
+				opportunityOffered(start.rng.seed, turn, 'personal.hiking_week', chance)
+			);
+	});
+
+	it('n’apparaissent jamais à 0 % et passent avant la rotation quand elles se présentent', () => {
+		const state = at(start, 2005, 2, 30);
+		expect(opportunitiesOf(state, withChance(0))).toEqual([]);
+		const always = withChance(100);
+		const personal = agendaDraw(state, always).find((theme) => theme.themeId === 'personal')!.cards;
+		const drawn = personal.filter((id) => isDrawnCard(always.actions[id]!.card));
+		expect(drawn.length).toBeGreaterThan(0);
+		expect(always.actions[drawn[0]!]!.card).toBe('opportunity');
+	});
+
+	it('ne s’épinglent pas', () => {
+		expect(pinnableAction(content.actions['personal.hiking_week'])).toBe(false);
+	});
+
+	it('chaque thème compte au moins cinq cartes de rotation ou d’opportunité', () => {
+		for (const theme of content.agendaThemes) {
+			const families = new Set(
+				content.actionIds
+					.map((id) => content.actions[id]!)
+					.filter(
+						(action) =>
+							isDrawnCard(action.card) &&
+							content.actionCategories.find((category) => category.id === action.category)
+								?.theme === theme.id
+					)
+					.map((action) => action.scale?.family ?? action.id)
+			);
+			expect(families.size, theme.id).toBeGreaterThanOrEqual(5);
+		}
 	});
 });
 

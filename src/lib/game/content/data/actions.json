@@ -193,7 +193,7 @@
 			"icon": "hand-coins",
 			"label": "Accorder une subvention à une association",
 			"description": "Le club de pétanque, la chorale ou l’amicale des anciens : chacune a son dossier, et ses électeurs.",
-			"timeCost": 5,
+			"timeCost": 10,
 			"maxPerTurn": 1,
 			"costs": [],
 			"requires": { "op": "holdsMandate", "mandate": "mandate.mayor" },
@@ -374,12 +374,11 @@
 			"icon": "shopping-basket",
 			"label": "Faire le marché du dimanche",
 			"description": "Une poignée de main au maraîcher, un tract au fromager et un débat sur la ligne de bus devant les poulets rôtis. La commune vous voit, et s’en souvient.",
-			"timeCost": 10,
+			"timeCost": 15,
 			"maxPerTurn": 1,
 			"costs": [],
 			"effects": [
 				{ "op": "addSupport", "group": "support.working_class", "value": 1 },
-				{ "op": "addSupport", "group": "support.middle_class", "value": 1 },
 				{ "op": "addStat", "stat": "player.stress", "value": -1 }
 			]
 		},
@@ -409,10 +408,10 @@
 			"icon": "trophy",
 			"label": "Soutenir le club de football local",
 			"description": "Un chèque pour les maillots, un coup d’envoi fictif et une photo dans le vestiaire. Les supporters votent aussi.",
-			"timeCost": 5,
+			"timeCost": 15,
 			"maxPerTurn": 1,
 			"costs": [{ "resource": "politicalBudgetCents", "amount": 50000 }],
-			"effects": [{ "op": "addSupport", "group": "support.working_class", "value": 2 }]
+			"effects": [{ "op": "addSupport", "group": "support.working_class", "value": 1 }]
 		},
 		{
 			"id": "media.program_book",
@@ -431,8 +430,8 @@
 				{
 					"op": "addResourceRandom",
 					"resource": "personalCashCents",
-					"min": 100000,
-					"max": 600000
+					"min": 20000,
+					"max": 150000
 				},
 				{ "op": "addStat", "stat": "player.exposure", "value": 2 },
 				{ "op": "addStat", "stat": "player.stress", "value": 2 }
@@ -451,9 +450,9 @@
 			"requires": { "op": "gte", "stat": "resources.influence", "value": 20 },
 			"unavailableReason": "Il faut être assez connu pour être invité.",
 			"effects": [
-				{ "op": "addSupport", "group": "support.working_class", "value": 2 },
+				{ "op": "addSupport", "group": "support.working_class", "value": 1 },
 				{ "op": "addResourceRandom", "resource": "influence", "min": -2, "max": 4 },
-				{ "op": "addStat", "stat": "player.exposure", "value": 4 }
+				{ "op": "addStat", "stat": "player.exposure", "value": 3 }
 			]
 		},
 		{
@@ -592,13 +591,12 @@
 			"icon": "palette",
 			"label": "Financer un mécénat culturel",
 			"description": "Un festival de musique baroque, une restauration de chapelle ou une exposition au musée municipal : votre nom en petits caractères sur l’affiche, et en grand dans les remerciements.",
-			"timeCost": 10,
+			"timeCost": 20,
 			"maxPerTurn": 1,
-			"costs": [{ "resource": "personalCashCents", "amount": 2000000 }],
+			"costs": [{ "resource": "personalCashCents", "amount": 1000000 }],
 			"effects": [
-				{ "op": "addResource", "resource": "influence", "value": 4 },
-				{ "op": "addSupport", "group": "support.middle_class", "value": 2 },
-				{ "op": "addSupport", "group": "support.wealthy", "value": 1 }
+				{ "op": "addResource", "resource": "influence", "value": 3 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 }
 			]
 		},
 		{
@@ -1131,14 +1129,14 @@
 			"fromEra": "era.decade_2010",
 			"label": "Publier une vidéo sur le réseau Piaf",
 			"description": "Trente secondes face caméra, un fond de bibliothèque emprunté et un sous-titrage approximatif. Parfois partagée des milliers de fois, parfois par votre seule tante.",
-			"timeCost": 10,
+			"timeCost": 15,
 			"maxPerTurn": 1,
 			"costs": [],
 			"effects": [
 				{
 					"op": "addStat",
 					"stat": "player.exposure",
-					"value": 3
+					"value": 2
 				},
 				{
 					"op": "addResourceRandom",
@@ -1163,7 +1161,7 @@
 				{
 					"op": "addStat",
 					"stat": "player.exposure",
-					"value": 4
+					"value": 2
 				},
 				{
 					"op": "addResourceRandom",
@@ -1198,7 +1196,7 @@
 				{
 					"op": "addStat",
 					"stat": "player.exposure",
-					"value": 6
+					"value": 4
 				},
 				{
 					"op": "addResource",
@@ -3137,6 +3135,688 @@
 					"op": "setLifestyle",
 					"lifestyle": "lifestyle.lavish"
 				}
+			]
+		},
+		{
+			"id": "party.federation_drink",
+			"category": "party",
+			"card": "rotation",
+			"icon": "wine",
+			"label": "Prendre un verre à la fédération",
+			"description": "Un apéritif au siège départemental, des chips tièdes et une longue conversation sur les investitures qui, officiellement, ne porte sur rien.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "eq", "stat": "player.affiliated", "value": 1 },
+			"unavailableReason": "Il faut être membre d’un parti.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.apparatus", "value": 2 },
+				{ "op": "addResource", "resource": "influence", "value": 1 },
+				{ "op": "addStat", "stat": "player.stress", "value": 1 }
+			]
+		},
+		{
+			"id": "party.training_workshop",
+			"category": "party",
+			"card": "rotation",
+			"icon": "presentation",
+			"label": "Animer un atelier de formation",
+			"description": "Une salle de la fédération, un rétroprojecteur capricieux et un atelier sur « la reconquête » devant quarante militants qui prennent des notes, ou font semblant.",
+			"timeCost": 20,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "eq", "stat": "player.affiliated", "value": 1 },
+			"unavailableReason": "Il faut être membre d’un parti.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.activists", "value": 2 },
+				{ "op": "addResource", "resource": "influence", "value": 2 },
+				{ "op": "addStat", "stat": "player.stress", "value": 1 }
+			]
+		},
+		{
+			"id": "party.members_bulletin",
+			"category": "party",
+			"card": "rotation",
+			"icon": "newspaper",
+			"label": "Écrire dans le bulletin des adhérents",
+			"description": "Une page dans le bulletin interne, entre l’appel à cotisation et le carnet. Les adhérents la lisent jusqu’au bout, faute d’autre chose.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "eq", "stat": "player.affiliated", "value": 1 },
+			"unavailableReason": "Il faut être membre d’un parti.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.activists", "value": 1 },
+				{ "op": "addResource", "resource": "influence", "value": 1 }
+			]
+		},
+		{
+			"id": "party.lapsed_members",
+			"category": "party",
+			"card": "rotation",
+			"icon": "phone",
+			"label": "Rappeler les adhérents qui n’ont pas renouvelé",
+			"description": "Une soirée au téléphone avec la liste des retardataires. La plupart avaient oublié ; un seul est parti chez l’adversaire, et tient à vous expliquer pourquoi.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "eq", "stat": "player.affiliated", "value": 1 },
+			"unavailableReason": "Il faut être membre d’un parti.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.activists", "value": 2 },
+				{ "op": "addStat", "stat": "player.stress", "value": 2 }
+			]
+		},
+		{
+			"id": "party.resolutions_committee",
+			"category": "party",
+			"card": "rotation",
+			"icon": "clipboard-list",
+			"label": "Siéger à la commission des résolutions",
+			"description": "Douze heures pour fusionner six textes en une motion que tout le monde votera sans la lire. Le mot « néanmoins » y figure onze fois.",
+			"timeCost": 20,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "eq", "stat": "player.affiliated", "value": 1 },
+			"unavailableReason": "Il faut être membre d’un parti.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.apparatus", "value": 2 },
+				{ "op": "addResource", "resource": "influence", "value": 2 },
+				{ "op": "addStat", "stat": "player.stress", "value": 2 }
+			]
+		},
+		{
+			"id": "party.national_council",
+			"category": "party",
+			"card": "opportunity",
+			"icon": "mic",
+			"label": "Prendre la parole au conseil national",
+			"description": "Trois minutes à la tribune, entre deux orateurs que personne n’écoute. Une formule bien tournée suffit pour passer au journal du soir, ou pour se faire des ennemis pendant dix ans.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "eq", "stat": "player.affiliated", "value": 1 },
+			"unavailableReason": "Il faut être membre d’un parti.",
+			"effects": [
+				{ "op": "addResourceRandom", "resource": "influence", "min": -2, "max": 8 },
+				{ "op": "addSupport", "group": "support.apparatus", "value": 1 },
+				{ "op": "addStat", "stat": "player.exposure", "value": 2 }
+			]
+		},
+		{
+			"id": "media.local_radio",
+			"category": "media",
+			"card": "rotation",
+			"icon": "radio",
+			"label": "Répondre à la radio locale",
+			"description": "Vingt minutes en direct à 7 h 40, entre la météo des routes et l’horoscope. L’animateur vous appelle par votre prénom ; les auditeurs aussi, désormais.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"effects": [
+				{ "op": "addStat", "stat": "player.exposure", "value": 3 },
+				{ "op": "addSupport", "group": "support.working_class", "value": 1 }
+			]
+		},
+		{
+			"id": "media.op_ed",
+			"category": "media",
+			"card": "rotation",
+			"icon": "file-pen-line",
+			"label": "Signer une tribune dans la presse",
+			"description": "Huit mille signes sur « l’urgence de réformer », coiffés par le service débats d’un titre que vous n’auriez pas choisi. On ne vous parle que du titre.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "gte", "stat": "resources.influence", "value": 10 },
+			"unavailableReason": "Il faut un peu de notoriété pour qu’une rédaction vous publie.",
+			"effects": [
+				{ "op": "addResource", "resource": "influence", "value": 1 },
+				{ "op": "addStat", "stat": "player.exposure", "value": 2 }
+			]
+		},
+		{
+			"id": "media.press_kit",
+			"category": "media",
+			"card": "rotation",
+			"icon": "folder-open",
+			"label": "Envoyer un dossier de presse",
+			"description": "Un communiqué, trois photos et vingt pages sur votre action. Les rédactions le classent ; un stagiaire le lit en entier et en tire un entrefilet.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [{ "resource": "politicalBudgetCents", "amount": 30000 }],
+			"effects": [
+				{ "op": "addStat", "stat": "player.exposure", "value": 1 },
+				{ "op": "addResource", "resource": "influence", "value": 1 }
+			]
+		},
+		{
+			"id": "media.news_debate",
+			"category": "media",
+			"card": "rotation",
+			"icon": "message-square",
+			"label": "Débattre sur une chaîne d’information",
+			"description": "Quatre invités, un bandeau qui annonce un « clash » et une heure pour placer une phrase. Vous la placez à la cinquante-neuvième minute.",
+			"timeCost": 20,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "gte", "stat": "resources.influence", "value": 15 },
+			"unavailableReason": "Il faut être assez connu pour être invité sur un plateau.",
+			"effects": [
+				{ "op": "addStat", "stat": "player.exposure", "value": 4 },
+				{ "op": "addResourceRandom", "resource": "influence", "min": -1, "max": 3 },
+				{ "op": "addStat", "stat": "player.stress", "value": 2 }
+			]
+		},
+		{
+			"id": "media.magazine_portrait",
+			"category": "media",
+			"card": "rotation",
+			"icon": "camera",
+			"label": "Poser pour un portrait de magazine",
+			"description": "Une séance photo dans votre cuisine, méconnaissable, et un portrait qui évoque « une ambition tranquille ». Le photographe a déplacé le lave-vaisselle.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "gte", "stat": "resources.influence", "value": 20 },
+			"unavailableReason": "Il faut être assez connu pour intéresser un magazine.",
+			"effects": [
+				{ "op": "addStat", "stat": "player.exposure", "value": 3 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 },
+				{ "op": "addStat", "stat": "player.stress", "value": 1 }
+			]
+		},
+		{
+			"id": "media.evening_news",
+			"category": "media",
+			"card": "opportunity",
+			"icon": "video",
+			"label": "Passer au journal de 20 h",
+			"description": "Trois minutes en plateau, préparées pendant deux jours sur un sujet annoncé la veille et changé le matin même. Des millions de téléspectateurs vous voient hésiter, ou pas.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "gte", "stat": "resources.influence", "value": 25 },
+			"unavailableReason": "Il faut être une figure connue pour être invité au journal du soir.",
+			"effects": [
+				{ "op": "addStat", "stat": "player.exposure", "value": 6 },
+				{ "op": "addResourceRandom", "resource": "influence", "min": -3, "max": 9 },
+				{ "op": "addStat", "stat": "player.stress", "value": 2 }
+			]
+		},
+		{
+			"id": "media.documentary",
+			"category": "media",
+			"card": "opportunity",
+			"icon": "clapperboard",
+			"label": "Se laisser filmer pour un documentaire",
+			"description": "Six semaines de tournage, deux cents heures de rushes et cinquante-deux minutes au montage. La scène la plus commentée est celle où vous cherchez vos clés.",
+			"timeCost": 30,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "gte", "stat": "resources.influence", "value": 20 },
+			"unavailableReason": "Il faut être assez connu pour intéresser un réalisateur.",
+			"effects": [
+				{ "op": "addStat", "stat": "player.exposure", "value": 6 },
+				{ "op": "addResourceRandom", "resource": "influence", "min": -4, "max": 12 },
+				{ "op": "addStat", "stat": "player.stress", "value": 3 }
+			]
+		},
+		{
+			"id": "network.business_breakfast",
+			"category": "network",
+			"card": "rotation",
+			"icon": "coffee",
+			"label": "Petit-déjeuner avec des chefs d’entreprise",
+			"description": "Croissants, café filtre et dix patrons de PME qui ont chacun une idée sur la fiscalité locale. Vous notez tout ; ils le remarquent.",
+			"timeCost": 20,
+			"maxPerTurn": 1,
+			"costs": [],
+			"effects": [
+				{ "op": "addSupport", "group": "support.business", "value": 1 },
+				{ "op": "addResource", "resource": "influence", "value": 2 }
+			]
+		},
+		{
+			"id": "network.association_rounds",
+			"category": "network",
+			"card": "rotation",
+			"icon": "hand-heart",
+			"label": "Faire la tournée des associations",
+			"description": "Assemblées générales, galettes et tombolas : trois par soir, quatre cents mains serrées et un lot gagné que vous ne savez pas où ranger.",
+			"timeCost": 20,
+			"maxPerTurn": 1,
+			"costs": [],
+			"effects": [
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 },
+				{ "op": "addResource", "resource": "influence", "value": 2 },
+				{ "op": "addStat", "stat": "player.stress", "value": 1 }
+			]
+		},
+		{
+			"id": "organization.donor_calls",
+			"category": "political_finance",
+			"card": "rotation",
+			"icon": "phone",
+			"label": "Relancer les donateurs par téléphone",
+			"description": "Cent noms, un argumentaire rédigé par le trésorier et des réponses qui vont de « bien sûr » à « vous êtes qui ? ». Les chèques arrivent au compte-gouttes.",
+			"timeCost": 20,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "gte", "stat": "resources.influence", "value": 5 },
+			"unavailableReason": "Il faut au moins 5 points d’influence pour qu’on vous rappelle.",
+			"effects": [
+				{
+					"op": "addResourceRandom",
+					"resource": "politicalBudgetCents",
+					"min": 100000,
+					"max": 400000
+				},
+				{ "op": "addStat", "stat": "player.stress", "value": 2 }
+			]
+		},
+		{
+			"id": "wealth.charity_auction",
+			"category": "wealth",
+			"card": "rotation",
+			"icon": "gavel",
+			"label": "Présider une vente aux enchères caritative",
+			"description": "Un tableau d’un peintre local, une semaine dans un gîte et un ballon dédicacé. Vous tenez le marteau ; les notables enchérissent pour être vus enchérir.",
+			"timeCost": 20,
+			"maxPerTurn": 1,
+			"costs": [],
+			"effects": [
+				{ "op": "addSupport", "group": "support.wealthy", "value": 1 },
+				{ "op": "addResource", "resource": "influence", "value": 2 },
+				{ "op": "addStat", "stat": "player.exposure", "value": 1 }
+			]
+		},
+		{
+			"id": "network.golf_banker",
+			"category": "network",
+			"card": "rotation",
+			"icon": "flag",
+			"label": "Jouer au golf avec un banquier",
+			"description": "Dix-huit trous, un directeur régional et une conversation sur votre « projet » qui commence au neuvième. Vous perdez de trois coups, par politesse.",
+			"timeCost": 25,
+			"maxPerTurn": 1,
+			"costs": [{ "resource": "personalCashCents", "amount": 30000 }],
+			"effects": [
+				{ "op": "addSupport", "group": "support.business", "value": 1 },
+				{ "op": "addResource", "resource": "influence", "value": 3 }
+			]
+		},
+		{
+			"id": "organization.major_donor",
+			"category": "political_finance",
+			"card": "opportunity",
+			"icon": "hand-coins",
+			"label": "Déjeuner avec un grand donateur",
+			"description": "Un ancien industriel qui « croit en vous » et le prouve avec un chéquier. Il ne demande rien, sinon qu’on le rappelle le jour où vous serez {élu|élue}.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "gte", "stat": "resources.influence", "value": 15 },
+			"unavailableReason": "Il faut au moins 15 points d’influence pour qu’un grand donateur se déplace.",
+			"effects": [
+				{
+					"op": "addResourceRandom",
+					"resource": "politicalBudgetCents",
+					"min": 300000,
+					"max": 900000
+				},
+				{ "op": "addSupport", "group": "support.business", "value": 1 },
+				{ "op": "addSupport", "group": "support.activists", "value": -1 }
+			]
+		},
+		{
+			"id": "network.prefecture_garden_party",
+			"category": "network",
+			"card": "opportunity",
+			"icon": "sun",
+			"label": "Aller à la garden-party de la préfecture",
+			"description": "Petits fours, uniformes d’apparat et une file d’attente pour saluer le préfet, qui retient votre nom au troisième passage.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"effects": [
+				{ "op": "addResource", "resource": "influence", "value": 3 },
+				{ "op": "addSupport", "group": "support.apparatus", "value": 2 },
+				{ "op": "addStat", "stat": "player.stress", "value": -1 }
+			]
+		},
+		{
+			"id": "personal.sunday_run",
+			"category": "personal",
+			"card": "rotation",
+			"icon": "footprints",
+			"label": "Courir le dimanche matin",
+			"description": "Huit kilomètres au bord du canal et un voisin qui vous reconnaît au quatrième, puis vous parle du stationnement jusqu’au septième.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"effects": [
+				{ "op": "addStat", "stat": "player.stress", "value": -4 },
+				{ "op": "addStat", "stat": "player.health", "value": 1 }
+			]
+		},
+		{
+			"id": "personal.cinema",
+			"category": "personal",
+			"card": "rotation",
+			"icon": "popcorn",
+			"label": "Emmener la famille au cinéma",
+			"description": "Un film choisi par les enfants, du pop-corn trop salé et deux heures sans téléphone. À la sortie, un électeur vous demande votre avis sur le film ; vous n’en avez pas.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [{ "resource": "personalCashCents", "amount": 6000 }],
+			"effects": [
+				{ "op": "addStat", "stat": "player.stress", "value": -5 },
+				{ "op": "familyAttitude", "value": 3 }
+			]
+		},
+		{
+			"id": "personal.checkup",
+			"category": "personal",
+			"card": "rotation",
+			"icon": "heart-pulse",
+			"label": "Faire un bilan de santé",
+			"description": "Une prise de sang, un électrocardiogramme et un médecin qui vous demande combien d’heures vous dormez. Vous arrondissez.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"effects": [
+				{ "op": "addStat", "stat": "player.health", "value": 3 },
+				{ "op": "addStat", "stat": "player.stress", "value": -1 }
+			]
+		},
+		{
+			"id": "personal.novel",
+			"category": "personal",
+			"card": "rotation",
+			"icon": "book-open",
+			"label": "Lire un roman en entier",
+			"description": "Un vrai roman, sans note de synthèse ni surligneur. Vous le finissez, ce qui ne vous était pas arrivé depuis la dernière campagne.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"effects": [{ "op": "addStat", "stat": "player.stress", "value": -6 }]
+		},
+		{
+			"id": "personal.old_friends",
+			"category": "personal",
+			"card": "rotation",
+			"icon": "chef-hat",
+			"label": "Cuisiner pour des amis d’avant",
+			"description": "Des amis du lycée qui ne vous demandent ni investiture ni subvention. Ils vous demandent comment vous allez ; la question vous prend de court.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [{ "resource": "personalCashCents", "amount": 8000 }],
+			"effects": [{ "op": "addStat", "stat": "player.stress", "value": -7 }]
+		},
+		{
+			"id": "personal.wedding_witness",
+			"category": "personal",
+			"card": "opportunity",
+			"icon": "party-popper",
+			"label": "Être témoin au mariage d’un ami",
+			"description": "Un discours écrit pour faire rire, que la moitié de la salle prend pour un meeting. L’oncle de la mariée vous parle de sa demande de place en crèche.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [{ "resource": "personalCashCents", "amount": 30000 }],
+			"effects": [
+				{ "op": "addStat", "stat": "player.stress", "value": -8 },
+				{ "op": "familyAttitude", "value": 4 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 }
+			]
+		},
+		{
+			"id": "personal.hiking_week",
+			"category": "personal",
+			"card": "opportunity",
+			"icon": "mountain",
+			"label": "Partir une semaine en randonnée",
+			"description": "Sept jours de sentiers sans réseau et un refuge où personne ne vous connaît. Au retour, il ne s’est rien passé, ce qui inquiète davantage votre équipe.",
+			"timeCost": 40,
+			"maxPerTurn": 1,
+			"costs": [{ "resource": "personalCashCents", "amount": 120000 }],
+			"effects": [
+				{ "op": "addStat", "stat": "player.stress", "value": -30 },
+				{ "op": "addStat", "stat": "player.health", "value": 3 }
+			]
+		},
+		{
+			"id": "staff.team_lunch",
+			"category": "organisation",
+			"card": "rotation",
+			"icon": "utensils",
+			"label": "Offrir un déjeuner à l’équipe",
+			"description": "Un restaurant d’habitués, une table de huit et une addition réglée avec le sourire. Personne ne parle de travail pendant dix minutes, un record.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [{ "resource": "politicalBudgetCents", "amount": 40000 }],
+			"requires": { "op": "gte", "stat": "player.staff", "value": 1 },
+			"unavailableReason": "Il faut au moins un collaborateur.",
+			"effects": [{ "op": "addStat", "stat": "player.stress", "value": -2 }]
+		},
+		{
+			"id": "staff.seminar",
+			"category": "organisation",
+			"card": "rotation",
+			"icon": "presentation",
+			"label": "Réunir l’équipe en séminaire",
+			"description": "Une journée dans un gîte, un tableau blanc, trois mots-clés et une feuille de route que tout le monde a oubliée le lundi. L’ambiance, elle, reste.",
+			"timeCost": 20,
+			"maxPerTurn": 1,
+			"costs": [{ "resource": "politicalBudgetCents", "amount": 150000 }],
+			"requires": { "op": "gte", "stat": "player.staff", "value": 1 },
+			"unavailableReason": "Il faut au moins un collaborateur.",
+			"effects": [
+				{ "op": "addStat", "stat": "player.stress", "value": -3 },
+				{ "op": "addResource", "resource": "influence", "value": 2 }
+			]
+		},
+		{
+			"id": "staff.intern",
+			"category": "organisation",
+			"card": "rotation",
+			"icon": "graduation-cap",
+			"label": "Accueillir un stagiaire",
+			"description": "Six mois, une gratification au minimum légal et un stagiaire qui maîtrise mieux que vous le fichier de la permanence. Au bout d’un mois, vous lui demandez votre agenda.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [{ "resource": "politicalBudgetCents", "amount": 60000 }],
+			"requires": { "op": "gte", "stat": "player.staff", "value": 1 },
+			"unavailableReason": "Il faut au moins un collaborateur.",
+			"effects": [
+				{ "op": "addResource", "resource": "influence", "value": 1 },
+				{ "op": "addStat", "stat": "player.stress", "value": -1 }
+			]
+		},
+		{
+			"id": "staff.media_training",
+			"category": "organisation",
+			"card": "rotation",
+			"icon": "mic",
+			"label": "Faire former l’équipe aux médias",
+			"description": "Une journée avec un ancien journaliste, des interviews simulées et la liste des phrases à ne jamais prononcer. Vous en prononcez deux à la pause.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [{ "resource": "politicalBudgetCents", "amount": 200000 }],
+			"requires": { "op": "gte", "stat": "player.staff", "value": 1 },
+			"unavailableReason": "Il faut au moins un collaborateur.",
+			"effects": [
+				{ "op": "addStat", "stat": "player.exposure", "value": 2 },
+				{ "op": "addStat", "stat": "player.stress", "value": 1 }
+			]
+		},
+		{
+			"id": "staff.office_cleanup",
+			"category": "organisation",
+			"card": "rotation",
+			"icon": "archive",
+			"label": "Ranger la permanence",
+			"description": "Trois cartons de tracts de l’avant-dernière élection, un fichier d’adhérents sur disquettes et une plante verte qui a survécu à tout. L’équipe retrouve ses dossiers.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "gte", "stat": "player.staff", "value": 1 },
+			"unavailableReason": "Il faut au moins un collaborateur.",
+			"effects": [{ "op": "addStat", "stat": "player.stress", "value": -3 }]
+		},
+		{
+			"id": "staff.veteran_lunch",
+			"category": "organisation",
+			"card": "opportunity",
+			"icon": "coffee",
+			"label": "Déjeuner avec un ancien directeur de cabinet",
+			"description": "Trente ans de cabinets ministériels, des anecdotes invérifiables et trois conseils pour tenir une équipe. Le quatrième, il le garde pour ses mémoires.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "gte", "stat": "player.staff", "value": 1 },
+			"unavailableReason": "Il faut au moins un collaborateur.",
+			"effects": [
+				{ "op": "addResource", "resource": "influence", "value": 2 },
+				{ "op": "addStat", "stat": "player.stress", "value": -2 }
+			]
+		},
+		{
+			"id": "activism.station_leafleting",
+			"category": "activism",
+			"card": "rotation",
+			"icon": "train-front",
+			"label": "Tracter à la sortie de la gare",
+			"description": "6 h 12, un quai de banlieue et des voyageurs qui prennent le tract par réflexe pour le confier à la poubelle suivante. Le train de 6 h 27 est supprimé : vous tenez un sujet.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [{ "resource": "politicalBudgetCents", "amount": 20000 }],
+			"effects": [
+				{ "op": "addSupport", "group": "support.working_class", "value": 1 },
+				{ "op": "addResource", "resource": "influence", "value": 1 }
+			]
+		},
+		{
+			"id": "activism.neighbourhood_walk",
+			"category": "activism",
+			"card": "rotation",
+			"icon": "map-pin",
+			"label": "Arpenter un quartier avec ses habitants",
+			"description": "Une heure à pied avec le conseil de quartier : un lampadaire éteint, un trottoir défoncé, une boîte aux lettres qui déborde. Vous notez tout dans un carnet neuf.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"effects": [
+				{ "op": "addSupport", "group": "support.working_class", "value": 1 },
+				{ "op": "addResource", "resource": "influence", "value": 1 },
+				{ "op": "addStat", "stat": "player.stress", "value": 1 }
+			]
+		},
+		{
+			"id": "activism.fair_stand",
+			"category": "activism",
+			"card": "rotation",
+			"icon": "tent",
+			"label": "Tenir un stand à la fête de quartier",
+			"description": "Un barnum prêté par la mairie, une tombola et des ballons à votre nom qui s’envolent vers la commune voisine, où l’on vote aussi.",
+			"timeCost": 20,
+			"maxPerTurn": 1,
+			"costs": [{ "resource": "politicalBudgetCents", "amount": 30000 }],
+			"effects": [
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 },
+				{ "op": "addResource", "resource": "influence", "value": 2 }
+			]
+		},
+		{
+			"id": "activism.storm_visit",
+			"category": "activism",
+			"card": "opportunity",
+			"icon": "cloud-rain",
+			"label": "Se rendre dans une commune inondée",
+			"description": "Des bottes prêtées, un sous-sol sous l’eau et un maire qui vous montre la ligne de crue sur le mur. Le photographe du quotidien local est arrivé avant vous.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"effects": [
+				{ "op": "addSupport", "group": "support.working_class", "value": 2 },
+				{ "op": "addResource", "resource": "influence", "value": 2 },
+				{ "op": "addStat", "stat": "player.exposure", "value": 2 },
+				{ "op": "addStat", "stat": "player.stress", "value": 2 }
+			]
+		},
+		{
+			"id": "activism.half_marathon",
+			"category": "activism",
+			"card": "opportunity",
+			"icon": "flag",
+			"label": "Donner le départ du semi-marathon",
+			"description": "Un pistolet de starter, un discours de quarante secondes que personne n’entend et trois mille coureurs qui partent sans vous attendre.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"effects": [
+				{ "op": "addSupport", "group": "support.middle_class", "value": 2 },
+				{ "op": "addResource", "resource": "influence", "value": 1 },
+				{ "op": "addStat", "stat": "player.exposure", "value": 2 }
+			]
+		},
+		{
+			"id": "mandate.mayor_cycling_finish",
+			"category": "mandate",
+			"card": "opportunity",
+			"icon": "bike",
+			"label": "Accueillir l’arrivée d’une course cycliste",
+			"description": "La commune repeint trois rues, monte une tribune et accueille la caravane publicitaire. Les coureurs passent en quatre secondes ; la photo du podium dure plus longtemps.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [{ "resource": "politicalBudgetCents", "amount": 300000 }],
+			"requires": { "op": "holdsMandate", "mandate": "mandate.mayor" },
+			"unavailableReason": "Il faut être maire.",
+			"effects": [
+				{ "op": "addResource", "resource": "influence", "value": 4 },
+				{ "op": "addSupport", "group": "support.working_class", "value": 2 },
+				{ "op": "addStat", "stat": "player.exposure", "value": 3 }
+			]
+		},
+		{
+			"id": "mandate.fact_finding_mission",
+			"category": "mandate",
+			"card": "opportunity",
+			"icon": "clipboard-list",
+			"label": "Conduire une mission d’information",
+			"description": "Six mois d’auditions, quarante experts et un rapport de trois cents pages que le ministre « accueille avec intérêt ». Il sera cité deux fois, dont une par vous.",
+			"timeCost": 25,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "any",
+				"conditions": [
+					{ "op": "holdsMandate", "mandate": "mandate.deputy" },
+					{ "op": "holdsMandate", "mandate": "mandate.senator" }
+				]
+			},
+			"unavailableReason": "Il faut siéger au Parlement.",
+			"effects": [
+				{ "op": "addResource", "resource": "influence", "value": 5 },
+				{ "op": "addSupport", "group": "support.apparatus", "value": 1 },
+				{ "op": "addStat", "stat": "player.exposure", "value": 2 }
+			]
+		},
+		{
+			"id": "mandate.foreign_delegation",
+			"category": "mandate",
+			"card": "opportunity",
+			"icon": "plane",
+			"label": "Recevoir une délégation étrangère",
+			"description": "Un protocole de quatre pages, un interprète et des cadeaux échangés, dont un vase que vous ne savez pas où mettre. La presse locale titre sur le vase.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "gte", "stat": "player.mandates", "value": 1 },
+			"unavailableReason": "Il faut détenir un mandat.",
+			"effects": [
+				{ "op": "addResource", "resource": "influence", "value": 2 },
+				{ "op": "addStat", "stat": "player.exposure", "value": 2 }
 			]
 		}
 	]

@@ -10,6 +10,7 @@ import {
 	renderContentReport,
 	type ContentReport
 } from '../../src/lib/game/content/report.ts';
+import type { ActionDefinition, Content } from '../../src/lib/game/content/types.ts';
 
 const content = loadContent();
 const report: ContentReport = buildContentReport(content);
@@ -129,7 +130,7 @@ describe('rapport content:report (B-08, D-12)', () => {
 
 	it('compte les cartes par thème et par type, une famille pour une carte', () => {
 		const field = report.volumes.find((entry) => entry.theme === 'field')!;
-		expect(field.cards).toEqual({ always: 2, context: 3, rotation: 5, opportunity: 0 });
+		expect(field.cards).toEqual({ always: 2, context: 3, rotation: 8, opportunity: 2 });
 		const network = report.volumes.find((entry) => entry.theme === 'network')!;
 		expect(network.cards.always).toBe(2);
 		expect(report.volumes.map((entry) => entry.theme)).toEqual(
@@ -161,13 +162,50 @@ describe('rapport content:report (B-08, D-12)', () => {
 		}
 	});
 
-	it('signale une rotation plus rentable que toutes les « toujours là » de son thème', () => {
-		for (const alert of report.rotationAboveAlways) {
-			const always = report.actions.filter(
-				(entry) => entry.theme === alert.theme && entry.card === 'always'
-			);
-			expect(always.every((entry) => entry.perPoint[alert.metric] < alert.value)).toBe(true);
-		}
+	it('ne signale aucune rotation au-delà de sa référence dans le catalogue (B-16b)', () => {
+		expect(report.rotationAboveAlways).toEqual([]);
+	});
+
+	it('signale une rotation plus rentable que sa référence « toujours là »', () => {
+		const leaflets = content.actions['activism.leaflets']!;
+		const boosted = (
+			category: string,
+			id: string,
+			effects: ActionDefinition['effects']
+		): ActionDefinition => ({
+			...leaflets,
+			id,
+			category,
+			card: 'rotation',
+			timeCost: 5,
+			costs: [],
+			effects
+		});
+		const field = boosted('activism', 'activism.too_good', [
+			{ op: 'addSupport', group: 'support.working_class', value: 3 }
+		]);
+		// Aucune « toujours là » des Médias ne produit d'influence : référence du catalogue.
+		const media = boosted('media', 'media.too_good', [
+			{ op: 'addResource', resource: 'influence', value: 5 }
+		]);
+		const tweaked: Content = {
+			...content,
+			actions: { ...content.actions, [field.id]: field, [media.id]: media },
+			actionIds: [...content.actionIds, field.id, media.id]
+		};
+		const alerts = buildContentReport(tweaked).rotationAboveAlways;
+		const fieldAlert = alerts.find((alert) => alert.actionId === field.id)!;
+		expect(fieldAlert).toMatchObject({ theme: 'field', metric: 'supports', reference: 'theme' });
+		const always = report.actions.filter(
+			(entry) => entry.theme === 'field' && entry.card === 'always'
+		);
+		expect(Math.max(...always.map((entry) => entry.perPoint.supports))).toBe(fieldAlert.bestAlways);
+		expect(alerts.find((alert) => alert.actionId === media.id)).toMatchObject({
+			theme: 'media',
+			metric: 'influence',
+			reference: 'catalogue',
+			value: 1
+		});
 	});
 
 	it('rend un texte en sections, stable pour le même catalogue', () => {
