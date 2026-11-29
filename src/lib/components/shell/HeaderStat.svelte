@@ -14,8 +14,14 @@
 		identity: string;
 		label: string;
 		value: string;
-		/** Ressource non bornée : variation prévue et son sens. */
-		forecast?: { readonly text: string; readonly trend: -1 | 0 | 1 } | null;
+		/** Montant exact quand `value` est abrégé (« 1,34 M€ », B-08) : infobulle et lecteur d'écran. */
+		fullValue?: string | null;
+		/** Ressource non bornée : variation prévue (abrégée, et exacte) et son sens. */
+		forecast?: {
+			readonly text: string;
+			readonly fullText?: string;
+			readonly trend: -1 | 0 | 1;
+		} | null;
 		/** Jauge 0–100 : palier, repères et prévision éventuelle. */
 		gauge?: GaugeDescription | null;
 		gaugeForecast?: number | null;
@@ -26,6 +32,7 @@
 		identity,
 		label,
 		value,
+		fullValue = null,
 		forecast = null,
 		gauge = null,
 		gaugeForecast = null,
@@ -54,7 +61,17 @@
 		<span class="truncate">{label}</span>
 	</dt>
 	<dd class="flex items-baseline justify-between gap-2 leading-none">
-		<span class="text-xl font-bold tabular-nums" data-testid={testId}>{value}</span>
+		<span
+			class="text-xl font-bold whitespace-nowrap tabular-nums"
+			data-testid={testId}
+			title={fullValue && fullValue !== value ? fullValue : undefined}
+		>
+			{#if fullValue && fullValue !== value}<span aria-hidden="true">{value}</span><span
+					class="sr-only"
+				>
+					{fullValue}
+				</span>{:else}{value}{/if}
+		</span>
 		{#if gauge}
 			<span class="flex min-w-0 items-baseline gap-1 text-xs text-muted">
 				{#if ghost}<span class="shrink-0 tabular-nums">→ {gaugeForecast}</span><span
@@ -97,7 +114,12 @@
 				{/each}
 			</div>
 		{:else if forecast}
-			<span class="flex items-center gap-0.5 text-xs tabular-nums {arrow.tone}">
+			<span
+				class="flex items-center gap-0.5 text-xs whitespace-nowrap tabular-nums {arrow.tone}"
+				title={forecast.fullText && forecast.fullText !== forecast.text
+					? forecast.fullText
+					: undefined}
+			>
 				<arrow.icon class="size-3" aria-hidden="true" />
 				<span class="sr-only">Prévu ce trimestre :</span>
 				<DeltaFlash text={forecast.text} tone={arrow.flash} />

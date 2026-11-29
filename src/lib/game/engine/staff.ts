@@ -6,7 +6,8 @@
  *   à la frontière (compétence visible, traits partiellement connus).
  * - Embauche et renvoi passent par le plan (actions ciblées) ; un collaborateur
  *   embauché au trimestre T produit à partir de T+1, comme tout producteur.
- * - Chaque trimestre : salaire prélevé sur le budget politique (impayé : pas de
+ * - Chaque trimestre : salaire payé sur le crédit collaborateurs des mandats puis
+ *   sur le budget politique (B-08 ; impayé : pas de
  *   production, loyauté en baisse), puis mission persistante dont les effets
  *   sont proportionnels à la compétence ; certaines missions rendent du temps
  *   ou resserrent les sondages.

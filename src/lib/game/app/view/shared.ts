@@ -65,8 +65,12 @@ export interface ResourceView {
 	readonly id: ResourceId;
 	readonly name: string;
 	readonly value: string;
+	/** Valeur abrégée pour l'en-tête (« 1,34 M€ »), `value` restant le montant exact. */
+	readonly shortValue: string;
 	/** Variation prévue sur le trimestre (plan, charges et production). */
 	readonly forecast: string;
+	/** Variation prévue abrégée pour l'en-tête. */
+	readonly shortForecast: string;
 	/** Sens de la variation prévue (flèche de la tuile) : hausse, stable, baisse. */
 	readonly trend: -1 | 0 | 1;
 }

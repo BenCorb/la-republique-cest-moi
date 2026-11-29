@@ -11,7 +11,9 @@ import {
 	describeHealth,
 	describeJudicialRisk,
 	describeStress,
-	formatCompactRange
+	formatCompactRange,
+	formatMoneyShort,
+	formatRange
 } from '../../src/lib/game/app/format.ts';
 import { projectView } from '../../src/lib/game/app/view-model.ts';
 import { GAUGE_IDS, RESOURCE_IDS } from '../../src/lib/game/content/types.ts';
@@ -66,6 +68,24 @@ describe('format compact des pastilles', () => {
 		expect(plain(formatCompactRange('politicalBudgetCents', -2000, -2000))).toBe('−20 €');
 		expect(plain(formatCompactRange('politicalBudgetCents', 20000, 40000))).toBe('+200–400 €');
 		expect(formatCompactRange(null, 0, 0)).toBe('0');
+	});
+});
+
+describe('montants abrégés de l’en-tête (B-08)', () => {
+	it('garde le montant exact sous 100 000 €, puis passe aux k€ et aux M€', () => {
+		expect(plain(formatMoneyShort(9_999_900))).toBe('99 999 €');
+		expect(plain(formatMoneyShort(15_300_000))).toBe('153 k€');
+		expect(plain(formatMoneyShort(134_017_000))).toBe('1,34 M€');
+		expect(plain(formatMoneyShort(1_534_017_000))).toBe('15,34 M€');
+		expect(plain(formatMoneyShort(-25_000_000))).toBe('−250 k€');
+	});
+
+	it('abrège aussi la variation prévue, à la demande seulement', () => {
+		expect(plain(formatRange('personalCashCents', 125_000_000, 125_000_000, true))).toBe(
+			'+ 1,25 M€'
+		);
+		expect(plain(formatRange('personalCashCents', 125_000_000, 125_000_000))).toBe('+ 1 250 000 €');
+		expect(formatRange('influence', 2, 5, true)).toBe('+ 2 à + 5');
 	});
 });
 

@@ -1881,7 +1881,7 @@ export interface PostDefinition {
 	readonly description: string;
 	/** Étiquette donnée au titulaire, utilisable par les événements. */
 	readonly tag: string;
-	/** Salaire trimestriel, prélevé sur le budget politique. */
+	/** Salaire trimestriel, payé sur le crédit collaborateurs puis le budget politique. */
 	readonly salaryCents: number;
 	readonly requires?: Condition | undefined;
 	readonly unavailableReason?: string | undefined;

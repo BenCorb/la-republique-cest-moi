@@ -16,6 +16,21 @@ export function formatMoney(cents: number): string {
 	return euros.format(Math.round(cents / 100));
 }
 
+const shortDecimals = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 });
+
+/**
+ * Montant abrégé pour les cases étroites (en-tête, B-08) : exact sous 100 000 €,
+ * puis en milliers (« 153 k€ ») et en millions (« 1,34 M€ »). Le montant exact
+ * reste disponible à côté (infobulle, lecteur d'écran).
+ */
+export function formatMoneyShort(cents: number): string {
+	const euros = Math.round(Math.abs(cents) / 100);
+	const sign = cents < 0 ? '−' : '';
+	if (euros < 100_000) return formatMoney(cents);
+	if (euros < 1_000_000) return `${sign}${integers.format(Math.round(euros / 1_000))} k€`;
+	return `${sign}${shortDecimals.format(Math.round(euros / 10_000) / 100)} M€`;
+}
+
 export function formatNumber(value: number): string {
 	return integers.format(value);
 }
@@ -25,18 +40,24 @@ export function formatResource(resource: ResourceId, value: number): string {
 	return resource === 'influence' ? formatNumber(value) : formatMoney(value);
 }
 
-/** Variation signée : « + 3 », « − 120 € », « 0 ». */
-export function formatDelta(resource: ResourceId, delta: number): string {
-	if (delta === 0) return resource === 'influence' ? '0' : formatMoney(0);
-	const sign = delta > 0 ? '+' : '−';
-	return `${sign} ${formatResource(resource, Math.abs(delta))}`;
+/** Valeur d'une ressource, montant abrégé au-delà de 100 000 € (en-tête, B-08). */
+export function formatResourceShort(resource: ResourceId, value: number): string {
+	return resource === 'influence' ? formatNumber(value) : formatMoneyShort(value);
 }
 
-/** Fourchette signée : « + 2 à + 6 » ou valeur unique. */
-export function formatRange(resource: ResourceId, min: number, max: number): string {
+/** Variation signée : « + 3 », « − 120 € », « 0 » ; `short` abrège les grands montants. */
+export function formatDelta(resource: ResourceId, delta: number, short = false): string {
+	if (delta === 0) return resource === 'influence' ? '0' : formatMoney(0);
+	const sign = delta > 0 ? '+' : '−';
+	const value = Math.abs(delta);
+	return `${sign} ${short ? formatResourceShort(resource, value) : formatResource(resource, value)}`;
+}
+
+/** Fourchette signée : « + 2 à + 6 » ou valeur unique ; `short` abrège les grands montants. */
+export function formatRange(resource: ResourceId, min: number, max: number, short = false): string {
 	return min === max
-		? formatDelta(resource, min)
-		: `${formatDelta(resource, min)} à ${formatDelta(resource, max)}`;
+		? formatDelta(resource, min, short)
+		: `${formatDelta(resource, min, short)} à ${formatDelta(resource, max, short)}`;
 }
 
 export function formatGaugeDelta(delta: number): string {

@@ -61,9 +61,10 @@
 		</section>
 		<p class="text-sm text-muted">
 			Un collaborateur embauché travaille à partir du trimestre suivant ; son salaire convenu est
-			prélevé sur le budget politique, et un salaire impayé suspend sa mission et entame sa loyauté.
-			Un candidat peut décliner votre offre : il répond en fin de trimestre, selon l’attractivité de
-			votre équipe, l’offre et vos entretiens. Une prime n’est versée que s’il accepte.
+			payé d’abord sur le crédit collaborateurs de vos mandats, puis sur le budget politique, et un
+			salaire impayé suspend sa mission et entame sa loyauté. Un candidat peut décliner votre offre
+			: il répond en fin de trimestre, selon l’attractivité de votre équipe, l’offre et vos
+			entretiens. Une prime n’est versée que s’il accepte.
 			{#if entourage.timeBonus > 0}
 				Ce trimestre, votre entourage vous rend {entourage.timeBonus} points de temps.
 			{/if}
