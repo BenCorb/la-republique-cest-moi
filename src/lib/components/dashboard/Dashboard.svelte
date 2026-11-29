@@ -15,9 +15,11 @@
 	interface Props {
 		session: GameSession;
 		part: 'situation' | 'health' | 'justice' | 'trends';
+		/** Sans cadre ni titre visible, dans une carte d'onglet qui porte déjà le titre (B-19). */
+		bare?: boolean;
 	}
 
-	let { session, part }: Props = $props();
+	let { session, part, bare = false }: Props = $props();
 	const view = $derived(session.snapshot.view);
 	const lastQuarter = $derived(view?.journal[0] ?? null);
 	const active = $derived(
@@ -35,7 +37,7 @@
 
 {#snippet title(id: string, text: string, icon: typeof Activity)}
 	{@const Icon = icon}
-	<h2 {id} class="section-title flex items-center gap-2">
+	<h2 {id} class={bare ? 'sr-only' : 'section-title flex items-center gap-2'}>
 		<Icon class="size-4" aria-hidden="true" />
 		{text}
 	</h2>
@@ -60,7 +62,10 @@
 		{/if}
 
 		{#if part === 'health'}
-			<section class="card flex flex-col gap-4 lg:col-span-3" aria-labelledby="sante-title">
+			<section
+				class="{bare ? '' : 'card'} flex flex-col gap-4 lg:col-span-3"
+				aria-labelledby="sante-title"
+			>
 				<div class="flex flex-wrap items-center gap-2">
 					{@render title('sante-title', 'État personnel', Activity)}
 					<HelpTip topic="santé et stress">
@@ -80,7 +85,10 @@
 		{/if}
 
 		{#if part === 'justice'}
-			<section class="card flex flex-col gap-4 lg:col-span-3" aria-labelledby="justice-title">
+			<section
+				class="{bare ? '' : 'card'} flex flex-col gap-4 lg:col-span-3"
+				aria-labelledby="justice-title"
+			>
 				<div class="flex flex-wrap items-center gap-2">
 					{@render title('justice-title', 'Exposition et justice', Scale)}
 					<HelpTip topic="exposition et justice">

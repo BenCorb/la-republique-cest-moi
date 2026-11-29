@@ -24,8 +24,8 @@
 	<div class="flex flex-col gap-5">
 		{#if part === 'context'}
 			<section class="card" aria-labelledby="contexte-title">
-				<h2 id="contexte-title" class="section-title">Contexte national</h2>
-				<p class="mt-2 text-sm">
+				<h2 id="contexte-title" class="sr-only">Contexte national</h2>
+				<p class="text-sm">
 					Gouvernement conduit par <span class="font-semibold">{world.governingParty}</span>.
 				</p>
 				<p class="mt-1 text-sm" data-testid="executive">
@@ -81,8 +81,8 @@
 
 		{#if part === 'parties'}
 			<section aria-labelledby="partis-title">
-				<h2 id="partis-title" class="section-title">Partis et intentions de vote</h2>
-				<ul class="mt-3 grid gap-3 xl:grid-cols-2">
+				<h2 id="partis-title" class="sr-only">Partis et intentions de vote</h2>
+				<ul class="grid gap-3 xl:grid-cols-2">
 					{#each world.parties as party (party.id)}
 						<li class="card flex flex-col gap-2" data-testid="party-{party.id}">
 							<div class="flex items-start justify-between gap-3">

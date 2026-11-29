@@ -16,10 +16,6 @@ async function startCareer(page: Page, seed = 'e2e'): Promise<void> {
 }
 
 /**
- * Ouvre un onglet de la coque (D-02) et déplie les sections demandées
- * (identifiants de `SectionId` : situation, elections, team…).
- */
-/**
  * Ajoute une activité depuis l'agenda en cartes (B-11) : thème, carte, puis
  * « Ajouter au trimestre » dans le panneau de détail.
  */
@@ -34,13 +30,23 @@ async function addFromAgenda(
 	await page.getByRole('button', { name: `Ajouter « ${label} » au plan` }).click();
 }
 
+/**
+ * Ouvre un onglet de la coque (D-02) et déplie les sections demandées
+ * (identifiants de `SectionId` : situation, elections, team…).
+ */
 async function openTab(page: Page, tab: string, ...sections: string[]): Promise<void> {
 	await page
 		.getByRole('navigation', { name: 'Écrans de la partie' })
 		.getByRole('button', { name: tab, exact: true })
 		.click();
 	for (const id of sections) {
-		const toggle = page.getByTestId(`section-${id}`).getByRole('button').first();
+		// Onglets en tableau de bord (B-19) : le détail d'une carte se déplie sous son
+		// bouton « fold » ; les sections de l'onglet Trimestre gardent leur en-tête repliable.
+		const fold = page.getByTestId(`section-${id}-toggle`);
+		const toggle =
+			(await fold.count()) > 0
+				? fold
+				: page.getByTestId(`section-${id}`).getByRole('button').first();
 		if ((await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click();
 	}
 }
@@ -240,6 +246,11 @@ test.describe('parcours de jeu', () => {
 		// Un événement peut survenir : il ne fait pas partie de ce parcours.
 		await expect(page.getByTestId('game-date')).toHaveText('T2 2000 · 25 ans');
 		await settleDecisions(page);
+		// Pastille d'onglet et carte de campagne (B-19) : préparation et engagements visibles.
+		await expect(page.getByTestId('tab-badge-politics')).toHaveText('Campagne');
+		await expect(tabButton(page, 'Politique')).toHaveAccessibleDescription('Campagne');
+		await openTab(page, 'Politique');
+		await expect(page.getByTestId('campaign-summary-campaign.1')).toContainText('Préparation');
 		await openTab(page, 'Politique', 'elections');
 		await expect(page.getByTestId('campaign-campaign.1')).toContainText('Candidature déposée');
 		await expect(page.getByTestId('poll-campaign.1')).toContainText('Sondage : entre');
@@ -816,7 +827,10 @@ test.describe('parcours de jeu', () => {
 			// Contrastes AA du texte visible (4,5:1), contrôles désactivés exceptés (WCAG 1.4.3).
 			for (const [tab, ...sections] of [
 				['Trimestre', 'situation', 'supports'],
-				['Vie privée', 'employment', 'health', 'justice', 'wealth']
+				['Politique', 'elections', 'mandates', 'party', 'media'],
+				['Vie privée', 'wealth'],
+				['Mon réseau', 'team', 'organisation', 'relations'],
+				['La France', 'parties', 'context', 'press', 'institutions']
 			] as const) {
 				await openTab(page, tab, ...sections);
 				const failures = await page.evaluate(() => {
@@ -861,6 +875,36 @@ test.describe('parcours de jeu', () => {
 				});
 				expect(failures, tab).toEqual([]);
 			}
+		}
+	);
+
+	test(
+		'range les onglets en cartes résumées sur deux colonnes, détail replié (B-19)',
+		{ tag: '@layout' },
+		async ({ page }) => {
+			await startCareer(page);
+			const top = async (id: string): Promise<number> =>
+				(await page.getByTestId(`section-${id}`).boundingBox())?.y ?? -1;
+			for (const [tab, left, right] of [
+				['Politique', 'mandates', 'party'],
+				['Vie privée', 'health', 'wealth'],
+				['Mon réseau', 'organisation', 'relations'],
+				['La France', 'parties', 'context']
+			] as const) {
+				await openTab(page, tab);
+				// Deux cartes côte à côte, un seul titre par carte, détail replié par défaut.
+				expect(await top(left), tab).toBe(await top(right));
+				await expect(page.getByTestId(`section-${left}`).locator('.section-title')).toHaveCount(1);
+				const fold = page.getByTestId(`section-${right}-toggle`);
+				await expect(fold, tab).toHaveAttribute('aria-expanded', 'false');
+				await expect(page.locator(`#section-${right}-body`)).toHaveCount(0);
+			}
+			// L'équipe en cinq postes, résumée sans ouvrir le détail.
+			await openTab(page, 'Mon réseau');
+			await expect(page.locator('[data-testid^="post-summary-"]')).toHaveCount(5);
+			await expect(page.getByTestId('recruitment-summary')).toHaveCount(0);
+			await openTab(page, 'Mon réseau', 'team');
+			await expect(page.getByTestId('recruitment-summary')).toBeVisible();
 		}
 	);
 

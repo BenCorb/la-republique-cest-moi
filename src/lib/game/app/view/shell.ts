@@ -252,7 +252,7 @@ const plural = (count: number, word: string, plural = `${word}s`): string =>
 
 /** Ligne de résumé de chaque section, lue à partir de la vue déjà projetée. */
 export function buildSectionSummaries(
-	view: Omit<PlayerView, 'sections'>
+	view: Omit<PlayerView, 'sections' | 'tabBadges'>
 ): Readonly<Record<SectionId, string>> {
 	const { career, world, wealth, entourage, activists } = view;
 	const resources = view.resources.map((resource) => `${resource.name} ${resource.value}`);
@@ -310,5 +310,49 @@ export function buildSectionSummaries(
 		press: latest
 			? `${latest.label} : ${plural(latest.items.length, 'article')}.`
 			: 'Aucune nouvelle pour l’instant.'
+	};
+}
+
+/** Onglets qui portent une pastille d'alerte (B-19, maquette de la coque). */
+export type BadgedTab = 'politics' | 'private' | 'network' | 'france';
+
+/** Pastille d'onglet : un mot court et sa gravité, sans aucune donnée cachée. */
+export interface TabBadgeView {
+	readonly label: string;
+	readonly level: 'danger' | 'warning';
+}
+
+/**
+ * Pastilles des onglets (B-19, décision déléguée, provisoire) : ce qui réclame
+ * l'attention dans un onglet autre que Trimestre. Politique : campagne en cours ;
+ * Vie privée : affaire en justice, inéligibilité, santé ou stress au rouge ;
+ * Mon réseau : candidats à examiner ; La France : article critique vous
+ * concernant au dernier trimestre. Une seule pastille par onglet, la plus grave.
+ */
+export function buildTabBadges(
+	view: Omit<PlayerView, 'sections' | 'tabBadges'>
+): Readonly<Record<BadgedTab, TabBadgeView | null>> {
+	if (view.phase === 'ended') return { politics: null, private: null, network: null, france: null };
+	const campaign = view.career.calendar.some((ballot) => ballot.campaign !== null);
+	const openCase = view.justice.cases.some((legalCase) => !legalCase.closed);
+	const candidates = view.entourage.posts.reduce(
+		(total, post) => total + (post.occupant ? 0 : post.candidates.length),
+		0
+	);
+	const critical = view.news[0]?.items.some((item) => item.aboutPlayer && item.critical) ?? false;
+	const privateBadge: TabBadgeView | null = openCase
+		? { label: 'Justice', level: 'danger' }
+		: view.justice.ineligibleUntil
+			? { label: 'Inéligible', level: 'danger' }
+			: view.health.tone === 'danger'
+				? { label: 'Santé', level: 'danger' }
+				: view.stress.tone === 'danger'
+					? { label: 'Stress', level: 'warning' }
+					: null;
+	return {
+		politics: campaign ? { label: 'Campagne', level: 'danger' } : null,
+		private: privateBadge,
+		network: candidates > 0 ? { label: `${candidates} CV`, level: 'warning' } : null,
+		france: critical ? { label: 'Presse', level: 'warning' } : null
 	};
 }

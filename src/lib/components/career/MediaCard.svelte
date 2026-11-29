@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { Mic } from '@lucide/svelte';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
 	import type { MediaView } from '#lib/game/app/view-model.ts';
 
@@ -17,9 +16,7 @@
 </script>
 
 <section class="card flex flex-col gap-3" aria-labelledby="medias-title">
-	<h2 id="medias-title" class="section-title flex items-center gap-2">
-		<Mic class="size-4" aria-hidden="true" /> Médias
-	</h2>
+	<h2 id="medias-title" class="sr-only">Médias</h2>
 	<p class="text-xs text-muted">
 		La presse régionale vous suit dès le début ; les médias nationaux, seulement quand votre
 		exposition atteint {media.nationalExposure}. Les articles paraissent à la fin du trimestre.

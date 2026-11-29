@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { Landmark } from '@lucide/svelte';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
 	import type { InstitutionsView } from '#lib/game/app/view-model.ts';
 
@@ -17,9 +16,7 @@
 </script>
 
 <section class="card flex flex-col gap-3" aria-labelledby="institutions-title">
-	<h2 id="institutions-title" class="section-title flex items-center gap-2">
-		<Landmark class="size-4" aria-hidden="true" /> Institutions
-	</h2>
+	<h2 id="institutions-title" class="sr-only">Institutions</h2>
 	<p class="text-xs text-muted">
 		Les règles valent pour tout le monde, vos adversaires compris, et survivent aux changements de
 		gouvernement. Une réforme adoptée entre en vigueur au 1er janvier suivant.

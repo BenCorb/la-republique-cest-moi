@@ -129,3 +129,43 @@ describe('retraite depuis la barre du bas (D-08)', () => {
 		expect(game.snapshot().view?.phase).toBe('ended');
 	});
 });
+
+describe('pastilles des onglets (B-19)', () => {
+	it('restent éteintes en début de carrière', () => {
+		const view = projectView(createGame({ seed: 'pastilles' }, content), [], content);
+		expect(view.tabBadges).toEqual({
+			politics: null,
+			private: null,
+			network: null,
+			france: null
+		});
+	});
+
+	it('signalent une santé au plus bas dans Vie privée', () => {
+		const state = createGame({ seed: 'pastilles-santé' }, content);
+		const weak: GameState = { ...state, player: { ...state.player, health: 5 } };
+		expect(projectView(weak, [], content).tabBadges.private).toEqual({
+			label: 'Santé',
+			level: 'danger'
+		});
+	});
+
+	it('signalent la campagne en cours dans Politique', () => {
+		const state = createGame({ seed: 'e2e-carriere' }, content);
+		const view = projectView(state, [], content);
+		const ballot = view.career.calendar.find((entry) => entry.candidacyAddable);
+		expect(ballot).toBeDefined();
+		const declared = transition(
+			state,
+			commitTurn({
+				steps: [{ kind: 'action', id: view.career.declareActionId!, target: ballot!.ballotId }]
+			}),
+			content
+		);
+		if (!declared.ok) throw new Error(declared.error.message);
+		expect(projectView(declared.state, [], content).tabBadges.politics).toEqual({
+			label: 'Campagne',
+			level: 'danger'
+		});
+	});
+});

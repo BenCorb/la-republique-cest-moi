@@ -59,7 +59,7 @@
 		{/if}
 		{#if part === 'mandates'}
 			<section class="card flex flex-col gap-3 xl:col-span-2" aria-labelledby="mandats-title">
-				<h2 id="mandats-title" class="section-title">Mandats</h2>
+				<h2 id="mandats-title" class="sr-only">Mandats</h2>
 				<p class="text-sm" data-testid="main-function">
 					Fonction principale : <span class="font-semibold">{career.mainFunction}</span>
 				</p>
@@ -392,7 +392,7 @@
 				{/if}
 			</section>
 
-			<PromisesCard {session} promises={career.promises} />
+			<PromisesCard {session} promises={career.promises} mode="pledges" />
 		{/if}
 	</div>
 {/if}
