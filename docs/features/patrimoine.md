@@ -1,6 +1,6 @@
 # Patrimoine et train de vie
 
-> Fiche de fonctionnalité. **Statut beta : montants recalés (B-08), prêt personnel (B-09), emploi (B-10) ; origines (B-13) à venir.** Modèle et mode d’emploi : [README](README.md).
+> Fiche de fonctionnalité. **Statut beta : montants recalés (B-08), prêt personnel (B-09), emploi (B-10), origines (B-13).** Modèle et mode d’emploi : [README](README.md).
 
 ## Rôle dans le jeu
 
@@ -39,7 +39,7 @@ Ce que devient l’argent personnel : emploi et salaire, actifs, revenus passifs
   - **Gouvernement** : une nomination met fin à l’emploi immédiatement (dernier trimestre travaillé : celui d’avant la fonction) ; un emploi signé qui n’a pas commencé est retiré ; aucune offre au gouvernement.
   - **Salaire** versé à l’étape 3 bis, après les indemnités, sur l’argent personnel ; il n’est pas reversé au parti, il compte comme un revenu pour le prêt personnel. Il figure dans « Fixe ce trimestre » et au journal ; le temps réservé apparaît dans la barre du plan (« Emploi (réservé) »).
   - Les **missions ponctuelles** payées de « Métier et revenus » (heures à l’atelier, piges, petits boulots…) sont réservées à qui n’a pas d’emploi (`player.employed`).
-- Train de vie payé chaque trimestre sur l’argent personnel ; impayé : retour au modeste et stress (+ 6). Le modeste est gratuit (D-11, contrôlé par la validation) : les revenus affichés sont ce qui reste une fois la vie courante payée. Enfants à charge : 1 500 € par trimestre jusqu’à 20 ans.
+- Train de vie payé chaque trimestre sur l’argent personnel ; impayé : retour au modeste et stress (+ 6). La partie démarre au train de vie naturel de l’origine ; vivre en dessous coûte 3 de stress par niveau et par trimestre (déclassement, B-13). Le modeste est gratuit (D-11, contrôlé par la validation) : les revenus affichés sont ce qui reste une fois la vie courante payée. Enfants à charge : 1 500 € par trimestre jusqu’à 20 ans.
 - Barème réaliste (B-08, [décision 0003](../decisions/0003-bareme-realiste.md)), par trimestre ou à l’achat :
 
 | Poste | Montant |
@@ -53,11 +53,12 @@ Ce que devient l’argent personnel : emploi et salaire, actifs, revenus passifs
 | Missions d’engagement (25 à 30 points), sans emploi | 450 à 1 800 €, inchangées (mi-temps au SMIC ≈ 1 300 € net) |
 | Emploi : plein temps (70 points), mi-temps (40 points, moitié du salaire) | 3 000 à 15 000 € selon l’offre ; complaisance (10 points) 9 000 et 30 000 € |
 | Vacances, défense en justice, mécénat | 2 500 / 5 000 / 20 000 € |
-| Héritage : populaire / classe moyenne / dynastie / grande bourgeoisie | 1 500 / 10 000 / 30 000 / 125 000 € ; la grande bourgeoisie démarre avec 37 500 € de plus |
+| Héritage : populaire / classe moyenne / dynastie / grande bourgeoisie | 5 000 / 80 000 / 300 000 / 1 500 000 € ; la grande bourgeoisie démarre avec 37 500 € de plus |
+| Revenu de famille (B-13) : populaire / classe moyenne / dynastie / grande bourgeoisie | 0 / 1 000 / 9 000 / 12 000 € par trimestre, tant qu’un parent vit |
 
 ## Décisions provisoires à confirmer
 
-- Les prix des biens sont des estimations des prix de 2000. Les héritages et l’argent de départ des origines suivent seulement la hausse des prix (× 2,5) : leur refonte relève de B-13.
+- Les prix des biens sont des estimations des prix de 2000. Héritages, revenu de famille, biens et train de vie de départ des origines : décisions déléguées de B-13, provisoires (fiche [creation-et-profil](creation-et-profil.md)).
 - Événements : argent personnel × 2 ; montants au-delà de la fourchette habituelle signalés par `content:report`.
 - Emploi (B-10, décisions déléguées, provisoires, plan annoncé au créateur le 29 novembre 2026) : 40 et 70 points ; mi-temps payé 50 % ; salaires des offres (estimations, ordres de grandeur du début des années 2000) ; seuils des emplois de complaisance (mandat ou rang, influence 20 ou 40) ; un fait par an et gravité par offre ; refus d’une prise qui dépasserait 100 points avec les mandats ; salaire accepté par la banque comme une indemnité. Les simulateurs ne prennent pas encore d’emploi : à intégrer à l’équilibrage (B-17).
 
