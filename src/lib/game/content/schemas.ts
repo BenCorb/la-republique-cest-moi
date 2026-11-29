@@ -27,6 +27,7 @@ import {
 	AXIS_MAX,
 	MEDIA_KINDS,
 	PROMISE_MODES,
+	PROMISE_SIDES,
 	MEDIA_RELATION_MAX,
 	AXIS_MIN,
 	COMPARISON_OPS,
@@ -1042,6 +1043,7 @@ export const promiseSchema: z.ZodType<PromiseDefinition> = z.strictObject({
 	theme: contentId,
 	description: frenchText,
 	election: contentId,
+	leaning: z.strictObject({ axis: z.enum(AXIS_IDS), side: z.enum(PROMISE_SIDES) }).nullable(),
 	lever: z.array(contentId).min(1),
 	mode: z.enum(PROMISE_MODES),
 	dilemmaEvent: contentId,
@@ -1064,6 +1066,12 @@ export const promisesBalanceSchema: z.ZodType<PromisesBalance> = z.strictObject(
 		abandoned: contentId,
 		keptElsewhere: contentId,
 		abandonedElsewhere: contentId
+	}),
+	draw: z.strictObject({
+		topicalThemes: nonNegativeInt,
+		randomThemes: nonNegativeInt,
+		topicalBaseWeight: positiveInt,
+		offbeatPercent: percent
 	})
 });
 
@@ -1209,7 +1217,16 @@ export const mediaCatalogSchema: z.ZodType<MediaCatalog> = z.strictObject({
 
 /** Promesses types et règles du registre (`promises.json`, P3-04). */
 export const promisesCatalogSchema: z.ZodType<PromisesDefinition> = z.strictObject({
-	themes: z.array(z.strictObject({ id: contentId, label: frenchText })).min(1),
+	themes: z
+		.array(
+			z.strictObject({
+				id: contentId,
+				label: frenchText,
+				icon: z.enum(ACTION_ICONS),
+				topical: z.array(z.strictObject({ when: contentId, weight: positiveInt }))
+			})
+		)
+		.min(1),
 	promises: z.array(promiseSchema).min(1),
 	balance: promisesBalanceSchema
 });

@@ -35,6 +35,7 @@ import {
 	reformIssue,
 	previewPlan,
 	pledgeTarget,
+	promiseDrawContext,
 	promiseIssue,
 	transition,
 	validateSeed,
@@ -493,6 +494,7 @@ function promiseWish(
 		const order = [...content.promiseIds].sort(
 			(left, right) => hashSeed(`${seed}:promesse:${left}`) - hashSeed(`${seed}:promesse:${right}`)
 		);
+		const context = promiseDrawContext(state);
 		// Chaque campagne en cours reçoit ses engagements, nommée explicitement (P3-22).
 		const chosen = new Set<string>();
 		for (const campaign of running) {
@@ -502,7 +504,8 @@ function promiseWish(
 			const available = order.filter(
 				(promiseId) =>
 					!chosen.has(promiseId) &&
-					promiseIssue(pledgeTarget(campaign.campaignId, promiseId), state, content) === null
+					promiseIssue(pledgeTarget(campaign.campaignId, promiseId), state, content, context) ===
+						null
 			);
 			for (const promiseId of available.slice(0, Math.max(0, wanted - made))) {
 				chosen.add(promiseId);

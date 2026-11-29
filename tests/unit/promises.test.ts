@@ -10,6 +10,7 @@ import {
 	evaluateCondition,
 	pledgeTarget,
 	previewPlan,
+	promiseDrawContext,
 	promiseIssue,
 	settlementOutcome,
 	transition,
@@ -203,6 +204,38 @@ describe('engagements de campagne', () => {
 		});
 	});
 
+	it('refuse un engagement qui n’a pas été tiré pour la campagne (B-14)', () => {
+		// Un seul thème tiré : les deux autres promesses locales ne sont pas proposées.
+		const narrow: Content = {
+			...catalog,
+			promiseRules: {
+				...catalog.promiseRules,
+				maxPerCampaign: 1,
+				draw: { ...catalog.promiseRules.draw, topicalThemes: 1, randomThemes: 0 }
+			}
+		};
+		const declared = commit(strongCandidate(narrow), [declare], narrow).state;
+		const offers = projectView(declared, [], narrow).career.promises.campaigns[0]!.offers;
+		expect(offers).toHaveLength(1);
+		const drawn = offers[0]!.promiseId;
+		const other = ['promise.test_tax', 'promise.test_school', 'promise.test_clean'].find(
+			(promiseId) => promiseId !== drawn
+		)!;
+		expect(
+			promiseIssue(`campaign.1/${other}`, declared, narrow, promiseDrawContext(declared))
+		).toMatch(/pas été tiré/);
+		const refused = previewPlan(declared, { steps: [pledge(other)] }, narrow);
+		expect(refused.issues.map((issue) => issue.code)).toEqual(['invalid_target']);
+		expect(previewPlan(declared, { steps: [pledge(drawn)] }, narrow).valid).toBe(true);
+		// Le tirage ne bouge pas d'un trimestre à l'autre de la campagne.
+		const later = commit(declared, [], narrow).state;
+		expect(
+			projectView(later, [], narrow).career.promises.campaigns[0]!.offers.map(
+				(offer) => offer.promiseId
+			)
+		).toEqual([drawn]);
+	});
+
 	it('refuse un engagement sans campagne, en double, hors élection ou au-delà du plafond', () => {
 		const base = strongCandidate();
 		const alone = previewPlan(base, { steps: [pledge('promise.test_tax')] }, catalog);
@@ -210,15 +243,19 @@ describe('engagements de campagne', () => {
 
 		const declared = commit(base, [declare]).state;
 		const career = { ...declared, promises: declared.promises };
-		expect(promiseIssue('campaign.1/promise.test_national', career, catalog)).toMatch(
-			/ne concerne pas/
-		);
-		expect(promiseIssue('campaign.1/promise.unknown', career, catalog)).toMatch(/catalogue/);
+		expect(
+			promiseIssue('campaign.1/promise.test_national', career, catalog, promiseDrawContext(career))
+		).toMatch(/ne concerne pas/);
+		expect(
+			promiseIssue('campaign.1/promise.unknown', career, catalog, promiseDrawContext(career))
+		).toMatch(/catalogue/);
 		// La campagne destinataire est nommée : une cible sans campagne en cours est refusée (P3-22).
-		expect(promiseIssue('promise.test_tax', career, catalog)).toMatch(/catalogue/);
-		expect(promiseIssue('campaign.9/promise.test_tax', career, catalog)).toMatch(
-			/candidature en cours/
+		expect(promiseIssue('promise.test_tax', career, catalog, promiseDrawContext(career))).toMatch(
+			/catalogue/
 		);
+		expect(
+			promiseIssue('campaign.9/promise.test_tax', career, catalog, promiseDrawContext(career))
+		).toMatch(/candidature en cours/);
 
 		const twice = previewPlan(
 			declared,
@@ -427,15 +464,25 @@ describe('projection', () => {
 		expect(campaigns[0]?.detail).toMatch(/^Scrutin au T1 2010 · Fonction visée : /);
 		expect(campaigns[0]?.detail).toContain('pour la tête de la liste victorieuse');
 		const offers = campaigns[0]!.offers;
-		expect(offers.map((offer) => [offer.target, offer.addable])).toEqual([
-			['campaign.1/promise.test_tax', true],
+		// Trois thèmes déclinés pour trois tirés (un sujet du moment, deux au hasard) : tous proposés.
+		expect(
+			offers
+				.map((offer) => [offer.target, offer.addable])
+				.sort(([left], [right]) => String(left).localeCompare(String(right)))
+		).toEqual([
+			['campaign.1/promise.test_clean', true],
 			['campaign.1/promise.test_school', true],
-			['campaign.1/promise.test_clean', true]
+			['campaign.1/promise.test_tax', true]
 		]);
-		expect(offers[0]?.effects).toEqual(['Soutien : Possédants + 2']);
-		expect(offers[0]?.theme).toBe('Fiscalité');
-		expect(offers[0]?.description).toBe(`Promesse de test pour ${town}.`);
-		expect(offers[1]?.lever).toMatch(/^Levier : .+ — décider et réaliser$/);
+		expect(offers.map((offer) => offer.origin)).toEqual(['topical', 'random', 'random']);
+		const tax = offers.find((offer) => offer.promiseId === 'promise.test_tax')!;
+		expect(tax.chips.map((chip) => chip.text)).toEqual(['Soutien : Possédants + 2']);
+		expect(tax.theme).toBe('Fiscalité');
+		expect(tax.icon).toBe('calculator');
+		expect(tax.description).toBe(`Promesse de test pour ${town}.`);
+		expect(offers.find((offer) => offer.promiseId === 'promise.test_school')?.lever).toMatch(
+			/^Levier : .+ — décider et réaliser$/
+		);
 		const promised = commit(declared, [pledge('promise.test_tax')]).state;
 		const elected = commit(advanceTo(promised, 40)).state;
 		const view = projectView(elected, [prepare('pledge.1')], catalog);
@@ -521,7 +568,9 @@ describe('validation du catalogue', () => {
 		expect(messages).toMatch(/intitulé d’une promesse ne contient aucune variable/);
 		expect(messages).toMatch(/levier non attribué par election.local : mandate.deputy/);
 		expect(messages).toMatch(/variable inconnue dans la description : \{town\}/);
-		expect(messages).toMatch(/deux déclinaisons du thème theme.test_services/);
+		expect(messages).toMatch(
+			/deux déclinaisons de même couleur \(consensuelle\) du thème theme.test_services/
+		);
 	});
 });
 
@@ -549,7 +598,12 @@ describe('promesses contextualisées (P3-22)', () => {
 		expect(local?.electionId).toBe('election.local');
 		// Une promesse locale adressée à la campagne nationale est refusée.
 		expect(
-			promiseIssue(pledgeTarget(national!.campaignId, 'promise.test_tax'), state, catalog)
+			promiseIssue(
+				pledgeTarget(national!.campaignId, 'promise.test_tax'),
+				state,
+				catalog,
+				promiseDrawContext(state)
+			)
 		).toMatch(/ne concerne pas/);
 		const result = commit(state, [
 			pledge('promise.test_tax', local!.campaignId),

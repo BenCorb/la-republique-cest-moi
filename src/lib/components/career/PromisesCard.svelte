@@ -1,13 +1,16 @@
 <script lang="ts">
-	import { Hammer, ScrollText } from '@lucide/svelte';
+	import { Dices, Hammer, ScrollText, TriangleExclamationPoint, Undo2 } from '@lucide/svelte';
+	import EffectChip from '#lib/components/common/EffectChip.svelte';
 	import ProcedureButton from '#lib/components/common/ProcedureButton.svelte';
+	import { actionIcon } from '#lib/components/common/action-icons.ts';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
 	import type { PromisesView } from '#lib/game/app/view-model.ts';
 
 	/**
-	 * Promesses (P3-04, P3-22) : engagements possibles, sous chaque candidature en
-	 * cours (scrutin, territoire, fonction visée et levier de chaque promesse), puis registre
-	 * des promesses avec leur état, leur avancement et leur échéance. Annoncer une
+	 * Promesses (P3-04, P3-22, B-14) : sous chaque candidature en cours, les
+	 * engagements tirés à la déclaration, en cartes (thème, sujet du moment ou tiré
+	 * au sort, contre-emploi, effets de l'annonce, levier), puis le registre des
+	 * promesses avec leur état, leur avancement et leur échéance. Annoncer une
 	 * promesse est une démarche (B-05, D-06) ; préparer une réforme reste une activité.
 	 */
 	interface Props {
@@ -23,47 +26,84 @@
 		<ScrollText class="size-4" aria-hidden="true" /> Promesses
 	</h2>
 	{#each promises.campaigns as campaign (campaign.campaignId)}
+		{@const topical = campaign.offers.filter((offer) => offer.origin === 'topical').length}
 		<section
 			class="flex flex-col gap-2"
 			aria-labelledby="promesses-{campaign.campaignId}"
 			data-testid="pledge-campaign-{campaign.campaignId}"
 		>
-			<div>
+			<div class="flex flex-wrap items-baseline justify-between gap-2">
 				<h3 id="promesses-{campaign.campaignId}" class="text-sm font-semibold">
-					{campaign.title} — choisir jusqu’à {promises.maxPerCampaign} engagements
+					{campaign.title} — engagements
 					<span class="text-xs font-normal text-muted tabular-nums">
-						({campaign.made} / {promises.maxPerCampaign})
+						{campaign.made}/{promises.maxPerCampaign}
 					</span>
 				</h3>
-				<p class="text-xs text-muted">
-					{campaign.detail}. Une fois élu, chaque promesse devra être réalisée avant son échéance.
-				</p>
+				<span class="text-xs text-muted">
+					{campaign.offers.length} thèmes tirés pour cette campagne : {topical}
+					{topical > 1 ? 'sujets' : 'sujet'} du moment, {campaign.offers.length - topical} au hasard
+				</span>
 			</div>
+			<p class="text-xs text-muted">
+				{campaign.detail}. Jusqu’à {promises.maxPerCampaign} annonces ; après la victoire, chaque promesse
+				devra être réalisée avant son échéance.
+			</p>
 			{#if campaign.offers.length === 0}
 				<p class="text-xs text-muted">Aucun engagement possible pour ce scrutin.</p>
 			{:else}
-				<ul class="flex flex-col gap-2">
+				<ul class="grid gap-2 sm:grid-cols-2 2xl:grid-cols-4">
 					{#each campaign.offers as offer (offer.target)}
-						<li class="rounded bg-sidebar px-3 py-2 text-sm" data-testid="offer-{offer.target}">
-							<div class="flex items-baseline justify-between gap-3">
-								<span class="font-medium">{offer.label}</span>
-								<span class="text-xs text-muted">{offer.theme}</span>
+						{@const Icon = offer.icon ? actionIcon(offer.icon) : null}
+						<li
+							class="flex flex-col gap-1.5 rounded-lg border border-line bg-surface p-2.5 text-sm"
+							data-testid="offer-{offer.target}"
+						>
+							<div class="flex flex-wrap items-center justify-between gap-1">
+								<span
+									class="inline-flex items-center gap-1 rounded-sm bg-sidebar px-1.5 text-[10px] leading-4 font-bold tracking-wider text-muted uppercase"
+								>
+									{#if Icon}<Icon class="size-3" aria-hidden="true" />{/if}
+									{offer.theme}
+								</span>
+								<span
+									class="inline-flex items-center gap-0.5 rounded-sm px-1.5 text-[10px] leading-4 font-bold tracking-wider whitespace-nowrap uppercase {offer.origin ===
+									'topical'
+										? 'bg-risk-soft text-warning'
+										: 'bg-[#e6ebf1] text-primary'}"
+								>
+									{#if offer.origin === 'topical'}
+										<TriangleExclamationPoint class="size-3" aria-hidden="true" />
+									{:else}
+										<Dices class="size-3" aria-hidden="true" />
+									{/if}
+									{offer.originLabel}
+								</span>
 							</div>
-							<p class="text-xs text-muted">{offer.description}</p>
-							<p class="text-xs">{offer.lever}</p>
-							{#if offer.effects.length > 0}
-								<p class="text-xs">À l’annonce : {offer.effects.join(' · ')}</p>
+							<h4 class="leading-tight font-semibold text-primary">{offer.label}</h4>
+							{#if offer.offbeat}
+								<span class="inline-flex items-center gap-1 text-xs text-warning">
+									<Undo2 class="size-3" aria-hidden="true" /> À contre-emploi de votre parti
+								</span>
 							{/if}
+							<p class="text-xs text-muted">{offer.description}</p>
+							{#if offer.chips.length > 0}
+								<div class="flex flex-wrap gap-1" aria-label="À l’annonce">
+									{#each offer.chips as chip, index (index)}
+										<EffectChip {chip} />
+									{/each}
+								</div>
+							{/if}
+							<p class="text-xs">{offer.lever}</p>
 							{#if promises.pledgeActionId}
 								{@const pledgeStep = {
 									kind: 'action',
 									id: promises.pledgeActionId,
 									target: offer.target
 								} as const}
-								<div class="mt-1 flex justify-end">
+								<div class="mt-auto flex justify-end pt-1">
 									<ProcedureButton
-										label="S’engager"
-										ariaLabel="Promettre : {offer.label} ({campaign.title})"
+										label="Annoncer"
+										ariaLabel="Annoncer : {offer.label} ({campaign.title})"
 										subject="promesse, {offer.label} ({campaign.title})"
 										signed={offer.planned}
 										addable={offer.addable}
