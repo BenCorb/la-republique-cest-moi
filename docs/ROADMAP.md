@@ -14,8 +14,8 @@ Contraintes : `AGENTS.md`. Sauvegardes : non conservées pendant la beta, sans m
 
 ## 2. État
 
-**Chantier en cours :** B-10 (emploi) fait, en revue (PR #59) ; B-09, B-08, B-11, B-05, B-04, B-03 et B-06 fusionnés (PR #58, #57, #56, #55, #54, #52, #51) ; B-02 dépouillé (décisions D-01 à D-12).
-**Prochaine étape :** B-12 (effets incertains, dépendances B-08 et B-11), puis B-16a et B-07 (fichiers distincts). Un chantier à la fois (souhait du créateur, 29 novembre 2026).
+**Chantier en cours :** B-12 (effets incertains et prévision par l’entourage) fait, en revue ; B-10, B-09, B-08, B-11, B-05, B-04, B-03 et B-06 fusionnés (PR #59, #58, #57, #56, #55, #54, #52, #51) ; B-02 dépouillé (décisions D-01 à D-12).
+**Prochaine étape :** B-16a et B-07 (fichiers distincts), puis B-13 (origines, dépendances B-08, B-10 et B-12). Un chantier à la fois (souhait du créateur, 29 novembre 2026).
 
 | ID | Chantier | Fiche(s) | Décisions | Dépend de | Critère de fin | État |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -32,9 +32,9 @@ Contraintes : `AGENTS.md`. Sauvegardes : non conservées pendant la beta, sans m
 | **Lot 2 — Économie** | | | | | | |
 | B-08 | Montants réalistes | economie-et-organisation, patrimoine, equilibrage | D-11 (montants, frais du député), D-12 (rapport), [0003](decisions/0003-bareme-realiste.md) | B-05 | Barème trimestriel sourcé ; coût de la vie ; salaires de l’équipe ; frais de mandat et crédit collaborateurs ; `npm run content:report` (rendement par point de temps, volumes par thème) | fait (PR #57) |
 | B-09 | Financement politique | economie-et-organisation, partis-gouvernement-monde, justice | D-11 (parti, prêts), D-04 | B-08 | Dotation du parti et rallonge ; reversement des indemnités ; prêts de campagne et personnel ; plafond des dons légaux ; payer de sa poche avec fait de financement occulte | fait (PR #58) |
-| B-10 | Emploi | patrimoine, creation-et-profil | D-05 | B-05, B-08 | Offres selon parcours ; mi-temps ou plein temps réservé comme un mandat ; préavis d’un trimestre ; emplois de complaisance ; fin à la nomination au gouvernement | fait, en revue (PR #59) |
+| B-10 | Emploi | patrimoine, creation-et-profil | D-05 | B-05, B-08 | Offres selon parcours ; mi-temps ou plein temps réservé comme un mandat ; préavis d’un trimestre ; emplois de complaisance ; fin à la nomination au gouvernement | fait (PR #59) |
 | **Lot 3 — Effets et profils** | | | | | | |
-| B-12 | Effets incertains et prévision par l’entourage | agenda, entourage-et-recrutement | D-03 | B-08, B-11 | Fourchettes ; lecture par poste (direction et intensité sans titulaire) ; compétence qui resserre la fourchette et améliore le résultat ; « la dernière fois » | à faire |
+| B-12 | Effets incertains et prévision par l’entourage | agenda, entourage-et-recrutement | D-03 | B-08, B-11 | Fourchettes ; lecture par poste (direction et intensité sans titulaire) ; compétence qui resserre la fourchette et améliore le résultat ; « la dernière fois » | fait, en revue |
 | B-13 | Origines | creation-et-profil | D-10 | B-08, B-10, B-12 | Revenu de famille, biens, train de vie naturel et déclassement, bonus de famille d’actions, lecture d’une ressource, plafonds et événements propres, affaires héritées | à faire |
 | **Lot 4 — Campagnes** | | | | | | |
 | B-14 | Promesses tirées | promesses | D-06 | B-05 | Déclinaisons par thème, scrutin et couleur politique ; quatre thèmes tirés à la déclaration ; annonce en démarche ; `docs/content/promesses.md` | à faire |

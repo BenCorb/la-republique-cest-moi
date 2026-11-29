@@ -1,6 +1,6 @@
 # Entourage, recrutement et délégation
 
-> Fiche de fonctionnalité — état au tag `v1.0.0`. **Statut beta : à auditer.** Modèle et mode d’emploi : [README](README.md).
+> Fiche de fonctionnalité — état au tag `v1.0.0`. **Statut beta : à auditer ; lecture des effets faite (B-12, en revue).** Modèle et mode d’emploi : [README](README.md).
 
 ## Rôle dans le jeu
 
@@ -18,7 +18,7 @@ Les postes clés (cabinet, communication, trésorerie, conseil politique, affair
 
 ## Code
 
-- Moteur (`src/lib/game/engine/`) : `staff.ts`, `recruitment.ts`
+- Moteur (`src/lib/game/engine/`) : `staff.ts`, `recruitment.ts`, `forecast.ts` (lecture des effets, B-12)
 - Contenu (`src/lib/game/content/data/`) : `entourage.json`
 - Projection (`src/lib/game/app/`, module `view/entourage.ts`) : `EntourageView`, `PostView`, `StaffPersonView`, `CandidateView`, `PostSearchView`, `HireOfferView`
 - Interface (`src/lib/components/`) : `entourage/EntouragePanel.svelte`
@@ -32,6 +32,8 @@ Les postes clés (cabinet, communication, trésorerie, conseil politique, affair
 
 _À condenser lors de l’audit : les règles et chiffres actuels, tirés du code et des sections d’archive ci-dessus, de façon à ne plus avoir besoin de l’archive._
 
+- **Lecture des effets de l’agenda (B-12, D-03)** : chaque poste lit des grandeurs (`balance.json`, `forecast.quantities`) — conseil politique : influence et soutiens ; communication : exposition ; trésorerie : gains de budget et d’argent ; direction de cabinet : stress et santé ; affaires juridiques : préparation de la défense. Un titulaire en poste, quelle que soit sa mission, chiffre la fourchette et la resserre vers le côté favorable selon sa compétence (le tirage suit) ; sans titulaire, l’agenda n’en donne que la direction et l’intensité. Règles détaillées : fiche [agenda](agenda.md#effets-incertains-et-prévision-par-lentourage-b-12-d-03). Le conseil sur les choix d’événements (`adviceCategories`, précision selon la compétence) reste distinct.
+
 ## Décisions provisoires à confirmer
 
 _À relever lors de l’audit (les « décisions déléguées, provisoires » des sections d’archive)._
@@ -42,7 +44,7 @@ _À relever lors de l’audit (les « décisions déléguées, provisoires » de
 
 ## Chantier beta
 
-- Décisions du [dépouillement B-02](../playtests/2026-11-28-b-02-reference.md#décisions-par-retour) : D-03 (prévision par poste) → B-12.
+- Décisions du [dépouillement B-02](../playtests/2026-11-28-b-02-reference.md#décisions-par-retour) : D-03 (prévision par poste) → B-12 (fait, en revue ; audit complet de la fiche à venir).
 - [ ] Audit : règles en vigueur condensées ci-dessus, décisions provisoires listées, partie jouée sur ce système
 - [ ] Problèmes UX/UI relevés (captures, retours de playtest)
 - [ ] Plan de consolidation validé par le créateur
