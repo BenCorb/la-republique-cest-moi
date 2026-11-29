@@ -1,0 +1,498 @@
+{
+	"events": [
+		{
+			"id": "origins.boiler_quote",
+			"category": "family",
+			"title": "Le devis de la chaudière",
+			"text": "{parent} appelle, gêné : la chaudière a rendu l’âme et le devis dépasse ce que la retraite permet ce trimestre. On ne vous demande rien, on vous le dit seulement.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 4,
+			"priority": 0,
+			"cooldownTurns": 20,
+			"unique": false,
+			"when": {
+				"op": "origin",
+				"origin": "origin.working_class"
+			},
+			"actors": [
+				{
+					"role": "parent",
+					"tags": ["parent"]
+				}
+			],
+			"choices": [
+				{
+					"id": "pay",
+					"label": "Régler le devis",
+					"outcome": [
+						"Le chauffagiste passe le jeudi. {parent} vous remercie trois fois et ne vous en reparlera jamais, ce qui veut tout dire."
+					],
+					"hints": ["Une famille soulagée", "Un trimestre plus serré"],
+					"costs": [
+						{
+							"resource": "personalCashCents",
+							"amount": 180000
+						}
+					],
+					"effects": [
+						{
+							"op": "addRelation",
+							"role": "parent",
+							"value": 10,
+							"memory": "Vous avez payé la chaudière."
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": -2
+						}
+					]
+				},
+				{
+					"id": "explain",
+					"label": "Expliquer que ce n’est pas le moment",
+					"outcome": [
+						"{parent} répond que bien sûr, qu’on se débrouillera. On se débrouille, en effet, avec deux pulls."
+					],
+					"hints": ["Votre compte reste intact", "Un silence au téléphone"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addRelation",
+							"role": "parent",
+							"value": -8,
+							"memory": "Vous n’avez pas pu aider pour la chaudière."
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 3
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "origins.block_party",
+			"category": "family",
+			"title": "La fête des voisins de la tour",
+			"text": "La tour où vous avez grandi organise sa fête des voisins. {parent} a déjà annoncé votre venue à tout l’escalier, gardien compris.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 4,
+			"priority": 0,
+			"cooldownTurns": 20,
+			"unique": false,
+			"when": {
+				"op": "origin",
+				"origin": "origin.working_class"
+			},
+			"actors": [
+				{
+					"role": "parent",
+					"tags": ["parent"]
+				}
+			],
+			"choices": [
+				{
+					"id": "go",
+					"label": "Y aller, avec un gâteau",
+					"outcome": [
+						"On vous rappelle vos genoux écorchés devant le local à vélos. Trois voisins promettent de voter pour vous ; deux le feront."
+					],
+					"hints": ["On se souvient de vous", "Une soirée longue"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": 3
+						},
+						{
+							"op": "addRelation",
+							"role": "parent",
+							"value": 5,
+							"memory": "Votre visite à la fête des voisins."
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 1
+						}
+					]
+				},
+				{
+					"id": "skip",
+					"label": "Envoyer un mot d’excuse",
+					"outcome": [
+						"Le mot est lu à voix haute entre la tombola et le karaoké. Il est jugé « bien écrit », ce qui n’est pas un compliment."
+					],
+					"hints": ["Une soirée libre", "Une absence remarquée"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": -2
+						},
+						{
+							"op": "addRelation",
+							"role": "parent",
+							"value": -4,
+							"memory": "Vous avez manqué la fête des voisins."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "origins.house_loan",
+			"category": "family",
+			"title": "Le crédit du pavillon",
+			"text": "{parent} renégocie le crédit du pavillon. Le conseiller bancaire, qui vous a vu à la télévision régionale, suggère que votre présence au rendez-vous « fluidifierait le dossier ».",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 4,
+			"priority": 0,
+			"cooldownTurns": 20,
+			"unique": false,
+			"when": {
+				"op": "origin",
+				"origin": "origin.middle_class"
+			},
+			"actors": [
+				{
+					"role": "parent",
+					"tags": ["parent"]
+				}
+			],
+			"choices": [
+				{
+					"id": "attend",
+					"label": "Aller au rendez-vous",
+					"outcome": [
+						"Vous signez comme témoin d’honneur d’un avenant de onze pages. Le taux baisse ; le conseiller vous demande une photo."
+					],
+					"hints": ["Une famille reconnaissante", "Une matinée perdue"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addRelation",
+							"role": "parent",
+							"value": 8,
+							"memory": "Votre présence au rendez-vous du pavillon."
+						},
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": 1
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 2
+						}
+					]
+				},
+				{
+					"id": "decline",
+					"label": "Rappeler que vous n’êtes pas courtier",
+					"outcome": [
+						"{parent} s’y rend sans vous et obtient le même taux. Le conseiller, lui, a perdu une photo."
+					],
+					"hints": ["Votre agenda tient", "Une pointe de vexation"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addRelation",
+							"role": "parent",
+							"value": -5,
+							"memory": "Votre absence au rendez-vous du pavillon."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "origins.family_council",
+			"category": "family",
+			"title": "Le conseil de famille",
+			"text": "Le conseil de famille s’inquiète de votre exposition. {parent} vous rappelle, entre la poire et le fromage, que le nom figure aussi sur le portail de la banque.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 4,
+			"priority": 0,
+			"cooldownTurns": 20,
+			"unique": false,
+			"when": {
+				"op": "origin",
+				"origin": "origin.upper_class"
+			},
+			"actors": [
+				{
+					"role": "parent",
+					"tags": ["parent"]
+				}
+			],
+			"choices": [
+				{
+					"id": "reassure",
+					"label": "Rassurer autour d’un dîner en ville",
+					"outcome": [
+						"Vous parlez sobriété fiscale jusqu’au digestif. La famille repart rassurée ; l’addition, elle, ne l’est pas."
+					],
+					"hints": ["Des appuis confortés", "Une addition de famille"],
+					"costs": [
+						{
+							"resource": "personalCashCents",
+							"amount": 300000
+						}
+					],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.wealthy",
+							"value": 2
+						},
+						{
+							"op": "addSupport",
+							"group": "support.business",
+							"value": 1
+						},
+						{
+							"op": "addRelation",
+							"role": "parent",
+							"value": 6,
+							"memory": "Vous avez rassuré le conseil de famille."
+						}
+					]
+				},
+				{
+					"id": "assert",
+					"label": "Rappeler que vous faites de la politique",
+					"outcome": [
+						"« Pas du mécénat », précisez-vous. Le silence qui suit coûte plus cher qu’un dîner, mais il se paie autrement."
+					],
+					"hints": ["Une indépendance affichée", "Un froid familial"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addRelation",
+							"role": "parent",
+							"value": -8,
+							"memory": "Vous avez tenu tête au conseil de famille."
+						},
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": 1
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 2
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "origins.alumni_rally",
+			"category": "family",
+			"title": "Le rallye des anciens",
+			"text": "Vos anciens camarades de rallye se retrouvent dans un hôtel particulier. {parent} a confirmé votre présence ; la liste des invités ressemble à un annuaire de conseils d’administration.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 4,
+			"priority": 0,
+			"cooldownTurns": 20,
+			"unique": false,
+			"when": {
+				"op": "origin",
+				"origin": "origin.upper_class"
+			},
+			"actors": [
+				{
+					"role": "parent",
+					"tags": ["parent"]
+				}
+			],
+			"choices": [
+				{
+					"id": "attend",
+					"label": "Y passer la soirée",
+					"outcome": [
+						"Trois cartes de visite, deux invitations à chasser et une promesse de « vous présenter quelqu’un ». La presse locale, elle, a une photo."
+					],
+					"hints": ["Un carnet d’adresses étoffé", "Une photo qui circulera"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": 3
+						},
+						{
+							"op": "addSupport",
+							"group": "support.business",
+							"value": 2
+						},
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": -2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 2
+						}
+					]
+				},
+				{
+					"id": "skip",
+					"label": "Prétexter une permanence",
+					"outcome": [
+						"Le prétexte est vrai, ce qui le rend presque crédible. Vos camarades trinquent à votre carrière, sans vous."
+					],
+					"hints": ["Une image préservée", "Un réseau moins entretenu"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.business",
+							"value": -1
+						},
+						{
+							"op": "addRelation",
+							"role": "parent",
+							"value": -3,
+							"memory": "Vous avez manqué le rallye des anciens."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "origins.inherited_files",
+			"category": "family",
+			"title": "Les vieux dossiers de {parent}",
+			"text": "Un hebdomadaire ressort les marchés de voirie signés sous le mandat de {parent}. Rien n’a jamais été prouvé ; votre nom, lui, est imprimé en gras dans le chapeau.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 24,
+			"unique": false,
+			"when": {
+				"op": "origin",
+				"origin": "origin.political_dynasty"
+			},
+			"actors": [
+				{
+					"role": "parent",
+					"tags": ["parent", "politician"]
+				}
+			],
+			"choices": [
+				{
+					"id": "defend",
+					"label": "Défendre {parent} sans réserve",
+					"outcome": [
+						"Vous parlez d’acharnement et de sens du devoir. L’appareil apprécie la loyauté ; les électeurs, la ressemblance."
+					],
+					"hints": ["La famille et l’appareil soudés", "Le soupçon déteint sur vous"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addRelation",
+							"role": "parent",
+							"value": 8,
+							"memory": "Vous avez pris sa défense face à la presse."
+						},
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": 2
+						},
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": -3
+						},
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": -2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 4
+						}
+					]
+				},
+				{
+					"id": "distance",
+					"label": "Prendre vos distances",
+					"outcome": [
+						"« La justice dira ce qu’elle a à dire. » Une phrase parfaite, que {parent} relira souvent, et jamais avec plaisir."
+					],
+					"hints": ["Une image plus nette", "Une rupture familiale"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addRelation",
+							"role": "parent",
+							"value": -12,
+							"memory": "Vous avez pris vos distances avec ses dossiers."
+						},
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": 2
+						},
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": -3
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 3
+						}
+					]
+				},
+				{
+					"id": "wait",
+					"label": "Laisser passer l’orage",
+					"outcome": [
+						"Vous ne dites rien pendant trois semaines. L’article est repris deux fois, puis oublié, sauf par ceux qui archivent."
+					],
+					"hints": ["Pas de prise de position", "On parle de vous quand même"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 6
+						},
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": -1
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 2
+						}
+					]
+				}
+			],
+			"maxOccurrences": 3
+		}
+	]
+}
