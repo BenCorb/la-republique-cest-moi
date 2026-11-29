@@ -15,6 +15,9 @@ import {
 	familyFormats,
 	familySpentThisYear,
 	fieldworkEffects,
+	forecastAction,
+	forecastRange,
+	forecastReaders,
 	formatTurn,
 	isProcedure,
 	pinnableAction,
@@ -44,6 +47,14 @@ import type { CareerView } from './view/career.ts';
 import { ballotReportView, buildCareer } from './view/career.ts';
 import type { FirstStepsView, TerritoryView } from './view/creation.ts';
 import { buildFirstSteps, buildTerritory } from './view/creation.ts';
+import {
+	forecastChip,
+	forecastNote,
+	lastTime,
+	unreadResources,
+	unreadTotalChip,
+	unreadTotalText
+} from './view/forecast.ts';
 import type { FixedLineView, SectionId } from './view/shell.ts';
 export type { FixedLineView, SectionId } from './view/shell.ts';
 import { buildFixedLines, buildSectionSummaries } from './view/shell.ts';
@@ -295,22 +306,26 @@ export function projectView(
 			timeCost: step.timeCost,
 			details: [
 				...amounts(step.costs, -1),
-				...step.effects.map((range) =>
-					describeEffect(
+				...step.effects.map((range, position) => {
+					const forecast = step.forecasts[position] ?? null;
+					if (forecast) return forecastChip(range, forecast, content).text;
+					return describeEffect(
 						range.kind === 'affiliation' && range.party === 'target'
 							? { ...range, party: step.target }
 							: range,
 						content
-					)
-				)
+					);
+				})
 			],
 			chips: [
 				...amountChips(step.costs, -1),
-				...step.effects.map((range) =>
-					effectChip(
+				// Fourchettes (B-12) : chiffrées si un titulaire les lit, sinon la direction seule.
+				...step.effects.map((range, position) =>
+					forecastChip(
 						range.kind === 'affiliation' && range.party === 'target'
 							? { ...range, party: step.target }
 							: range,
+						step.forecasts[position] ?? null,
 						content
 					)
 				)
@@ -347,6 +362,28 @@ export function projectView(
 		};
 	});
 
+	// Prévision par l'entourage (B-12) : titulaires en poste au début du trimestre.
+	const readers = forecastReaders(state.staff, state.characters, content);
+	const effectChipsOf = (action: ActionDefinition) => {
+		const forecasts = forecastAction(action, readers, content);
+		return action.effects.map((effect, position) => {
+			const forecast = forecasts[position] ?? null;
+			return forecastChip(
+				forecast ? forecastRange(effect, forecast) : effectRange(effect),
+				forecast,
+				content
+			);
+		});
+	};
+	// Totaux du plan : une ressource dont une part n'est lue par personne n'est pas chiffrée.
+	const unread = unreadResources(preview.steps);
+	const totalText = (id: (typeof RESOURCE_IDS)[number], short = false): string => {
+		const { min, max } = preview.resourceChanges[id];
+		return unread.has(id)
+			? unreadTotalText(id, min, max, content)
+			: formatRange(id, min, max, short);
+	};
+
 	const planned = (kind: PlanStep['kind'], id: string): number =>
 		plan.filter((step) => step.kind === kind && step.id === id).length;
 
@@ -360,7 +397,7 @@ export function projectView(
 				label: format.label,
 				timeCost: format.timeCost,
 				costChips: amountChips(format.costs, -1),
-				effectChips: format.effects.map((effect) => effectChip(effectRange(effect), content)),
+				effectChips: effectChipsOf(format),
 				planned: planned('action', format.id),
 				...add
 			};
@@ -427,10 +464,10 @@ export function projectView(
 			description: action.description,
 			timeCost: action.timeCost,
 			costs: amounts(action.costs, -1),
-			effects: action.effects.map((effect) => describeEffect(effectRange(effect), content)),
+			effects: effectChipsOf(action).map((chip) => chip.text),
 			costChips: amountChips(action.costs, -1),
 			effectChips: [
-				...action.effects.map((effect) => effectChip(effectRange(effect), content)),
+				...effectChipsOf(action),
 				...bonus.map((effect) => ({
 					...effectChip(effectRange(effect), content),
 					text: `Base militante : ${describeEffect(effectRange(effect), content)}`
@@ -442,6 +479,12 @@ export function projectView(
 					: action.fieldwork
 						? `Action de terrain : bonus à partir du palier « ${content.balance.activists.tiers.find((tier) => tier.fieldMultiplier > 0)?.label ?? 'Noyau'} »`
 						: null,
+			forecastNote: forecastNote(forecastAction(action, readers, content), content),
+			lastTime: lastTime(
+				family ? familyFormats(family.id, content).map((format) => format.id) : [id],
+				state,
+				content
+			),
 			category: action.category ?? null,
 			planned: planned('action', id),
 			...(action.target
@@ -626,13 +669,8 @@ export function projectView(
 			name: RESOURCE_NAMES[id],
 			value: formatResource(id, state.resources[id]),
 			shortValue: formatResourceShort(id, state.resources[id]),
-			forecast: formatRange(id, preview.resourceChanges[id].min, preview.resourceChanges[id].max),
-			shortForecast: formatRange(
-				id,
-				preview.resourceChanges[id].min,
-				preview.resourceChanges[id].max,
-				true
-			),
+			forecast: totalText(id),
+			shortForecast: totalText(id, true),
 			trend: Math.sign(preview.resourceChanges[id].min + preview.resourceChanges[id].max) as
 				-1 | 0 | 1
 		})),
@@ -656,18 +694,25 @@ export function projectView(
 			warnings: preview.warnings.map((warning) => warning.message),
 			changes: RESOURCE_IDS.map((id) => ({
 				name: RESOURCE_NAMES[id],
-				text: formatRange(id, preview.resourceChanges[id].min, preview.resourceChanges[id].max)
+				text: totalText(id)
 			})),
 			changeChips: RESOURCE_IDS.map((id) =>
-				effectChip(
-					{
-						kind: 'resource',
-						resource: id,
-						min: preview.resourceChanges[id].min,
-						max: preview.resourceChanges[id].max
-					},
-					content
-				)
+				unread.has(id)
+					? unreadTotalChip(
+							id,
+							preview.resourceChanges[id].min,
+							preview.resourceChanges[id].max,
+							content
+						)
+					: effectChip(
+							{
+								kind: 'resource',
+								resource: id,
+								min: preview.resourceChanges[id].min,
+								max: preview.resourceChanges[id].max
+							},
+							content
+						)
 			),
 			stressAfter: describeStress(preview.wellbeing.stress),
 			healthAfter: preview.wellbeing.health

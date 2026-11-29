@@ -290,6 +290,23 @@ export const fixtureBalance = {
 			legalDefense: 5
 		}
 	},
+	// Fourchettes (B-12) neutres par défaut : les tests de règles gardent des effets exacts ;
+	// tests/unit/forecast.test.ts règle ses propres largeurs.
+	forecast: {
+		spreadPercent: 0,
+		minSpread: 0,
+		moneyStepCents: 100,
+		maxTighteningPercent: 0,
+		quantities: {
+			influence: { post: 'post.aide', strong: 3 },
+			money: { post: 'post.aide', strong: 300_000 },
+			support: { post: 'post.aide', strong: 2 },
+			'player.stress': { post: 'post.aide', strong: 6 },
+			'player.health': { post: 'post.aide', strong: 6 },
+			'player.exposure': { post: 'post.aide', strong: 4 },
+			'player.defense': { post: 'post.lawyer', strong: 6 }
+		}
+	},
 	economy: {
 		moneyBands: [
 			{

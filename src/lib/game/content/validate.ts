@@ -1957,6 +1957,16 @@ export function validateContent(raw: RawContent): ContentValidation {
 			});
 		}
 	}
+	// Lecture des effets (B-12) : chaque grandeur est lue par un poste existant.
+	for (const [quantity, reader] of Object.entries(balance.data.forecast.quantities)) {
+		if (!(entourageCatalog.data.posts ?? []).some((post) => post.id === reader.post)) {
+			issues.push({
+				source: 'balance.json',
+				path: `forecast.quantities.${quantity}.post`,
+				message: `poste inconnu : ${reader.post}`
+			});
+		}
+	}
 	const [firstThreshold, secondThreshold] = finance.pocket.severityThresholdsCents;
 	if (firstThreshold >= secondThreshold) {
 		issues.push({

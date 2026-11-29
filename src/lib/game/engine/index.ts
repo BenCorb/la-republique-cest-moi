@@ -10,9 +10,21 @@
  */
 
 /** Version des règles du moteur, enregistrée plus tard dans les sauvegardes. */
-export const RULES_VERSION = '0.56.0';
+export const RULES_VERSION = '0.57.0';
 
 export { candidacyRoleOf } from './plan.ts';
+export {
+	directionArrow,
+	drawForecast,
+	forecastAction,
+	forecastArrow,
+	forecastEffect,
+	forecastRange,
+	forecastReaders,
+	type EffectForecast,
+	type ForecastFavor,
+	type ForecastReaders
+} from './forecast.ts';
 export {
 	AGENDA_SLOTS,
 	agendaDraw,

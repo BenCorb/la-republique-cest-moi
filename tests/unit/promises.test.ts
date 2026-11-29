@@ -171,7 +171,8 @@ describe('engagements de campagne', () => {
 		expect(preview.steps[0]?.effects).toContainEqual({
 			kind: 'support',
 			group: 'support.owners',
-			value: 2
+			min: 2,
+			max: 2
 		});
 		const result = commit(declared, [pledge('promise.test_tax')]);
 		expect(result.state.promises).toEqual([

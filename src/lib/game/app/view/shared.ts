@@ -54,6 +54,7 @@ import {
 	formatCompactRange,
 	formatDelta,
 	formatGaugeDelta,
+	formatGaugeRange,
 	formatMoney,
 	formatRange,
 	formatResource
@@ -170,25 +171,25 @@ export function effectChip(range: EffectRange, content: Content): ChipView {
 				text
 			};
 		case 'gauge': {
-			const direction = Math.sign(range.min);
+			const direction = Math.sign(range.min + range.max);
 			const sense =
 				range.gauge === 'player.exposure'
 					? 'neutral'
 					: senseOf(range.gauge === 'player.stress' ? -direction : direction);
 			return {
 				identity: range.gauge,
-				value: formatCompactRange(null, range.min, range.min),
+				value: formatCompactRange(null, range.min, range.max),
 				sense,
-				variable: false,
+				variable: range.min !== range.max,
 				text
 			};
 		}
 		case 'support':
 			return {
 				identity: range.group,
-				value: formatCompactRange(null, range.value, range.value),
-				sense: senseOf(range.value),
-				variable: false,
+				value: formatCompactRange(null, range.min, range.max),
+				sense: senseOf(range.min + range.max),
+				variable: range.min !== range.max,
 				text
 			};
 		case 'preparation':
@@ -270,11 +271,11 @@ export function describeEffect(range: EffectRange, content: Content): string {
 		case 'resource':
 			return `${RESOURCE_NAMES[range.resource]} ${formatRange(range.resource, range.min, range.max)}`;
 		case 'gauge':
-			return `${GAUGE_NAMES[range.gauge]} ${formatGaugeDelta(range.min)}`;
+			return `${GAUGE_NAMES[range.gauge]} ${formatGaugeRange(range.min, range.max)}`;
 		case 'indicator':
 			return `${INDICATOR_NAMES[range.indicator]} ${formatGaugeDelta(range.value)}`;
 		case 'support':
-			return `Soutien : ${content.supportGroups[range.group]?.label ?? range.group} ${formatGaugeDelta(range.value)}`;
+			return `Soutien : ${content.supportGroups[range.group]?.label ?? range.group} ${formatGaugeRange(range.min, range.max)}`;
 		case 'partyStrength':
 			return `Intentions de vote (${partyLabel(range.party, content)}) ${formatGaugeDelta(range.value)}`;
 		case 'affiliation':

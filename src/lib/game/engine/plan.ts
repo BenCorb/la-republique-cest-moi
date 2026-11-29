@@ -34,6 +34,15 @@ import type { PlanStep, TurnPlan } from './commands.ts';
 import { evaluateCondition, type ConditionContext } from './conditions.ts';
 import { resolveEconomy, type ProducerForecast } from './economy.ts';
 import { applyGauge, effectRange, gaugeKey, resolveEffect, type EffectRange } from './effects.ts';
+import {
+	drawForecast,
+	forecastAction,
+	forecastRange,
+	forecastReaders,
+	withValue,
+	worstValue,
+	type EffectForecast
+} from './forecast.ts';
 import { forecastWellbeing, type WellbeingForecast } from './health.ts';
 import { assetProceeds, comfortStress } from './wealth.ts';
 import {
@@ -170,8 +179,13 @@ export interface PlanStepPreview {
 	readonly timeCost: number;
 	/** Coûts d'une action ou prix d'un achat, payés à l'étape. */
 	readonly costs: readonly ResourceAmount[];
-	/** Fourchettes certaines des effets d'une action (vide pour un achat). */
+	/** Fourchettes des effets d'une action (vide pour un achat). */
 	readonly effects: readonly EffectRange[];
+	/**
+	 * Prévision de chaque effet, dans l'ordre de `effects` (B-12) : poste lecteur
+	 * et compétence ; `null` pour un effet exact.
+	 */
+	readonly forecasts: readonly (EffectForecast | null)[];
 	/** Instance qui sera créée par un achat (actif à partir du trimestre suivant). */
 	readonly instanceId: string | null;
 	/** Budget politique payé sur l'argent personnel (B-09, D-04), 0 sinon. */
@@ -461,6 +475,8 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 	const timeAvailable = Math.max(0, content.balance.timeBudgetPerTurn - reserved + delegated);
 	const stepPreviews: PlanStepPreview[] = [];
 	const issues: PlanIssue[] = [];
+	// Lecteurs des effets (B-12) : titulaires en poste au début du trimestre.
+	const readers = forecastReaders(state.staff, state.characters, content);
 	const totals = zeroRanges();
 
 	const items: unknown = (plan as { steps?: unknown } | null)?.steps;
@@ -533,6 +549,7 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 			timeCost: 0,
 			costs: [],
 			effects: [],
+			forecasts: [],
 			instanceId: null,
 			pocketCents: 0
 		};
@@ -559,6 +576,12 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 		let requires: Condition | undefined;
 		let unavailableReason: string | undefined;
 		let ranges: EffectRange[] = [];
+		// Fourchettes des effets de l'action (B-12) : prévision selon le lecteur du poste.
+		let forecastOf: (effect: Effect) => EffectForecast | null = () => null;
+		const rangeOf = (effect: Effect): EffectRange => {
+			const forecast = forecastOf(effect);
+			return forecast ? forecastRange(effect, forecast) : effectRange(effect);
+		};
 		let actionEffects: readonly Effect[] = [];
 		let released: string | null = null;
 		let drawnCard = false;
@@ -615,12 +638,17 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 			if (!eraReached(definition.fromEra, state.turn, content)) {
 				fail('condition_not_met', `« ${label} » n’existe pas encore à cette époque.`);
 			}
+			const forecasts = forecastAction(definition, readers, content);
+			forecastOf = (effect) => {
+				const position = definition.effects.indexOf(effect);
+				return position < 0 ? null : (forecasts[position] ?? null);
+			};
 			// Bonus de terrain selon le palier militant du début du trimestre (P3-19).
 			actionEffects = [
 				...definition.effects,
 				...fieldworkEffects(definition, state.player.activists, content)
 			];
-			ranges = actionEffects.map(effectRange);
+			ranges = actionEffects.map(rangeOf);
 			if (definition.target === 'party') {
 				if (target === null || !Object.hasOwn(content.parties, target)) {
 					fail('invalid_target', `« ${label} » : choisissez un parti existant.`);
@@ -643,7 +671,7 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 						...actionEffects,
 						{ op: 'addResource', resource: 'politicalBudgetCents', value: amount }
 					];
-					ranges = actionEffects.map(effectRange);
+					ranges = actionEffects.map(rangeOf);
 					financed = (finance) =>
 						newLoan(finance, 'campaign', step.id, target, amount, state.turn, content);
 				}
@@ -719,7 +747,7 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 						workingCareer.promises,
 						content
 					);
-					ranges = actionEffects.map(effectRange);
+					ranges = actionEffects.map(rangeOf);
 				}
 			} else if (definition.target === 'pledge') {
 				const issue =
@@ -764,7 +792,7 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 				} else {
 					const expanded = expandRelease(definition.effects, target, upgrades, content);
 					actionEffects = expanded.effects;
-					ranges = expanded.effects.map(effectRange);
+					ranges = expanded.effects.map(rangeOf);
 					released = expanded.released;
 				}
 			} else if (definition.target === 'job') {
@@ -818,7 +846,7 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 							value: topUpCents(workingPlayer, workingCareer.campaigns, workingWorld, content)
 						}
 					];
-					ranges = actionEffects.map(effectRange);
+					ranges = actionEffects.map(rangeOf);
 					financed = (current) => ({ ...current, lastTopUpTurn: state.turn });
 				}
 			} else if (finance?.kind === 'personalLoan') {
@@ -934,6 +962,7 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 			timeCost,
 			costs,
 			effects: ranges,
+			forecasts: actionEffects.map(forecastOf),
 			instanceId,
 			pocketCents,
 			issues: stepIssues
@@ -983,8 +1012,9 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 		if (hired !== null) workingPlayer = hired(workingPlayer);
 		for (const range of ranges) {
 			if (range.kind === 'gauge') {
-				// Les effets sur les jauges sont toujours certains.
-				workingPlayer = applyGaugeEffect(workingPlayer, range.gauge, range.min).player;
+				// Pire cas d'une fourchette (B-12) : le stress au plus haut, le reste au plus bas.
+				const worst = range.gauge === 'player.stress' ? range.max : range.min;
+				workingPlayer = applyGaugeEffect(workingPlayer, range.gauge, worst).player;
 				continue;
 			}
 			if (range.kind !== 'resource') continue;
@@ -999,7 +1029,10 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 			career: workingCareer,
 			entourage: workingEntourage
 		} = applyStateEffects(
-			actionEffects,
+			actionEffects.map((effect) => {
+				const forecast = forecastOf(effect);
+				return forecast ? withValue(effect, worstValue(forecast)) : effect;
+			}),
 			{
 				player: workingPlayer,
 				world: workingWorld,
@@ -1217,6 +1250,8 @@ export function executePlan(
 	const records: StepRecord[] = [];
 	let finance = state.finance;
 	const facts: Fact[] = [];
+	// Lecteurs des effets (B-12) : les mêmes qu'à la prévision, au début du trimestre.
+	const readers = forecastReaders(state.staff, state.characters, content);
 
 	for (const position of resolutionOrder(steps, content)) {
 		const step = steps[position]!;
@@ -1293,10 +1328,21 @@ export function executePlan(
 			} else if (definition.employment?.kind === 'leave') {
 				player = leaveJob(player, state.turn);
 			}
+			// Fourchettes (B-12) : tirage dans la fourchette prévue, dérivé de la graine.
+			const forecasts = forecastAction(definition, readers, content);
+			const drawn = definition.effects.map((effect, index) => {
+				const forecast = forecasts[index];
+				return forecast
+					? withValue(
+							effect,
+							drawForecast(forecast, state.rng.seed, state.turn, position, index, content)
+						)
+					: effect;
+			});
 			const expanded = expandRelease(
 				expandPromiseEffects(
 					[
-						...definition.effects,
+						...drawn,
 						...fieldworkEffects(definition, state.player.activists, content),
 						...financeEffects
 					],

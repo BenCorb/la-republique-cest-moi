@@ -1289,6 +1289,40 @@ export interface Balance {
 	readonly government: GovernmentBalance;
 	/** Financement politique : parti, prêts, payer de sa poche (B-09). */
 	readonly finance: FinanceBalance;
+	/** Fourchettes des effets et lecture par l'entourage (B-12, D-03). */
+	readonly forecast: ForecastBalance;
+}
+
+/**
+ * Grandeurs incertaines d'une activité (B-12, D-03), chacune lue par un poste :
+ * influence et soutiens (conseil politique), gains d'argent (trésorerie),
+ * stress et santé (cabinet), exposition (communication), défense (juridique).
+ */
+export const FORECAST_QUANTITIES = [
+	'influence',
+	'money',
+	'support',
+	'player.stress',
+	'player.health',
+	'player.exposure',
+	'player.defense'
+] as const;
+export type ForecastQuantity = (typeof FORECAST_QUANTITIES)[number];
+
+/** Fourchettes des effets (B-12, D-03 ; chiffres délégués, provisoires). */
+export interface ForecastBalance {
+	/** Demi-largeur de la fourchette d'un effet fixe, en % de sa valeur. */
+	readonly spreadPercent: number;
+	/** Demi-largeur minimale, en pas : points, ou `moneyStepCents` pour l'argent. */
+	readonly minSpread: number;
+	/** Pas des montants d'argent (bornes et tirage). */
+	readonly moneyStepCents: number;
+	/** Part maximale de l'écart retirée du côté défavorable, à compétence 100. */
+	readonly maxTighteningPercent: number;
+	/** Poste lecteur et seuil de l'intensité forte (↑↑, ↓↓) de chaque grandeur. */
+	readonly quantities: {
+		readonly [K in ForecastQuantity]: { readonly post: string; readonly strong: number };
+	};
 }
 
 /** Financement politique (B-09, plan validé par le créateur le 29 novembre 2026). */

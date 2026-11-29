@@ -332,6 +332,29 @@
 						{#if card.item.familyNote}
 							<p class="text-xs text-muted">{card.item.familyNote}</p>
 						{/if}
+						{#if card.item.forecastNote}
+							<p class="max-w-[65ch] text-xs text-muted" data-testid="forecast-note-{card.id}">
+								{card.item.forecastNote}
+							</p>
+						{/if}
+						{#if card.item.lastTime}
+							{@const last = card.item.lastTime}
+							<p
+								class="flex flex-wrap items-center gap-1 text-xs text-muted"
+								data-testid="last-time-{card.id}"
+							>
+								<span>
+									La dernière fois ({last.turn}{last.label !== card.item.label
+										? `, ${last.label}`
+										: ''}) :
+								</span>
+								{#each last.chips as chip, index (index)}
+									<EffectChip {chip} />
+								{:else}
+									<span>sans effet notable.</span>
+								{/each}
+							</p>
+						{/if}
 						{#if card.item.targets}
 							<ul class="flex flex-col" aria-label="Cibles de « {card.item.label} »">
 								{#each card.item.targets as target (target.target)}

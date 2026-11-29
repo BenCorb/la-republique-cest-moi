@@ -59,8 +59,8 @@ function rangeDirection(range: EffectRange): number {
 	switch (range.kind) {
 		case 'resource':
 		case 'gauge':
-			return Math.sign(range.min + range.max);
 		case 'support':
+			return Math.sign(range.min + range.max);
 		case 'indicator':
 		case 'partyStrength':
 			return Math.sign(range.value);

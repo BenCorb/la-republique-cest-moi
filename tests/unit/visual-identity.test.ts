@@ -104,7 +104,8 @@ describe('pastilles de la vue', () => {
 			sense: 'gain',
 			value: '−15'
 		});
-		expect(action('test.random').effectChips[0]).toMatchObject({ variable: true, value: '+1–5' });
+		// Fourchette sans titulaire pour la lire (B-12) : direction et intensité seulement.
+		expect(action('test.random').effectChips[0]).toMatchObject({ variable: true, value: '↑↑' });
 	});
 
 	it('garde la phrase complète de chaque coût et effet', () => {

@@ -64,6 +64,13 @@ export function formatGaugeDelta(delta: number): string {
 	return delta > 0 ? `+ ${delta}` : delta < 0 ? `− ${Math.abs(delta)}` : '0';
 }
 
+/** Variation de jauge ou de soutien, fourchette comprise (B-12) : « + 1 à + 3 ». */
+export function formatGaugeRange(min: number, max: number): string {
+	return min === max
+		? formatGaugeDelta(min)
+		: `${formatGaugeDelta(min)} à ${formatGaugeDelta(max)}`;
+}
+
 /**
  * Variation compacte pour les pastilles (P3-26) : « +3 », « −20 € », « +1–3 »,
  * « −2 à +3 » si la fourchette change de signe. Le texte complet reste fourni à côté.

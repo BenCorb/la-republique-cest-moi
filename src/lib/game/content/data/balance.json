@@ -422,5 +422,20 @@
 			"legalPost": "post.legal",
 			"legalDefense": 5
 		}
+	},
+	"forecast": {
+		"spreadPercent": 50,
+		"minSpread": 1,
+		"moneyStepCents": 1000,
+		"maxTighteningPercent": 75,
+		"quantities": {
+			"influence": { "post": "post.political_adviser", "strong": 3 },
+			"money": { "post": "post.treasurer", "strong": 300000 },
+			"support": { "post": "post.political_adviser", "strong": 2 },
+			"player.stress": { "post": "post.chief_of_staff", "strong": 6 },
+			"player.health": { "post": "post.chief_of_staff", "strong": 6 },
+			"player.exposure": { "post": "post.communication", "strong": 4 },
+			"player.defense": { "post": "post.legal", "strong": 6 }
+		}
 	}
 }
