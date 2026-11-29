@@ -1180,6 +1180,26 @@ export interface WorldBalance {
 	readonly leaderRetirementAge: number;
 }
 
+/** Portée d'une fourchette de montants (B-08) : actions de l'agenda ou événements. */
+export type MoneyBandScope = 'action' | 'event';
+
+/**
+ * Fourchette d'un montant isolé du catalogue (coût ou effet, en valeur absolue,
+ * B-08) : `maxCents` est une borne stricte vérifiée par la validation,
+ * `typicalMaxCents` le haut de la fourchette habituelle, signalé par `content:report`.
+ */
+export interface MoneyBand {
+	readonly scope: MoneyBandScope;
+	readonly resource: 'politicalBudgetCents' | 'personalCashCents';
+	readonly typicalMaxCents: number;
+	readonly maxCents: number;
+}
+
+/** Barème économique (B-08, décision 0003). */
+export interface EconomyBalance {
+	readonly moneyBands: readonly MoneyBand[];
+}
+
 export interface Balance {
 	/** Points de temps disponibles chaque trimestre, non cumulables. */
 	readonly timeBudgetPerTurn: number;
@@ -1194,6 +1214,8 @@ export interface Balance {
 	readonly entourage: EntourageBalance;
 	readonly family: FamilyBalance;
 	readonly activists: ActivistsBalance;
+	/** Fourchettes des montants du catalogue (B-08). */
+	readonly economy: EconomyBalance;
 	/** Carrière partisane (P3-34). */
 	readonly partyCareer: PartyCareerBalance;
 	/** Gouvernement : président, nominations et remaniements (P3-35). */

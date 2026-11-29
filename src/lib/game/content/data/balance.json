@@ -303,6 +303,34 @@
 		"cadreInvestitureBonus": 10,
 		"leaderInvestitureBonus": 30
 	},
+	"economy": {
+		"moneyBands": [
+			{
+				"scope": "action",
+				"resource": "politicalBudgetCents",
+				"typicalMaxCents": 6000000,
+				"maxCents": 10000000
+			},
+			{
+				"scope": "action",
+				"resource": "personalCashCents",
+				"typicalMaxCents": 6000000,
+				"maxCents": 10000000
+			},
+			{
+				"scope": "event",
+				"resource": "politicalBudgetCents",
+				"typicalMaxCents": 2500000,
+				"maxCents": 5000000
+			},
+			{
+				"scope": "event",
+				"resource": "personalCashCents",
+				"typicalMaxCents": 2500000,
+				"maxCents": 5000000
+			}
+		]
+	},
 	"activists": {
 		"start": 3,
 		"baseCapacity": 15,

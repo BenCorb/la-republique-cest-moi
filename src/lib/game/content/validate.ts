@@ -84,6 +84,7 @@ import {
 	type UpgradeDefinition,
 	type WorldDefinition
 } from './types.ts';
+import { actionMoneyAmounts, eventMoneyAmounts, MONEY_RESOURCES } from './economy.ts';
 import { contentFingerprint } from './version.ts';
 
 /** Variables de texte : `{role}`. Toute autre accolade est interdite. */
@@ -1827,6 +1828,15 @@ export function validateContent(raw: RawContent): ContentValidation {
 	issues.push(...crossCheckAgenda(actionList, actionCategories, agendaThemes));
 	const actionFamilyList = actionCatalog.data.families ?? [];
 	issues.push(...crossCheckActionFamilies(actionList, actionFamilyList));
+	issues.push(
+		...crossCheckEconomy(
+			balance.data,
+			actionList,
+			actionFamilyList,
+			sourcedEvents,
+			wealthCatalog.data
+		)
+	);
 	const knownIds = new Set([
 		...actionList.map((a) => a.id),
 		...upgradeList.map((u) => u.id),
@@ -2639,6 +2649,124 @@ function crossCheckActionFamilies(
 				source,
 				path,
 				message: 'les formats soutenu et majeur exigent un prérequis de capacité'
+			});
+		}
+	});
+	return issues;
+}
+
+/** Gain monétaire moyen des effets d'une action (coûts exclus). */
+function moneyGain(action: ActionDefinition, resource: string): number {
+	return action.effects.reduce((sum, effect) => {
+		if (effect.op === 'addResource' && effect.resource === resource) return sum + effect.value;
+		if (effect.op === 'addResourceRandom' && effect.resource === resource) {
+			return sum + (effect.min + effect.max) / 2;
+		}
+		return sum;
+	}, 0);
+}
+
+/**
+ * Barème économique (B-08, décision 0003) : chaque montant isolé d'une action ou
+ * d'un événement respecte la borne stricte de sa fourchette (`balance.economy`) ;
+ * le gain en argent des formats d'une famille ne décroît pas du modeste au majeur ; paliers militants, trains de vie (modeste gratuit),
+ * recherches de candidats et courbe de salaire croissent avec leur rang.
+ */
+function crossCheckEconomy(
+	balance: Balance,
+	actions: readonly ActionDefinition[],
+	families: readonly ActionFamilyDefinition[],
+	events: readonly SourcedEvent[],
+	wealth: WealthDefinition
+): ContentIssue[] {
+	const issues: ContentIssue[] = [];
+	const bands = balance.economy.moneyBands;
+	for (const amount of [...actionMoneyAmounts(actions), ...eventMoneyAmounts(events)]) {
+		const band = bands.find(
+			(entry) => entry.scope === amount.scope && entry.resource === amount.resource
+		);
+		if (!band) {
+			issues.push({
+				source: 'balance.json',
+				path: 'economy.moneyBands',
+				message: `aucune fourchette pour ${amount.scope} / ${amount.resource}`
+			});
+			continue;
+		}
+		if (amount.cents > band.maxCents) {
+			issues.push({
+				source: amount.source,
+				path: amount.path,
+				message: `montant hors barème : ${amount.cents} > ${band.maxCents} centimes (balance.economy)`
+			});
+		}
+	}
+	families.forEach((family, index) => {
+		const formats = ACTION_FORMATS.map((format) =>
+			actions.find((action) => action.scale?.family === family.id && action.scale.format === format)
+		);
+		if (formats.some((action) => action === undefined)) return;
+		const [modest, sustained, major] = formats as [
+			ActionDefinition,
+			ActionDefinition,
+			ActionDefinition
+		];
+		const path = `families[${index}]`;
+		for (const resource of MONEY_RESOURCES) {
+			const [low, mid, high] = [modest, sustained, major].map((action) =>
+				moneyGain(action, resource)
+			);
+			if (!(low! <= mid! && mid! <= high!)) {
+				issues.push({
+					source: 'actions.json',
+					path,
+					message: `le gain des formats décroît (${resource})`
+				});
+			}
+		}
+	});
+	const tiers = [...balance.activists.tiers].sort((left, right) => left.min - right.min);
+	tiers.forEach((tier, index) => {
+		if (index > 0 && tier.upkeepCents < tiers[index - 1]!.upkeepCents) {
+			issues.push({
+				source: 'balance.json',
+				path: 'activists.tiers',
+				message: `frais du palier ${tier.id} inférieurs au palier précédent`
+			});
+		}
+	});
+	const lifestyles = [...wealth.lifestyles].sort((left, right) => left.level - right.level);
+	if (lifestyles[0] && lifestyles[0].costCents !== 0) {
+		issues.push({
+			source: 'wealth.json',
+			path: 'lifestyles',
+			message: 'le train de vie le plus sobre est gratuit (D-11)'
+		});
+	}
+	lifestyles.forEach((lifestyle, index) => {
+		if (index > 0 && lifestyle.costCents <= lifestyles[index - 1]!.costCents) {
+			issues.push({
+				source: 'wealth.json',
+				path: 'lifestyles',
+				message: `le coût de ${lifestyle.id} ne croît pas avec le niveau`
+			});
+		}
+	});
+	const { simple, targeted, headhunt } = balance.entourage.search.levels;
+	if (!(simple.costCents < targeted.costCents && targeted.costCents < headhunt.costCents)) {
+		issues.push({
+			source: 'balance.json',
+			path: 'entourage.search.levels',
+			message: 'le coût des recherches croît strictement (simple, ciblée, chasseur de têtes)'
+		});
+	}
+	const curve = balance.entourage.recruitment.salaryCurve;
+	curve.forEach((point, index) => {
+		if (index > 0 && point.percent < curve[index - 1]!.percent) {
+			issues.push({
+				source: 'balance.json',
+				path: 'entourage.recruitment.salaryCurve',
+				message: 'la courbe de salaire décroît'
 			});
 		}
 	});

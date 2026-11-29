@@ -23,6 +23,7 @@
 		"lint": "prettier --check . && eslint .",
 		"format": "prettier --write .",
 		"content:validate": "node scripts/validate-content.ts",
+		"content:report": "node scripts/content-report.ts",
 		"simulate": "node scripts/simulate.ts",
 		"test": "vitest run",
 		"test:watch": "vitest",

@@ -260,6 +260,34 @@ export const fixtureBalance = {
 		cadreInvestitureBonus: 10,
 		leaderInvestitureBonus: 30
 	},
+	economy: {
+		moneyBands: [
+			{
+				scope: 'action',
+				resource: 'politicalBudgetCents',
+				typicalMaxCents: 6_000_000,
+				maxCents: 10_000_000
+			},
+			{
+				scope: 'action',
+				resource: 'personalCashCents',
+				typicalMaxCents: 6_000_000,
+				maxCents: 10_000_000
+			},
+			{
+				scope: 'event',
+				resource: 'politicalBudgetCents',
+				typicalMaxCents: 2_500_000,
+				maxCents: 5_000_000
+			},
+			{
+				scope: 'event',
+				resource: 'personalCashCents',
+				typicalMaxCents: 2_500_000,
+				maxCents: 5_000_000
+			}
+		]
+	},
 	activists: {
 		start: 0,
 		baseCapacity: 15,
