@@ -26,7 +26,7 @@ Statuts : **à auditer** → **audité** → **en chantier** → **consolidé**.
 | [soutiens-et-militants](soutiens-et-militants.md) | Groupes de soutien, base militante | à auditer |
 | [elections-et-mandats](elections-et-mandats.md) | Calendrier, campagnes, scrutins, mandats | à auditer |
 | [partis-gouvernement-monde](partis-gouvernement-monde.md) | Partis, gouvernement, Matignon, contexte | à auditer |
-| [promesses](promesses.md) | Promesses de campagne | à auditer |
+| [promesses](promesses.md) | Promesses de campagne, tirage des engagements | en chantier (B-14 fait, B-16c) |
 | [medias-et-presse](medias-et-presse.md) | Médias, presse régionale, fil d’actualité | à auditer |
 | [justice](justice.md) | Faits, dossiers, peines | à auditer |
 | [patrimoine](patrimoine.md) | Actifs, train de vie | à auditer |

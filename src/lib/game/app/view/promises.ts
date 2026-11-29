@@ -4,39 +4,51 @@
  * Partie de la projection publique (`PlayerView`, ARCHITECTURE.md §9) : fonctions pures,
  * sans PRNG ni information cachée. Point d’entrée : `../view-model.ts`.
  */
-import type { Content } from '../../content/types.ts';
+import type { ActionIcon, Content } from '../../content/types.ts';
 import { PROMISE_PROGRESS_MAX } from '../../content/types.ts';
 import type { GameState, PlanStep, PromiseRecord } from '../../engine/index.ts';
 import {
+	campaignPromiseDraw,
 	careerSummary,
 	effectRange,
 	formatTurn,
 	isOpenPledge,
-	pledgeTarget
+	pledgeTarget,
+	promiseDrawContext
 } from '../../engine/index.ts';
 import { addability } from './agenda.ts';
+import type { ChipView } from './shared.ts';
 import {
 	PROMISE_STATUS_LABELS,
-	describeEffect,
+	effectChip,
 	electionName,
 	leverLabel,
 	mandateName,
 	promiseDescription
 } from './shared.ts';
 
-/** Promesse type que le candidat peut annoncer (P3-04). */
+/** Libellés de l'origine d'un thème tiré (B-14, maquette de la coque). */
+const ORIGIN_LABELS = { topical: 'Sujet du moment', random: 'Tiré au sort' } as const;
+
+/** Engagement tiré pour une campagne, que le candidat peut annoncer (P3-04, B-14). */
 export interface PromiseOfferView {
 	readonly promiseId: string;
 	/** Cible de l'engagement : la campagne destinataire et la promesse (P3-22). */
 	readonly target: string;
 	readonly label: string;
 	readonly theme: string;
+	readonly icon: ActionIcon | null;
+	/** Thème tiré parmi les sujets du moment ou au hasard. */
+	readonly origin: 'topical' | 'random';
+	readonly originLabel: string;
+	/** Déclinaison à contre-emploi de la couleur du parti de la campagne. */
+	readonly offbeat: boolean;
 	/** Description, lieu du scrutin compris. */
 	readonly description: string;
 	/** Pouvoir qui permet de tenir la promesse, en clair (P3-22). */
 	readonly lever: string;
-	/** Effets certains de l'annonce, en clair. */
-	readonly effects: readonly string[];
+	/** Effets certains de l'annonce, en pastilles. */
+	readonly chips: readonly ChipView[];
 	readonly planned: boolean;
 	readonly addable: boolean;
 	readonly reason: string | null;
@@ -73,6 +85,7 @@ export interface PromiseCampaignView {
 	readonly detail: string;
 	/** Engagements déjà inscrits au registre pour cette campagne. */
 	readonly made: number;
+	/** Engagements tirés à la déclaration : sujets du moment, puis thèmes au hasard (B-14). */
 	readonly offers: readonly PromiseOfferView[];
 }
 
@@ -120,26 +133,32 @@ export function buildPromises(
 									: [])
 							].join(' ; ')
 						: '';
-					const offers = content.promiseIds.flatMap((promiseId): PromiseOfferView[] => {
-						const definition = content.promises[promiseId];
-						if (!definition || definition.election !== campaign.electionId) return [];
-						const target = pledgeTarget(campaign.campaignId, promiseId);
+					const draw = campaignPromiseDraw(campaign, promiseDrawContext(state), content);
+					const offers = draw.flatMap((slot): PromiseOfferView[] => {
+						const definition = content.promises[slot.promiseId];
+						if (!definition) return [];
+						const target = pledgeTarget(campaign.campaignId, slot.promiseId);
 						const add = addability(
 							state,
 							plan,
 							{ kind: 'action', id: pledgeActionId, target },
 							content
 						);
+						const theme = content.promiseThemes[slot.themeId];
 						return [
 							{
-								promiseId,
+								promiseId: slot.promiseId,
 								target,
 								label: definition.label,
-								theme: content.promiseThemes[definition.theme]?.label ?? definition.theme,
+								theme: theme?.label ?? slot.themeId,
+								icon: theme?.icon ?? null,
+								origin: slot.origin,
+								originLabel: ORIGIN_LABELS[slot.origin],
+								offbeat: slot.offbeat,
 								description: promiseDescription(definition, state, content),
 								lever: leverLabel(definition, state, content),
-								effects: definition.announce.map((effect) =>
-									describeEffect(effectRange(effect), content)
+								chips: definition.announce.map((effect) =>
+									effectChip(effectRange(effect), content)
 								),
 								planned: planned(pledgeActionId, target),
 								addable: add.addable,

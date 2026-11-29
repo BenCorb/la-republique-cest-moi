@@ -1613,12 +1613,13 @@ export const fixturePromises = {
 			abandoned: 'test.promise_recall_broken',
 			keptElsewhere: 'test.promise_recall_kept_elsewhere',
 			abandonedElsewhere: 'test.promise_recall_broken_elsewhere'
-		}
+		},
+		draw: { topicalThemes: 1, randomThemes: 2, topicalBaseWeight: 1, offbeatPercent: 0 }
 	},
 	themes: [
-		{ id: 'theme.test_taxes', label: 'Fiscalité' },
-		{ id: 'theme.test_services', label: 'Services publics' },
-		{ id: 'theme.test_institutions', label: 'Institutions' }
+		{ id: 'theme.test_taxes', label: 'Fiscalité', icon: 'calculator', topical: [] },
+		{ id: 'theme.test_services', label: 'Services publics', icon: 'building', topical: [] },
+		{ id: 'theme.test_institutions', label: 'Institutions', icon: 'scale', topical: [] }
 	],
 	promises: [
 		{
@@ -1627,6 +1628,7 @@ export const fixturePromises = {
 			theme: 'theme.test_taxes',
 			description: 'Promesse de test pour {place}.',
 			election: 'election.local',
+			leaning: null,
 			lever: ['mandate.councillor', 'mandate.mayor'],
 			mode: 'decide',
 			dilemmaEvent: 'test.promise_dilemma',
@@ -1644,6 +1646,7 @@ export const fixturePromises = {
 			theme: 'theme.test_services',
 			description: 'Promesse de test.',
 			election: 'election.local',
+			leaning: null,
 			lever: ['mandate.mayor'],
 			mode: 'decide',
 			dilemmaEvent: 'test.promise_dilemma',
@@ -1658,6 +1661,7 @@ export const fixturePromises = {
 			theme: 'theme.test_institutions',
 			description: 'Promesse de test.',
 			election: 'election.local',
+			leaning: null,
 			lever: ['mandate.mayor'],
 			mode: 'decide',
 			dilemmaEvent: 'test.promise_dilemma',
@@ -1672,6 +1676,7 @@ export const fixturePromises = {
 			theme: 'theme.test_institutions',
 			description: 'Promesse de test.',
 			election: 'election.national',
+			leaning: null,
 			lever: ['mandate.deputy'],
 			mode: 'carry',
 			dilemmaEvent: 'test.promise_dilemma',
@@ -1686,6 +1691,7 @@ export const fixturePromises = {
 			theme: 'theme.test_taxes',
 			description: 'Promesse de test.',
 			election: 'election.national',
+			leaning: null,
 			lever: ['mandate.deputy'],
 			mode: 'carry',
 			dilemmaEvent: 'test.promise_dilemma',

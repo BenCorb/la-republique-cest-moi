@@ -37,7 +37,8 @@ import {
 import type { Turn } from './calendar.ts';
 import { runningCampaigns, type CareerParts } from './career.ts';
 import { applyGauge, gaugeKey } from './effects.ts';
-import { nextFloat, nextInt, type RngState } from './random.ts';
+import { eraAt } from './eras.ts';
+import { hashSeed, nextFloat, nextInt, type RngState } from './random.ts';
 import type {
 	Campaign,
 	GaugeChange,
@@ -132,11 +133,124 @@ export function holdsLever(promiseId: string, career: CareerParts, content: Cont
 	);
 }
 
+// ---------------------------------------------------------------------------
+// Tirage des engagements d'une campagne (B-14, D-06)
+// ---------------------------------------------------------------------------
+
+/**
+ * Données fixes de la partie dont dépend le tirage : la graine et les traits de
+ * la commune du joueur. Avec la campagne (parti et trimestre de déclaration),
+ * elles suffisent : le tirage reste identique pendant toute la campagne sans
+ * rien ajouter à l'état sauvegardé.
+ */
+export interface PromiseDrawContext {
+	readonly seed: string;
+	readonly townTraitIds: readonly string[];
+}
+
+export function promiseDrawContext(state: {
+	readonly rng: { readonly seed: string };
+	readonly player: PlayerState;
+}): PromiseDrawContext {
+	return { seed: state.rng.seed, townTraitIds: state.player.territory.homeTown.traitIds };
+}
+
+/** Origine d'un thème tiré : sujet du moment ou tiré au hasard. */
+export type PromiseSlotOrigin = 'topical' | 'random';
+
+/** Engagement proposé à une campagne : un thème, sa déclinaison et l'origine du thème. */
+export interface PromiseSlot {
+	readonly themeId: string;
+	readonly promiseId: string;
+	readonly origin: PromiseSlotOrigin;
+	/** Déclinaison contraire à la couleur du parti de la campagne. */
+	readonly offbeat: boolean;
+}
+
+/** Accord d'une déclinaison avec un parti : positif à sa couleur, négatif à contre-emploi. */
+function leaningScore(promiseId: string, partyId: string, content: Content): number {
+	const leaning = content.promises[promiseId]?.leaning;
+	const party = content.parties[partyId];
+	if (!leaning || !party) return 0;
+	const position = party.positions[leaning.axis];
+	return leaning.side === 'positive' ? position : -position;
+}
+
+/**
+ * Engagements proposés à une campagne (D-06) : des thèmes déclinés pour son
+ * élection, d'abord des sujets du moment (tirage pondéré par les traits de la
+ * commune et l'époque de la déclaration), puis des thèmes au hasard ; pour
+ * chacun, une déclinaison à la couleur du parti de la campagne, parfois à
+ * contre-emploi (sans parti : au hasard). Tirage dérivé de la graine et de la
+ * campagne, sans consommer le PRNG : fixe pour toute la campagne (décision
+ * déléguée, provisoire).
+ */
+export function campaignPromiseDraw(
+	campaign: Pick<Campaign, 'campaignId' | 'electionId' | 'declaredTurn' | 'partyId'>,
+	context: PromiseDrawContext,
+	content: Content
+): PromiseSlot[] {
+	const rules = content.promiseRules.draw;
+	const roll = (part: string): number =>
+		hashSeed(`${context.seed}:promesses:${campaign.campaignId}:${part}`);
+	const variants = new Map<string, string[]>();
+	for (const promiseId of content.promiseIds) {
+		const definition = content.promises[promiseId];
+		if (!definition || definition.election !== campaign.electionId) continue;
+		variants.set(definition.theme, [...(variants.get(definition.theme) ?? []), promiseId]);
+	}
+	const eraId = eraAt(campaign.declaredTurn, content).id;
+	const weightOf = (themeId: string): number =>
+		rules.topicalBaseWeight +
+		(content.promiseThemes[themeId]?.topical ?? [])
+			.filter((entry) => entry.when === eraId || context.townTraitIds.includes(entry.when))
+			.reduce((sum, entry) => sum + entry.weight, 0);
+	const remaining = Object.keys(content.promiseThemes).filter((themeId) => variants.has(themeId));
+	const picked: { themeId: string; origin: PromiseSlotOrigin }[] = [];
+	for (let index = 0; index < rules.topicalThemes && remaining.length > 0; index += 1) {
+		const total = remaining.reduce((sum, themeId) => sum + weightOf(themeId), 0);
+		let left = roll(`topical:${index}`) % total;
+		const position = remaining.findIndex((themeId) => {
+			left -= weightOf(themeId);
+			return left < 0;
+		});
+		picked.push({ themeId: remaining[position]!, origin: 'topical' });
+		remaining.splice(position, 1);
+	}
+	for (let index = 0; index < rules.randomThemes && remaining.length > 0; index += 1) {
+		const position = roll(`random:${index}`) % remaining.length;
+		picked.push({ themeId: remaining[position]!, origin: 'random' });
+		remaining.splice(position, 1);
+	}
+	const partyId =
+		campaign.partyId !== null && content.parties[campaign.partyId] ? campaign.partyId : null;
+	return picked.map(({ themeId, origin }): PromiseSlot => {
+		const candidates = variants.get(themeId)!;
+		const choose = (pool: readonly string[]): string =>
+			pool[roll(`variant:${themeId}`) % pool.length]!;
+		if (partyId === null) {
+			return { themeId, promiseId: choose(candidates), origin, offbeat: false };
+		}
+		const score = (promiseId: string): number => leaningScore(promiseId, partyId, content);
+		const inColour = candidates.filter((promiseId) => score(promiseId) >= 0);
+		const against = candidates.filter((promiseId) => score(promiseId) < 0);
+		const offbeat = roll(`offbeat:${themeId}`) % 100 < rules.offbeatPercent;
+		const pool = (offbeat && against.length > 0) || inColour.length === 0 ? against : inColour;
+		const promiseId = choose(pool);
+		return { themeId, promiseId, origin, offbeat: score(promiseId) < 0 };
+	});
+}
+
 /**
  * Raison pour laquelle le joueur ne peut pas prendre cet engagement, ou `null`.
  * `target` : `campaign.N/promise.x`, la campagne destinataire et la promesse type.
  */
-export function promiseIssue(target: string, career: CareerParts, content: Content): string | null {
+export function promiseIssue(
+	target: string,
+	career: CareerParts,
+	content: Content,
+	context: PromiseDrawContext
+): string | null {
 	const parsed = parsePledgeTarget(target);
 	const definition =
 		parsed && Object.hasOwn(content.promises, parsed.promiseId)
@@ -148,6 +262,13 @@ export function promiseIssue(target: string, career: CareerParts, content: Conte
 	if (!campaign) return 'choisissez une candidature en cours';
 	if (definition.election !== campaign.electionId) {
 		return 'cet engagement ne concerne pas l’élection que vous briguez';
+	}
+	if (
+		!campaignPromiseDraw(campaign, context, content).some(
+			(slot) => slot.promiseId === parsed.promiseId
+		)
+	) {
+		return 'cet engagement n’a pas été tiré pour cette campagne';
 	}
 	if (
 		career.promises.some((pledge) => pledge.promiseId === parsed.promiseId && isOpenPledge(pledge))
@@ -224,18 +345,22 @@ export function settlementOutcome(pledge: PromiseRecord, content: Content): Prom
  * Applique un effet de promesse. `target` : campagne et promesse type
  * (`makePromise`), promesse type concernée (événement) ou exemplaire
  * (`advancePromise` ciblé). Un effet sans promesse ouverte correspondante n'a
- * aucun effet.
+ * aucun effet ; un engagement hors du tirage de sa campagne non plus (B-14).
  */
 export function applyPromiseEffect(
 	effect: PromiseEffect,
 	career: CareerParts,
 	turn: Turn,
 	target: string | null,
-	content: Content
+	content: Content,
+	context: PromiseDrawContext | null = null
 ): { parts: CareerParts; changes: PoliticalChange[] } {
 	const unchanged = { parts: career, changes: [] };
 	if (effect.op === 'makePromise') {
-		if (target === null || promiseIssue(target, career, content)) return unchanged;
+		// Un engagement se prend dans le plan, sur le tirage de la campagne (B-14).
+		if (target === null || context === null || promiseIssue(target, career, content, context)) {
+			return unchanged;
+		}
 		const campaign = pledgeCampaign(target, career)!;
 		const promiseId = parsePledgeTarget(target)!.promiseId;
 		const pledge: PromiseRecord = {

@@ -246,20 +246,25 @@ test.describe('parcours de jeu', () => {
 		await expect(page.getByTestId('opponent-campaign.1')).toContainText('Adversaire : ');
 		await expect(page.getByTestId('opponent-campaign.1')).not.toContainText('prochain trimestre');
 
-		// Engagement de campagne (P3-04), propre au scrutin et rattaché à la candidature (P3-22).
+		// Engagements tirés à la déclaration (B-14) : quatre cartes propres au scrutin (P3-22).
 		const pledges = page.getByTestId('pledge-campaign-campaign.1');
 		await expect(pledges).toContainText('Élections municipales (');
-		await expect(pledges).toContainText('choisir jusqu’à 3 engagements');
+		await expect(pledges).toContainText('engagements 0/3');
+		await expect(pledges).toContainText('4 thèmes tirés pour cette campagne');
 		await expect(pledges).toContainText('Fonction visée : ');
-		const offer = page.getByTestId('offer-campaign.1/promise.tax_cut.municipal');
-		await expect(offer).toContainText('Levier : Mairie (');
+		const offers = pledges.locator('[data-testid^="offer-campaign.1/"]');
+		await expect(offers).toHaveCount(4);
+		await expect(pledges.getByText('Sujet du moment')).toHaveCount(2);
 		await expect(pledges).not.toContainText('Faire voter une baisse de l’impôt sur le revenu');
-		await offer.getByRole('button', { name: /^Promettre : Geler les impôts locaux/ }).click();
+		const offer = offers.first();
+		await expect(offer).toContainText('Levier : Mairie (');
+		const label = (await offer.getByRole('heading').textContent())?.trim() ?? '';
+		await offer.getByRole('button', { name: `Annoncer : ${label} (Élections` }).click();
 		await expect(offer).toContainText('Signé');
 		await nextQuarter(page);
 		await settleDecisions(page);
 		await openTab(page, 'Politique', 'elections');
-		await expect(page.getByTestId('pledge-pledge.1')).toContainText('Geler les impôts locaux');
+		await expect(page.getByTestId('pledge-pledge.1')).toContainText(label);
 		await expect(page.getByTestId('pledge-pledge.1')).toContainText('Élections municipales (');
 		await expect(page.getByTestId('pledge-pledge.1')).toContainText('Annoncée');
 		await expect(page.getByTestId('pledge-pledge.1')).toContainText(

@@ -412,12 +412,17 @@ export {
 	pledgeTarget,
 	pledgeInstanceId,
 	pledgeIssue,
+	campaignPromiseDraw,
 	promiseCounts,
+	promiseDrawContext,
 	promiseIssue,
 	promiseOutcomeEffects,
 	resolvePromises,
 	settlementOutcome,
+	type PromiseDrawContext,
 	type PromiseEffect,
+	type PromiseSlot,
+	type PromiseSlotOrigin,
 	type PromisesParts,
 	type PromisesResolution
 } from './promises.ts';

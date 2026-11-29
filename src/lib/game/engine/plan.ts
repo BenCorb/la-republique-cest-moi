@@ -104,6 +104,7 @@ import {
 	expandPromiseEffects,
 	isPromiseEffect,
 	pledgeIssue,
+	promiseDrawContext,
 	promiseIssue
 } from './promises.ts';
 import {
@@ -367,7 +368,8 @@ function applyStateEffects(
 	target: string | null,
 	content: Content,
 	decision: HiringDecision | null = null,
-	influence = 0
+	influence = 0,
+	seed: string | null = null
 ): StateParts & { changes: PoliticalChange[] } {
 	let { player, world, career, entourage } = parts;
 	const changes: PoliticalChange[] = [];
@@ -395,7 +397,9 @@ function applyStateEffects(
 			entourage = outcome.parts;
 			changes.push(...outcome.changes);
 		} else if (isPromiseEffect(effect)) {
-			const outcome = applyPromiseEffect(effect, career, turn, target, content);
+			const context =
+				seed === null ? null : { seed, townTraitIds: player.territory.homeTown.traitIds };
+			const outcome = applyPromiseEffect(effect, career, turn, target, content, context);
 			career = outcome.parts;
 			changes.push(...outcome.changes);
 		} else if (isReformEffect(effect)) {
@@ -741,7 +745,7 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 				const issue =
 					target === null
 						? 'choisissez une promesse'
-						: promiseIssue(target, workingCareer, content);
+						: promiseIssue(target, workingCareer, content, promiseDrawContext(state));
 				if (issue) {
 					fail('invalid_target', `« ${label} » : ${issue}.`);
 				} else {
@@ -1048,7 +1052,8 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 			target,
 			content,
 			null,
-			working.influence
+			working.influence,
+			state.rng.seed
 		));
 		if (instanceId !== null) {
 			upgrades.push(newInstance(instanceId, step.id, state.turn, content));
@@ -1415,7 +1420,8 @@ export function executePlan(
 						target,
 						content,
 						decision,
-						current.influence
+						current.influence,
+						state.rng.seed
 					);
 					({ player, world, career, entourage } = applied);
 					politics.push(...applied.changes);

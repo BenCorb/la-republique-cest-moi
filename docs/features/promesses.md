@@ -1,6 +1,6 @@
 # Promesses de campagne
 
-> Fiche de fonctionnalité — état au tag `v1.0.0`. **Statut beta : à auditer.** Modèle et mode d’emploi : [README](README.md).
+> Fiche de fonctionnalité — état au 29 novembre 2026 (B-14). **Statut beta : en chantier (B-14 fait, contenu en B-16c).** Modèle et mode d’emploi : [README](README.md).
 
 ## Rôle dans le jeu
 
@@ -9,39 +9,58 @@ Engagements pris en campagne, suivis une fois élu : tenus, partiellement tenus 
 ## Références
 
 - GDD : §7.5 (gouverner et tenir ses promesses)
-- DESIGN : §4.6
+- DESIGN : §4.6 ; [maquette de la coque](../maquettes/2026-11-28-coque-beta-v2.html) (onglet Politique, « Engagements »)
+- Fiche de commande du contenu : [content/promesses.md](../content/promesses.md)
 - Historique ([archive V1](../archive/v1/), à ne lire que pour le pourquoi d’une règle) :
   - ARCHITECTURE §8.4 quinquies (promesses et gouvernement)
   - ARCHITECTURE §8.4 quatervicies (promesses contextualisées)
 
 ## Code
 
-- Moteur (`src/lib/game/engine/`) : `promises.ts`
+- Moteur (`src/lib/game/engine/`) : `promises.ts` (`campaignPromiseDraw`, `promiseIssue`, `resolvePromises`)
 - Contenu (`src/lib/game/content/data/`) : `promises.json`, `data/events/promises.json`
 - Projection (`src/lib/game/app/`, module `view/promises.ts`) : `PromisesView`, `PledgeView`, `PromiseOfferView`, `PromiseCampaignView`
 - Interface (`src/lib/components/`) : `career/PromisesCard.svelte`
-- Tests (`tests/`) : `unit/promises.test.ts`
-
-## État V1
-
-- Registre des promesses, dilemmes une fois élu (plafonnés), réalisation à échéance, rappels en campagne.
+- Tests (`tests/`) : `unit/promises.test.ts`, `unit/promise-draw.test.ts`
 
 ## Règles en vigueur
 
-_À condenser lors de l’audit : les règles et chiffres actuels, tirés du code et des sections d’archive ci-dessus, de façon à ne plus avoir besoin de l’archive._
+**Catalogue.** Huit thèmes (fiscalité, sécurité, écologie, services publics, institutions, logement, emploi, transports), chacun avec une icône et ses « sujets du moment ». Une promesse type est une **déclinaison** d’un thème pour une seule élection (municipales, régionales, législatives, sénatoriales), avec un intitulé, une description (`{place}` : lieu du scrutin), un levier (mandats qui permettent de la tenir), un dilemme et des effets certains à l’annonce et à chaque issue. Chaque déclinaison a une **couleur** : un axe (économie, société, souveraineté) et un côté, ou `null` (consensuelle). Au plus trois déclinaisons par thème et par élection, de couleurs distinctes (validation). Catalogue actuel : 44 déclinaisons, deux par thème décliné ; 6 thèmes aux municipales et aux législatives, 5 aux régionales et aux sénatoriales.
+
+**Tirage à la déclaration (B-14, D-06).** Chaque campagne reçoit quatre engagements possibles :
+
+1. **deux sujets du moment** : tirage pondéré parmi les thèmes déclinés pour l’élection ; poids de base 1, plus le poids du thème pour chaque trait de la commune du joueur et pour l’époque de la déclaration (par exemple écologie + 3 dans une ville universitaire, + 3 dans les années 2020) ;
+2. **deux thèmes au hasard** parmi les autres ;
+3. pour chaque thème, **une déclinaison à la couleur du parti** de la campagne (position du parti sur l’axe du même signe que la déclinaison, ou déclinaison consensuelle) ; avec 15 % de chance par thème, une déclinaison **à contre-emploi** si le thème en a une. Sans parti (candidature indépendante) : déclinaison au hasard, jamais signalée à contre-emploi.
+
+Le tirage dérive de la graine, de la campagne (identifiant, élection, parti, trimestre de déclaration) et des traits de la commune, sans consommer le PRNG ni rien ajouter à l’état : il est identique pendant toute la campagne. Un engagement hors du tirage est refusé (« cet engagement n’a pas été tiré pour cette campagne »).
+
+**Annonce.** Annoncer une promesse est une **démarche** (`campaign.pledge`, sans temps, B-05), au plus trois par campagne parmi les quatre tirées, une seule fois par promesse ouverte. L’annonce inscrit la promesse au registre, applique ses effets d’annonce et ajoute 3 points de préparation à la campagne. La campagne destinataire est toujours nommée (cible `campaign.N/promise.x`).
+
+**Une fois élu.** Le scrutin gagné, la promesse passe « en cours » : échéance à 8 trimestres, dilemme bloquant entre 2 et 4 trimestres (tenir, transiger, renoncer ; plafonné par son événement). Le levier est vérifié parmi les mandats obtenus : sans lui, la promesse sera au mieux partiellement tenue. « Préparer une réforme » reste une **action** d’agenda qui la fait avancer. À l’échéance : tenue à 100 (sans compromis et avec le levier), partiellement tenue à 50, abandonnée en dessous. Battu, la promesse reste « sans lendemain ».
+
+**Rappels.** Pendant une campagne suivante, 25 % de chance par trimestre qu’une promesse tenue ou abandonnée soit rappelée (deux fois au plus par promesse, une fois par campagne) ; une promesse de même échelle passe d’abord, avec un événement plus mordant.
+
+Tous les chiffres sont dans `promises.json` (`balance`, `balance.draw`) et restent provisoires.
 
 ## Décisions provisoires à confirmer
 
-_À relever lors de l’audit (les « décisions déléguées, provisoires » des sections d’archive)._
+- Tirage fixe pour toute la campagne (D-06, délégué), dérivé sans état : un changement de parti pendant la campagne ne change pas le tirage (le parti retenu est celui de la déclaration). Décision déléguée, provisoire.
+- Sujets du moment tirés des **traits de la commune** et de l’**époque** seulement, pas encore des événements ni de l’actualité du trimestre. Poids par thème dans `themes[].topical`. Décision déléguée, provisoire.
+- Contre-emploi : 15 % par thème ; « à la couleur » = position du parti du même signe que la déclinaison, une position nulle comptant comme à la couleur. Décision déléguée, provisoire.
+- Trois engagements au plus sur quatre tirés (maquette). Décision déléguée, provisoire.
+- Les 22 déclinaisons ajoutées par B-14 réutilisent les quatre dilemmes génériques ; B-16c complète à trois déclinaisons et comble les thèmes absents d’un scrutin.
 
 ## Limites connues
 
-_Aucune relevée à la V1._
+- Deux thèmes par scrutin ne sont pas déclinés (par exemple emploi et transports aux municipales) : B-16c.
+- Les sujets du moment ne réagissent pas à l’actualité (plan social, scandale) : à voir après B-18.
 
 ## Chantier beta
 
 - Décisions du [dépouillement B-02](../playtests/2026-11-28-b-02-reference.md#décisions-par-retour) : D-06 (promesses tirées, annonce en démarche) → B-14.
-- [ ] Audit : règles en vigueur condensées ci-dessus, décisions provisoires listées, partie jouée sur ce système
-- [ ] Problèmes UX/UI relevés (captures, retours de playtest)
-- [ ] Plan de consolidation validé par le créateur
-- [ ] Mise en œuvre, tests et fiche à jour
+- [x] Audit : règles en vigueur condensées ci-dessus, décisions provisoires listées
+- [x] Problèmes UX/UI relevés : toutes les promesses du scrutin proposées, toujours les mêmes (PT-B02-006)
+- [x] Plan de consolidation annoncé au créateur (29 novembre 2026), décisions provisoires ci-dessus
+- [x] Mise en œuvre, tests et fiche à jour (B-14) : tirage, couleurs, cartes d’engagement, `docs/content/promesses.md`
+- [ ] Déclinaisons complètes (B-16c) et playtest (B-18)

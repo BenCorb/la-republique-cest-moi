@@ -12,17 +12,86 @@
 			"abandoned": "promise.recall_broken",
 			"keptElsewhere": "promise.recall_kept_elsewhere",
 			"abandonedElsewhere": "promise.recall_broken_elsewhere"
-		}
+		},
+		"draw": { "topicalThemes": 2, "randomThemes": 2, "topicalBaseWeight": 1, "offbeatPercent": 15 }
 	},
 	"themes": [
-		{ "id": "theme.taxes", "label": "Fiscalité" },
-		{ "id": "theme.security", "label": "Sécurité" },
-		{ "id": "theme.ecology", "label": "Écologie" },
-		{ "id": "theme.public_services", "label": "Services publics" },
-		{ "id": "theme.institutions", "label": "Institutions" },
-		{ "id": "theme.housing", "label": "Logement" },
-		{ "id": "theme.employment", "label": "Emploi" },
-		{ "id": "theme.transports", "label": "Transports" }
+		{
+			"id": "theme.taxes",
+			"label": "Fiscalité",
+			"icon": "calculator",
+			"topical": [
+				{ "when": "town_trait.bourgeois", "weight": 3 },
+				{ "when": "town_trait.tourist", "weight": 1 }
+			]
+		},
+		{
+			"id": "theme.security",
+			"label": "Sécurité",
+			"icon": "shield",
+			"topical": [
+				{ "when": "town_trait.tourist", "weight": 1 },
+				{ "when": "town_trait.bourgeois", "weight": 1 },
+				{ "when": "era.decade_2000", "weight": 1 }
+			]
+		},
+		{
+			"id": "theme.ecology",
+			"label": "Écologie",
+			"icon": "leaf",
+			"topical": [
+				{ "when": "town_trait.university", "weight": 3 },
+				{ "when": "era.decade_2020", "weight": 3 },
+				{ "when": "era.decade_2030", "weight": 3 },
+				{ "when": "era.decade_2010", "weight": 1 }
+			]
+		},
+		{
+			"id": "theme.public_services",
+			"label": "Services publics",
+			"icon": "building",
+			"topical": [
+				{ "when": "town_trait.rural", "weight": 3 },
+				{ "when": "town_trait.working", "weight": 1 }
+			]
+		},
+		{
+			"id": "theme.institutions",
+			"label": "Institutions",
+			"icon": "scale",
+			"topical": [
+				{ "when": "era.decade_2010", "weight": 2 },
+				{ "when": "town_trait.university", "weight": 1 }
+			]
+		},
+		{
+			"id": "theme.housing",
+			"label": "Logement",
+			"icon": "house",
+			"topical": [
+				{ "when": "town_trait.working", "weight": 2 },
+				{ "when": "town_trait.university", "weight": 2 },
+				{ "when": "town_trait.tourist", "weight": 2 }
+			]
+		},
+		{
+			"id": "theme.employment",
+			"label": "Emploi",
+			"icon": "factory",
+			"topical": [
+				{ "when": "town_trait.industrial", "weight": 3 },
+				{ "when": "town_trait.working", "weight": 2 }
+			]
+		},
+		{
+			"id": "theme.transports",
+			"label": "Transports",
+			"icon": "train-front",
+			"topical": [
+				{ "when": "town_trait.rural", "weight": 2 },
+				{ "when": "town_trait.tourist", "weight": 1 }
+			]
+		}
 	],
 	"promises": [
 		{
@@ -31,6 +100,7 @@
 			"theme": "theme.taxes",
 			"description": "Pour {place} : « pas un centime de plus sur la feuille d’impôts locaux. » Les propriétaires applaudissent ; le trésorier municipal cherche déjà où couper.",
 			"election": "election.municipal",
+			"leaning": { "axis": "economy", "side": "positive" },
 			"lever": ["mandate.mayor"],
 			"mode": "decide",
 			"dilemmaEvent": "promise.dilemma_budget",
@@ -54,11 +124,38 @@
 			]
 		},
 		{
+			"id": "promise.second_homes.municipal",
+			"label": "Surtaxer les résidences secondaires",
+			"theme": "theme.taxes",
+			"description": "Pour {place} : la taxe majorée sur les volets fermés onze mois par an. Les habitants à l’année approuvent ; les propriétaires absents découvrent la démocratie locale par recommandé.",
+			"election": "election.municipal",
+			"leaning": { "axis": "economy", "side": "negative" },
+			"lever": ["mandate.mayor"],
+			"mode": "decide",
+			"dilemmaEvent": "promise.dilemma_lobby",
+			"announce": [
+				{ "op": "addSupport", "group": "support.working_class", "value": 2 },
+				{ "op": "addSupport", "group": "support.activists", "value": 1 },
+				{ "op": "addSupport", "group": "support.wealthy", "value": -2 }
+			],
+			"kept": [
+				{ "op": "addSupport", "group": "support.working_class", "value": 3 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 },
+				{ "op": "addSupport", "group": "support.wealthy", "value": -3 }
+			],
+			"partial": [{ "op": "addSupport", "group": "support.working_class", "value": 1 }],
+			"abandoned": [
+				{ "op": "addSupport", "group": "support.working_class", "value": -3 },
+				{ "op": "addSupport", "group": "support.activists", "value": -2 }
+			]
+		},
+		{
 			"id": "promise.security.municipal",
 			"label": "Créer une police municipale",
 			"theme": "theme.security",
 			"description": "Pour {place} : six agents, deux scooters et des caméras sur la place de la mairie. Les commerçants approuvent, la ligne « personnel » du budget grimace.",
 			"election": "election.municipal",
+			"leaning": { "axis": "society", "side": "positive" },
 			"lever": ["mandate.mayor"],
 			"mode": "decide",
 			"dilemmaEvent": "promise.dilemma_budget",
@@ -79,11 +176,38 @@
 			]
 		},
 		{
+			"id": "promise.mediators.municipal",
+			"label": "Recruter des médiateurs de quartier",
+			"theme": "theme.security",
+			"description": "Pour {place} : quatre médiateurs en gilet orange et un local au pied des immeubles. Les associations applaudissent ; l’opposition demande combien d’interpellations un médiateur fait par mois.",
+			"election": "election.municipal",
+			"leaning": { "axis": "society", "side": "negative" },
+			"lever": ["mandate.mayor"],
+			"mode": "decide",
+			"dilemmaEvent": "promise.dilemma_budget",
+			"announce": [
+				{ "op": "addSupport", "group": "support.working_class", "value": 2 },
+				{ "op": "addSupport", "group": "support.activists", "value": 2 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": -1 }
+			],
+			"kept": [
+				{ "op": "addSupport", "group": "support.working_class", "value": 3 },
+				{ "op": "addSupport", "group": "support.activists", "value": 3 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 }
+			],
+			"partial": [{ "op": "addSupport", "group": "support.activists", "value": 1 }],
+			"abandoned": [
+				{ "op": "addSupport", "group": "support.working_class", "value": -3 },
+				{ "op": "addSupport", "group": "support.activists", "value": -4 }
+			]
+		},
+		{
 			"id": "promise.ecology.municipal",
 			"label": "Rénover les écoles et bâtiments municipaux",
 			"theme": "theme.ecology",
 			"description": "Pour {place} : isolation, chaudières neuves et panneaux solaires sur le gymnase. Les parents d’élèves sont ravis ; le chantier durera, comme toujours, un hiver de plus que prévu.",
 			"election": "election.municipal",
+			"leaning": null,
 			"lever": ["mandate.mayor"],
 			"mode": "decide",
 			"dilemmaEvent": "promise.dilemma_street",
@@ -103,11 +227,37 @@
 			]
 		},
 		{
+			"id": "promise.trees.municipal",
+			"label": "Planter un arbre par naissance",
+			"theme": "theme.ecology",
+			"description": "Pour {place} : un arbre et une plaque pour chaque nouveau-né, offerts par une jardinerie, sans un centime d’impôt. Les jeunes parents sont émus ; les espaces verts comptent les arrosoirs.",
+			"election": "election.municipal",
+			"leaning": { "axis": "economy", "side": "positive" },
+			"lever": ["mandate.mayor"],
+			"mode": "decide",
+			"dilemmaEvent": "promise.dilemma_street",
+			"announce": [
+				{ "op": "addSupport", "group": "support.middle_class", "value": 2 },
+				{ "op": "addSupport", "group": "support.wealthy", "value": 1 }
+			],
+			"kept": [
+				{ "op": "addSupport", "group": "support.middle_class", "value": 3 },
+				{ "op": "addSupport", "group": "support.wealthy", "value": 1 },
+				{ "op": "addSupport", "group": "support.activists", "value": 1 }
+			],
+			"partial": [{ "op": "addSupport", "group": "support.middle_class", "value": 1 }],
+			"abandoned": [
+				{ "op": "addSupport", "group": "support.middle_class", "value": -3 },
+				{ "op": "addSupport", "group": "support.activists", "value": -2 }
+			]
+		},
+		{
 			"id": "promise.public_services.municipal",
 			"label": "Ouvrir une maison des services publics",
 			"theme": "theme.public_services",
 			"description": "Pour {place} : un guichet unique pour la Poste, les impôts et la caisse d’allocations, au rez-de-chaussée de la mairie. Il reste à convaincre trois administrations de partager un photocopieur.",
 			"election": "election.municipal",
+			"leaning": { "axis": "economy", "side": "negative" },
 			"lever": ["mandate.mayor"],
 			"mode": "decide",
 			"dilemmaEvent": "promise.dilemma_budget",
@@ -126,11 +276,38 @@
 			]
 		},
 		{
+			"id": "promise.delegation.municipal",
+			"label": "Confier la cantine et l’eau à un délégataire",
+			"theme": "theme.public_services",
+			"description": "Pour {place} : un contrat de délégation, une facture « maîtrisée » et un numéro unique en cas de fuite. Les entreprises se pressent ; les parents d’élèves lisent les menus avec attention.",
+			"election": "election.municipal",
+			"leaning": { "axis": "economy", "side": "positive" },
+			"lever": ["mandate.mayor"],
+			"mode": "decide",
+			"dilemmaEvent": "promise.dilemma_lobby",
+			"announce": [
+				{ "op": "addSupport", "group": "support.business", "value": 2 },
+				{ "op": "addSupport", "group": "support.wealthy", "value": 1 },
+				{ "op": "addSupport", "group": "support.working_class", "value": -1 }
+			],
+			"kept": [
+				{ "op": "addSupport", "group": "support.business", "value": 3 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 },
+				{ "op": "addSupport", "group": "support.working_class", "value": -1 }
+			],
+			"partial": [{ "op": "addSupport", "group": "support.business", "value": 1 }],
+			"abandoned": [
+				{ "op": "addSupport", "group": "support.business", "value": -4 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": -1 }
+			]
+		},
+		{
 			"id": "promise.housing.municipal",
 			"label": "Construire des logements abordables",
 			"theme": "theme.housing",
 			"description": "Pour {place} : deux cents logements à loyer modéré, et pas dans le champ derrière la déchetterie. Le plan d’urbanisme est entre les mains du maire ; les promoteurs ont leur propre idée de « modéré ».",
 			"election": "election.municipal",
+			"leaning": { "axis": "economy", "side": "negative" },
 			"lever": ["mandate.mayor"],
 			"mode": "decide",
 			"dilemmaEvent": "promise.dilemma_lobby",
@@ -150,11 +327,36 @@
 			]
 		},
 		{
+			"id": "promise.home_buyers.municipal",
+			"label": "Aider les jeunes ménages à acheter",
+			"theme": "theme.housing",
+			"description": "Pour {place} : une prime municipale au premier achat et des terrains vendus à prix doux. Les jeunes couples visitent ; les promoteurs, eux, ont déjà réservé les meilleurs lots.",
+			"election": "election.municipal",
+			"leaning": { "axis": "economy", "side": "positive" },
+			"lever": ["mandate.mayor"],
+			"mode": "decide",
+			"dilemmaEvent": "promise.dilemma_lobby",
+			"announce": [
+				{ "op": "addSupport", "group": "support.middle_class", "value": 3 },
+				{ "op": "addSupport", "group": "support.business", "value": 1 }
+			],
+			"kept": [
+				{ "op": "addSupport", "group": "support.middle_class", "value": 4 },
+				{ "op": "addSupport", "group": "support.business", "value": 2 }
+			],
+			"partial": [{ "op": "addSupport", "group": "support.middle_class", "value": 1 }],
+			"abandoned": [
+				{ "op": "addSupport", "group": "support.middle_class", "value": -4 },
+				{ "op": "addSupport", "group": "support.business", "value": -1 }
+			]
+		},
+		{
 			"id": "promise.clean_politics.municipal",
 			"label": "Ouvrir les comptes de la mairie",
 			"theme": "theme.institutions",
 			"description": "Pour {place} : chaque facture de la mairie publiée en ligne, chaque marché expliqué en conseil. Les électeurs en rêvent ; certains fournisseurs historiques beaucoup moins.",
 			"election": "election.municipal",
+			"leaning": null,
 			"lever": ["mandate.mayor"],
 			"mode": "decide",
 			"dilemmaEvent": "promise.dilemma_colleagues",
@@ -175,11 +377,38 @@
 			]
 		},
 		{
+			"id": "promise.participatory.municipal",
+			"label": "Confier 5 % du budget aux habitants",
+			"theme": "theme.institutions",
+			"description": "Pour {place} : un budget participatif, des urnes dans les écoles et des projets votés par les habitants. Le premier vote portera, comme toujours, sur un skatepark et trois bancs.",
+			"election": "election.municipal",
+			"leaning": { "axis": "society", "side": "negative" },
+			"lever": ["mandate.mayor"],
+			"mode": "decide",
+			"dilemmaEvent": "promise.dilemma_colleagues",
+			"announce": [
+				{ "op": "addSupport", "group": "support.activists", "value": 2 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 },
+				{ "op": "addSupport", "group": "support.apparatus", "value": -1 }
+			],
+			"kept": [
+				{ "op": "addSupport", "group": "support.activists", "value": 3 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": 2 },
+				{ "op": "addSupport", "group": "support.apparatus", "value": -1 }
+			],
+			"partial": [{ "op": "addSupport", "group": "support.activists", "value": 1 }],
+			"abandoned": [
+				{ "op": "addSupport", "group": "support.activists", "value": -4 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": -1 }
+			]
+		},
+		{
 			"id": "promise.train_line.regional",
 			"label": "Doubler l’offre de trains régionaux",
 			"theme": "theme.transports",
 			"description": "Un train par heure sur chaque ligne de la région {place}, et la petite ligne fermée en 1971 rouverte. Au conseil régional, il faudra voter le budget des transports, et trouver les rames.",
 			"election": "election.regional",
+			"leaning": { "axis": "economy", "side": "negative" },
 			"lever": ["mandate.regional_councillor"],
 			"mode": "carry",
 			"dilemmaEvent": "promise.dilemma_street",
@@ -199,11 +428,37 @@
 			]
 		},
 		{
+			"id": "promise.rail_competition.regional",
+			"label": "Ouvrir les trains régionaux à la concurrence",
+			"theme": "theme.transports",
+			"description": "Un appel d’offres pour chaque ligne de la région {place}, et des trains « à l’heure ou remboursés ». Les opérateurs privés envoient leurs plaquettes ; les cheminots envoient un préavis.",
+			"election": "election.regional",
+			"leaning": { "axis": "economy", "side": "positive" },
+			"lever": ["mandate.regional_councillor"],
+			"mode": "carry",
+			"dilemmaEvent": "promise.dilemma_street",
+			"announce": [
+				{ "op": "addSupport", "group": "support.business", "value": 2 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 },
+				{ "op": "addSupport", "group": "support.working_class", "value": -1 }
+			],
+			"kept": [
+				{ "op": "addSupport", "group": "support.business", "value": 3 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": 2 }
+			],
+			"partial": [{ "op": "addSupport", "group": "support.business", "value": 1 }],
+			"abandoned": [
+				{ "op": "addSupport", "group": "support.business", "value": -3 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": -2 }
+			]
+		},
+		{
 			"id": "promise.ecology.regional",
 			"label": "Rénover les lycées de la région",
 			"theme": "theme.ecology",
 			"description": "Toits solaires, cantines bio et fenêtres qui ferment dans tous les lycées de la région {place}. Une ligne du budget régional à défendre, vote après vote.",
 			"election": "election.regional",
+			"leaning": null,
 			"lever": ["mandate.regional_councillor"],
 			"mode": "carry",
 			"dilemmaEvent": "promise.dilemma_lobby",
@@ -227,11 +482,38 @@
 			]
 		},
 		{
+			"id": "promise.green_industry.regional",
+			"label": "Attirer une usine de batteries",
+			"theme": "theme.ecology",
+			"description": "Une gigafactory dans la région {place}, des subventions régionales et une zone d’activité « décarbonée ». Les élus se disputent déjà le ruban ; les riverains découvrent le mot « gigafactory ».",
+			"election": "election.regional",
+			"leaning": { "axis": "economy", "side": "positive" },
+			"lever": ["mandate.regional_councillor"],
+			"mode": "carry",
+			"dilemmaEvent": "promise.dilemma_lobby",
+			"announce": [
+				{ "op": "addSupport", "group": "support.business", "value": 3 },
+				{ "op": "addSupport", "group": "support.working_class", "value": 1 },
+				{ "op": "addSupport", "group": "support.activists", "value": -1 }
+			],
+			"kept": [
+				{ "op": "addSupport", "group": "support.business", "value": 3 },
+				{ "op": "addSupport", "group": "support.working_class", "value": 2 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 }
+			],
+			"partial": [{ "op": "addSupport", "group": "support.business", "value": 1 }],
+			"abandoned": [
+				{ "op": "addSupport", "group": "support.business", "value": -3 },
+				{ "op": "addSupport", "group": "support.working_class", "value": -2 }
+			]
+		},
+		{
 			"id": "promise.factory.regional",
 			"label": "Créer un fonds régional pour sauver l’usine",
 			"theme": "theme.employment",
 			"description": "Un fonds de la région {place} pour racheter les machines et garder les salariés. « Pas un licenciement » : une phrase qui se photographie bien devant une grille d’usine, et qui se vote cher.",
 			"election": "election.regional",
+			"leaning": { "axis": "economy", "side": "negative" },
 			"lever": ["mandate.regional_councillor"],
 			"mode": "carry",
 			"dilemmaEvent": "promise.dilemma_lobby",
@@ -256,11 +538,38 @@
 			]
 		},
 		{
+			"id": "promise.free_zone.regional",
+			"label": "Créer une zone franche régionale",
+			"theme": "theme.employment",
+			"description": "Exonérations, guichet unique et terrains offerts : la région {place} déroule le tapis rouge aux entreprises qui s’installent. Reste à vérifier qu’elles ne repartent pas avec le tapis.",
+			"election": "election.regional",
+			"leaning": { "axis": "economy", "side": "positive" },
+			"lever": ["mandate.regional_councillor"],
+			"mode": "carry",
+			"dilemmaEvent": "promise.dilemma_lobby",
+			"announce": [
+				{ "op": "addSupport", "group": "support.business", "value": 3 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 },
+				{ "op": "addSupport", "group": "support.activists", "value": -1 }
+			],
+			"kept": [
+				{ "op": "addSupport", "group": "support.business", "value": 4 },
+				{ "op": "addSupport", "group": "support.working_class", "value": 1 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 }
+			],
+			"partial": [{ "op": "addSupport", "group": "support.business", "value": 1 }],
+			"abandoned": [
+				{ "op": "addSupport", "group": "support.business", "value": -4 },
+				{ "op": "addSupport", "group": "support.working_class", "value": -1 }
+			]
+		},
+		{
 			"id": "promise.public_services.regional",
 			"label": "Former mille soignants par an",
 			"theme": "theme.public_services",
 			"description": "Des places en école d’infirmières et des bourses pour celles et ceux qui restent exercer dans la région {place}. Les hôpitaux applaudissent ; la commission des finances régionale tousse.",
 			"election": "election.regional",
+			"leaning": null,
 			"lever": ["mandate.regional_councillor"],
 			"mode": "carry",
 			"dilemmaEvent": "promise.dilemma_budget",
@@ -279,11 +588,38 @@
 			]
 		},
 		{
+			"id": "promise.health_centres.regional",
+			"label": "Ouvrir des maisons de santé avec le privé",
+			"theme": "theme.public_services",
+			"description": "Des maisons de santé dans les cantons sans médecin de la région {place}, montées avec des groupes de cliniques. Les patients espèrent un rendez-vous ; les actionnaires, un rendement.",
+			"election": "election.regional",
+			"leaning": { "axis": "economy", "side": "positive" },
+			"lever": ["mandate.regional_councillor"],
+			"mode": "carry",
+			"dilemmaEvent": "promise.dilemma_budget",
+			"announce": [
+				{ "op": "addSupport", "group": "support.middle_class", "value": 2 },
+				{ "op": "addSupport", "group": "support.business", "value": 1 },
+				{ "op": "addSupport", "group": "support.activists", "value": -1 }
+			],
+			"kept": [
+				{ "op": "addSupport", "group": "support.middle_class", "value": 3 },
+				{ "op": "addSupport", "group": "support.working_class", "value": 1 },
+				{ "op": "addSupport", "group": "support.business", "value": 1 }
+			],
+			"partial": [{ "op": "addSupport", "group": "support.middle_class", "value": 1 }],
+			"abandoned": [
+				{ "op": "addSupport", "group": "support.middle_class", "value": -3 },
+				{ "op": "addSupport", "group": "support.working_class", "value": -2 }
+			]
+		},
+		{
 			"id": "promise.security.regional",
 			"label": "Sécuriser les gares et les lycées",
 			"theme": "theme.security",
 			"description": "Des agents dans les gares, des portiques à l’entrée des lycées de la région {place}. Le budget régional le permet, à condition de renoncer à autre chose.",
 			"election": "election.regional",
+			"leaning": { "axis": "society", "side": "positive" },
 			"lever": ["mandate.regional_councillor"],
 			"mode": "carry",
 			"dilemmaEvent": "promise.dilemma_budget",
@@ -304,11 +640,38 @@
 			]
 		},
 		{
+			"id": "promise.prevention.regional",
+			"label": "Financer la prévention dans les lycées",
+			"theme": "theme.security",
+			"description": "Des éducateurs, des ateliers et des internats de la deuxième chance dans les lycées de la région {place}. Les proviseurs approuvent ; les résultats, eux, se mesurent en années.",
+			"election": "election.regional",
+			"leaning": { "axis": "society", "side": "negative" },
+			"lever": ["mandate.regional_councillor"],
+			"mode": "carry",
+			"dilemmaEvent": "promise.dilemma_budget",
+			"announce": [
+				{ "op": "addSupport", "group": "support.activists", "value": 2 },
+				{ "op": "addSupport", "group": "support.working_class", "value": 1 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 }
+			],
+			"kept": [
+				{ "op": "addSupport", "group": "support.activists", "value": 3 },
+				{ "op": "addSupport", "group": "support.working_class", "value": 2 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 }
+			],
+			"partial": [{ "op": "addSupport", "group": "support.activists", "value": 1 }],
+			"abandoned": [
+				{ "op": "addSupport", "group": "support.activists", "value": -4 },
+				{ "op": "addSupport", "group": "support.working_class", "value": -1 }
+			]
+		},
+		{
 			"id": "promise.tax_cut.legislative",
 			"label": "Faire voter une baisse de l’impôt sur le revenu",
 			"theme": "theme.taxes",
 			"description": "Un amendement au budget de l’État, défendu dans l’hémicycle jusqu’au bout de la nuit. Les contribuables applaudissent ; Bercy blêmit déjà.",
 			"election": "election.legislative",
+			"leaning": { "axis": "economy", "side": "positive" },
 			"lever": ["mandate.deputy"],
 			"mode": "carry",
 			"dilemmaEvent": "promise.dilemma_budget",
@@ -334,11 +697,38 @@
 			]
 		},
 		{
+			"id": "promise.tax_justice.legislative",
+			"label": "Créer une tranche d’impôt pour les très hauts revenus",
+			"theme": "theme.taxes",
+			"description": "Une nouvelle tranche du barème pour les revenus qui dépassent le million, défendue amendement après amendement. Les fiscalistes affûtent leurs montages ; les intéressés, leurs valises.",
+			"election": "election.legislative",
+			"leaning": { "axis": "economy", "side": "negative" },
+			"lever": ["mandate.deputy"],
+			"mode": "carry",
+			"dilemmaEvent": "promise.dilemma_lobby",
+			"announce": [
+				{ "op": "addSupport", "group": "support.working_class", "value": 3 },
+				{ "op": "addSupport", "group": "support.activists", "value": 1 },
+				{ "op": "addSupport", "group": "support.wealthy", "value": -3 }
+			],
+			"kept": [
+				{ "op": "addSupport", "group": "support.working_class", "value": 4 },
+				{ "op": "addSupport", "group": "support.activists", "value": 2 },
+				{ "op": "addSupport", "group": "support.wealthy", "value": -4 }
+			],
+			"partial": [{ "op": "addSupport", "group": "support.working_class", "value": 1 }],
+			"abandoned": [
+				{ "op": "addSupport", "group": "support.working_class", "value": -4 },
+				{ "op": "addSupport", "group": "support.activists", "value": -2 }
+			]
+		},
+		{
 			"id": "promise.security.legislative",
 			"label": "Faire voter une loi de programmation pour la police",
 			"theme": "theme.security",
 			"description": "Dix mille postes de policiers et de gendarmes, inscrits dans une loi votée et financée. Reste à convaincre le ministère de l’Intérieur que l’idée vient de lui.",
 			"election": "election.legislative",
+			"leaning": { "axis": "society", "side": "positive" },
 			"lever": ["mandate.deputy"],
 			"mode": "carry",
 			"dilemmaEvent": "promise.dilemma_budget",
@@ -362,11 +752,37 @@
 			]
 		},
 		{
+			"id": "promise.prevention.legislative",
+			"label": "Faire voter un plan national de prévention",
+			"theme": "theme.security",
+			"description": "Des éducateurs de rue, des clubs de prévention et une police qui connaît le prénom des commerçants. L’Intérieur trouve l’idée « intéressante à long terme » : ce n’est pas un compliment.",
+			"election": "election.legislative",
+			"leaning": { "axis": "society", "side": "negative" },
+			"lever": ["mandate.deputy"],
+			"mode": "carry",
+			"dilemmaEvent": "promise.dilemma_budget",
+			"announce": [
+				{ "op": "addSupport", "group": "support.activists", "value": 2 },
+				{ "op": "addSupport", "group": "support.working_class", "value": 2 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": -1 }
+			],
+			"kept": [
+				{ "op": "addSupport", "group": "support.activists", "value": 3 },
+				{ "op": "addSupport", "group": "support.working_class", "value": 3 }
+			],
+			"partial": [{ "op": "addSupport", "group": "support.activists", "value": 1 }],
+			"abandoned": [
+				{ "op": "addSupport", "group": "support.activists", "value": -3 },
+				{ "op": "addSupport", "group": "support.working_class", "value": -3 }
+			]
+		},
+		{
 			"id": "promise.ecology.legislative",
 			"label": "Faire voter une loi de rénovation thermique",
 			"theme": "theme.ecology",
 			"description": "Une loi qui oblige à isoler les passoires thermiques et finance les travaux des ménages modestes. Les militants s’enthousiasment, les lobbies du bâtiment préparent leurs amendements.",
 			"election": "election.legislative",
+			"leaning": { "axis": "economy", "side": "negative" },
 			"lever": ["mandate.deputy"],
 			"mode": "carry",
 			"dilemmaEvent": "promise.dilemma_lobby",
@@ -392,11 +808,37 @@
 			]
 		},
 		{
+			"id": "promise.clean_car.legislative",
+			"label": "Faire voter un crédit d’impôt pour la voiture propre",
+			"theme": "theme.ecology",
+			"description": "Un crédit d’impôt pour changer de voiture, sans taxe nouvelle ni interdiction. Les concessionnaires applaudissent ; les militants écologistes calculent l’empreinte carbone du crédit d’impôt.",
+			"election": "election.legislative",
+			"leaning": { "axis": "economy", "side": "positive" },
+			"lever": ["mandate.deputy"],
+			"mode": "carry",
+			"dilemmaEvent": "promise.dilemma_lobby",
+			"announce": [
+				{ "op": "addSupport", "group": "support.middle_class", "value": 2 },
+				{ "op": "addSupport", "group": "support.business", "value": 2 },
+				{ "op": "addSupport", "group": "support.activists", "value": -1 }
+			],
+			"kept": [
+				{ "op": "addSupport", "group": "support.middle_class", "value": 3 },
+				{ "op": "addSupport", "group": "support.business", "value": 2 }
+			],
+			"partial": [{ "op": "addSupport", "group": "support.middle_class", "value": 1 }],
+			"abandoned": [
+				{ "op": "addSupport", "group": "support.middle_class", "value": -3 },
+				{ "op": "addSupport", "group": "support.business", "value": -2 }
+			]
+		},
+		{
 			"id": "promise.clean_politics.legislative",
 			"label": "Faire voter une loi de moralisation de la vie publique",
 			"theme": "theme.institutions",
 			"description": "Transparence des comptes, fin des emplois familiaux, registre des cadeaux : une proposition de loi à faire inscrire à l’ordre du jour. Vos collègues en font déjà des cauchemars.",
 			"election": "election.legislative",
+			"leaning": null,
 			"lever": ["mandate.deputy"],
 			"mode": "carry",
 			"dilemmaEvent": "promise.dilemma_colleagues",
@@ -422,11 +864,38 @@
 			]
 		},
 		{
+			"id": "promise.referendum.legislative",
+			"label": "Faire voter le référendum d’initiative citoyenne",
+			"theme": "theme.institutions",
+			"description": "Cinq cent mille signatures, et le peuple tranche lui-même. La proposition plaît beaucoup aux électeurs ; elle plaît beaucoup moins à ceux qui seraient tranchés.",
+			"election": "election.legislative",
+			"leaning": { "axis": "sovereignty", "side": "positive" },
+			"lever": ["mandate.deputy"],
+			"mode": "carry",
+			"dilemmaEvent": "promise.dilemma_colleagues",
+			"announce": [
+				{ "op": "addSupport", "group": "support.working_class", "value": 2 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 },
+				{ "op": "addSupport", "group": "support.apparatus", "value": -2 }
+			],
+			"kept": [
+				{ "op": "addSupport", "group": "support.working_class", "value": 3 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": 2 },
+				{ "op": "addSupport", "group": "support.apparatus", "value": -2 }
+			],
+			"partial": [{ "op": "addSupport", "group": "support.working_class", "value": 1 }],
+			"abandoned": [
+				{ "op": "addSupport", "group": "support.working_class", "value": -4 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": -1 }
+			]
+		},
+		{
 			"id": "promise.housing.legislative",
 			"label": "Financer un plan national de logement abordable",
 			"theme": "theme.housing",
 			"description": "Cent mille logements sociaux par an, inscrits au budget de l’État et défendus en commission des finances. Les promoteurs ont déjà des suggestions de terrains.",
 			"election": "election.legislative",
+			"leaning": { "axis": "economy", "side": "negative" },
 			"lever": ["mandate.deputy"],
 			"mode": "carry",
 			"dilemmaEvent": "promise.dilemma_lobby",
@@ -447,11 +916,36 @@
 			]
 		},
 		{
+			"id": "promise.home_ownership.legislative",
+			"label": "Élargir le prêt à taux zéro",
+			"theme": "theme.housing",
+			"description": "Un prêt sans intérêts pour tous les primo-accédants, financé par l’État et défendu en commission des finances. Les classes moyennes y voient un toit ; les économistes, une hausse des prix.",
+			"election": "election.legislative",
+			"leaning": { "axis": "economy", "side": "positive" },
+			"lever": ["mandate.deputy"],
+			"mode": "carry",
+			"dilemmaEvent": "promise.dilemma_budget",
+			"announce": [
+				{ "op": "addSupport", "group": "support.middle_class", "value": 3 },
+				{ "op": "addSupport", "group": "support.business", "value": 1 }
+			],
+			"kept": [
+				{ "op": "addSupport", "group": "support.middle_class", "value": 4 },
+				{ "op": "addSupport", "group": "support.business", "value": 2 }
+			],
+			"partial": [{ "op": "addSupport", "group": "support.middle_class", "value": 1 }],
+			"abandoned": [
+				{ "op": "addSupport", "group": "support.middle_class", "value": -4 },
+				{ "op": "addSupport", "group": "support.business", "value": -1 }
+			]
+		},
+		{
 			"id": "promise.factory.legislative",
 			"label": "Contrôler les aides publiques aux entreprises",
 			"theme": "theme.employment",
 			"description": "Une commission d’enquête sur les entreprises qui touchent des aides puis délocalisent, et une loi pour les faire rembourser. L’usine de votre circonscription servira d’exemple.",
 			"election": "election.legislative",
+			"leaning": { "axis": "economy", "side": "negative" },
 			"lever": ["mandate.deputy"],
 			"mode": "carry",
 			"dilemmaEvent": "promise.dilemma_lobby",
@@ -474,11 +968,38 @@
 			]
 		},
 		{
+			"id": "promise.made_in_france.legislative",
+			"label": "Imposer le « fabriqué en France » aux marchés publics",
+			"theme": "theme.employment",
+			"description": "Une part réservée aux produits fabriqués en France dans chaque marché public, des cantines aux casernes. Les industriels locaux applaudissent ; Bruxelles ouvre un dossier.",
+			"election": "election.legislative",
+			"leaning": { "axis": "sovereignty", "side": "positive" },
+			"lever": ["mandate.deputy"],
+			"mode": "carry",
+			"dilemmaEvent": "promise.dilemma_lobby",
+			"announce": [
+				{ "op": "addSupport", "group": "support.working_class", "value": 3 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 },
+				{ "op": "addSupport", "group": "support.business", "value": -1 }
+			],
+			"kept": [
+				{ "op": "addSupport", "group": "support.working_class", "value": 4 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 },
+				{ "op": "addSupport", "group": "support.business", "value": 1 }
+			],
+			"partial": [{ "op": "addSupport", "group": "support.working_class", "value": 1 }],
+			"abandoned": [
+				{ "op": "addSupport", "group": "support.working_class", "value": -4 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": -1 }
+			]
+		},
+		{
 			"id": "promise.public_services.senatorial",
 			"label": "Défendre la dotation des communes rurales",
 			"theme": "theme.public_services",
 			"description": "Pas un euro de moins pour les petites communes : un combat d’amendements au budget, mené au nom des grands électeurs qui vous ont {élu|élue}. Les maires vous attendent au tournant.",
 			"election": "election.senatorial",
+			"leaning": null,
 			"lever": ["mandate.senator"],
 			"mode": "carry",
 			"dilemmaEvent": "promise.dilemma_budget",
@@ -500,11 +1021,37 @@
 			]
 		},
 		{
+			"id": "promise.pooling.senatorial",
+			"label": "Encourager les communes à mutualiser leurs services",
+			"theme": "theme.public_services",
+			"description": "Une secrétaire de mairie pour trois villages, un camion de voirie pour cinq, et des économies inscrites dans la loi. Les maires approuvent en principe ; aucun ne veut céder son camion.",
+			"election": "election.senatorial",
+			"leaning": { "axis": "economy", "side": "positive" },
+			"lever": ["mandate.senator"],
+			"mode": "carry",
+			"dilemmaEvent": "promise.dilemma_colleagues",
+			"announce": [
+				{ "op": "addSupport", "group": "support.middle_class", "value": 2 },
+				{ "op": "addSupport", "group": "support.apparatus", "value": 1 }
+			],
+			"kept": [
+				{ "op": "addSupport", "group": "support.middle_class", "value": 3 },
+				{ "op": "addSupport", "group": "support.apparatus", "value": 1 },
+				{ "op": "addSupport", "group": "support.business", "value": 1 }
+			],
+			"partial": [{ "op": "addSupport", "group": "support.middle_class", "value": 1 }],
+			"abandoned": [
+				{ "op": "addSupport", "group": "support.middle_class", "value": -3 },
+				{ "op": "addSupport", "group": "support.apparatus", "value": -2 }
+			]
+		},
+		{
 			"id": "promise.train_line.senatorial",
 			"label": "Inscrire la survie des petites lignes dans la loi",
 			"theme": "theme.transports",
 			"description": "Un article de loi qui interdit de fermer une petite ligne sans l’accord des collectivités. Le ministère des Transports y voit « une rigidité regrettable ».",
 			"election": "election.senatorial",
+			"leaning": null,
 			"lever": ["mandate.senator"],
 			"mode": "carry",
 			"dilemmaEvent": "promise.dilemma_street",
@@ -524,11 +1071,37 @@
 			]
 		},
 		{
+			"id": "promise.local_rail.senatorial",
+			"label": "Confier les petites lignes aux régions",
+			"theme": "theme.transports",
+			"description": "Les petites lignes transférées aux régions, avec la liberté de les confier à qui elles veulent. Les présidents de région remercient ; ils demandent aussi qui paiera les rails.",
+			"election": "election.senatorial",
+			"leaning": { "axis": "economy", "side": "positive" },
+			"lever": ["mandate.senator"],
+			"mode": "carry",
+			"dilemmaEvent": "promise.dilemma_street",
+			"announce": [
+				{ "op": "addSupport", "group": "support.middle_class", "value": 2 },
+				{ "op": "addSupport", "group": "support.business", "value": 1 }
+			],
+			"kept": [
+				{ "op": "addSupport", "group": "support.middle_class", "value": 2 },
+				{ "op": "addSupport", "group": "support.business", "value": 2 },
+				{ "op": "addSupport", "group": "support.apparatus", "value": 1 }
+			],
+			"partial": [{ "op": "addSupport", "group": "support.middle_class", "value": 1 }],
+			"abandoned": [
+				{ "op": "addSupport", "group": "support.middle_class", "value": -3 },
+				{ "op": "addSupport", "group": "support.working_class", "value": -1 }
+			]
+		},
+		{
 			"id": "promise.tax_cut.senatorial",
 			"label": "Compenser chaque charge transférée aux collectivités",
 			"theme": "theme.taxes",
 			"description": "Chaque nouvelle mission confiée aux communes devra arriver avec son financement, gravé dans la loi. Les élus locaux applaudissent ; Bercy relit la Constitution.",
 			"election": "election.senatorial",
+			"leaning": null,
 			"lever": ["mandate.senator"],
 			"mode": "carry",
 			"dilemmaEvent": "promise.dilemma_budget",
@@ -548,11 +1121,37 @@
 			]
 		},
 		{
+			"id": "promise.inheritance.senatorial",
+			"label": "Alléger les successions des maisons de famille",
+			"theme": "theme.taxes",
+			"description": "La maison de grand-mère transmise sans passer par la case notaire, ou presque. Les familles propriétaires respirent ; Bercy calcule ce que coûte la nostalgie.",
+			"election": "election.senatorial",
+			"leaning": { "axis": "economy", "side": "positive" },
+			"lever": ["mandate.senator"],
+			"mode": "carry",
+			"dilemmaEvent": "promise.dilemma_budget",
+			"announce": [
+				{ "op": "addSupport", "group": "support.wealthy", "value": 3 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": 2 },
+				{ "op": "addSupport", "group": "support.working_class", "value": -1 }
+			],
+			"kept": [
+				{ "op": "addSupport", "group": "support.wealthy", "value": 4 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": 2 }
+			],
+			"partial": [{ "op": "addSupport", "group": "support.wealthy", "value": 1 }],
+			"abandoned": [
+				{ "op": "addSupport", "group": "support.wealthy", "value": -4 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": -2 }
+			]
+		},
+		{
 			"id": "promise.clean_politics.senatorial",
 			"label": "Faire adopter un registre public des cadeaux au Parlement",
 			"theme": "theme.institutions",
 			"description": "Chaque bouteille, chaque invitation, chaque voyage d’étude déclarés en ligne. Au Sénat, la proposition est accueillie avec la chaleur d’un buffet froid.",
 			"election": "election.senatorial",
+			"leaning": null,
 			"lever": ["mandate.senator"],
 			"mode": "carry",
 			"dilemmaEvent": "promise.dilemma_colleagues",
@@ -577,11 +1176,38 @@
 			]
 		},
 		{
+			"id": "promise.term_limits.senatorial",
+			"label": "Limiter à trois les mandats successifs",
+			"theme": "theme.institutions",
+			"description": "Trois mandats, pas un de plus, pour tous les parlementaires. La proposition est saluée par l’opinion et étudiée avec attention par des sénateurs au quatrième mandat.",
+			"election": "election.senatorial",
+			"leaning": { "axis": "society", "side": "negative" },
+			"lever": ["mandate.senator"],
+			"mode": "carry",
+			"dilemmaEvent": "promise.dilemma_colleagues",
+			"announce": [
+				{ "op": "addSupport", "group": "support.middle_class", "value": 3 },
+				{ "op": "addSupport", "group": "support.apparatus", "value": -3 },
+				{ "op": "addStat", "stat": "player.exposure", "value": 2 }
+			],
+			"kept": [
+				{ "op": "addSupport", "group": "support.middle_class", "value": 4 },
+				{ "op": "addSupport", "group": "support.working_class", "value": 2 },
+				{ "op": "addSupport", "group": "support.apparatus", "value": -3 }
+			],
+			"partial": [{ "op": "addSupport", "group": "support.middle_class", "value": 1 }],
+			"abandoned": [
+				{ "op": "addSupport", "group": "support.middle_class", "value": -4 },
+				{ "op": "addSupport", "group": "support.working_class", "value": -2 }
+			]
+		},
+		{
 			"id": "promise.ecology.senatorial",
 			"label": "Créer un fonds pour les écoles rurales",
 			"theme": "theme.ecology",
 			"description": "Un fonds national pour isoler et équiper les écoles des petites communes, voté au Sénat et défendu en commission mixte. Les maires ruraux s’y voient déjà.",
 			"election": "election.senatorial",
+			"leaning": null,
 			"lever": ["mandate.senator"],
 			"mode": "carry",
 			"dilemmaEvent": "promise.dilemma_lobby",
@@ -598,6 +1224,34 @@
 			"abandoned": [
 				{ "op": "addSupport", "group": "support.activists", "value": -4 },
 				{ "op": "addSupport", "group": "support.middle_class", "value": -3 }
+			]
+		},
+		{
+			"id": "promise.farm_rules.senatorial",
+			"label": "Alléger les normes imposées aux exploitations",
+			"theme": "theme.ecology",
+			"description": "Moins de formulaires, des mises aux normes repoussées et un « moratoire » sur les règles venues de Bruxelles. Les agriculteurs applaudissent ; les pêcheurs regardent la rivière.",
+			"election": "election.senatorial",
+			"leaning": { "axis": "sovereignty", "side": "positive" },
+			"lever": ["mandate.senator"],
+			"mode": "carry",
+			"dilemmaEvent": "promise.dilemma_lobby",
+			"announce": [
+				{ "op": "addSupport", "group": "support.working_class", "value": 1 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 },
+				{ "op": "addSupport", "group": "support.business", "value": 1 },
+				{ "op": "addSupport", "group": "support.activists", "value": -2 }
+			],
+			"kept": [
+				{ "op": "addSupport", "group": "support.working_class", "value": 2 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": 2 },
+				{ "op": "addSupport", "group": "support.business", "value": 1 },
+				{ "op": "addSupport", "group": "support.activists", "value": -2 }
+			],
+			"partial": [{ "op": "addSupport", "group": "support.middle_class", "value": 1 }],
+			"abandoned": [
+				{ "op": "addSupport", "group": "support.working_class", "value": -3 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": -2 }
 			]
 		}
 	]

@@ -2198,7 +2198,10 @@ export function validateContent(raw: RawContent): ContentValidation {
 	issues.push(...crossCheckJustice(justiceCatalog.data, refs, knownIds, sourcedEvents));
 	issues.push(...crossCheckPolitics(actionList, upgradeList, sourcedEvents, refs));
 	issues.push(
-		...crossCheckPromises(promisesCatalog.data, career.elections, refs, knownIds, sourcedEvents)
+		...crossCheckPromises(promisesCatalog.data, career.elections, refs, knownIds, sourcedEvents, {
+			townTraits: new Set(profileData.territory.traits.map((trait) => trait.id)),
+			eras: new Set(world.data.eras.map((era) => era.id))
+		})
 	);
 	issues.push(
 		...crossCheckMedia(
@@ -3059,20 +3062,26 @@ function crossCheckEconomy(
 const PROMISE_EFFECT_OPS: ReadonlySet<string> = new Set(['addResource', 'addStat', 'addSupport']);
 
 /**
- * Promesses types (P3-04, P3-22) : identifiants uniques, thème connu, une
- * élection connue et au plus une déclinaison par thème et élection, levier
+ * Promesses types (P3-04, P3-22, B-14) : identifiants uniques, thème connu et
+ * sujets du moment connus (traits de commune, époques), une élection connue et
+ * au plus trois déclinaisons de couleurs distinctes par thème et élection,
+ * pas plus d'engagements permis que de thèmes tirés, levier
  * attribuable par cette élection, intitulé sans variable et description avec
  * `{place}` seulement, effets
  * certains (ressources, jauges, soutiens), dilemmes et rappels existants,
  * bloquants pour les dilemmes, de sujet `promise` et programmés par le moteur ;
  * dilemme présenté avant l'échéance de réalisation.
  */
+/** Déclinaisons au plus par thème et par élection (D-06 : deux à trois). */
+const MAX_PROMISE_VARIANTS = 3;
+
 function crossCheckPromises(
 	catalog: PromisesDefinition,
 	elections: readonly ElectionDefinition[],
 	refs: Refs,
 	knownIds: Set<string>,
-	events: readonly SourcedEvent[]
+	events: readonly SourcedEvent[],
+	topicalRefs: { readonly townTraits: ReadonlySet<string>; readonly eras: ReadonlySet<string> }
 ): ContentIssue[] {
 	const source = 'promises.json';
 	const issues: ContentIssue[] = [];
@@ -3088,8 +3097,18 @@ function crossCheckPromises(
 		}
 		themes.add(theme.id);
 		knownIds.add(theme.id);
+		theme.topical.forEach((entry, entryIndex) => {
+			if (!topicalRefs.townTraits.has(entry.when) && !topicalRefs.eras.has(entry.when)) {
+				issues.push({
+					source,
+					path: `themes[${index}].topical[${entryIndex}].when`,
+					message: `ni trait de commune ni époque : ${entry.when}`
+				});
+			}
+		});
 	});
-	const variants = new Set<string>();
+	// Déclinaisons d'un thème pour une élection (B-14) : au plus trois, de couleurs distinctes.
+	const variants = new Map<string, string[]>();
 	const checkEvent = (eventId: string, path: string, blocking: boolean): void => {
 		const event = events.find((entry) => entry.event.id === eventId)?.event;
 		if (!event) {
@@ -3133,14 +3152,24 @@ function crossCheckPromises(
 				}
 			});
 			const variant = `${promise.theme}/${promise.election}`;
-			if (variants.has(variant)) {
+			const colour = promise.leaning
+				? `${promise.leaning.axis}:${promise.leaning.side}`
+				: 'consensuelle';
+			const colours = variants.get(variant) ?? [];
+			if (colours.length >= MAX_PROMISE_VARIANTS) {
 				issues.push({
 					source,
 					path,
-					message: `deux déclinaisons du thème ${promise.theme} pour ${promise.election}`
+					message: `plus de ${MAX_PROMISE_VARIANTS} déclinaisons du thème ${promise.theme} pour ${promise.election}`
+				});
+			} else if (colours.includes(colour)) {
+				issues.push({
+					source,
+					path: `${path}.leaning`,
+					message: `deux déclinaisons de même couleur (${colour}) du thème ${promise.theme} pour ${promise.election}`
 				});
 			}
-			variants.add(variant);
+			variants.set(variant, [...colours, colour]);
 		}
 		if (new Set(promise.lever).size !== promise.lever.length) {
 			issues.push({ source, path: `${path}.lever`, message: 'levier en double' });
@@ -3177,6 +3206,14 @@ function crossCheckPromises(
 	});
 	for (const key of ['kept', 'abandoned', 'keptElsewhere', 'abandonedElsewhere'] as const) {
 		checkEvent(rules.recallEvents[key], `balance.recallEvents.${key}`, false);
+	}
+	const drawn = rules.draw.topicalThemes + rules.draw.randomThemes;
+	if (rules.maxPerCampaign > drawn) {
+		issues.push({
+			source,
+			path: 'balance.maxPerCampaign',
+			message: `plus d’engagements permis (${rules.maxPerCampaign}) que de thèmes tirés (${drawn})`
+		});
 	}
 	if (rules.dilemmaDelayTurns.min < 1 || rules.dilemmaDelayTurns.max >= rules.deliveryTurns) {
 		issues.push({

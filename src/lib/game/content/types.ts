@@ -420,9 +420,33 @@ export type PromiseMode = (typeof PROMISE_MODES)[number];
 export const PROMISE_PLACE_VARIABLE = 'place';
 
 /** Grand thème commun aux déclinaisons d'une promesse selon le scrutin (P3-22). */
+/**
+ * Poids d'un thème parmi les « sujets du moment » (B-14, D-06) : ajouté au
+ * poids de base quand la commune du joueur porte ce trait (`town_trait.*`) ou
+ * quand la campagne est déclarée pendant cette époque (`era.*`).
+ */
+export interface PromiseTopicalWeight {
+	readonly when: string;
+	readonly weight: number;
+}
+
 export interface PromiseThemeDefinition {
 	readonly id: string;
 	readonly label: string;
+	/** Icône de la carte d'engagement (liste fermée des cartes, `icons.ts`). */
+	readonly icon: ActionIcon;
+	/** Ce qui fait de ce thème un sujet du moment (B-14). */
+	readonly topical: readonly PromiseTopicalWeight[];
+}
+
+/** Côté d'un axe vers lequel penche une déclinaison (B-14, D-06). */
+export const PROMISE_SIDES = ['negative', 'positive'] as const;
+export type PromiseSide = (typeof PROMISE_SIDES)[number];
+
+/** Couleur politique d'une déclinaison : un axe et un côté (`null` : consensuelle). */
+export interface PromiseLeaning {
+	readonly axis: AxisId;
+	readonly side: PromiseSide;
 }
 
 /**
@@ -442,6 +466,11 @@ export interface PromiseDefinition {
 	readonly description: string;
 	/** Seule élection où l'engagement peut être pris (P3-22). */
 	readonly election: string;
+	/**
+	 * Couleur politique (B-14, D-06) : la déclinaison tirée suit celle du parti
+	 * de la campagne, sauf promesse à contre-emploi ; `null` : consensuelle.
+	 */
+	readonly leaning: PromiseLeaning | null;
 	/**
 	 * Mandats qui donnent le levier pour tenir la promesse, tous attribuables
 	 * par cette élection. Élu sans l'un d'eux, la promesse ne sera au mieux que
@@ -486,6 +515,20 @@ export interface PromisesBalance {
 		readonly keptElsewhere: string;
 		readonly abandonedElsewhere: string;
 	};
+	/** Tirage des engagements d'une campagne (B-14, D-06). */
+	readonly draw: PromiseDrawRules;
+}
+
+/** Tirage des thèmes et déclinaisons à la déclaration (B-14) ; valeurs provisoires. */
+export interface PromiseDrawRules {
+	/** Thèmes tirés parmi les sujets du moment (pondérés). */
+	readonly topicalThemes: number;
+	/** Thèmes tirés au hasard parmi les autres. */
+	readonly randomThemes: number;
+	/** Poids de base de chaque thème parmi les sujets du moment. */
+	readonly topicalBaseWeight: number;
+	/** Chance, par thème, que la déclinaison tirée soit à contre-emploi, en %. */
+	readonly offbeatPercent: number;
 }
 
 export interface PromisesDefinition {
