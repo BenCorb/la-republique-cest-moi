@@ -1,6 +1,6 @@
 # Fiche de commande : actions d’agenda
 
-Format des **actions de l’agenda en cartes** (B-11, D-02), pour préparer la vague de contenu B-16b (rotation et opportunités). Le [guide commun](README.md) s’applique (ton, langue, interdits, procédure, relecture) ; cette fiche précise le format et prime sur lui pour ce type. Règles du système : [fiche agenda](../features/agenda.md).
+Format des **actions de l’agenda en cartes** (B-11, D-02), appliqué par la vague de contenu B-16b (rotation et opportunités). Le [guide commun](README.md) s’applique (ton, langue, interdits, procédure, relecture) ; cette fiche précise le format et prime sur lui pour ce type. Règles du système : [fiche agenda](../features/agenda.md).
 
 ## 1. Ce qu’est une carte
 
@@ -17,25 +17,25 @@ Les deux premiers types ne quittent jamais l’agenda : au-delà de cinq, ils d�
 | `always` | Geste de base du thème, ou action durable d’un rôle (mandat, adhésion, engagement, rang au parti). Le joueur doit pouvoir compter dessus. | Aucune, ou condition durable | `activism.leaflets`, `personal.rest`, `mandate.mayor_budget` |
 | `context` | Liée à une situation temporaire : campagne, saison, congrès, affaire, nomination. | Obligatoire, temporaire | `campaign.canvass`, `activism.agricultural_show`, `justice.prepare_defense` |
 | `rotation` | Variante, sortie, coup de com’ : agréable à voir revenir, sans être indispensable. | Facultative | `activism.sunday_market`, `personal.vacation`, `mandate.mayor_twinning` |
-| `opportunity` | Occasion datée : une invitation, un sponsor, un plateau. Rare. | Facultative | aucune au catalogue (B-16b) |
+| `opportunity` | Occasion datée : une invitation, un sponsor, un plateau. Rare : elle ne se présente qu’un trimestre sur quatre en moyenne (`balance.agenda`), et passe alors avant la rotation. | Facultative | `media.evening_news`, `personal.wedding_witness`, `mandate.fact_finding_mission` |
 
-Repères pour B-16b : au plus **deux « toujours là » par rôle** (un mandat, un engagement) et par thème hors rôle, pour que le cumul tienne dans cinq cartes ; **au moins cinq cartes de rotation ou d’opportunité par thème**, hors classiques (ROADMAP, B-16b).
+Repères : au plus **deux « toujours là » par rôle** (un mandat, un engagement) et par thème hors rôle, pour que le cumul tienne dans cinq cartes ; **au moins cinq cartes de rotation ou d’opportunité par thème**, hors classiques (B-16b ; vérifié par `tests/unit/agenda-cards.test.ts`). Une carte liée à une origine attend B-13 et B-16c.
 
 ## 2. Thèmes
 
 Le thème d’une action est celui de sa **catégorie** (`categories[].theme`). Ne pas créer de catégorie sans chantier.
 
-| Thème (`themes[].id`) | Libellé | Catégories | Cartes au catalogue (toujours là / contexte / rotation) |
+| Thème (`themes[].id`) | Libellé | Catégories | Cartes au catalogue (toujours là / contexte / rotation / ce trimestre) |
 | --- | --- | --- | --- |
-| `field` | Terrain | `activism`, `campaign` | 2 / 3 / 5 |
-| `party` | Parti | `party` | 3 / 4 / 0 |
-| `media` | Médias | `media` | 2 / 0 / 2 |
-| `mandate` | Mandat | `mandate` | 27 / 2 / 8 (deux par mandat à la fois) |
-| `network` | Réseau et argent | `network`, `political_finance`, `wealth` | 2 / 0 / 2 |
-| `personal` | Vie perso | `personal`, `work`, `justice` | 14 / 1 / 2 (un seul engagement à la fois) |
-| `team` | Équipe | `organisation` | 5 / 0 / 0 |
+| `field` | Terrain | `activism`, `campaign` | 2 / 3 / 8 / 2 (trois rotations n’arrivent qu’avec leur époque) |
+| `party` | Parti | `party` | 3 / 4 / 5 / 1 |
+| `media` | Médias | `media` | 2 / 0 / 7 / 2 |
+| `mandate` | Mandat | `mandate` | 27 / 2 / 8 / 3 (deux par mandat à la fois) |
+| `network` | Réseau et argent | `network`, `political_finance`, `wealth` | 2 / 0 / 7 / 2 |
+| `personal` | Vie perso | `personal`, `work`, `justice` | 14 / 1 / 7 / 2 (un seul engagement à la fois) |
+| `team` | Équipe | `organisation` | 5 / 0 / 5 / 1 |
 
-Une famille à l’échelle (trois formats) compte pour une carte. Besoins les plus nets pour B-16b : rotation de Parti, Médias, Réseau et argent, Vie perso et Équipe.
+Une famille à l’échelle (trois formats) compte pour une carte. État après B-16b (29 novembre 2026).
 
 ## 3. Format JSON
 
@@ -91,13 +91,13 @@ Mêmes normes que le [guide](README.md#5-longueurs) pour `label` (médiane 29, m
 ## 6. Effets et rendement
 
 - Barème des actions voisines du même thème (guide §6) ; une carte de rotation n’est jamais la plus rentable de son thème, puisqu’on ne peut ni l’épingler ni compter sur elle.
-- Une opportunité peut être plus généreuse ou plus risquée : elle ne passe qu’une fois.
+- Une opportunité peut être plus généreuse ou plus risquée : elle ne passe qu’une fois. « Plus risquée » s’écrit avec une fourchette qui peut s’inverser (`addResourceRandom` de -3 à 9 d’influence) ou du stress : un fait (`recordFact`) reste réservé aux événements.
 - Montants au barème réaliste ([décision 0003](../decisions/0003-bareme-realiste.md)). Repères par format (coût ; gain moyen) :
   - collecte : modeste 0 ; 1 000 €, soutenue 1 000 € ; 7 000 €, majeure 8 000 € ; 42 500 € ;
   - réunion publique : 1 000 / 8 000 / 60 000 € ;
   - tracts : 200 € ; déjeuner de presse : 200 € ; meeting de campagne : 4 000 € ;
   - missions rémunérées : 450 à 1 800 € pour 25 à 30 points.
-- Vérifier le rendement de la nouvelle carte avec `npm run content:report` : une rotation ne dépasse pas la meilleure « toujours là » de son thème.
+- Vérifier le rendement de la nouvelle carte avec `npm run content:report` : sur chaque grandeur, une rotation ne dépasse pas la meilleure « toujours là » de son thème ; si aucune « toujours là » du thème ne produit cette grandeur (influence des Médias, tout ce que produit l’Équipe), la référence est la médiane des « toujours là » du catalogue qui la produisent (B-16b, délégué, provisoire). Le catalogue n’a aucune rotation signalée, et `tests/unit/content-economy.test.ts` le vérifie. Les opportunités ne sont pas contrôlées.
 - Fourchettes (B-12) : écrire la **valeur moyenne** d’un effet fixe (`addResource`, `addStat`, `addSupport`) ; le moteur l’élargit lui-même (± 50 %, règle `forecast` de `balance.json`) et l’entourage la lit. N’écrire `addResourceRandom` que pour une fourchette volontairement différente (pari, effet qui peut s’inverser). Les pertes d’argent et les démarches restent exactes.
 
 ## 7. Contrôle avant pull request

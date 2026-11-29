@@ -51,10 +51,11 @@ Mesurer avant d’ajuster : lots de carrières seedées par stratégie, durée a
   - stratégie patrimoniale : trimestres avec production suspendue (médiane) 200 → 8. La dotation n’y est pour rien (elle n’adhère à aucun parti) : la stratégie se sépare désormais d’un élément aux charges impayées et n’achète que ce qu’elle peut entretenir quatre trimestres (décision du créateur) ; les 8 trimestres restants sont ceux des premiers achats ;
   - Matignon comme plus haut mandat : 15 → 7 carrières sur 50, ministère 5 → 9 ; écart à surveiller en B-17 (petit lot, tirages décalés par les nouvelles démarches) ;
   - le payer de sa poche et le prêt personnel ne sont joués par aucune stratégie : seuls les tests les mesurent.
+- Mesure des cartes B-16b (`--runs 50 --seed b08 --strategy all`, 29 novembre 2026), avant (`main` après B-16a) → après : 50 carrières terminées, aucune plafonnée, en erreur ni en violation ; durée active estimée médiane 62 → 61 min ; trimestres joués (médiane) 182 → 196 ; mandats tenus (médiane) 15 → 15 ; Matignon comme plus haut mandat 17 → 17 carrières sur 50 (écart déjà présent sur `main`, à trancher en B-17). Les stratégies ne jouent les nouvelles cartes que lorsqu’elles sont tirées.
 - Le scénario `economy-origins` vérifie que des carrières du milieu populaire et de la grande bourgeoisie restent complètes et peuvent être élues.
-- Dernier rapport (29 novembre 2026, B-09), à reprendre en B-16b ; le prêt personnel de 100 000 € y figure au-delà de la fourchette habituelle des actions, comme attendu pour un emprunt :
+- Dernier rapport (29 novembre 2026, B-16b) ; le prêt personnel de 100 000 € y figure au-delà de la fourchette habituelle des actions, comme attendu pour un emprunt :
   - deux montants d’événement au-delà de la fourchette habituelle (`chain.developer_opening`, `mandate.lobby_breakfast` : 40 000 €) ;
-  - treize mesures de cartes de rotation au-dessus des « toujours là », héritées de la V1 (soutiens du terrain, exposition et influence des médias, mécénat).
+  - aucune rotation au-dessus de sa référence « toujours là » : les treize mesures héritées de la V1 ont été recalées en B-16b (marché, club de football, vidéo, direct, meeting holographique, livre-programme, émission de divertissement, subvention municipale, mécénat), avec une référence du catalogue pour les grandeurs qu’aucune « toujours là » du thème ne produit.
 
 ## Décisions provisoires à confirmer
 
