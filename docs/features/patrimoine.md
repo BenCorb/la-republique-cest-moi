@@ -1,6 +1,6 @@
 # Patrimoine et train de vie
 
-> Fiche de fonctionnalité — état au tag `v1.0.0`. **Statut beta : à auditer.** Modèle et mode d’emploi : [README](README.md).
+> Fiche de fonctionnalité. **Statut beta : montants recalés (B-08) ; emploi (B-10) et origines (B-13) à venir.** Modèle et mode d’emploi : [README](README.md).
 
 ## Rôle dans le jeu
 
@@ -29,26 +29,25 @@ Ce que devient l’argent personnel : actifs, revenus passifs, valeur nette, tra
 ## Règles en vigueur
 
 - Un actif est une amélioration personnelle avec valeur de marché : revenu trimestriel proportionnel (rendement annuel / 4), réévaluation à chaque frontière (tendance, conjoncture, aléa, rare perte totale), revente à un pourcentage de la valeur (`upgrades.json`, `engine/wealth.ts`). Valeur nette = argent personnel + actifs.
-- Train de vie payé chaque trimestre sur l’argent personnel ; impayé : stress (+ 6). Enfants à charge : 400 € par trimestre jusqu’à 20 ans.
+- Train de vie payé chaque trimestre sur l’argent personnel ; impayé : retour au modeste et stress (+ 6). Le modeste est gratuit (D-11, contrôlé par la validation) : les revenus affichés sont ce qui reste une fois la vie courante payée. Enfants à charge : 1 500 € par trimestre jusqu’à 20 ans.
+- Barème réaliste (B-08, [décision 0003](../decisions/0003-bareme-realiste.md)), par trimestre ou à l’achat :
 
-### Audit des montants (B-08, état au 29 novembre 2026)
-
-| Poste | Jeu | Écart au réel (début des années 2000) |
-| --- | --- | --- |
-| Train de vie modeste / confortable / fastueux (par trimestre) | 0 / 4 000 / 10 000 € | modeste gratuit (décision) ; ≈ 2 / ≈ 3 |
-| Enfant à charge (par trimestre) | 400 € | ≈ 3 |
-| Appartement en ville / maison de campagne | 60 000 / 120 000 € | ≈ 2 à 3 / ≈ 1,5 |
-| Portefeuille, parts de PME | 10 000 / 30 000 € | ≈ 1 (montants libres en réalité) |
-| Vignoble, fondation | 200 000 / 50 000 € | ≈ 3 / ≈ 5 à 10 |
-| Média local / national | 250 000 / 600 000 € | ≈ 2 à 4 / ≈ 20 à 50 |
-| Missions d’engagement (25–30 points) | 450 à 1 800 € | ≈ 1 (mi-temps au SMIC ≈ 1 300 € net par trimestre) |
-| Héritage (populaire, moyenne, dynastie, bourgeoisie) | 600 / 4 000 / 12 000 / 50 000 € | ≈ 1 à 20 (relève de B-13) |
-
-Problèmes relevés : PT-B02-011 (montants irréalistes) ; question B-02 « l’argent personnel a-t-il un usage intéressant ? » ; médias nationaux bradés ; aucun coût de la vie au-delà des enfants.
+| Poste | Montant |
+| --- | --- |
+| Train de vie modeste / confortable / fastueux | 0 / 9 000 / 30 000 € |
+| Appartement en ville / maison de campagne (charges) | 150 000 € (1 500 €) / 200 000 € (2 500 €) |
+| Portefeuille, parts de PME | 10 000 / 50 000 € |
+| Vignoble, fondation (charges) | 600 000 € (9 000 €) / 300 000 € (6 000 €) |
+| Média local / national (charges) | 1 000 000 € (10 000 €) / 15 000 000 € (50 000 €) |
+| Think tank (charges) | 2 500 € (400 €) |
+| Missions d’engagement (25 à 30 points) | 450 à 1 800 €, inchangées (mi-temps au SMIC ≈ 1 300 € net) |
+| Vacances, défense en justice, mécénat | 2 500 / 5 000 / 20 000 € |
+| Héritage : populaire / classe moyenne / dynastie / grande bourgeoisie | 1 500 / 10 000 / 30 000 / 125 000 € ; la grande bourgeoisie démarre avec 37 500 € de plus |
 
 ## Décisions provisoires à confirmer
 
-- Prix, rendements et trains de vie V1 sans source : recalés par B-08.
+- Les prix des biens sont des estimations des prix de 2000. Les héritages et l’argent de départ des origines suivent seulement la hausse des prix (× 2,5) : leur refonte relève de B-13.
+- Événements : argent personnel × 2 ; montants au-delà de la fourchette habituelle signalés par `content:report`.
 
 ## Limites connues
 
@@ -57,7 +56,7 @@ Problèmes relevés : PT-B02-011 (montants irréalistes) ; question B-02 « l’
 ## Chantier beta
 
 - Décisions du [dépouillement B-02](../playtests/2026-11-28-b-02-reference.md#décisions-par-retour) : D-05 (emploi) → B-10 ; D-11 (coût de la vie, prêt personnel) → B-08, B-09.
-- [ ] Audit : règles en vigueur condensées ci-dessus, décisions provisoires listées, partie jouée sur ce système
+- [x] Audit des montants (B-08) et recalage sur le barème réaliste
 - [ ] Problèmes UX/UI relevés (captures, retours de playtest)
 - [ ] Plan de consolidation validé par le créateur
 - [ ] Mise en œuvre, tests et fiche à jour

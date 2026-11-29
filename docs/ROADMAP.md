@@ -14,8 +14,8 @@ Contraintes : `AGENTS.md`. Sauvegardes : non conservées pendant la beta, sans m
 
 ## 2. État
 
-**Chantier en cours :** B-08 (montants réalistes), audit et plan ; B-11, B-05, B-04, B-03 et B-06 fusionnés (PR #56, #55, #54, #52, #51) ; B-02 dépouillé (décisions D-01 à D-12).
-**Prochaine étape :** plan de B-08 soumis au créateur. En parallèle : B-16a (vague 1 de contenu) et B-07 (fichiers distincts).
+**Chantier en cours :** B-08 (montants réalistes) fait, en revue ; B-11, B-05, B-04, B-03 et B-06 fusionnés (PR #56, #55, #54, #52, #51) ; B-02 dépouillé (décisions D-01 à D-12).
+**Prochaine étape :** B-09 (financement politique) et B-10 (emploi) ; en parallèle B-12 (dépendances B-08 et B-11), puis B-16a et B-07 (fichiers distincts).
 
 | ID | Chantier | Fiche(s) | Décisions | Dépend de | Critère de fin | État |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -30,7 +30,7 @@ Contraintes : `AGENTS.md`. Sauvegardes : non conservées pendant la beta, sans m
 | B-06 | Guide commun de contenu et modèle de commande | evenements-et-contenu | D-12 | — | `docs/content/README.md` (ton, langue, interdits, longueurs, procédure, relecture par échantillon) ; `docs/content/BRIEF.md` révisé pour y renvoyer | fait (PR #51) |
 | B-07 | Nom du personnage et diversité des noms | creation-et-profil, personnages-et-relations | D-09 | B-03 | Prénom, nom et accord à la création, tirage seedé ; catalogue élargi et diversifié ; exclusion des personnalités réelles validée ; textes à la 3ᵉ personne accordés | à faire |
 | **Lot 2 — Économie** | | | | | | |
-| B-08 | Montants réalistes | economie-et-organisation, patrimoine, equilibrage | D-11 (montants, frais du député), D-12 (rapport) | B-05 | Barème trimestriel sourcé ; coût de la vie ; salaires de l’équipe ; frais de mandat et crédit collaborateurs ; `npm run content:report` (rendement par point de temps, volumes par thème) | à faire |
+| B-08 | Montants réalistes | economie-et-organisation, patrimoine, equilibrage | D-11 (montants, frais du député), D-12 (rapport), [0003](decisions/0003-bareme-realiste.md) | B-05 | Barème trimestriel sourcé ; coût de la vie ; salaires de l’équipe ; frais de mandat et crédit collaborateurs ; `npm run content:report` (rendement par point de temps, volumes par thème) | fait, en revue |
 | B-09 | Financement politique | economie-et-organisation, partis-gouvernement-monde, justice | D-11 (parti, prêts), D-04 | B-08 | Dotation du parti et rallonge ; reversement des indemnités ; prêts de campagne et personnel ; plafond des dons légaux ; payer de sa poche avec fait de financement occulte | à faire |
 | B-10 | Emploi | patrimoine, creation-et-profil | D-05 | B-05, B-08 | Offres selon parcours ; mi-temps ou plein temps réservé comme un mandat ; préavis d’un trimestre ; emplois de complaisance ; fin à la nomination au gouvernement | à faire |
 | **Lot 3 — Effets et profils** | | | | | | |

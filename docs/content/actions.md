@@ -92,8 +92,13 @@ Mêmes normes que le [guide](README.md#5-longueurs) pour `label` (médiane 29, m
 
 - Barème des actions voisines du même thème (guide §6) ; une carte de rotation n’est jamais la plus rentable de son thème, puisqu’on ne peut ni l’épingler ni compter sur elle.
 - Une opportunité peut être plus généreuse ou plus risquée : elle ne passe qu’une fois.
-- Montants au barème actuel : B-08 recale tout le catalogue, B-12 transforme les effets en fourchettes. Ne pas l’anticiper.
+- Montants au barème réaliste ([décision 0003](../decisions/0003-bareme-realiste.md)). Repères par format (coût ; gain moyen) :
+  - collecte : modeste 0 ; 1 000 €, soutenue 1 000 € ; 7 000 €, majeure 8 000 € ; 42 500 € ;
+  - réunion publique : 1 000 / 8 000 / 60 000 € ;
+  - tracts : 200 € ; déjeuner de presse : 200 € ; meeting de campagne : 4 000 € ;
+  - missions rémunérées : 450 à 1 800 € pour 25 à 30 points.
+- Vérifier le rendement de la nouvelle carte avec `npm run content:report` : une rotation ne dépasse pas la meilleure « toujours là » de son thème. B-12 transformera les effets en fourchettes : ne pas l’anticiper.
 
 ## 7. Contrôle avant pull request
 
-`npm run content:validate`, `npm run test`, `npm run lint`. Dans la pull request : liste des cartes par thème et par type, icônes ajoutées, échantillon de relecture (guide §8).
+`npm run content:validate`, `npm run content:report`, `npm run test`, `npm run lint`. Dans la pull request : liste des cartes par thème et par type, icônes ajoutées, échantillon de relecture (guide §8).
