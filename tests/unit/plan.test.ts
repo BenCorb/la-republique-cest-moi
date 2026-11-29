@@ -241,7 +241,8 @@ describe('validation du trimestre avec un plan', () => {
 				expect(delta).toBeGreaterThanOrEqual(range.min);
 				expect(delta).toBeLessThanOrEqual(range.max);
 			}
-			expect(result.state.rng.state).not.toBe(start.rng.state);
+			// Tirage dérivé de la graine, du trimestre et de l'étape (B-12) : le PRNG principal n'avance pas.
+			expect(result.state.rng).toEqual(start.rng);
 		}
 	});
 });

@@ -16,6 +16,7 @@ import {
 import { formatMoney } from '../format.ts';
 import type { GaugeDescription } from '../format.ts';
 import type { EntourageView } from './entourage.ts';
+import type { LastTimeView } from './forecast.ts';
 import type { MediaView } from './media.ts';
 import type { ChipView } from './shared.ts';
 
@@ -99,6 +100,10 @@ export interface CatalogItemView {
 	readonly effectChips: readonly ChipView[];
 	/** Bonus de la base militante pour une action de terrain (P3-19), en clair. */
 	readonly fieldBonus?: string | null;
+	/** Lecture des fourchettes par l'entourage (B-12), en clair ; `null` pour une action exacte. */
+	readonly forecastNote?: string | null | undefined;
+	/** « La dernière fois » (B-12, D-03) : résultat réel de la dernière exécution. */
+	readonly lastTime?: LastTimeView | null | undefined;
 	/** Thème de l'agenda (catégorie du catalogue), pour l'icône et la couleur. */
 	readonly category: string | null;
 	/** Occurrences déjà dans le plan. */

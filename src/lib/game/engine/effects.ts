@@ -34,7 +34,13 @@ export type EffectRange =
 	  }
 	| { readonly kind: 'gauge'; readonly gauge: GaugeId; readonly min: number; readonly max: number }
 	| { readonly kind: 'indicator'; readonly indicator: IndicatorId; readonly value: number }
-	| { readonly kind: 'support'; readonly group: string; readonly value: number }
+	| {
+			readonly kind: 'support';
+			readonly group: string;
+			/** Fourchette (B-12) ; bornes égales pour un effet exact. */
+			readonly min: number;
+			readonly max: number;
+	  }
 	/** `party` : identifiant ou référence relative, résolu à l'application. */
 	| { readonly kind: 'partyStrength'; readonly party: string; readonly value: number }
 	/** `party` : identifiant, `target` (cible du plan) ou `null` pour un départ. */
@@ -196,7 +202,7 @@ export function effectRange(effect: Effect): EffectRange {
 		case 'addIndicator':
 			return { kind: 'indicator', indicator: effect.indicator, value: effect.value };
 		case 'addSupport':
-			return { kind: 'support', group: effect.group, value: effect.value };
+			return { kind: 'support', group: effect.group, min: effect.value, max: effect.value };
 		case 'addPartyStrength':
 			return { kind: 'partyStrength', party: effect.party, value: effect.value };
 		case 'joinParty':

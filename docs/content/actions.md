@@ -97,7 +97,8 @@ Mêmes normes que le [guide](README.md#5-longueurs) pour `label` (médiane 29, m
   - réunion publique : 1 000 / 8 000 / 60 000 € ;
   - tracts : 200 € ; déjeuner de presse : 200 € ; meeting de campagne : 4 000 € ;
   - missions rémunérées : 450 à 1 800 € pour 25 à 30 points.
-- Vérifier le rendement de la nouvelle carte avec `npm run content:report` : une rotation ne dépasse pas la meilleure « toujours là » de son thème. B-12 transformera les effets en fourchettes : ne pas l’anticiper.
+- Vérifier le rendement de la nouvelle carte avec `npm run content:report` : une rotation ne dépasse pas la meilleure « toujours là » de son thème.
+- Fourchettes (B-12) : écrire la **valeur moyenne** d’un effet fixe (`addResource`, `addStat`, `addSupport`) ; le moteur l’élargit lui-même (± 50 %, règle `forecast` de `balance.json`) et l’entourage la lit. N’écrire `addResourceRandom` que pour une fourchette volontairement différente (pari, effet qui peut s’inverser). Les pertes d’argent et les démarches restent exactes.
 
 ## 7. Contrôle avant pull request
 

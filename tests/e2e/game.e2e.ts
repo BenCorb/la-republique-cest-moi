@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { commitTurn, createGame, transition, turnOf } from '../../src/lib/game/engine/index.ts';
-import { formatResource } from '../../src/lib/game/app/format.ts';
+import { formatDelta, formatResource } from '../../src/lib/game/app/format.ts';
 import { createEnvelope, exportSave } from '../../src/lib/game/persistence/index.ts';
 import { loadContentFromFiles } from './support/content.ts';
 
@@ -150,7 +150,7 @@ test.describe('parcours de jeu', () => {
 			content
 		);
 		if (!expected.ok) throw new Error(expected.error.message);
-		// Influence du profil, du territoire et de la rencontre d'élus (+3).
+		// Influence du profil, du territoire et de la rencontre d'élus (tirée dans sa fourchette, B-12).
 		await expect(page.getByTestId('resource-influence')).toHaveText(
 			String(expected.state.resources.influence)
 		);
@@ -165,7 +165,16 @@ test.describe('parcours de jeu', () => {
 
 		await openTab(page, 'Journal');
 		await expect(page.getByRole('heading', { name: 'T1 2000' })).toBeVisible();
-		await expect(page.getByText('Rencontrer des élus locaux — Influence + 3')).toBeVisible();
+		// Gain tiré dans sa fourchette (B-12) : lu au journal du même moteur.
+		const resolved = expected.state.history.find((entry) => entry.type === 'turn.resolved');
+		const officials =
+			resolved?.type === 'turn.resolved'
+				? resolved.steps.find((step) => step.id === 'network.meet_officials')
+				: undefined;
+		const gain = officials?.changes.find((change) => change.resource === 'influence')?.delta ?? 0;
+		await expect(
+			page.getByText(`Rencontrer des élus locaux — Influence ${formatDelta('influence', gain)}`)
+		).toBeVisible();
 		expect(errors).toEqual([]);
 	});
 
@@ -1269,6 +1278,11 @@ test.describe('agenda en cartes (B-11)', () => {
 		const detail = page.getByTestId('card-detail');
 		await expect(detail).toContainText('Soutenir le club de football local');
 		await expect(detail).toContainText('elle ne s’épingle pas');
+		// Effets incertains (B-12) : sans entourage, direction seulement, et le poste à pourvoir.
+		await expect(page.getByTestId('forecast-note-activism.football_club')).toContainText(
+			'Sans titulaire, direction seulement'
+		);
+		await expect(page.getByTestId('last-time-activism.football_club')).toHaveCount(0);
 		await detail
 			.getByRole('button', { name: 'Ajouter « Soutenir le club de football local » au plan' })
 			.click();

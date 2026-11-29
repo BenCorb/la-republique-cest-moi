@@ -148,7 +148,7 @@ describe('départ d’un élément de l’organisation', () => {
 		const target = state.upgrades[0]!.instanceId;
 		const preview = previewPlan(state, { steps: [release(target)] }, catalog);
 		expect(preview.steps[0]!.effects).toEqual([
-			{ kind: 'support', group: 'support.members', value: -2 }
+			{ kind: 'support', group: 'support.members', min: -2, max: -2 }
 		]);
 		expect(preview.producers).toHaveLength(1);
 

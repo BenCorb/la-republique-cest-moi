@@ -1615,6 +1615,24 @@ const economyBalanceSchema = z
 		{ message: 'une seule fourchette par portée et par ressource', path: ['moneyBands'] }
 	);
 
+const forecastQuantitySchema = z.strictObject({ post: contentId, strong: positiveInt });
+
+const forecastBalanceSchema = z.strictObject({
+	spreadPercent: z.number().int().min(0).max(100),
+	minSpread: nonNegativeInt,
+	moneyStepCents: positiveInt,
+	maxTighteningPercent: z.number().int().min(0).max(100),
+	quantities: z.strictObject({
+		influence: forecastQuantitySchema,
+		money: forecastQuantitySchema,
+		support: forecastQuantitySchema,
+		'player.stress': forecastQuantitySchema,
+		'player.health': forecastQuantitySchema,
+		'player.exposure': forecastQuantitySchema,
+		'player.defense': forecastQuantitySchema
+	})
+});
+
 export const balanceSchema: z.ZodType<Balance> = z.strictObject({
 	timeBudgetPerTurn: positiveInt,
 	startingResources: z.strictObject({
@@ -1715,5 +1733,6 @@ export const balanceSchema: z.ZodType<Balance> = z.strictObject({
 			legalPost: contentId,
 			legalDefense: nonNegativeInt
 		})
-	})
+	}),
+	forecast: forecastBalanceSchema
 });

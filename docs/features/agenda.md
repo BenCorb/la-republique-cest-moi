@@ -1,6 +1,6 @@
 # Agenda et actions
 
-> Fiche de fonctionnalité — état au tag `v1.0.0`. **Statut beta : B-05 fait (démarches sans temps, PR #55) ; B-11 fait, en revue (agenda en cartes, PR #56).** Modèle et mode d’emploi : [README](README.md).
+> Fiche de fonctionnalité — état au tag `v1.0.0`. **Statut beta : B-05 fait (démarches sans temps, PR #55) ; B-11 fait (agenda en cartes, PR #56) ; B-12 fait, en revue (effets incertains et prévision par l’entourage).** Modèle et mode d’emploi : [README](README.md).
 
 ## Rôle dans le jeu
 
@@ -19,11 +19,11 @@ Composer le plan du trimestre avec le temps disponible : cartes d’actions par 
 
 ## Code
 
-- Moteur (`src/lib/game/engine/`) : `plan.ts` (`previewPlan`, `executePlan`, `carryOverPlan`, `prunePlan`, `isProcedure`, `resolutionOrder`), `agenda.ts` (`agendaDraw`, `drawnThisQuarter`, `pinnableAction`), `scale.ts`, `conditions.ts`, `effects.ts`
-- Contenu (`src/lib/game/content/`) : `data/actions.json` (`themes`, `categories[].theme`, `card`, `icon`, `contextNote`), `icons.ts` (liste fermée), `data/balance.json` ; fiche de commande [`docs/content/actions.md`](../content/actions.md)
-- Projection (`src/lib/game/app/`, module `view/agenda.ts`) : `AgendaView`, `AgendaThemeView`, `AgendaCardView`, `AgendaTargetView`, `PlanView`, `PlanStepView`, `CatalogItemView`, `ActionGroupView`, `ActionFormatView`
+- Moteur (`src/lib/game/engine/`) : `plan.ts` (`previewPlan`, `executePlan`, `carryOverPlan`, `prunePlan`, `isProcedure`, `resolutionOrder`), `agenda.ts` (`agendaDraw`, `drawnThisQuarter`, `pinnableAction`), `forecast.ts` (`forecastReaders`, `forecastAction`, `drawForecast`, `forecastArrow`), `scale.ts`, `conditions.ts`, `effects.ts`
+- Contenu (`src/lib/game/content/`) : `data/actions.json` (`themes`, `categories[].theme`, `card`, `icon`, `contextNote`), `icons.ts` (liste fermée), `data/balance.json` (`forecast`, B-12) ; fiche de commande [`docs/content/actions.md`](../content/actions.md)
+- Projection (`src/lib/game/app/`, modules `view/agenda.ts` et `view/forecast.ts` : `forecastChip`, `forecastNote`, `lastTime`) : `AgendaView`, `AgendaThemeView`, `AgendaCardView`, `AgendaTargetView`, `PlanView`, `PlanStepView`, `CatalogItemView`, `ActionGroupView`, `ActionFormatView`
 - Interface (`src/lib/components/`) : `agenda/Agenda.svelte` (thèmes, cartes, détail), `agenda/PlanPanel.svelte`, `agenda/TimeBar.svelte`, `agenda/plan-segments.ts` (`pinLabel`), `common/action-icons.ts`, `shell/PlanNotebook.svelte`, `shell/PlanSheet.svelte` ; démarches : `common/ProcedureButton.svelte`, `common/ProcedureList.svelte`
-- Tests (`tests/`) : `unit/agenda-cards.test.ts`, `unit/plan.test.ts`, `unit/agenda.test.ts`, `unit/scale.test.ts`, `unit/procedures.test.ts`, `e2e/game.e2e.ts`
+- Tests (`tests/`) : `unit/forecast.test.ts`, `unit/agenda-cards.test.ts`, `unit/plan.test.ts`, `unit/agenda.test.ts`, `unit/scale.test.ts`, `unit/procedures.test.ts`, `e2e/game.e2e.ts`
 
 ## État V1
 
@@ -96,6 +96,17 @@ Aussi : `organization.release` (se séparer d’un élément de l’organisation
 - **Panneau de détail** : icône, titre, type, mention de contexte et devenir de la carte, description, choix du format (modeste, soutenu, majeur), toutes les pastilles du format choisi, bonus de terrain, plafond annuel, motif d’indisponibilité, bouton « Ajouter au trimestre » ; pour une carte ciblée, la liste des cibles (possibles d’abord) avec leur motif.
 - **Hors de portée** : les cartes « toujours là » et de contexte dont la condition manque, ou les cartes ciblées sans cible possible, sont listées à la demande sous les cartes, par thème, avec leur motif. La rotation hors de portée n’est pas montrée.
 
+### Effets incertains et prévision par l’entourage (B-12, D-03)
+
+- **Fourchettes** (créateur) : les coûts (temps, argent) restent exacts ; les effets chiffrés d’une **activité** deviennent des fourchettes. Règle déclarative `forecast` de `balance.json` (délégué, provisoire) : un effet fixe de valeur v devient [v − d, v + d], d = 50 % de |v| arrondi, au moins 1 point (ou 10 € pour l’argent), sans changer de signe (un gain peut être nul, jamais une perte) ; une fourchette déjà écrite au catalogue (`addResourceRandom`) reste telle quelle. Une fourchette réduite à une valeur reste exacte. Exemples : soutien + 1 → 0 à + 2 ; influence + 4 → + 2 à + 6 ; stress + 6 → + 3 à + 9.
+- **Restent exacts** (délégué, provisoire) : démarches, pertes d’argent, indicateurs nationaux, effets qualitatifs (adhésion, mandat, promesse, média…), bonus de terrain, missions de l’entourage, événements.
+- **Lecture par poste** (créateur) : conseil politique (influence, soutiens), communication (exposition), trésorerie (gains de budget et d’argent personnel), direction de cabinet (stress, santé), affaires juridiques (préparation de la défense). Militants, appareil et popularité n’ont pas d’effet direct d’activité : rien à lire pour l’instant. Avoir quelqu’un au poste suffit, quelle que soit sa mission, dès l’embauche effective (titulaires du début du trimestre).
+- **Sans titulaire** : direction et intensité seulement, ↑ ou ↓, ↑↑ ou ↓↓ au-delà d’un seuil par grandeur (influence 3, soutien 2, stress, santé et défense 6, exposition 4, argent 3 000 € ; délégué, provisoire), ↕ si la fourchette change de signe. Les totaux du plan et la prévision des ressources dans l’en-tête ne chiffrent pas une ressource dont une part n’est pas lue.
+- **Compétence** (créateur : résultat et affichage, affichage honnête) : la borne défavorable se rapproche de la favorable de 75 % de l’écart × compétence / 100 (délégué, provisoire) ; pour l’exposition, ni bonne ni mauvaise, les deux bornes se rapprochent du centre. Le tirage se fait dans la fourchette resserrée, celle qui est affichée. Exemple : influence + 2 à + 6 → + 4 à + 6 avec un conseiller de compétence 60.
+- **Tirage** : dérivé de la graine, du trimestre, de la place de l’étape et de l’effet (hachage, comme la rotation) ; il n’avance pas le générateur principal. La prévision compte la pire borne (stress au plus haut, le reste au plus bas) : comme toute fourchette, un gain d’argent incertain ne finance plus une autre activité du même trimestre (une démarche le peut toujours).
+- **« La dernière fois »** (créateur) : le panneau de détail rappelle le dernier résultat réel de l’action (ou d’un format de sa famille) et son trimestre, tiré du journal ; aucun état supplémentaire sauvegardé.
+- **Affichage** : pastille chiffrée avec le dé quand la fourchette est lue, flèche avec le dé sinon ; la phrase complète (lecteurs d’écran, infobulle) nomme le poste qui lit ou celui à pourvoir. Le détail d’une carte ajoute une note : postes qui chiffrent, postes vacants.
+
 ### Classement des actions (B-11)
 
 Validé par le créateur le 28 novembre 2026, puis ajusté à la mise en œuvre (ajustement confirmé par le créateur le même jour) : les actions militantes d’engagement passent « toujours là » et le free-lance en rotation, pour que les deux actions de son engagement restent toujours disponibles.
@@ -115,12 +126,14 @@ Validé par le créateur le 28 novembre 2026, puis ajusté à la mise en œuvre 
 - D-08, délégué : retraite à gauche de la barre du bas, confirmée, effet à la fin du trimestre, annulable jusqu’au passage du tour ; elle devient une démarche sans temps avec B-05.
 - D-02, délégué (B-11) : rotation renouvelée à chaque trimestre, stable pendant le trimestre, dérivée de la graine et du trimestre par hachage ; tirage sur l’état de la planification (le plan ne le change pas) ; une carte « toujours là » ou de contexte débloquée par une démarche signée ce trimestre (adhésion) apparaît aussitôt, avant la rotation, sans lui prendre de place.
 - B-11, délégué, provisoire : couleur du thème Équipe (`--color-cat-justice`), noms d’icônes, mentions de contexte .
+- B-12, délégué, provisoire : largeur ± 50 % et minimum d’un pas ; resserrement maximal de 75 % ; seuils d’intensité ; liste des effets qui restent exacts ; exposition resserrée vers le centre ; lecteurs = titulaires du début du trimestre ; tirage par hachage hors du générateur principal ; « la dernière fois » limité au dernier résultat (pas de moyenne).
 
 ## Limites connues
 
 - Densité de texte et aide contextuelle à juger en playtest.
 - Le temps libéré par les démarches allège la charge de travail et change l’équilibrage : à mesurer en B-17.
 - Une démarche dont l’effet dépend du moment (offre d’embauche jugée sur l’attractivité, avance de campagne) est évaluée avant les activités du trimestre.
+- B-12 : un titulaire compétent relève le rendement moyen des activités (gain d’équilibrage à mesurer en B-17) ; un gain de soutien + 1 sans titulaire ne rapporte rien une fois sur trois.
 
 ## Chantier beta
 
@@ -140,4 +153,7 @@ Validé par le créateur le 28 novembre 2026, puis ajusté à la mise en œuvre 
   - Place : « toujours là » et « contexte » ne quittent jamais l’agenda ; la rotation ne remplit que les emplacements libres ; au-delà de cinq cartes, une deuxième rangée.
   - Actions ciblées (interview, déjeuner de rédaction, recherches, entretien, vérification) : des cartes, avec choix de la cible dans le panneau de détail ; elles restent aussi dans leur fiche.
 - [x] Plan de consolidation B-11 validé par le créateur (28 novembre 2026)
-- [x] Mise en œuvre, tests et fiche à jour (B-11, PR #56 en revue)
+- [x] Mise en œuvre, tests et fiche à jour (B-11, PR #56)
+- [x] Audit B-12 (effets incertains) : 110 actions sur 126 n’avaient que des effets fixes (PT-B02-003) ; les fourchettes existantes (16 actions) n’étaient lues par personne ; le conseil d’événement (`adviceCategories`) est un autre système, inchangé
+- [x] Plan B-12 annoncé au créateur le 29 novembre 2026 (règles ci-dessus ; détails délégués, provisoires)
+- [x] Mise en œuvre, tests et fiche à jour (B-12, PR en revue)
