@@ -527,7 +527,7 @@
 			"id": "personal.rent_increase",
 			"category": "personal",
 			"title": "Votre propriétaire découvre l’inflation",
-			"text": "Votre propriétaire vous annonce une « révision exceptionnelle » du loyer, justifiée par la vue sur le parking et votre « futur train de vie d’élu ».",
+			"text": "Votre propriétaire vous annonce une « révision exceptionnelle » du loyer, justifiée par la vue sur le parking et votre « futur train de vie d’{élu|élue} ».",
 			"blocking": false,
 			"trigger": "random",
 			"weight": 3,

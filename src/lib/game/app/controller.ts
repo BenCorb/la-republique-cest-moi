@@ -22,8 +22,9 @@
  *   - un changement de sauvegarde par un autre onglet bloque les transitions
  *     jusqu'à rechargement.
  */
-import type { Content } from '../content/types.ts';
+import type { Content, Gender } from '../content/types.ts';
 import {
+	agreeDeep,
 	assignMissionCommand,
 	carryOverPlan,
 	chooseEventCommand,
@@ -34,9 +35,12 @@ import {
 	commitTurn,
 	createGame,
 	formatTurn,
+	suggestIdentity,
 	transition,
 	type GameCommand,
 	type GameState,
+	type IdentityRequest,
+	type PlayerIdentity,
 	type PlanRemoval,
 	type PlanStep
 } from '../engine/index.ts';
@@ -153,6 +157,8 @@ export class GameController {
 	private note: 'quarter' | null = null;
 	private readonly listeners = new Set<Listener>();
 	private cachedSnapshot: ControllerSnapshot | null = null;
+	/** Seed de la carrière en cours de création (B-07), `null` hors création. */
+	private creationSeed: string | null = null;
 
 	constructor(deps: ControllerDependencies) {
 		this.deps = deps;
@@ -184,7 +190,11 @@ export class GameController {
 						savedAtLabel: formatSavedAt(this.pendingImport.savedAt)
 					}
 				: null,
-			notice: this.notice,
+			// Accords (B-07) : les motifs du moteur repris dans un avis.
+			notice:
+				this.notice && this.state
+					? agreeDeep(this.notice, this.state.player.identity.gender)
+					: this.notice,
 			outcomeOpen: this.outcomeFor !== null,
 			note: this.note
 		};
@@ -255,6 +265,8 @@ export class GameController {
 			ambition?: string;
 			/** Seed imposée pour rejouer une partie (P3-42). */
 			seed?: string;
+			/** Prénom, nom et accord (B-07) ; ce qui manque est tiré depuis la seed. */
+			identity?: IdentityRequest;
 		} = {}
 	): StartResult {
 		this.home = this.readHome();
@@ -262,7 +274,9 @@ export class GameController {
 		if (hasExisting && !options.replaceExisting) return 'needs_confirmation';
 		const state = createGame(
 			{
-				seed: options.seed ?? this.deps.newSeed(),
+				// Seed de la création : le nom proposé à l'écran est celui que tirerait la partie.
+				seed: options.seed ?? this.creationSeed ?? this.deps.newSeed(),
+				...(options.identity ? { identity: options.identity } : {}),
 				...(options.origin ? { origin: options.origin } : {}),
 				...(options.engagement ? { engagement: options.engagement } : {}),
 				...(options.region ? { region: options.region } : {}),
@@ -270,10 +284,20 @@ export class GameController {
 			},
 			this.deps.content
 		);
+		this.creationSeed = null;
 		this.enterGame(state, null);
 		this.persist({ overwriteUnreadable: options.replaceExisting === true });
 		this.changed();
 		return this.saveStatus?.kind === 'failed' ? 'failed' : 'started';
+	}
+
+	/**
+	 * Nom proposé à la création (B-07) : tirage `attempt` sur la seed de la
+	 * création, fixée à la première demande et reprise au lancement.
+	 */
+	suggestIdentity(attempt: number, gender: Gender | null): PlayerIdentity {
+		this.creationSeed ??= this.deps.newSeed();
+		return suggestIdentity(this.creationSeed, attempt, gender, this.deps.content);
 	}
 
 	/** Origines et engagements proposées à la création d'une carrière. */

@@ -816,8 +816,10 @@ export const fixtureWorld = {
 	],
 	startingGoverningParty: 'party.left',
 	names: {
-		first: ['Alix', 'Camille', 'Dominique', 'Sacha', 'Claude', 'Maxime'],
-		last: ['Martin', 'Bernard', 'Durand', 'Petit', 'Moreau', 'Laurent']
+		female: ['Alix', 'Camille', 'Sacha'],
+		male: ['Dominique', 'Claude', 'Maxime'],
+		last: ['Martin', 'Bernard', 'Durand', 'Petit', 'Moreau', 'Laurent'],
+		excluded: { fullNames: ['Claude Durand'], lastNames: ['Chirac'] }
 	}
 };
 

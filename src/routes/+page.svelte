@@ -24,6 +24,7 @@
 	import { addToLogbook, readLogbook, removeFromLogbook } from '#lib/game/app/logbook.ts';
 	import { createBrowserSession, downloadExport } from '#lib/game/app/browser.ts';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
+	import type { Gender, PlayerIdentity } from '#lib/game/app/view-model.ts';
 
 	/**
 	 * Page unique prérendue : l'état de partie n'est lu qu'après montage, côté
@@ -56,6 +57,7 @@
 		region: string;
 		ambition?: string;
 		seed?: string;
+		identity?: PlayerIdentity;
 	} | null>(null);
 
 	onMount(() => {
@@ -70,14 +72,21 @@
 		if (session) creating = true;
 	}
 
+	/** Nom proposé à la création (B-07), tiré par le contrôleur. */
+	function suggestName(attempt: number, gender: Gender | null): PlayerIdentity {
+		if (!session) throw new Error('Session absente.');
+		return session.controller.suggestIdentity(attempt, gender);
+	}
+
 	function createCareer(
 		origin: string,
 		engagement: string,
 		region: string,
-		ambition: string | null
+		ambition: string | null,
+		identity: PlayerIdentity
 	): void {
 		if (!session) return;
-		chosenProfile = { origin, engagement, region, ...(ambition ? { ambition } : {}) };
+		chosenProfile = { origin, engagement, region, identity, ...(ambition ? { ambition } : {}) };
 		const result = session.controller.newCareer(chosenProfile);
 		if (result === 'needs_confirmation') {
 			confirmingNewCareer = true;
@@ -102,11 +111,13 @@
 			engagement: string;
 			region: string;
 			ambition: string | null;
+			identity: PlayerIdentity;
 		} | null
 	): void {
 		if (!session || !replay) return;
 		chosenProfile = {
 			seed: replay.seed,
+			identity: replay.identity,
 			origin: replay.origin,
 			engagement: replay.engagement,
 			region: replay.region,
@@ -148,6 +159,7 @@
 		regions={options.regions}
 		ambitions={options.ambitions}
 		defaults={options.defaults}
+		suggest={suggestName}
 		onStart={createCareer}
 		onCancel={() => (creating = false)}
 	/>

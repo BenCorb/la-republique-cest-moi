@@ -6,8 +6,9 @@
  */
 import type { Content } from '../../content/types.ts';
 import { RESOURCE_IDS } from '../../content/types.ts';
-import type { AmbitionVerdict, GameState } from '../../engine/index.ts';
+import type { AmbitionVerdict, GameState, PlayerIdentity } from '../../engine/index.ts';
 import {
+	fullName,
 	ambitionVerdict,
 	careerSummary,
 	distinctionsOf,
@@ -61,6 +62,8 @@ export interface SummaryView {
 		readonly engagement: string;
 		readonly region: string;
 		readonly ambition: string | null;
+		/** Identité du joueur (B-07) : la partie rejouée garde le même nom. */
+		readonly identity: PlayerIdentity;
 	};
 }
 
@@ -72,6 +75,8 @@ export interface LogbookEntry {
 	/** Seed et trimestre de fin : une carrière n'est archivée qu'une fois. */
 	readonly id: string;
 	readonly seed: string;
+	/** Prénom et nom du joueur (B-07) ; absent des fiches archivées avant. */
+	readonly name?: string;
 	readonly headline: string;
 	readonly dates: string;
 	readonly cause: string;
@@ -226,8 +231,10 @@ export function buildSummary(state: GameState, content: Content): SummaryView | 
 	const metrics = legacyMetrics(state, content);
 	const obituary = obituaryOf(state, content);
 	const office = highestOffice(state, content);
+	const name = fullName(state.player.identity);
 	const fill = (text: string): string =>
 		text
+			.replaceAll('{name}', name)
 			.replaceAll('{age}', String(summary.age))
 			.replaceAll('{years}', String(metrics.years))
 			.replaceAll('{office}', office ?? 'aucune');
@@ -252,11 +259,13 @@ export function buildSummary(state: GameState, content: Content): SummaryView | 
 			origin: state.player.origin,
 			engagement: state.player.engagement,
 			region: state.player.territory.regionId,
-			ambition: state.player.ambition?.ambitionId ?? null
+			ambition: state.player.ambition?.ambitionId ?? null,
+			identity: state.player.identity
 		},
 		logbook: {
 			id: `${state.rng.seed}@${summary.lastTurn}`,
 			seed: state.rng.seed,
+			name,
 			headline: obituary ? fill(obituary.headline) : `Fin de carrière à ${summary.age} ans`,
 			dates: `${formatTurn(state.player.birthTurn)} – ${formatTurn(summary.lastTurn)} · ${summary.age} ans`,
 			cause: CAUSE_LABELS[cause],

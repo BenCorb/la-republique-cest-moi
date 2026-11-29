@@ -233,7 +233,7 @@ const PARTY_RANK_REASONS: Readonly<
 	promotion: 'promotion : vous devenez cadre du parti',
 	congress_won: 'congrès gagné : vous prenez la tête du parti',
 	congress_lost: 'congrès perdu : la direction vous échappe',
-	ousted: 'congrès perdu : vous êtes renversé de la direction',
+	ousted: 'congrès perdu : vous êtes {renversé|renversée} de la direction',
 	confirmed: 'congrès : votre direction est reconduite'
 };
 
@@ -248,8 +248,8 @@ export const INVESTITURE_STATUS_TEXT: Readonly<Record<InvestitureRequest['status
 
 /** Issue d'une candidature après le second tour (P3-29). */
 const RUNOFF_OUTCOMES: Readonly<Record<Exclude<CampaignStatus, 'running'>, string>> = {
-	won: 'élu',
-	lost: 'battu',
+	won: '{élu|élue}',
+	lost: '{battu|battue}',
 	withdrawn: 'retrait',
 	disqualified: 'candidature invalidée'
 };

@@ -344,7 +344,7 @@ export function candidacyIssue(
 	if (!definition) return `Élection inconnue : ${ballot.electionId}.`;
 	if (turn > ballot.filingClosesTurn) return 'Les candidatures sont closes.';
 	if (runningCampaigns(parts.campaigns).some((campaign) => campaign.ballotId === ballot.ballotId)) {
-		return 'Vous êtes déjà candidat à cette élection.';
+		return 'Vous êtes déjà {candidat|candidate} à cette élection.';
 	}
 	if (ageAt(player.birthTurn, ballot.turn) < definition.minAge) {
 		return `Il faut avoir ${definition.minAge} ans le jour du scrutin.`;

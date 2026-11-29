@@ -301,6 +301,19 @@ export {
 	type PersonSpec
 } from './characters.ts';
 export {
+	NAME_MAX_LENGTH,
+	agree,
+	agreeDeep,
+	fullName,
+	isExcludedName,
+	nameKey,
+	normalizeName,
+	resolveIdentity,
+	suggestIdentity,
+	type IdentityRequest,
+	type PlayerIdentity
+} from './identity.ts';
+export {
 	applyPoliticalEffect,
 	createWorld,
 	isPoliticalEffect,

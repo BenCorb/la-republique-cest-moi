@@ -261,7 +261,9 @@ test.describe('parcours de jeu', () => {
 		await expect(page.getByTestId('pledge-pledge.1')).toContainText('Geler les impôts locaux');
 		await expect(page.getByTestId('pledge-pledge.1')).toContainText('Élections municipales (');
 		await expect(page.getByTestId('pledge-pledge.1')).toContainText('Annoncée');
-		await expect(page.getByTestId('pledge-pledge.1')).toContainText('À réaliser si vous êtes élu');
+		await expect(page.getByTestId('pledge-pledge.1')).toContainText(
+			/À réaliser si vous êtes élue?/u
+		);
 
 		// Entourage : postes verrouillés tant que l'influence manque.
 		await openTab(page, 'Mon réseau', 'team');

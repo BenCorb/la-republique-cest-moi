@@ -16,6 +16,7 @@
 import { ATTITUDE_MAX, ATTITUDE_MIN, type ActorSlot, type Content } from '../content/types.ts';
 import { TURNS_PER_YEAR, ageAt, type Turn } from './calendar.ts';
 import { ageBandFor } from './health.ts';
+import { allFirstNames, drawName } from './identity.ts';
 import { nextFloat, nextInt, type RngState } from './random.ts';
 import type { Character, CharactersRecord, Memory, PeopleChange, Relationship } from './state.ts';
 
@@ -71,9 +72,10 @@ export interface PersonSpec {
 }
 
 /**
- * Génère un personnage fictif : prénom et nom tirés, sans homonyme parmi les
- * personnages existants (le nom suivant est pris en cas de doublon). Si toutes
- * les combinaisons ont servi, seul un homonyme d'un personnage actif est exclu.
+ * Génère un personnage fictif : prénom (de l'un ou l'autre genre) et nom tirés
+ * indépendamment de son rôle (B-07), sans personnalité réelle exclue ni homonyme
+ * parmi les personnages existants (le nom suivant est pris en cas de doublon).
+ * Si toutes les combinaisons ont servi, seul un homonyme d'un personnage actif est exclu.
  */
 export function generatePerson(
 	spec: PersonSpec,
@@ -82,29 +84,23 @@ export function generatePerson(
 	rng: RngState,
 	content: Content
 ): { character: Character; rng: RngState } {
-	const { first, last } = content.world.names;
-	const firstDraw = nextInt(rng, 0, first.length - 1);
-	const lastDraw = nextInt(firstDraw.rng, 0, last.length - 1);
-	const ageDraw = nextInt(lastDraw.rng, spec.minAge, spec.maxAge);
-	const quarterDraw = nextInt(ageDraw.rng, 0, TURNS_PER_YEAR - 1);
-	const competenceDraw = nextInt(quarterDraw.rng, COMPETENCE_MIN, COMPETENCE_MAX);
-	const total = first.length * last.length;
-	const pick = (used: ReadonlySet<string>): string | null => {
-		for (let offset = 0; offset < total; offset += 1) {
-			const index = (firstDraw.value * last.length + lastDraw.value + offset) % total;
-			const candidate = `${first[Math.floor(index / last.length)]} ${last[index % last.length]}`;
-			if (!used.has(candidate)) return candidate;
-		}
-		return null;
-	};
+	const { names } = content.world;
+	const first = allFirstNames(names);
 	const everyone = new Set(Object.values(characters).map((character) => character.name));
 	const active = new Set(
 		Object.values(characters)
 			.filter((character) => character.status === 'active')
 			.map((character) => character.name)
 	);
-	const name = pick(everyone) ?? pick(active);
-	if (name === null) throw new Error('Plus aucun nom disponible pour un nouveau personnage.');
+	// Personnalités réelles exclues (B-07) ; homonyme d'un personnage actif en dernier recours.
+	const free = drawName(rng, first, names, (candidate) => !everyone.has(candidate));
+	const drawn =
+		free.name ?? drawName(rng, first, names, (candidate) => !active.has(candidate)).name;
+	if (drawn === null) throw new Error('Plus aucun nom disponible pour un nouveau personnage.');
+	const name = `${drawn.firstName} ${drawn.lastName}`;
+	const ageDraw = nextInt(free.rng, spec.minAge, spec.maxAge);
+	const quarterDraw = nextInt(ageDraw.rng, 0, TURNS_PER_YEAR - 1);
+	const competenceDraw = nextInt(quarterDraw.rng, COMPETENCE_MIN, COMPETENCE_MAX);
 	const traits = drawTraits(competenceDraw.rng, content);
 	return {
 		character: {

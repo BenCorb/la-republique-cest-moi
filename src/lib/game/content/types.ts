@@ -2211,8 +2211,36 @@ export interface WorldDefinition {
 	readonly parties: readonly PartyDefinition[];
 	/** Parti qui conduit le gouvernement au début de la partie. */
 	readonly startingGoverningParty: string;
-	/** Prénoms et noms fictifs combinés pour générer les dirigeants. */
-	readonly names: { readonly first: readonly string[]; readonly last: readonly string[] };
+	/** Prénoms et noms combinés pour nommer le joueur et les personnages générés (B-07). */
+	readonly names: NameCatalog;
+}
+
+/**
+ * Accord dans un texte (B-07) : les deux formes entre accolades, masculin puis
+ * féminin, par exemple `{élu|élue}`. Source d'une expression régulière.
+ */
+export const AGREEMENT_PATTERN = '\\{([^{}|]+)\\|([^{}|]+)\\}';
+
+/** Accord grammatical du joueur, choisi à la création (B-07, D-09). */
+export const GENDERS = ['female', 'male'] as const;
+export type Gender = (typeof GENDERS)[number];
+
+/**
+ * Catalogue de noms (B-07, D-09) : prénoms par genre et noms de famille, dans des
+ * proportions proches de la population française ; tirés indépendamment des rôles.
+ * Les personnalités réelles exclues ne sont jamais tirées et ne peuvent figurer
+ * ni au catalogue ni dans la distribution (vérifié par la validation).
+ */
+export interface NameCatalog {
+	readonly female: readonly string[];
+	readonly male: readonly string[];
+	readonly last: readonly string[];
+	readonly excluded: {
+		/** Noms complets « Prénom Nom » de personnalités réelles. */
+		readonly fullNames: readonly string[];
+		/** Noms de famille trop attachés à une personnalité pour être tirés. */
+		readonly lastNames: readonly string[];
+	};
 }
 
 /**

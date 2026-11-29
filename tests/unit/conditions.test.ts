@@ -12,6 +12,7 @@ import { fixtureContent } from '../fixtures/content.ts';
 const context: ConditionContext = {
 	turn: turnOf(2004, 2),
 	player: {
+		identity: { firstName: 'Alix', lastName: 'Martin', gender: 'female' },
 		birthTurn: turnOf(1975, 1),
 		health: 64,
 		stress: 37,

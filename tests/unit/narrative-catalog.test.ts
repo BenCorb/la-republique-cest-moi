@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { loadContent } from '../../src/lib/game/content/load.ts';
 import type { EventDefinition } from '../../src/lib/game/content/types.ts';
-import { createGame, renderTemplate } from '../../src/lib/game/engine/index.ts';
+import { agree, createGame, renderTemplate } from '../../src/lib/game/engine/index.ts';
 
 /** Catalogue narratif du prototype (P1-06) : critères vérifiés automatiquement. */
 const content = loadContent();
@@ -124,9 +124,15 @@ describe('catalogue narratif du prototype', () => {
 							: event.subject === 'post'
 								? { ...actors, post: content.postIds[0] ?? '' }
 								: actors;
-					const rendered = renderTemplate(text, withPromise, content, game.characters);
-					expect(rendered).not.toMatch(/[{}]|undefined|null/);
-					expect(rendered.trim().length).toBeGreaterThan(0);
+					// Accords (B-07) résolus comme à la projection, au féminin et au masculin.
+					for (const gender of ['female', 'male'] as const) {
+						const rendered = agree(
+							renderTemplate(text, withPromise, content, game.characters),
+							gender
+						);
+						expect(rendered).not.toMatch(/[{}]|undefined|null/);
+						expect(rendered.trim().length).toBeGreaterThan(0);
+					}
 				}
 			}
 		}

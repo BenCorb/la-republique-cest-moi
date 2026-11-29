@@ -201,7 +201,7 @@
 							"capability": "public_office"
 						}
 					},
-					"unavailableReason": "Élu, vous ne pouvez plus vous contenter d’une tribune.",
+					"unavailableReason": "{Élu|Élue}, vous ne pouvez plus vous contenter d’une tribune.",
 					"effects": [
 						{
 							"op": "addResource",

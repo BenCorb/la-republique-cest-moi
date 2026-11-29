@@ -43,13 +43,34 @@ test.describe('coque d’accueil (build statique)', () => {
 		await page.keyboard.press('Enter');
 
 		// Création du personnage : choix au clavier, puis lancement.
-		const firstOrigin = page.getByRole('radio').first();
-		await firstOrigin.focus();
+		const originRadios = page.getByRole('group', { name: 'Origine' }).getByRole('radio');
+		await originRadios.first().focus();
 		await page.keyboard.press('ArrowDown');
-		await expect(page.getByRole('radio').nth(1)).toBeChecked();
+		await expect(originRadios.nth(1)).toBeChecked();
 		await page.getByRole('button', { name: 'Commencer la carrière' }).focus();
 		await page.keyboard.press('Enter');
 		await expect(page.getByTestId('game-date')).toHaveText('T1 2000 · 25 ans');
+	});
+
+	test('nomme le personnage, tire un autre nom et accorde les textes (B-07)', async ({ page }) => {
+		await page.goto('./?seed=nom-e2e');
+		await page.getByRole('button', { name: 'Nouvelle carrière' }).click();
+		const first = page.getByTestId('first-name');
+		const last = page.getByTestId('last-name');
+		// Nom proposé d'emblée, puis un autre tirage.
+		await expect(first).not.toHaveValue('');
+		await expect(last).not.toHaveValue('');
+		const proposed = `${await first.inputValue()} ${await last.inputValue()}`;
+		await page.getByTestId('redraw-name').click();
+		expect(`${await first.inputValue()} ${await last.inputValue()}`).not.toBe(proposed);
+		// Saisie libre et accord féminin.
+		await first.fill('Mathilde');
+		await last.fill('Garnier');
+		await page.getByRole('radio', { name: 'Féminin' }).check();
+		await expect(first).toHaveValue('Mathilde');
+		await page.getByRole('button', { name: 'Commencer la carrière' }).click();
+		await expect(page.getByTestId('header-name')).toHaveText('Mathilde Garnier');
+		await expect(page.locator('body')).not.toContainText(/\{[^{}]*\|[^{}]*\}/u);
 	});
 
 	test('charge toutes ses ressources sous le base path, sans erreur', async ({ page, baseURL }) => {
