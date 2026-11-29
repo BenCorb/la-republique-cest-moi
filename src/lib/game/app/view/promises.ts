@@ -182,7 +182,7 @@ export function buildPromises(
 				: pledge.status === 'announced'
 					? lapsed
 						? `Élection perdue au ${formatTurn(pledge.closedTurn ?? state.turn)} : promesse sans lendemain`
-						: 'À réaliser si vous êtes élu'
+						: 'À réaliser si vous êtes {élu|élue}'
 					: `${PROMISE_STATUS_LABELS[pledge.status]} au ${formatTurn(pledge.closedTurn ?? state.turn)}${recalls}`;
 			return {
 				pledgeId: pledge.pledgeId,

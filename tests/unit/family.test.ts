@@ -351,6 +351,8 @@ describe('projection du profil et de la famille', () => {
 		const game = heirs('projection-famille');
 		const view = projectView(game, [], catalog);
 		expect(view.profile).toEqual({
+			name: `${game.player.identity.firstName} ${game.player.identity.lastName}`,
+			gender: game.player.identity.gender,
 			origin: 'Héritiers',
 			engagement: 'Presse',
 			family: 'célibataire',

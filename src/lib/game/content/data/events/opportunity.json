@@ -153,7 +153,7 @@
 					"id": "accept",
 					"label": "Accepter le poste",
 					"outcome": [
-						"Vous voilà administrateur. Le gratin était excellent ; la réunion, nettement moins. Les amis du patrimoine retiennent votre nom pour la prochaine plaque commémorative."
+						"Vous voilà {administrateur|administratrice}. Le gratin était excellent ; la réunion, nettement moins. Les amis du patrimoine retiennent votre nom pour la prochaine plaque commémorative."
 					],
 					"hints": ["Réseau local en hausse", "Des réunions en plus"],
 					"costs": [],

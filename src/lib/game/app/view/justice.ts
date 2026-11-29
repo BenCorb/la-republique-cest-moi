@@ -65,7 +65,7 @@ const SEVERITY_LABELS = ['', 'indélicatesse', 'faute', 'affaire d’envergure']
 const STAGE_LABELS = {
 	investigation: 'enquête préliminaire',
 	indicted: 'mise en examen, procès à venir',
-	appeal: 'condamné en première instance, en appel',
+	appeal: '{condamné|condamnée} en première instance, en appel',
 	closed: 'clos'
 } as const;
 

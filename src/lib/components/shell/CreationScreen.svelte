@@ -1,6 +1,11 @@
 <script lang="ts">
-	import { ArrowLeft, Play } from '@lucide/svelte';
-	import type { ProfileOptionView, RegionOptionView } from '#lib/game/app/view-model.ts';
+	import { ArrowLeft, Dices, Play } from '@lucide/svelte';
+	import type {
+		Gender,
+		PlayerIdentity,
+		ProfileOptionView,
+		RegionOptionView
+	} from '#lib/game/app/view-model.ts';
 	import GameShell from './GameShell.svelte';
 
 	/**
@@ -8,7 +13,8 @@
 	 * d'engagement (ce qui a mené à la politique), chacun avec ses arbitrages de
 	 * départ, puis région d'origine (P3-16) : le département et la
 	 * commune, fictive, sont tirés au lancement. L'âge reste fixé à 25 ans. Aucun
-	 * profil n'est présenté comme meilleur qu'un autre.
+	 * profil n'est présenté comme meilleur qu'un autre. Prénom, nom et accord
+	 * (B-07) : proposés par un tirage seedé, modifiables, tirables à nouveau.
 	 */
 	interface Props {
 		origins: readonly ProfileOptionView[];
@@ -20,11 +26,46 @@
 			readonly label: string;
 			readonly description: string;
 		}[];
-		onStart: (origin: string, engagement: string, region: string, ambition: string | null) => void;
+		/** Nom proposé : tirage `attempt`, à l'accord donné (tiré lui aussi si `null`). */
+		suggest: (attempt: number, gender: Gender | null) => PlayerIdentity;
+		onStart: (
+			origin: string,
+			engagement: string,
+			region: string,
+			ambition: string | null,
+			identity: PlayerIdentity
+		) => void;
 		onCancel: () => void;
 	}
 
-	let { origins, engagements, regions, ambitions, defaults, onStart, onCancel }: Props = $props();
+	let { origins, engagements, regions, ambitions, defaults, suggest, onStart, onCancel }: Props =
+		$props();
+	/** Longueur maximale d'un prénom ou d'un nom (moteur : `NAME_MAX_LENGTH`). */
+	const NAME_MAX = 40;
+	// Première proposition tirée à l'ouverture de l'écran.
+	const proposed = (() => suggest(0, null))();
+	let attempt = 0;
+	let drawn = proposed;
+	let firstName = $state(proposed.firstName);
+	let lastName = $state(proposed.lastName);
+	let gender = $state<Gender>(proposed.gender);
+
+	/** Nouveau tirage complet, à l'accord choisi. */
+	function redraw(): void {
+		attempt += 1;
+		drawn = suggest(attempt, gender);
+		firstName = drawn.firstName;
+		lastName = drawn.lastName;
+	}
+
+	/** Changement d'accord : un prénom tiré et non modifié suit l'accord. */
+	function changeGender(next: Gender): void {
+		gender = next;
+		if (firstName !== drawn.firstName) return;
+		attempt += 1;
+		drawn = { ...suggest(attempt, next), lastName: drawn.lastName };
+		firstName = drawn.firstName;
+	}
 	// Valeurs de départ figées à l'ouverture de l'écran ; le joueur les modifie ensuite.
 	const initial = (() => ({ ...defaults }))();
 	let origin = $state(initial.origin);
@@ -45,6 +86,64 @@
 				meilleur qu’un autre, ils mènent ailleurs.
 			</p>
 		</section>
+
+		<fieldset class="card p-6" data-testid="identity">
+			<legend class="section-title px-1">Nom</legend>
+			<div class="mt-2 grid gap-3 md:grid-cols-2">
+				<label class="flex flex-col gap-1 text-sm">
+					<span class="font-semibold">Prénom</span>
+					<input
+						class="rounded border border-line bg-surface px-3 py-2"
+						data-testid="first-name"
+						maxlength={NAME_MAX}
+						autocomplete="off"
+						bind:value={firstName}
+					/>
+				</label>
+				<label class="flex flex-col gap-1 text-sm">
+					<span class="font-semibold">Nom</span>
+					<input
+						class="rounded border border-line bg-surface px-3 py-2"
+						data-testid="last-name"
+						maxlength={NAME_MAX}
+						autocomplete="off"
+						bind:value={lastName}
+					/>
+				</label>
+			</div>
+			<div class="mt-3 flex flex-wrap items-center gap-4">
+				<span class="text-sm font-semibold" id="accord-titre">Accord</span>
+				<div class="flex gap-4" role="radiogroup" aria-labelledby="accord-titre">
+					<label class="flex cursor-pointer items-center gap-2 text-sm">
+						<input
+							type="radio"
+							name="gender"
+							value="female"
+							checked={gender === 'female'}
+							onchange={() => changeGender('female')}
+						/>
+						Féminin
+					</label>
+					<label class="flex cursor-pointer items-center gap-2 text-sm">
+						<input
+							type="radio"
+							name="gender"
+							value="male"
+							checked={gender === 'male'}
+							onchange={() => changeGender('male')}
+						/>
+						Masculin
+					</label>
+				</div>
+				<button type="button" class="btn-secondary" data-testid="redraw-name" onclick={redraw}>
+					<Dices class="size-4" aria-hidden="true" /> Tirer un autre nom
+				</button>
+			</div>
+			<p class="mt-2 text-xs text-muted">
+				Les textes du jeu s’accordent au féminin ou au masculin. Un champ laissé vide est tiré au
+				hasard.
+			</p>
+		</fieldset>
 
 		<fieldset class="card p-6">
 			<legend class="section-title px-1">Origine</legend>
@@ -151,7 +250,12 @@
 			<button
 				type="button"
 				class="btn-primary"
-				onclick={() => onStart(origin, engagement, region, ambition === '' ? null : ambition)}
+				onclick={() =>
+					onStart(origin, engagement, region, ambition === '' ? null : ambition, {
+						firstName,
+						lastName,
+						gender
+					})}
 			>
 				<Play class="size-4" aria-hidden="true" /> Commencer la carrière
 			</button>

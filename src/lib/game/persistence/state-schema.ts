@@ -7,6 +7,7 @@
  */
 import { z } from 'zod';
 import {
+	GENDERS,
 	JOB_SCHEDULES,
 	ARTICLE_TONES,
 	ARTICLE_TOPICS,
@@ -505,6 +506,11 @@ export const gameStateSchema: z.ZodType<GameState> = z.strictObject({
 			formerPartnerIds: z.array(id)
 		}),
 		activists: int,
+		identity: z.strictObject({
+			firstName: text,
+			lastName: text,
+			gender: z.enum(GENDERS)
+		}),
 		jobs: z.array(
 			z.strictObject({
 				jobId: id,

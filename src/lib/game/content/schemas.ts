@@ -812,8 +812,13 @@ export const worldSchema: z.ZodType<WorldDefinition> = z.strictObject({
 	parties: z.array(partySchema).min(2),
 	startingGoverningParty: contentId,
 	names: z.strictObject({
-		first: z.array(frenchText).min(2),
-		last: z.array(frenchText).min(2)
+		female: z.array(frenchText).min(1),
+		male: z.array(frenchText).min(1),
+		last: z.array(frenchText).min(2),
+		excluded: z.strictObject({
+			fullNames: z.array(frenchText),
+			lastNames: z.array(frenchText)
+		})
 	})
 });
 
