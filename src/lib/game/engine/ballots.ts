@@ -18,7 +18,9 @@
  *   des inscrits ; sinon second tour à 12,5 % des inscrits (deux premiers à
  *   défaut). Sénatoriales : proportionnelle en un tour dès 3 sièges, sinon
  *   majoritaire à deux tours, ouvert à tous les candidats du premier.
- * - Entre les tours : le joueur qualifié ou fusionnable décide (`runoff`) ; les
+ * - Entre les tours : le joueur qualifié ou fusionnable décide (`runoff`) ; une
+ *   fusion vise la liste qu'il a choisie, qui l'accepte ou la refuse (B-15,
+ *   `merges.ts`) ; les
  *   autres suivent leurs affinités (écart de positions ≤ `allyDistance`) : un
  *   troisième se retire ou fusionne avec un allié mieux placé, une liste
  *   fusionnable rejoint l'allié qualifié le plus proche, les autres sont
@@ -469,6 +471,16 @@ export function runFirstRound(
 // ---------------------------------------------------------------------------
 
 /**
+ * Fusion proposée par le joueur (B-15) : liste sollicitée, réponse déjà tirée
+ * (`merges.ts`) et part des voix de la liste absorbée qui suit au second tour.
+ */
+export interface MergeDeal {
+	readonly partnerId: string;
+	readonly accepted: boolean;
+	readonly retentionPercent: number;
+}
+
+/**
  * Second tour : décision du joueur (s'il en a une), puis retraits et fusions
  * des autres selon leurs affinités, reports des voix, aléa borné et sièges.
  */
@@ -477,7 +489,8 @@ export function runSecondRound(
 	rules: ContestRules,
 	decision: RunoffDecision | null,
 	rng: RngState,
-	content: Content
+	content: Content,
+	deal: MergeDeal | null = null
 ): { report: BallotReport; rng: RngState } {
 	const contests = content.balance.elections.contests;
 	const list = rules.mergePerMille > 0;
@@ -498,6 +511,8 @@ export function runSecondRound(
 		contestant.partyId !== null && content.parties[contestant.partyId]?.cordon === true;
 	const standing = (): BallotContestant[] =>
 		pending.contestants.filter((contestant) => status.get(contestant.contestantId) === 'qualified');
+	/** Rétention propre à la fusion du joueur (contre-nature : moins de voix suivent). */
+	const playerRetention = new Map<string, number>();
 	let playerContestantId = pending.playerContestantId;
 	let playerRank = pending.playerRank;
 
@@ -506,13 +521,18 @@ export function runSecondRound(
 	if (own && decision !== null) {
 		if (decision === 'withdraw') {
 			status.set(own.contestantId, 'withdrawn');
-		} else if (decision === 'merge') {
-			const partner = pending.contestants
-				.filter(
-					(contestant) => !contestant.player && status.get(contestant.contestantId) === 'qualified'
-				)
-				.sort((a, b) => distance(own, a) - distance(own, b) || b.firstRound - a.firstRound)[0];
+		} else if (decision === 'merge' && deal?.accepted) {
+			// Fusion acceptée par la liste choisie (B-15) ; refusée, le joueur reste seul :
+			// maintenu s'il est qualifié, sinon éliminé.
+			const partner = pending.contestants.find(
+				(contestant) =>
+					contestant.contestantId === deal.partnerId &&
+					!contestant.player &&
+					status.get(contestant.contestantId) === 'qualified'
+			);
 			if (partner) {
+				playerRetention.set(own.contestantId, deal.retentionPercent);
+				playerRetention.set(partner.contestantId, deal.retentionPercent);
 				status.set(own.contestantId, 'qualified');
 				if (own.firstRound >= partner.firstRound) {
 					status.set(partner.contestantId, 'merged');
@@ -579,10 +599,8 @@ export function runSecondRound(
 		const source = byId.get(from)!;
 		const target = votes.has(to) ? to : null;
 		if (target === null) continue;
-		votes.set(
-			target,
-			votes.get(target)! + (source.firstRound * contests.mergeRetentionPercent) / 100
-		);
+		const retention = playerRetention.get(from) ?? contests.mergeRetentionPercent;
+		votes.set(target, votes.get(target)! + (source.firstRound * retention) / 100);
 	}
 	for (const contestant of pending.contestants) {
 		const fate = status.get(contestant.contestantId);

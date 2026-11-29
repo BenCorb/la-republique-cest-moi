@@ -168,7 +168,11 @@ function answerEvents(start: GameState, policy: number): GameState {
 		const available = view.choices.filter((candidate) => candidate.available);
 		const choice = available[(policy + state.turn) % Math.max(1, available.length)];
 		if (!choice) throw new Error(`Aucun choix disponible : ${view.eventId}`);
-		const result = transition(state, chooseEventCommand(view.instanceId, choice.id), content);
+		const result = transition(
+			state,
+			chooseEventCommand(view.instanceId, choice.id, choice.targets[0]),
+			content
+		);
 		if (!result.ok) throw new Error(`${view.eventId} : ${result.error.message}`);
 		state = result.state;
 		assertInvariants(state, content);

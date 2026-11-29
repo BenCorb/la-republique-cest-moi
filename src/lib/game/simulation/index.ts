@@ -1507,7 +1507,12 @@ export function simulateCareer(
 				error = `Aucun choix public disponible pour ${view.eventId}.`;
 				break;
 			}
-			const chosen = transition(state, chooseEventCommand(view.instanceId, choice.id), content);
+			// Fusion (B-15) : la politique sollicite la liste la plus proche.
+			const chosen = transition(
+				state,
+				chooseEventCommand(view.instanceId, choice.id, choice.targets[0]),
+				content
+			);
 			if (!chosen.ok) {
 				error = `${chosen.error.code} pour ${view.eventId} : ${chosen.error.message}`;
 				break;

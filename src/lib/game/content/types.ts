@@ -1632,6 +1632,40 @@ export interface ContestsBalance {
 	readonly outsiderRankPenalty: number;
 	/** Événement bloquant de la décision d'entre-deux-tours (`followUp`). */
 	readonly runoffEvent: string;
+	/** Fusion proposée par le joueur entre les deux tours (B-15, D-01). */
+	readonly merge: MergeBalance;
+}
+
+/**
+ * Fusion de listes proposée par le joueur (B-15, D-01 ; chiffres provisoires) :
+ * proximité par écart de positions, chance d'acceptation et coûts.
+ */
+export interface MergeBalance {
+	/** Écart de positions (0 à 200) jusqu'auquel la liste est une alliée naturelle. */
+	readonly naturalDistance: number;
+	/** Écart jusqu'auquel elle reste compatible. */
+	readonly compatibleDistance: number;
+	/** Écart jusqu'auquel l'alliance est contre-nature ; impensable au-delà. */
+	readonly againstNatureDistance: number;
+	/** Chance de base d'acceptation selon la proximité, en %. */
+	readonly naturalChancePercent: number;
+	readonly compatibleChancePercent: number;
+	readonly againstNatureChancePercent: number;
+	/** Points de chance au plus selon le rapport des scores du premier tour. */
+	readonly scorePoints: number;
+	/** Points de chance au plus selon la relation avec la tête de la liste partenaire. */
+	readonly relationPoints: number;
+	/** Points de chance retirés quand le parti du joueur interdit l'alliance. */
+	readonly vetoPoints: number;
+	readonly minChancePercent: number;
+	readonly maxChancePercent: number;
+	/** Part des voix conservée par une fusion contre-nature, en % (au lieu de `mergeRetentionPercent`). */
+	readonly againstNatureRetentionPercent: number;
+	/** Soutien de l'appareil perdu en passant outre l'interdiction du parti. */
+	readonly vetoApparatus: number;
+	/** Groupe des militants et soutien perdu par une fusion contre-nature acceptée. */
+	readonly activistsGroup: string;
+	readonly againstNatureActivists: number;
 }
 
 /** Évolution des soutiens à chaque frontière (hypothèses de tuning, P2-07). */

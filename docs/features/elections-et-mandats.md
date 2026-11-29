@@ -1,6 +1,6 @@
 # Élections, campagnes et mandats
 
-> Fiche de fonctionnalité — état au tag `v1.0.0`. **Statut beta : à auditer.** Modèle et mode d’emploi : [README](README.md).
+> Fiche de fonctionnalité — état au 29 novembre 2026 (B-15). **Statut beta : en chantier (fusions de listes faites en B-15, carte de campagne en B-19).** Modèle et mode d’emploi : [README](README.md).
 
 ## Rôle dans le jeu
 
@@ -20,11 +20,11 @@ Le calendrier électoral, les candidatures libres, l’investiture, la campagne,
 
 ## Code
 
-- Moteur (`src/lib/game/engine/`) : `career.ts`, `ballots.ts`
+- Moteur (`src/lib/game/engine/`) : `career.ts`, `ballots.ts`, `merges.ts` (`mergeOffers`, `mergeProximity`, `drawMerge`)
 - Contenu (`src/lib/game/content/data/`) : `career.json`
-- Projection (`src/lib/game/app/`, module `view/career.ts`) : `CareerView`, `BallotView`, `CampaignView`, `MandateView`, `BallotReportView`, `ballotReportView`
-- Interface (`src/lib/components/`) : `career/CareerPanel.svelte`, `career/BallotReport.svelte`
-- Tests (`tests/`) : `unit/career.test.ts`, `unit/campaigns.test.ts`, `unit/ballots.test.ts`, `unit/investiture.test.ts`, `scenarios/alpha.test.ts`
+- Projection (`src/lib/game/app/`, modules `view/career.ts`, `view/merges.ts`) : `CareerView`, `BallotView`, `CampaignView`, `MandateView`, `BallotReportView`, `ballotReportView`, `MergeChoiceView`, `MergePartnerView`
+- Interface (`src/lib/components/`) : `career/CareerPanel.svelte`, `career/BallotReport.svelte`, `events/DecisionDialog.svelte` (choix de la liste partenaire)
+- Tests (`tests/`) : `unit/career.test.ts`, `unit/campaigns.test.ts`, `unit/ballots.test.ts`, `unit/merges.test.ts`, `unit/investiture.test.ts`, `scenarios/alpha.test.ts`
 
 ## État V1
 
@@ -33,15 +33,34 @@ Le calendrier électoral, les candidatures libres, l’investiture, la campagne,
 
 ## Règles en vigueur
 
-_À condenser lors de l’audit : les règles et chiffres actuels, tirés du code et des sections d’archive ci-dessus, de façon à ne plus avoir besoin de l’archive._
+_Les règles des scrutins hors fusion restent à condenser (calendrier, forces, seuils : voir l’en-tête de `ballots.ts` et l’archive)._
+
+**Entre les deux tours.** Le joueur qualifié (10 % des suffrages au scrutin de liste, 12,5 % des inscrits à l’uninominal) ou fusionnable (5 % au scrutin de liste) décide dans l’événement bloquant « Entre les deux tours » : se maintenir, proposer une fusion, se désister. Les listes de l’ordinateur suivent leurs affinités (écart de positions ≤ 55) : un troisième se retire ou fusionne avec un allié mieux placé, une liste fusionnable rejoint l’allié qualifié le plus proche.
+
+**Fusion proposée par le joueur (B-15, D-01).**
+
+1. **Choix du partenaire** parmi les listes qualifiées, la plus forte d’abord. Chacune affiche sa **proximité** et ses **chances d’accepter** en mots (très probable, probable, incertaine, peu probable, très improbable, exclue), les facteurs observables et, avant le choix, l’**interdiction du parti**. Le pourcentage reste interne.
+2. **Proximité** : écart moyen de positions entre l’étiquette du joueur et celle de la liste (0 à 200) ; alliée naturelle jusqu’à 25, compatible jusqu’à 55, contre-nature jusqu’à 90, impensable au-delà. Le **cordon** rend l’alliance impensable dans les deux sens ; une alliance impensable ne peut pas être proposée.
+3. **Chance d’accepter** : 85 % (naturelle), 60 % (compatible) ou 25 % (contre-nature) ; ± 15 points selon le rapport des scores du premier tour (une liste qui apporte plus de voix est plus courtisée) ; ± 15 points selon l’attitude de la tête de la liste partenaire (adversaire nommé, sinon chef du parti) si le joueur la connaît ; − 15 points si le parti du joueur interdit l’alliance ; bornée entre 5 et 95 %. Réponse tirée une fois sur le PRNG de la partie.
+4. **Une seule tentative.** Refusé, le joueur repart seul comme au premier tour : maintenu s’il est qualifié, sinon éliminé. Acceptée, la plus forte des deux listes mène, comme en V1.
+5. **Veto du parti** : le parti du joueur adhérent interdit les alliances contre-nature. Passer outre coûte 15 points d’appui de l’appareil, que la liste accepte ou non.
+6. **Fusion contre-nature acceptée** : 60 % des voix de la liste absorbée suivent au second tour (90 % sinon) et les militants perdent 10 points de soutien.
+
+Côté moteur, la commande `chooseEvent` porte la liste sollicitée (`target`) ; le journal garde la tentative (`runoff.merge` : partenaire, proximité, interdiction, réponse). Chiffres dans `balance.json` (`elections.contests.merge`).
 
 ## Décisions provisoires à confirmer
 
-_À relever lors de l’audit (les « décisions déléguées, provisoires » des sections d’archive)._
+- Seuils de proximité (25 / 55 / 90) et chances de base (85 / 60 / 25 %) : décision déléguée, provisoire, à équilibrer en B-17.
+- « Position du parti » lue comme l’interdiction du parti du joueur (− 15 points), pas comme une stratégie nationale du parti partenaire. Décision déléguée, provisoire.
+- Le veto porte sur les seules alliances contre-nature ; la sanction (appareil − 15) frappe la proposition même refusée. Décision déléguée, provisoire.
+- Coût d’une fusion contre-nature : rétention 60 % et militants − 10 ; pas encore d’effet sur la presse ni sur la relation avec le parti partenaire. Décision déléguée, provisoire.
+- Choix du partenaire dans la fenêtre de décision ; la carte de campagne de l’onglet Politique (« Listes adverses et règles du second tour ») viendra avec B-19.
 
 ## Limites connues
 
 - Pas de présidentielle jouable, ni de départementales, ni d’outre-mer (après la V1).
+- Une seule tentative de fusion (D-01) ; plusieurs tentatives sont renvoyées après la beta.
+- La simulation sollicite toujours la liste la plus proche ; elle ne mesure pas encore l’effet des fusions refusées.
 
 ## Chantier beta
 
@@ -49,4 +68,4 @@ _À relever lors de l’audit (les « décisions déléguées, provisoires » de
 - [ ] Audit : règles en vigueur condensées ci-dessus, décisions provisoires listées, partie jouée sur ce système
 - [ ] Problèmes UX/UI relevés (captures, retours de playtest)
 - [ ] Plan de consolidation validé par le créateur
-- [ ] Mise en œuvre, tests et fiche à jour
+- [x] Mise en œuvre, tests et fiche à jour pour D-01 (B-15)

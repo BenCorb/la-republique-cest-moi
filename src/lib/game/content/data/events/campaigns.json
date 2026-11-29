@@ -63,10 +63,10 @@
 				},
 				{
 					"id": "merge",
-					"label": "Fusionner avec la liste la plus proche",
+					"label": "Proposer une fusion à une autre liste",
 					"hints": [
-						"Les voix s’additionnent, pas toutes",
-						"Les places se négocient : la plus forte liste mène"
+						"Vous choisissez la liste ; elle peut refuser, et vous n’aurez qu’une tentative",
+						"Les voix s’additionnent, pas toutes : la plus forte liste mène"
 					],
 					"costs": [],
 					"effects": [{ "op": "runoffDecision", "decision": "merge" }],

@@ -226,7 +226,7 @@
 			decision={snapshot.view.decision}
 			outcome={snapshot.outcomeOpen ? snapshot.view.lastOutcome : null}
 			disabled={!snapshot.canAct}
-			onChoose={(choiceId: string) => session?.controller.choose(choiceId)}
+			onChoose={(choiceId: string, target?: string) => session?.controller.choose(choiceId, target)}
 			onContinue={() => session?.controller.dismissOutcome()}
 		/>
 	{/if}

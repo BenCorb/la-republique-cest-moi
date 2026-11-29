@@ -60,7 +60,8 @@ function nextCommand(state: GameState): GameCommand {
 	const view = describePendingEvent(state, content);
 	if (view) {
 		const available = view.choices.filter((choice) => choice.available);
-		return chooseEventCommand(view.instanceId, available[state.turn % available.length]!.id);
+		const picked = available[state.turn % available.length]!;
+		return chooseEventCommand(view.instanceId, picked.id, picked.targets[0]);
 	}
 	return commitTurn(choosePlan(state));
 }
