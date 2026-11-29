@@ -350,8 +350,8 @@
 		{
 			"id": "chain.investigator_questions",
 			"category": "press",
-			"title": "Une journaliste pose des questions",
-			"text": "{journalist} prépare une enquête sur « les réseaux de l’élu qui monte ». Elle demande à consulter vos agendas des deux dernières années et vos comptes de campagne.",
+			"title": "Des questions pour une enquête",
+			"text": "{journalist} prépare une enquête sur « les réseaux d’une carrière qui monte » et demande à consulter vos agendas des deux dernières années et vos comptes de campagne.",
 			"blocking": true,
 			"trigger": "random",
 			"weight": 3,
@@ -384,13 +384,13 @@
 						}
 					],
 					"outcome": [
-						"Elle repart avec trois cartons et un merci sincère. L’article sera long, mais équilibré."
+						"{journalist} repart avec trois cartons et un merci sincère. L’article sera long, mais équilibré."
 					]
 				},
 				{
 					"id": "stonewall",
 					"label": "Opposer une fin de non-recevoir",
-					"hints": ["Tranquillité immédiate", "Une journaliste piquée au vif"],
+					"hints": ["Tranquillité immédiate", "Une curiosité piquée au vif"],
 					"costs": [],
 					"effects": [
 						{
@@ -401,7 +401,7 @@
 						}
 					],
 					"outcome": [
-						"Votre attaché lui raccroche au nez. Elle note l’heure de l’appel, et le ton."
+						"Votre secrétariat lui raccroche au nez. {journalist} note l’heure de l’appel, et le ton."
 					],
 					"followUp": {
 						"eventId": "chain.investigator_article",
@@ -479,7 +479,7 @@
 							"op": "addRelation",
 							"role": "journalist",
 							"value": -10,
-							"memory": "Vous l’avez attaquée en diffamation."
+							"memory": "Vous avez porté plainte contre son enquête."
 						}
 					],
 					"outcome": [
@@ -562,6 +562,429 @@
 					],
 					"outcome": [
 						"Vous retirez la plainte la veille de l’audience. {journalist} écrit un dernier article, presque bienveillant."
+					]
+				}
+			]
+		},
+		{
+			"id": "press.misattributed_quote",
+			"category": "press",
+			"title": "Une déclaration que vous n’avez pas faite",
+			"text": "{regional_media} vous attribue, en page 3, une proposition de rouvrir les bains-douches municipaux. Vous ne l’avez jamais faite. Elle est d’ailleurs plutôt bonne, et l’on vous en félicite au marché.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 4,
+			"priority": 5,
+			"cooldownTurns": 24,
+			"unique": false,
+			"when": {
+				"op": "gte",
+				"stat": "resources.influence",
+				"value": 10
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "correct",
+					"label": "Exiger un rectificatif",
+					"hints": ["Les faits sont rétablis", "La rédaction s’exécute, à contrecœur"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addMediaRelation",
+							"media": "regional_anchor",
+							"value": -4
+						},
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": 1
+						}
+					],
+					"outcome": [
+						"Le rectificatif paraît en page 14, sous la météo des plages. Personne ne le lit ; la rédaction, elle, s’en souviendra."
+					]
+				},
+				{
+					"id": "adopt",
+					"label": "Reprendre l’idée à votre compte",
+					"hints": ["Une proposition qui plaît", "Il faudra la défendre en conseil"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": 2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 3
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 2
+						}
+					],
+					"outcome": [
+						"Vous défendez désormais la réouverture des bains-douches avec conviction. Au deuxième conseil, plus personne ne se souvient qu’elle venait d’ailleurs."
+					]
+				},
+				{
+					"id": "ignore",
+					"label": "Laisser courir",
+					"hints": ["Rien ne bouge"],
+					"costs": [],
+					"effects": [],
+					"outcome": [
+						"Vous laissez courir. On vous parle encore des bains-douches pendant un mois, puis de la piscine."
+					]
+				}
+			]
+		},
+		{
+			"id": "press.empty_conference",
+			"category": "press",
+			"title": "Une conférence de presse intime",
+			"text": "Vous convoquez la presse pour présenter votre plan pour le centre-ville. Viennent un stagiaire du quotidien régional, un retraité qui s’est trompé de salle et le traiteur. Le plan est présenté quand même.",
+			"blocking": false,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 24,
+			"unique": false,
+			"when": {
+				"op": "gte",
+				"stat": "resources.influence",
+				"value": 5
+			},
+			"actors": [],
+			"effects": [
+				{
+					"op": "addStat",
+					"stat": "player.exposure",
+					"value": 1
+				},
+				{
+					"op": "addStat",
+					"stat": "player.stress",
+					"value": 1
+				}
+			]
+		},
+		{
+			"id": "press.off_the_record",
+			"category": "press",
+			"title": "Une confidence « en off »",
+			"text": "Fin de dîner. {journalist} repose son stylo : « Entre nous, que pensez-vous vraiment de {player_party_leader} ? » Le stylo, remarquez-vous, est resté à portée de main.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 5,
+			"cooldownTurns": 24,
+			"unique": false,
+			"when": {
+				"op": "all",
+				"conditions": [
+					{
+						"op": "eq",
+						"stat": "player.affiliated",
+						"value": 1
+					},
+					{
+						"op": "gte",
+						"stat": "resources.influence",
+						"value": 15
+					}
+				]
+			},
+			"actors": [
+				{
+					"role": "journalist",
+					"tags": ["journalist"]
+				}
+			],
+			"choices": [
+				{
+					"id": "frank",
+					"label": "Dire ce que vous pensez, « en off »",
+					"hints": ["{journalist} apprécie la franchise", "Le « off » a ses limites"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addRelation",
+							"role": "journalist",
+							"value": 10,
+							"memory": "Vous lui avez parlé franchement, en off."
+						},
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": -2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 3
+						}
+					],
+					"outcome": [
+						"Trois semaines plus tard, « un proche de la direction » est cité mot pour mot ; le parti cherche encore de qui il s’agit."
+					]
+				},
+				{
+					"id": "loyal",
+					"label": "Réciter l’éloge officiel",
+					"hints": ["Le parti n’a rien à redire", "{journalist} range son stylo"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addRelation",
+							"role": "journalist",
+							"value": -5,
+							"memory": "Vous lui avez servi l’éloge officiel."
+						},
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": 1
+						}
+					],
+					"outcome": [
+						"Vous dites tout le bien que vous pensez de la direction, et rien d’autre. {journalist} commande un dessert pour se consoler."
+					]
+				}
+			]
+		},
+		{
+			"id": "press.borrowed_op_ed",
+			"category": "press",
+			"title": "Une tribune à signer",
+			"text": "L’Horizon accepte une tribune de vous sur « l’avenir des territoires ». Votre équipe a déjà un texte, rédigé par un cabinet de conseil qui l’a, semble-t-il, beaucoup proposé.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 5,
+			"cooldownTurns": 20,
+			"unique": false,
+			"when": {
+				"op": "gte",
+				"stat": "player.exposure",
+				"value": 25
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "sign",
+					"label": "Signer le texte du cabinet",
+					"hints": ["Une tribune vite publiée", "Un texte qui a déjà beaucoup voyagé"],
+					"costs": [
+						{
+							"resource": "politicalBudgetCents",
+							"amount": 150000
+						}
+					],
+					"effects": [
+						{
+							"op": "addMediaRelation",
+							"media": "media.horizon",
+							"value": 3
+						},
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": 2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 3
+						}
+					],
+					"outcome": [
+						"La tribune paraît un mardi. Le jeudi, un lecteur signale qu’un élu d’une autre région a signé la même l’an dernier, à une virgule près."
+					]
+				},
+				{
+					"id": "write",
+					"label": "L’écrire vous-même, la nuit",
+					"hints": ["Un texte qui vous ressemble", "Une nuit de moins"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addMediaRelation",
+							"media": "media.horizon",
+							"value": 5
+						},
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": 2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 4
+						}
+					],
+					"outcome": [
+						"Vous rendez le texte à 3 h du matin. La rédaction en coupe un tiers, garde votre meilleure phrase et change le titre."
+					]
+				},
+				{
+					"id": "decline",
+					"label": "Renoncer à la tribune",
+					"hints": ["Pas de nuit blanche", "L’Horizon trouvera une autre signature"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addMediaRelation",
+							"media": "media.horizon",
+							"value": -2
+						}
+					],
+					"outcome": [
+						"La place revient à un ancien ministre, qui y explique qu’il faut laisser la place aux jeunes."
+					]
+				}
+			]
+		},
+		{
+			"id": "press.barometer_entry",
+			"category": "press",
+			"title": "Votre nom entre dans le baromètre",
+			"text": "Pour la première fois, votre nom figure dans le baromètre mensuel des personnalités. 71 % des sondés ne vous connaissent pas, ce que votre équipe appelle « une marge de progression considérable ».",
+			"blocking": false,
+			"trigger": "random",
+			"weight": 4,
+			"priority": 0,
+			"cooldownTurns": 0,
+			"unique": true,
+			"when": {
+				"op": "gte",
+				"stat": "player.exposure",
+				"value": 30
+			},
+			"actors": [],
+			"effects": [
+				{
+					"op": "addResource",
+					"resource": "influence",
+					"value": 2
+				},
+				{
+					"op": "addStat",
+					"stat": "player.exposure",
+					"value": 2
+				}
+			]
+		},
+		{
+			"id": "press.satirical_cartoon",
+			"category": "press",
+			"title": "Un dessin de presse",
+			"text": "La Gazette fouineuse vous croque en page 2 : un nez immense, un sourire de campagne et une bulle qui dit « Je vous ai compris, en partie ». Votre équipe l’a encadré dans le couloir.",
+			"blocking": false,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 20,
+			"unique": false,
+			"when": {
+				"op": "gte",
+				"stat": "player.exposure",
+				"value": 20
+			},
+			"actors": [],
+			"effects": [
+				{
+					"op": "addStat",
+					"stat": "player.exposure",
+					"value": 2
+				},
+				{
+					"op": "addResource",
+					"resource": "influence",
+					"value": 1
+				}
+			]
+		},
+		{
+			"id": "press.phone_in_show",
+			"category": "press",
+			"title": "La libre antenne du samedi",
+			"text": "{journalist} vous propose de tenir la libre antenne du samedi matin. Les auditeurs y parlent des horaires de la déchetterie, de leurs voisins et, parfois, de politique.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 4,
+			"priority": 5,
+			"cooldownTurns": 20,
+			"unique": false,
+			"when": {
+				"op": "gte",
+				"stat": "resources.influence",
+				"value": 8
+			},
+			"actors": [
+				{
+					"role": "journalist",
+					"tags": ["radio"]
+				}
+			],
+			"choices": [
+				{
+					"id": "host",
+					"label": "Prendre l’antenne",
+					"hints": ["Au plus près des auditeurs", "Deux heures d’imprévus"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": 2
+						},
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": 1
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 3
+						},
+						{
+							"op": "addRelation",
+							"role": "journalist",
+							"value": 5,
+							"memory": "Vous avez tenu sa libre antenne du samedi."
+						}
+					],
+					"outcome": [
+						"Vous apprenez tout de la déchetterie et promettez d’y passer. Un auditeur rappelle trois fois, toujours pour vous remercier."
+					]
+				},
+				{
+					"id": "statement",
+					"label": "Envoyer un communiqué à la place",
+					"hints": ["Aucun risque à l’antenne", "La radio lira votre texte, avec un ton"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addRelation",
+							"role": "journalist",
+							"value": -5,
+							"memory": "Vous lui avez envoyé un communiqué au lieu de venir."
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 1
+						}
+					],
+					"outcome": [
+						"Votre communiqué est lu entre la météo et les petites annonces, d’une voix qui n’y croit pas."
 					]
 				}
 			]

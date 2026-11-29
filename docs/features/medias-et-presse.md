@@ -26,6 +26,7 @@ Cinq médias fictifs et la presse régionale : fil d’actualité fondé sur les
 ## État V1
 
 - Titres tirés sans remise, délai thématique, plafond par scène ordinaire ; titre de presse dans l’en-tête.
+- B-16a : 265 titres (115 ajoutés) ; chaque réserve publiable (sujet × tonalité × précision × famille de média) compte au moins quatre titres en début de partie, vérifié par `tests/unit/repetition.test.ts` (seuil délégué, provisoire). Simulation de 40 carrières (`--seed b16a --strategy all`) : part des titres repris dans une même carrière de 67 % à 52 % pour l’ambiance, de 68 % à 56 % pour les entretiens, de 49 % à 39 % pour les promesses ; reprises par carrière, médiane de 91 à 77.
 
 ## Règles en vigueur
 
@@ -38,6 +39,8 @@ _À relever lors de l’audit (les « décisions déléguées, provisoires » de
 ## Limites connues
 
 - Un seul média par région (plusieurs : après la V1).
+- Titres de rachat « Rachat de {subject} » : le moteur élide « de » devant une voyelle mais ne contracte pas « de Le » (« Rachat de Le Courrier du Bocage ») ; à corriger dans `articleTitle` (`app/view/shared.ts`) lors de la consolidation de la fiche.
+- Ambiance et entretiens restent les réserves les plus reprises (une nouvelle d’ambiance par trimestre) : à nourrir dans les prochaines vagues.
 
 ## Chantier beta
 

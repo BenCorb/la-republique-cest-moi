@@ -14,8 +14,8 @@ Contraintes : `AGENTS.md`. Sauvegardes : non conservées pendant la beta, sans m
 
 ## 2. État
 
-**Chantier en cours :** B-07 (nom du personnage et diversité des noms) fait, en revue ; B-12, B-10, B-09, B-08, B-11, B-05, B-04, B-03 et B-06 fusionnés (PR #60, #59, #58, #57, #56, #55, #54, #52, #51) ; B-02 dépouillé (décisions D-01 à D-12).
-**Prochaine étape :** B-16a, puis B-13 (origines, dépendances B-08, B-10 et B-12). Un chantier à la fois (souhait du créateur, 29 novembre 2026).
+**Chantier en cours :** aucun ; B-16a, B-07, B-12, B-10, B-09, B-08, B-11, B-05, B-04, B-03 et B-06 fusionnés (PR #61, #62, #60, #59, #58, #57, #56, #55, #54, #52, #51) ; B-02 dépouillé (décisions D-01 à D-12).
+**Prochaine étape :** B-13 (origines, dépendances B-08, B-10 et B-12). Un chantier à la fois (souhait du créateur, 29 novembre 2026).
 
 | ID | Chantier | Fiche(s) | Décisions | Dépend de | Critère de fin | État |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -40,7 +40,7 @@ Contraintes : `AGENTS.md`. Sauvegardes : non conservées pendant la beta, sans m
 | B-14 | Promesses tirées | promesses | D-06 | B-05 | Déclinaisons par thème, scrutin et couleur politique ; quatre thèmes tirés à la déclaration ; annonce en démarche ; `docs/content/promesses.md` | à faire |
 | B-15 | Fusions de listes | elections-et-mandats | D-01 | B-05 | Choix du partenaire ; acceptation ou refus ; une tentative ; veto du parti ; coût d’une fusion contre-nature | à faire |
 | **Contenu (en vagues, au fil des chantiers) et validation** | | | | | | |
-| B-16a | Contenu, vague 1 : événements et presse | evenements-et-contenu, medias-et-presse | D-12 | B-06 | Événements, brèves et titres de presse dans les formats V1 ; ton du rush relu ; relecture par échantillon faite. Pendant B-04, B-05 et B-11 : ne pas toucher aux fichiers qu’ils modifient | à faire |
+| B-16a | Contenu, vague 1 : événements et presse | evenements-et-contenu, medias-et-presse | D-12 | B-06 | Événements, brèves et titres de presse dans les formats V1 ; ton du rush relu ; relecture par échantillon faite. Pendant B-04, B-05 et B-11 : ne pas toucher aux fichiers qu’ils modifient | fait (PR #61) |
 | B-16b | Contenu, vague 2 : actions de rotation et opportunités | agenda | D-02, D-12 | B-08, B-11 | Au moins cinq cartes par thème hors classiques, opportunités, calibrage par `content:report` ; converties en fourchettes par B-12 | à faire |
 | B-16c | Contenu, vague 3 : emplois, origines, promesses | creation-et-profil, promesses | D-05, D-06, D-10, D-12 | B-10, B-13, B-14 | Offres d’emploi par parcours, événements d’origine, déclinaisons de promesses ; fiches par type livrées | à faire |
 | B-17 | Équilibrage de la beta v2 | equilibrage | — | B-08 à B-15, B-16c | Simulation sur les nouvelles règles ; écart entre origines jouable ; accès à Matignon tranché ; durée simulée dans 60–90 min | à faire |

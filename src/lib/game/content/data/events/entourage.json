@@ -81,7 +81,7 @@
 				{
 					"id": "grant",
 					"label": "Accorder l’augmentation",
-					"hints": ["La masse salariale s’alourdit", "{collaborator} se sent reconnu"],
+					"hints": ["La masse salariale s’alourdit", "{collaborator} y voit de la reconnaissance"],
 					"costs": [],
 					"effects": [
 						{
@@ -140,7 +140,7 @@
 				{
 					"id": "grant",
 					"label": "Accorder l’augmentation",
-					"hints": ["La masse salariale s’alourdit", "{collaborator} se sent reconnu"],
+					"hints": ["La masse salariale s’alourdit", "{collaborator} y voit de la reconnaissance"],
 					"costs": [],
 					"effects": [
 						{
@@ -161,7 +161,7 @@
 				{
 					"id": "refuse",
 					"label": "Refuser pour l’instant",
-					"hints": ["Le budget est préservé", "{collaborator} se sent peu reconnu"],
+					"hints": ["Le budget est préservé", "{collaborator} y voit peu de reconnaissance"],
 					"costs": [],
 					"effects": [
 						{

@@ -38,7 +38,7 @@ _À condenser lors de l’audit : les règles et chiffres actuels, tirés du cod
 
 ## Décisions provisoires à confirmer
 
-- Ton satirique de tout le contenu écrit pendant le rush : à relire par le créateur (B-16a).
+- Ton du rush relu (B-16a, décision déléguée, provisoire) : jugé bon dans l’ensemble ; corrigés les aperçus qui présentaient l’option sûre comme vertueuse, les accords genrés sur le joueur ou un rôle, un « selfie » possible avant 2010, des répétitions de libellés et la typographie des heures. L’avertissement « … ont parfois de la mémoire » est conservé : c’est le signal de risque lu par le joueur et le simulateur (guide §6).
 - Guide commun ([docs/content/README.md](../content/README.md), B-06) : normes de longueur fixées sur les valeurs mesurées du catalogue, vouvoiement, typographie sans espace insécable, méthode de tirage de l’échantillon (décisions déléguées, provisoires). Décision du créateur (28 novembre 2026) : une figure culturelle historique peut être citée comme référence, jamais comme actrice ni avec un comportement répréhensible.
 
 ## Limites connues
@@ -59,6 +59,7 @@ Ce qui existe avant le guide commun :
 
 - Décisions du [dépouillement B-02](../playtests/2026-11-28-b-02-reference.md#décisions-par-retour) : D-12 (guides de contenu, relecture par échantillon) → B-06, B-16a, B-16b, B-16c.
 - B-06 : guide commun et modèle de commande livrés ([README](../content/README.md), [BRIEF](../content/BRIEF.md)) ; règles de production ci-dessus.
+- B-16a (vague 1, 29 novembre 2026) : 7 événements de presse (`press.misattributed_quote`, `press.empty_conference`, `press.off_the_record`, `press.borrowed_op_ed`, `press.barometer_entry`, `press.satirical_cartoon`, `press.phone_in_show`) et 6 brèves nationales datées (`world.*`) ; ton du rush relu (ci-dessus). Catalogue : 178 événements. Titres de presse : voir [medias-et-presse](medias-et-presse.md).
 - [ ] Audit : règles en vigueur condensées ci-dessus, décisions provisoires listées, partie jouée sur ce système
 - [ ] Problèmes UX/UI relevés (captures, retours de playtest)
 - [ ] Plan de consolidation validé par le créateur
