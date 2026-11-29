@@ -1,7 +1,14 @@
-import type { ActionDefinition, ActionFamilyDefinition, Content } from '../content/types.ts';
+import type {
+	ActionDefinition,
+	ActionFamilyDefinition,
+	Content,
+	Gender
+} from '../content/types.ts';
 import { RESOURCE_IDS } from '../content/types.ts';
 import type { GameState, PlanStep } from '../engine/index.ts';
 import {
+	agreeDeep,
+	fullName,
 	AGENDA_SLOTS,
 	accelerationAlerts,
 	activistTier,
@@ -57,6 +64,8 @@ import {
 } from './view/forecast.ts';
 import type { FixedLineView, SectionId } from './view/shell.ts';
 export type { FixedLineView, SectionId } from './view/shell.ts';
+export type { Gender } from '../content/types.ts';
+export type { PlayerIdentity } from '../engine/index.ts';
 import { buildFixedLines, buildSectionSummaries } from './view/shell.ts';
 import type { TrendView } from './view/dashboard.ts';
 import { buildTrends } from './view/dashboard.ts';
@@ -257,6 +266,9 @@ export interface PlayerView {
 	readonly firstSteps: FirstStepsView;
 	/** Profil du personnage : origine, engagement et situation familiale. */
 	readonly profile: {
+		/** Prénom et nom du joueur (B-07). */
+		readonly name: string;
+		readonly gender: Gender;
 		readonly origin: string;
 		readonly engagement: string;
 		readonly family: string;
@@ -743,11 +755,17 @@ export function projectView(
 		entourage,
 		firstSteps: buildFirstSteps(state, content),
 		profile: {
+			name: fullName(state.player.identity),
+			gender: state.player.identity.gender,
 			origin: content.origins[state.player.origin]?.label ?? state.player.origin,
 			engagement: content.engagements[state.player.engagement]?.label ?? state.player.engagement,
 			family: describeFamily(state),
 			ambition: ambitionText(state, content)
 		}
 	};
-	return { ...view, sections: buildSectionSummaries(view) };
+	// Accords (B-07) : toutes les chaînes de la projection, d'après l'accord choisi.
+	return agreeDeep(
+		{ ...view, sections: buildSectionSummaries(view) },
+		state.player.identity.gender
+	);
 }

@@ -36,6 +36,11 @@
 				<li class="rounded border border-line p-3" data-testid="logbook-entry">
 					<div class="flex items-start justify-between gap-3">
 						<div>
+							{#if entry.name}
+								<p class="text-xs font-semibold tracking-wider text-muted uppercase">
+									{entry.name}
+								</p>
+							{/if}
 							<p class="font-serif font-semibold">{entry.headline}</p>
 							<p class="text-xs text-muted">{entry.dates} · {entry.cause}</p>
 							<p class="mt-1 text-sm">

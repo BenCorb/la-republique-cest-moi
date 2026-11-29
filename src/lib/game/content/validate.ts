@@ -2375,7 +2375,7 @@ export function validateContent(raw: RawContent): ContentValidation {
 }
 
 /** Variables permises dans une nécrologie : âge, années de carrière, plus haute fonction. */
-const OBITUARY_VARIABLES: ReadonlySet<string> = new Set(['age', 'years', 'office']);
+const OBITUARY_VARIABLES: ReadonlySet<string> = new Set(['name', 'age', 'years', 'office']);
 
 /**
  * Bilan final (P3-08) : identifiants uniques, variables permises, une
@@ -3110,7 +3110,7 @@ function crossCheckPromises(
 				message: 'l’intitulé d’une promesse ne contient aucune variable'
 			});
 		}
-		for (const match of promise.description.matchAll(/\{([^}]*)\}/gu)) {
+		for (const match of promise.description.matchAll(/\{([^}|]*)\}/gu)) {
 			if (match[1] !== PROMISE_PLACE_VARIABLE) {
 				issues.push({
 					source,

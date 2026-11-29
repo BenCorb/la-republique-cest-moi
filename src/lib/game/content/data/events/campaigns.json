@@ -33,7 +33,7 @@
 					"costs": [],
 					"effects": [{ "op": "investitureDecision", "decision": "dissident" }],
 					"outcome": [
-						"Vous déposez votre candidature à la préfecture, seul. Le parti publie un communiqué sec ; vos affiches, elles, sont déjà imprimées."
+						"Vous déposez votre candidature à la préfecture, {seul|seule}. Le parti publie un communiqué sec ; vos affiches, elles, sont déjà imprimées."
 					]
 				}
 			]

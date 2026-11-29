@@ -198,6 +198,9 @@
 
 			<section class="card flex flex-col gap-2" aria-labelledby="profil-title">
 				{@render title('profil-title', 'Profil', IdCard)}
+				<p class="font-serif text-lg font-semibold" data-testid="player-name">
+					{view.profile.name}
+				</p>
 				<p class="text-sm" data-testid="profile">
 					{view.profile.origin} · {view.profile.engagement} · {view.profile.family}
 				</p>

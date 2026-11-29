@@ -26,9 +26,18 @@ export interface PlayerIdentity {
 /** Longueur maximale d'un prénom ou d'un nom saisi. */
 export const NAME_MAX_LENGTH = 40;
 
-/** Nom saisi nettoyé : espaces resserrés, longueur bornée ; chaîne vide si rien d'utile. */
+/**
+ * Nom saisi nettoyé : sans les signes réservés aux textes (accolades, barre,
+ * chevrons), espaces resserrés, longueur bornée ; chaîne vide si rien d'utile.
+ */
 export function normalizeName(text: string): string {
-	return text.normalize('NFC').replace(/\s+/gu, ' ').trim().slice(0, NAME_MAX_LENGTH).trim();
+	return text
+		.normalize('NFC')
+		.replace(/[{}|<>]/gu, '')
+		.replace(/\s+/gu, ' ')
+		.trim()
+		.slice(0, NAME_MAX_LENGTH)
+		.trim();
 }
 
 export function fullName(identity: Pick<PlayerIdentity, 'firstName' | 'lastName'>): string {

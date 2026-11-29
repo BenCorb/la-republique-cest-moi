@@ -477,7 +477,7 @@
 			"id": "promise.public_services.senatorial",
 			"label": "Défendre la dotation des communes rurales",
 			"theme": "theme.public_services",
-			"description": "Pas un euro de moins pour les petites communes : un combat d’amendements au budget, mené au nom des grands électeurs qui vous ont élu. Les maires vous attendent au tournant.",
+			"description": "Pas un euro de moins pour les petites communes : un combat d’amendements au budget, mené au nom des grands électeurs qui vous ont {élu|élue}. Les maires vous attendent au tournant.",
 			"election": "election.senatorial",
 			"lever": ["mandate.senator"],
 			"mode": "carry",

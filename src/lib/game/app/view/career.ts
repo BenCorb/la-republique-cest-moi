@@ -306,7 +306,7 @@ export function ballotReportView(
 		const rank = report.playerRank > 1 ? ` (${report.playerRank}e de liste)` : '';
 		if (pending) verdict = 'Premier tour tenu : le second attend votre décision.';
 		else if (report.contestants.find((c) => c.player)?.status === 'withdrawn')
-			verdict = 'Vous vous êtes désisté avant le second tour.';
+			verdict = 'Vous vous êtes {désisté|désistée} avant le second tour.';
 		else if (report.playerElected) {
 			const head =
 				definition?.headGrant &&

@@ -163,7 +163,7 @@
 			"id": "epoch.selfie",
 			"category": "personal",
 			"title": "Un égoportrait remarqué",
-			"text": "Un militant en tongs vous demande un égoportrait au marché. La photo, où vous semblez sincèrement heureux, devient l’image de la semaine sur le réseau Piaf, légendée « enfin un élu normal ».",
+			"text": "Un militant en tongs vous demande un égoportrait au marché. La photo, où vous semblez sincèrement {heureux|heureuse}, devient l’image de la semaine sur le réseau Piaf, légendée « enfin {un élu normal|une élue normale} ».",
 			"blocking": false,
 			"trigger": "random",
 			"weight": 2,

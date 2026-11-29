@@ -198,7 +198,9 @@ describe('candidature', () => {
 			})
 		]);
 		const again = previewPlan(independent.state, { steps: [declare('ballot.1')] }, catalog);
-		expect(again.issues[0]?.message).toContain('Vous êtes déjà candidat à cette élection.');
+		expect(again.issues[0]?.message).toContain(
+			'Vous êtes déjà {candidat|candidate} à cette élection.'
+		);
 
 		const dissident = commit(member(base, 'party.left'), [declare('ballot.1')]);
 		expect(dissident.state.campaigns[0]?.invested).toBe(false);

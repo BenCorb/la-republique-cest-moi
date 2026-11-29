@@ -143,7 +143,7 @@ export function promiseIssue(target: string, career: CareerParts, content: Conte
 			? content.promises[parsed.promiseId]
 			: undefined;
 	if (!parsed || !definition) return 'choisissez une promesse du catalogue';
-	if (runningCampaigns(career.campaigns).length === 0) return 'il faut être candidat';
+	if (runningCampaigns(career.campaigns).length === 0) return 'il faut être {candidat|candidate}';
 	const campaign = pledgeCampaign(target, career);
 	if (!campaign) return 'choisissez une candidature en cours';
 	if (definition.election !== campaign.electionId) {

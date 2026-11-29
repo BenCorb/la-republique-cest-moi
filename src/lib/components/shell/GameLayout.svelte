@@ -84,6 +84,9 @@
 					La République, c’est moi !
 				</h1>
 				<div class="flex min-w-0 items-center gap-4 px-4 text-sm">
+					<span class="shrink-0 font-serif font-semibold" data-testid="header-name">
+						{view.profile.name}
+					</span>
 					<span
 						class="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary px-2 py-px text-xs font-semibold text-surface"
 						data-testid="header-function"
