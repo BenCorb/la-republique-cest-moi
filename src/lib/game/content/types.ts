@@ -970,6 +970,12 @@ export interface ActionDefinition {
 	/** Format d'une famille d'actions à l'échelle (P3-23). */
 	readonly scale?: ActionScale | undefined;
 	/**
+	 * Démarche de financement (B-09) : rallonge du parti, prêt de campagne ou
+	 * prêt personnel. Le montant d'une rallonge ou d'un prêt de campagne dépend
+	 * de l'état et s'ajoute aux effets déclarés.
+	 */
+	readonly finance?: ActionFinance | undefined;
+	/**
 	 * Cible à choisir dans le plan : `party` (identifiant de parti), `mandate`
 	 * (exemplaire de mandat en cours) ou `ballot` (échéance électorale).
 	 */
@@ -993,6 +999,12 @@ export interface ActionDefinition {
 		| 'campaign'
 		| undefined;
 }
+
+/** Démarche de financement (B-09). */
+export type ActionFinance =
+	| { readonly kind: 'topUp' }
+	| { readonly kind: 'campaignLoan' }
+	| { readonly kind: 'personalLoan'; readonly amountCents: number };
 
 /**
  * Amélioration achetable (producteur) : coût initial, charges et production
@@ -1220,6 +1232,63 @@ export interface Balance {
 	readonly partyCareer: PartyCareerBalance;
 	/** Gouvernement : président, nominations et remaniements (P3-35). */
 	readonly government: GovernmentBalance;
+	/** Financement politique : parti, prêts, payer de sa poche (B-09). */
+	readonly finance: FinanceBalance;
+}
+
+/** Financement politique (B-09, plan validé par le créateur le 29 novembre 2026). */
+export interface FinanceBalance {
+	/** Seuils de taille d'un parti, en % des intentions de vote : moyen, puis grand. */
+	readonly partySizePercent: { readonly medium: number; readonly large: number };
+	/** Dotation trimestrielle par place, pour un petit, un moyen et un grand parti. */
+	readonly grantCents: {
+		readonly member: readonly [number, number, number];
+		readonly cadre: readonly [number, number, number];
+		readonly leader: readonly [number, number, number];
+	};
+	/** Multiplicateur de la dotation pendant une candidature investie par le parti. */
+	readonly campaignMultiplier: number;
+	readonly topUp: {
+		readonly minCents: number;
+		readonly cooldownTurns: number;
+		readonly minApparatus: number;
+	};
+	readonly campaignLoan: {
+		readonly feePercent: number;
+		/** Intérêts par trimestre, en points de base (150 = 1,5 %). */
+		readonly rateBasisPoints: number;
+		readonly installments: number;
+		/** Score estimé (milieu de la fourchette) exigé à défaut de patrimoine. */
+		readonly minPollPercent: number;
+	};
+	readonly personalLoan: {
+		readonly rateBasisPoints: number;
+		readonly installments: number;
+		/** Patrimoine net exigé à défaut d'indemnité, en multiple du montant. */
+		readonly collateralMultiplier: number;
+	};
+	readonly default: {
+		readonly penaltyPercent: number;
+		readonly stress: number;
+		readonly supportGroup: string;
+		readonly support: number;
+		/** Défauts d'un même prêt avant la saisie d'un bien. */
+		readonly seizeAfter: number;
+	};
+	/** Payer de sa poche (D-04) : gravité du fait de financement occulte. */
+	readonly pocket: {
+		readonly offense: string;
+		/** Gravité 1 jusqu'au premier seuil exclu, 2 jusqu'au second exclu, 3 au-delà. */
+		readonly severityThresholdsCents: readonly [number, number];
+		readonly campaignSeverity: number;
+		readonly repeatWindowTurns: number;
+		readonly repeatCount: number;
+		readonly repeatSeverity: number;
+		/** Poste qui retire un point de gravité, poste qui ajoute de la défense. */
+		readonly treasurerPost: string;
+		readonly legalPost: string;
+		readonly legalDefense: number;
+	};
 }
 
 /** Gouvernement (P3-35, décisions déléguées provisoires). */
@@ -1710,6 +1779,8 @@ export interface PartyDefinition {
 	 * désistement avec lui, de part et d'autre.
 	 */
 	readonly cordon?: boolean | undefined;
+	/** Part des indemnités du joueur reversée au parti, en % (B-09). */
+	readonly rebatePercent: number;
 }
 
 export interface AxisDefinition {

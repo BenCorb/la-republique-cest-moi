@@ -197,7 +197,9 @@ const turnEntry = z.strictObject({
 			changes: z.array(resourceChange),
 			gauges: z.array(gaugeChange),
 			target: id.nullable(),
-			politics: z.array(politicalChange)
+			politics: z.array(politicalChange),
+			pocketCents: int,
+			factId: id.nullable()
 		})
 	),
 	economy: z.strictObject({
@@ -392,6 +394,24 @@ const turnEntry = z.strictObject({
 			politics: z.array(politicalChange)
 		})
 		.nullable(),
+	finance: z.strictObject({
+		partyId: id.nullable(),
+		grantCents: int,
+		rebateCents: int,
+		loans: z.array(
+			z.strictObject({
+				loanId: id,
+				interestCents: int,
+				paidCents: int,
+				defaulted: z.boolean(),
+				penaltyCents: int
+			})
+		),
+		refunds: z.array(z.strictObject({ loanId: id, cents: int })),
+		seized: z.array(
+			z.strictObject({ loanId: id, instanceId: id, upgradeId: id, proceedsCents: int })
+		)
+	}),
 	events: z.array(
 		z.strictObject({
 			eventId: id,
@@ -702,6 +722,26 @@ export const gameStateSchema: z.ZodType<GameState> = z.strictObject({
 			lastRecalledTurn: int.nullable()
 		})
 	),
+	finance: z.strictObject({
+		loans: z.array(
+			z.strictObject({
+				loanId: id,
+				kind: z.enum(['campaign', 'personal']),
+				actionId: id,
+				campaignId: id.nullable(),
+				takenTurn: int,
+				principalCents: int,
+				balanceCents: int,
+				installmentCents: int,
+				rateBasisPoints: int,
+				status: z.enum(['awaiting_refund', 'repaying', 'repaid']),
+				defaults: int,
+				closedTurn: int.nullable()
+			})
+		),
+		nextLoanNumber: int,
+		lastTopUpTurn: int.nullable()
+	}),
 	history: z.array(z.discriminatedUnion('type', [turnEntry, choiceEntry])),
 	end: z
 		.discriminatedUnion('reason', [

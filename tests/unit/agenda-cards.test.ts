@@ -62,7 +62,7 @@ function cardsOf(state: GameState, theme: string): string[] {
 }
 
 describe('thèmes de l’agenda', () => {
-	it('déclare sept thèmes et rattache les douze catégories du catalogue', () => {
+	it('déclare sept thèmes et rattache les treize catégories du catalogue', () => {
 		expect(content.agendaThemes.map((theme) => theme.label)).toEqual([
 			'Terrain',
 			'Parti',
@@ -72,7 +72,7 @@ describe('thèmes de l’agenda', () => {
 			'Vie perso',
 			'Équipe'
 		]);
-		expect(content.actionCategories).toHaveLength(12);
+		expect(content.actionCategories).toHaveLength(13);
 		const themes = new Set(content.agendaThemes.map((theme) => theme.id));
 		for (const category of content.actionCategories) expect(themes.has(category.theme!)).toBe(true);
 	});

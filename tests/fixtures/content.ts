@@ -260,6 +260,36 @@ export const fixtureBalance = {
 		cadreInvestitureBonus: 10,
 		leaderInvestitureBonus: 30
 	},
+	finance: {
+		partySizePercent: { medium: 10, large: 40 },
+		grantCents: {
+			member: [0, 50000, 100000],
+			cadre: [150000, 300000, 500000],
+			leader: [600000, 1200000, 2500000]
+		},
+		campaignMultiplier: 3,
+		topUp: { minCents: 100000, cooldownTurns: 4, minApparatus: 30 },
+		campaignLoan: { feePercent: 2, rateBasisPoints: 150, installments: 8, minPollPercent: 5 },
+		personalLoan: { rateBasisPoints: 175, installments: 8, collateralMultiplier: 2 },
+		default: {
+			penaltyPercent: 10,
+			stress: 4,
+			supportGroup: 'support.owners',
+			support: -2,
+			seizeAfter: 3
+		},
+		pocket: {
+			offense: 'offense.test_financing',
+			severityThresholdsCents: [500000, 3000000],
+			campaignSeverity: 1,
+			repeatWindowTurns: 8,
+			repeatCount: 2,
+			repeatSeverity: 1,
+			treasurerPost: 'post.aide',
+			legalPost: 'post.lawyer',
+			legalDefense: 5
+		}
+	},
 	economy: {
 		moneyBands: [
 			{
@@ -743,7 +773,8 @@ export const fixtureWorld = {
 			family: 'Gauche',
 			description: 'Parti de test.',
 			positions: { economy: -50, society: -40, sovereignty: -20 },
-			baseStrength: 30
+			baseStrength: 30,
+			rebatePercent: 10
 		},
 		{
 			id: 'party.right',
@@ -752,7 +783,8 @@ export const fixtureWorld = {
 			family: 'Droite',
 			description: 'Parti de test.',
 			positions: { economy: 50, society: 40, sovereignty: 20 },
-			baseStrength: 25
+			baseStrength: 25,
+			rebatePercent: 5
 		},
 		{
 			id: 'party.small',
@@ -761,7 +793,8 @@ export const fixtureWorld = {
 			family: 'Centre',
 			description: 'Parti de test.',
 			positions: { economy: 0, society: 0, sovereignty: -60 },
-			baseStrength: 5
+			baseStrength: 5,
+			rebatePercent: 60
 		}
 	],
 	startingGoverningParty: 'party.left',

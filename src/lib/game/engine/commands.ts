@@ -20,8 +20,13 @@ export type PlanStep =
 			readonly target?: string;
 			/** Étape épinglée : reconduite au trimestre suivant (absente : ponctuelle). */
 			readonly pinned?: true;
+			/**
+			 * Payer de sa poche (B-09, D-04) : le budget politique qui manque est
+			 * payé sur l'argent personnel et inscrit un fait de financement occulte.
+			 */
+			readonly fromPocket?: true;
 	  }
-	| { readonly kind: 'purchase'; readonly id: string };
+	| { readonly kind: 'purchase'; readonly id: string; readonly fromPocket?: true };
 
 /** Plan d'un trimestre : étapes exécutées dans l'ordre annoncé. */
 export interface TurnPlan {

@@ -909,7 +909,39 @@ function crossCheckPolitics(
 				effect.op === 'giveInterview' ||
 				effect.op === 'proposeReform'
 		);
-		if (targetKind !== null && !usesTarget) {
+		// Démarches de financement (B-09) : forme attendue de chaque genre.
+		const finance = action.finance;
+		if (finance?.kind === 'campaignLoan' && targetKind !== 'campaign') {
+			issues.push({
+				source: 'actions.json',
+				path: `${path}.target`,
+				message: 'un prêt de campagne cible une candidature'
+			});
+		}
+		if (finance && finance.kind !== 'campaignLoan' && targetKind !== null) {
+			issues.push({
+				source: 'actions.json',
+				path: `${path}.target`,
+				message: 'une rallonge ou un prêt personnel ne porte sur aucune cible'
+			});
+		}
+		if (
+			finance?.kind === 'personalLoan' &&
+			!(
+				action.costs.length === 0 &&
+				action.effects.length === 1 &&
+				action.effects[0]!.op === 'addResource' &&
+				action.effects[0].resource === 'personalCashCents' &&
+				action.effects[0].value === finance.amountCents
+			)
+		) {
+			issues.push({
+				source: 'actions.json',
+				path: `${path}.effects`,
+				message: 'un prêt personnel verse exactement son montant en argent personnel, sans coût'
+			});
+		}
+		if (targetKind !== null && !usesTarget && finance?.kind !== 'campaignLoan') {
 			issues.push({
 				source: 'actions.json',
 				path: `${path}.target`,
@@ -1893,6 +1925,56 @@ export function validateContent(raw: RawContent): ContentValidation {
 			path: 'campaigns.apparatusGroup',
 			message: `groupe de soutien inconnu : ${balance.data.campaigns.apparatusGroup}`
 		});
+	}
+	// Financement politique (B-09) : références du barème.
+	const finance = balance.data.finance;
+	if (!groupList.some((group) => group.id === finance.default.supportGroup)) {
+		issues.push({
+			source: 'balance.json',
+			path: 'finance.default.supportGroup',
+			message: `groupe de soutien inconnu : ${finance.default.supportGroup}`
+		});
+	}
+	if (!justiceCatalog.data.offenses.some((offense) => offense.id === finance.pocket.offense)) {
+		issues.push({
+			source: 'balance.json',
+			path: 'finance.pocket.offense',
+			message: `infraction inconnue : ${finance.pocket.offense}`
+		});
+	}
+	for (const key of ['treasurerPost', 'legalPost'] as const) {
+		if (!(entourageCatalog.data.posts ?? []).some((post) => post.id === finance.pocket[key])) {
+			issues.push({
+				source: 'balance.json',
+				path: `finance.pocket.${key}`,
+				message: `poste inconnu : ${finance.pocket[key]}`
+			});
+		}
+	}
+	const [firstThreshold, secondThreshold] = finance.pocket.severityThresholdsCents;
+	if (firstThreshold >= secondThreshold) {
+		issues.push({
+			source: 'balance.json',
+			path: 'finance.pocket.severityThresholdsCents',
+			message: 'les seuils de gravité croissent strictement'
+		});
+	}
+	if (finance.partySizePercent.medium >= finance.partySizePercent.large) {
+		issues.push({
+			source: 'balance.json',
+			path: 'finance.partySizePercent',
+			message: 'le seuil d’un grand parti dépasse celui d’un parti moyen'
+		});
+	}
+	for (const rank of ['member', 'cadre', 'leader'] as const) {
+		const [small, medium, large] = finance.grantCents[rank];
+		if (!(small <= medium && medium <= large)) {
+			issues.push({
+				source: 'balance.json',
+				path: `finance.grantCents.${rank}`,
+				message: 'la dotation croît avec la taille du parti'
+			});
+		}
 	}
 	const profileData = profileCatalog.data;
 	const refs: Refs = {

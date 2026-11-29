@@ -51,6 +51,7 @@ function game(
 			press: null,
 			institutions: null,
 			activists: null,
+			finance: { partyId: null, grantCents: 0, rebateCents: 0, loans: [], refunds: [], seized: [] },
 			snapshot: {
 				influence: 0,
 				politicalBudgetCents: 0,
@@ -100,7 +101,9 @@ describe('achat d’une amélioration', () => {
 				changes: [{ resource: 'politicalBudgetCents', delta: -5_000 }],
 				gauges: [],
 				target: null,
-				politics: []
+				politics: [],
+				pocketCents: 0,
+				factId: null
 			}
 		]);
 		// Trimestre T : aucune production.

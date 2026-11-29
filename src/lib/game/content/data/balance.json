@@ -387,5 +387,40 @@
 				"upkeepCents": 1000000
 			}
 		]
+	},
+	"finance": {
+		"partySizePercent": { "medium": 8, "large": 18 },
+		"grantCents": {
+			"member": [0, 50000, 100000],
+			"cadre": [150000, 300000, 500000],
+			"leader": [600000, 1200000, 2500000]
+		},
+		"campaignMultiplier": 3,
+		"topUp": { "minCents": 100000, "cooldownTurns": 4, "minApparatus": 30 },
+		"campaignLoan": {
+			"feePercent": 2,
+			"rateBasisPoints": 150,
+			"installments": 8,
+			"minPollPercent": 5
+		},
+		"personalLoan": { "rateBasisPoints": 175, "installments": 8, "collateralMultiplier": 2 },
+		"default": {
+			"penaltyPercent": 10,
+			"stress": 4,
+			"supportGroup": "support.business",
+			"support": -2,
+			"seizeAfter": 3
+		},
+		"pocket": {
+			"offense": "offense.illegal_financing",
+			"severityThresholdsCents": [500000, 3000000],
+			"campaignSeverity": 1,
+			"repeatWindowTurns": 8,
+			"repeatCount": 2,
+			"repeatSeverity": 1,
+			"treasurerPost": "post.treasurer",
+			"legalPost": "post.legal",
+			"legalDefense": 5
+		}
 	}
 }
