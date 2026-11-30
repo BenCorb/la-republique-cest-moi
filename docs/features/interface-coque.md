@@ -59,6 +59,7 @@ Ce qui est commun à tous les écrans : en-tête, onglets, alertes, carnet du pl
   - **Modifier le plan** (`PlanSheet`) : jauge de temps, ordre d’exécution en cartes numérotées (épingle, retrait, déplacement ← →), erreurs et notes, démarches tamponnées, prévision ; recherche « Ajouter une activité » ; pied « Tout retirer » et « Terminer ».
   - **Décision** (`DecisionDialog`) : tampon de catégorie, choix en cartes `rc-choice` (titre, tendances en italique, coûts, ce que le choix touche en icônes), touches 1 à 9 ; le résultat remplace les choix dans la même fenêtre (titre du choix entre guillemets sans double paire, `quoteLabel`, encadré « Ce qui s’est passé », pastilles précédées de « Conséquences : »).
   - **Retraite** : « Lettre de démission » rappelant fonction et ressources, « Rester en politique » par défaut, « Annoncer ma retraite » en danger.
+- **Accueil, création, fin de carrière** (B-21) : la coque hors partie (`GameShell`) porte le filet tricolore et la marque en petites capitales. L’accueil s’ouvre sur le grand titre et un éventail décoratif de cartes ; reprendre, nouvelle carrière, importer ; carnet des carrières en coupures de presse avec distinctions. La création range nom, accord, région puis origine et terrain en cartes à choisir ; « Votre point de départ » (colonne droite) détaille le choix courant : texte, effets, effets durables, premières cartes. Le bilan est une une de journal (`rc-une`) : rubrique, gros titre, médaillon et tampon, puis moments marquants, distinctions et parcours en trois colonnes.
 - **Premiers pas** (`FirstSteps`) : à l’onglet Trimestre, une ligne (« Premiers pas · n/6 », étape en cours, « Voir les étapes », « Aller à : … », fermeture) ; consigne et liste des six étapes dépliables, repliées par défaut. À 1 440 × 900, les cinq cartes de l’agenda restent visibles sans défiler au premier trimestre. Ailleurs, bulle inchangée sur l’onglet où agir.
 - Les tuiles de thème de l’agenda réservent la ligne « n au plan » même vide : ajouter une activité ne décale pas la page.
 - **Carnet du plan** (`PlanNotebook`, B-20) : jauge de temps au sablier (« utilisé / disponible », restants à côté) puis barre par couleur de thème, visible même vide ; chaque activité en mini-carte (carré d’icône du thème, mention de mandat, titre, pastille sablier, épingle, retrait) ; démarches signées sous un tampon « Signé » ; état vide sur une ligne.
@@ -100,9 +101,9 @@ Ce qui est commun à tous les écrans : en-tête, onglets, alertes, carnet du pl
   - chaque section s’ouvre sur une ligne de résumé calculée par la projection, le détail à la demande ; carnet inchangé à droite.
 - [x] Mise en œuvre, tests et fiche à jour (B-04)
 - [x] Onglets en tableau de bord au gabarit de la maquette, pastilles d’onglet (B-19)
-- [ ] Redesign Claude Design (B-21, [DESIGN.md §11](../DESIGN.md#11-redesign-claude-design-b-21-30-novembre-2026)) :
+- [x] Redesign Claude Design (B-21, [DESIGN.md §11](../DESIGN.md#11-redesign-claude-design-b-21-30-novembre-2026)) :
   - [x] Design system : tokens, classes `rc-*`, maquettes archivées
   - [x] Coque et Trimestre
   - [x] Fenêtres : fiche de carte, Modifier le plan, note de cabinet, décision, retraite
   - [x] Politique, Vie privée, Mon réseau, La France, Journal
-  - [ ] Accueil, création, fin de carrière
+  - [x] Accueil, création, fin de carrière
