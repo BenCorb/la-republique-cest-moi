@@ -3291,6 +3291,48 @@
 			]
 		},
 		{
+			"id": "media.local_correspondent",
+			"category": "media",
+			"card": "rotation",
+			"icon": "notebook-pen",
+			"label": "Recevoir le correspondant local",
+			"description": "Le correspondant du quotidien régional, professeur retraité, note tout au stylo-bille et relit à voix haute. Trois paragraphes en page « Vie locale », entre le loto des pompiers et des noces d’or.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"effects": [
+				{ "op": "addStat", "stat": "player.exposure", "value": 2 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 }
+			]
+		},
+		{
+			"id": "media.reader_letter",
+			"category": "media",
+			"card": "rotation",
+			"icon": "pen-line",
+			"label": "Écrire au courrier des lecteurs",
+			"description": "Une lettre indignée, signée de votre nom et de votre qualité, réécrite quatre fois. Le journal la coupe de moitié et la titre « Un lecteur s’interroge » ; deux élus la découpent quand même.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"effects": [
+				{ "op": "addStat", "stat": "player.exposure", "value": 1 },
+				{ "op": "addResource", "resource": "influence", "value": 1 }
+			]
+		},
+		{
+			"id": "media.photo_op",
+			"category": "media",
+			"card": "rotation",
+			"icon": "camera",
+			"label": "Poser pour la photo du journal",
+			"description": "Un ruban, une paire de ciseaux, une boulangerie qui rouvre. Vous êtes au deuxième rang, à gauche, coupé à l’épaule, mais la légende cite votre nom.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"effects": [{ "op": "addStat", "stat": "player.exposure", "value": 2 }]
+		},
+		{
 			"id": "media.news_debate",
 			"category": "media",
 			"card": "rotation",
@@ -3663,6 +3705,48 @@
 			"requires": { "op": "gte", "stat": "player.staff", "value": 1 },
 			"unavailableReason": "Il faut au moins un collaborateur.",
 			"effects": [{ "op": "addStat", "stat": "player.stress", "value": -3 }]
+		},
+		{
+			"id": "staff.volunteer_call",
+			"category": "organisation",
+			"card": "rotation",
+			"icon": "hand-heart",
+			"label": "Faire appel aux bonnes volontés",
+			"description": "Un message sur le répondeur des sympathisants : qui peut tenir la permanence le samedi matin ? Deux retraités et un lycéen répondent. Le lycéen viendra.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "any",
+				"conditions": [
+					{ "op": "gte", "stat": "resources.influence", "value": 15 },
+					{ "op": "eq", "stat": "player.affiliated", "value": 1 },
+					{ "op": "gte", "stat": "player.mandates", "value": 1 }
+				]
+			},
+			"unavailableReason": "Il faut un premier poste à pourvoir dans votre équipe.",
+			"effects": [{ "op": "addSupport", "group": "support.activists", "value": 1 }]
+		},
+		{
+			"id": "staff.org_chart",
+			"category": "organisation",
+			"card": "rotation",
+			"icon": "clipboard-list",
+			"label": "Dessiner l’organigramme idéal",
+			"description": "Une feuille A3, des cases, des flèches et des postes qui n’existent pas encore. Vous vous attribuez la case du haut, par habitude, et dormez mieux.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "any",
+				"conditions": [
+					{ "op": "gte", "stat": "resources.influence", "value": 15 },
+					{ "op": "eq", "stat": "player.affiliated", "value": 1 },
+					{ "op": "gte", "stat": "player.mandates", "value": 1 }
+				]
+			},
+			"unavailableReason": "Il faut un premier poste à pourvoir dans votre équipe.",
+			"effects": [{ "op": "addStat", "stat": "player.stress", "value": -2 }]
 		},
 		{
 			"id": "staff.veteran_lunch",

@@ -123,9 +123,14 @@ describe('composition des cinq cartes', () => {
 			expect(theme.cards.length + theme.emptySlots).toBeGreaterThanOrEqual(AGENDA_SLOTS);
 			expect(theme.emptySlots).toBe(Math.max(0, AGENDA_SLOTS - theme.cards.length));
 		}
-		// En début de partie, sans notoriété, les Médias n'ont pas de quoi remplir cinq cartes.
-		const media = view.agenda.themes.find((theme) => theme.id === 'media')!;
-		expect(media.emptySlots).toBeGreaterThan(0);
+		// Même sans notoriété, les thèmes hors rôle remplissent leurs cinq cartes (playtest B-18) ;
+		// Parti (adhésion) et Mandat dépendent du rôle.
+		for (const origin of Object.keys(content.origins)) {
+			const game = projectView(createGame({ seed: 'cartes', origin }, content), [], content);
+			for (const theme of game.agenda.themes)
+				if (theme.id !== 'mandate' && theme.id !== 'party')
+					expect([origin, theme.id, theme.emptySlots]).toEqual([origin, theme.id, 0]);
+		}
 		const field = view.agenda.themes.find((theme) => theme.id === 'field')!;
 		expect(field.cards[0]).toMatchObject({
 			kind: 'always',

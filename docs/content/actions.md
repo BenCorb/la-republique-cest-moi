@@ -29,11 +29,11 @@ Le thème d’une action est celui de sa **catégorie** (`categories[].theme`). 
 | --- | --- | --- | --- |
 | `field` | Terrain | `activism`, `campaign` | 2 / 3 / 11 / 2 (trois rotations n’arrivent qu’avec leur époque, trois avec leur origine) |
 | `party` | Parti | `party` | 3 / 4 / 6 / 1 (une rotation d’origine) |
-| `media` | Médias | `media` | 2 / 0 / 8 / 2 (une rotation d’origine) |
+| `media` | Médias | `media` | 2 / 0 / 11 / 2 (une rotation d’origine ; trois sans condition de notoriété) |
 | `mandate` | Mandat | `mandate` | 27 / 2 / 8 / 3 (deux par mandat à la fois) |
 | `network` | Réseau et argent | `network`, `political_finance`, `wealth` | 2 / 0 / 10 / 2 (trois rotations d’origine) |
 | `personal` | Vie perso | `personal`, `work`, `justice` | 14 / 1 / 7 / 2 (un seul engagement à la fois) |
-| `team` | Équipe | `organisation` | 5 / 0 / 5 / 1 |
+| `team` | Équipe | `organisation` | 5 / 0 / 7 / 1 (deux sans collaborateur) |
 
 Une famille à l’échelle (trois formats) compte pour une carte. État après B-16c (29 novembre 2026).
 

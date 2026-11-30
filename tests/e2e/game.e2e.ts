@@ -1324,11 +1324,13 @@ test.describe('agenda en cartes (B-11)', () => {
 		const field = page.getByTestId('cards-field');
 		await expect(field.getByRole('button')).toHaveCount(5);
 		await expect(field.getByTestId('empty-slot')).toHaveCount(0);
-		// Sans notoriété, les Médias n'ont que quatre cartes : un emplacement libre.
+		// Même sans notoriété, les Médias remplissent leurs cinq cartes (playtest B-18).
 		await page.getByTestId('theme-media').click();
 		const media = page.getByTestId('cards-media');
-		await expect(media.getByRole('button')).toHaveCount(4);
-		await expect(media.getByTestId('empty-slot')).toHaveCount(1);
+		await expect(media.getByRole('button')).toHaveCount(5);
+		await expect(media.getByTestId('empty-slot')).toHaveCount(0);
+		// Pastille courte, phrase complète en infobulle.
+		await expect(page.getByTestId('card-media.interview')).toContainText('Article à paraître');
 		await page.getByTestId('theme-field').click();
 		await expect(page.getByTestId('card-activism.leaflets')).toContainText('Toujours là');
 		const rotation = page.getByTestId('card-activism.football_club');

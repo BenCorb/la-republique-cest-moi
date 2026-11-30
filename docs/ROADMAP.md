@@ -14,7 +14,7 @@ Contraintes : `AGENTS.md`. Sauvegardes : non conservées pendant la beta, sans m
 
 ## 2. État
 
-**Chantier en cours :** B-17 (équilibrage de la beta v2) fait, en revue ; B-19, B-16c, B-15, B-14, B-13, B-16b, B-16a, B-07, B-12, B-10, B-09, B-08, B-11, B-05, B-04, B-03 et B-06 fusionnés (PR #69, #68, #67, #66, #64, #63, #61, #62, #60, #59, #58, #57, #56, #55, #54, #52, #51) ; B-02 dépouillé (décisions D-01 à D-12).
+**Chantier en cours :** B-18 (playtest de la beta v2), avec ses correctifs ; B-17, B-19, B-16c, B-15, B-14, B-13, B-16b, B-16a, B-07, B-12, B-10, B-09, B-08, B-11, B-05, B-04, B-03 et B-06 fusionnés (PR #70, #69, #68, #67, #66, #64, #63, #61, #62, #60, #59, #58, #57, #56, #55, #54, #52, #51) ; B-02 dépouillé (décisions D-01 à D-12).
 **Prochaine étape :** B-18 (playtest chronométré, par le créateur). Un chantier à la fois (souhait du créateur, 29 novembre 2026).
 
 | ID | Chantier | Fiche(s) | Décisions | Dépend de | Critère de fin | État |
@@ -44,7 +44,7 @@ Contraintes : `AGENTS.md`. Sauvegardes : non conservées pendant la beta, sans m
 | B-16a | Contenu, vague 1 : événements et presse | evenements-et-contenu, medias-et-presse | D-12 | B-06 | Événements, brèves et titres de presse dans les formats V1 ; ton du rush relu ; relecture par échantillon faite. Pendant B-04, B-05 et B-11 : ne pas toucher aux fichiers qu’ils modifient | fait (PR #61) |
 | B-16b | Contenu, vague 2 : actions de rotation et opportunités | agenda | D-02, D-12 | B-08, B-11 | Au moins cinq cartes par thème hors classiques, opportunités, calibrage par `content:report` ; converties en fourchettes par B-12 | fait (PR #63) |
 | B-16c | Contenu, vague 3 : emplois, origines, promesses | creation-et-profil, promesses | D-05, D-06, D-10, D-12 | B-10, B-13, B-14 | Offres d’emploi par parcours, événements d’origine, déclinaisons de promesses ; fiches par type livrées | fait (PR #68) |
-| B-17 | Équilibrage de la beta v2 | equilibrage | — | B-08 à B-15, B-16c | Simulation sur les nouvelles règles ; écart entre origines jouable ; accès à Matignon tranché ; durée simulée dans 60–90 min | fait, en revue |
+| B-17 | Équilibrage de la beta v2 | equilibrage | — | B-08 à B-15, B-16c | Simulation sur les nouvelles règles ; écart entre origines jouable ; accès à Matignon tranché ; durée simulée dans 60–90 min | fait (PR #70) |
 | B-18 | Playtest de la beta v2 | toutes | — | B-17 | Deux carrières chronométrées (milieu populaire, grande bourgeoisie) ; retours triés par fiche | à faire |
 
 **Ordre et dépendances (validé par le créateur le 29 novembre 2026).** D’abord ce qui change la forme de tout le reste : sauvegardes, coque, démarches, puis l’agenda en cartes, avancé dans le lot 1 pour livrer d’un bloc la refonte visuelle (décision déléguée au 28 novembre 2026 : les cartes lisent les montants du catalogue, que B-08 recalera sans les refaire). Puis l’économie, parce que ses barèmes conditionnent l’emploi, les origines, les fourchettes et le rapport d’équilibrage. Puis les effets incertains et les origines, les campagnes, et enfin l’équilibrage et le playtest. Le contenu se produit en trois vagues (B-16a, b, c) dès que le guide commun (B-06) et le format de chaque système existent : les montants ne bloquent pas, B-08 recale tout le catalogue d’un coup ; deux modifications simultanées d’un même fichier restent interdites. Chaque chantier commence par l’audit de sa fiche (§3) : les fiches qu’il touche en sortent consolidées.
