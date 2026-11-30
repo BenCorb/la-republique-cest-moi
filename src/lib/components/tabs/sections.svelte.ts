@@ -1,6 +1,7 @@
 /**
- * Sections dépliées pendant la session (D-02) : un état d'interface, hors
- * sauvegarde, qui survit au changement d'onglet.
+ * Demandes d'ouverture posées par la coque pendant la session (le fil de presse de
+ * l'en-tête ouvre les actualités de La France) : un état d'interface, hors
+ * sauvegarde. Plus aucune section ne se replie (audit B-21).
  */
 import type { SectionId } from '#lib/game/app/view-model.ts';
 

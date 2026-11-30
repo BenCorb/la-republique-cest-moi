@@ -22,6 +22,7 @@
 	import PressTicker from './PressTicker.svelte';
 	import { quarterHeadlines } from './press-rotation.ts';
 	import { TAB_LABELS, type GameTab } from './tabs.ts';
+	import { screenTodos } from './screen-todo.ts';
 	import TurnControls from './TurnControls.svelte';
 	import { setOpen } from '#lib/components/tabs/sections.svelte.ts';
 
@@ -114,16 +115,14 @@
 	];
 	const current = $derived(tabs.find((item) => item.id === tab) ?? tabs[0]!);
 
-	/**
-	 * « À faire ici » (B-21, décision déléguée, provisoire) : le plan à corriger sur
-	 * Trimestre, sinon la pastille de l'onglet (campagne, justice, CV, presse…).
-	 */
-	const todo = $derived.by(() => {
-		if (!view || view.phase === 'ended') return null;
-		if (tab === 'quarter') return view.plan.valid ? null : 'plan à corriger';
-		if (tab === 'journal') return null;
-		return view.tabBadges[tab]?.label ?? null;
-	});
+	/** « À faire ici » (audit B-21) : deux ou trois actions de l'onglet, chacune vers sa section. */
+	const todos = $derived(view ? screenTodos(view, tab) : []);
+
+	function goTo(section: string): void {
+		document
+			.getElementById(`section-${section}`)
+			?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+	}
 </script>
 
 <a
@@ -304,11 +303,32 @@
 							<current.icon class="size-[26px]" aria-hidden="true" />
 							{TAB_LABELS[tab]}
 						</h1>
-						{#if todo}
-							<p class="rc-todo min-w-0 !pr-3" data-testid="screen-todo">
+						{#if todos.length > 0}
+							<div
+								class="rc-todo h-auto min-h-9 min-w-0 flex-wrap py-1 !pr-1.5"
+								role="group"
+								aria-label="À faire ici"
+								data-testid="screen-todo"
+							>
 								<TriangleExclamationPoint class="size-4 shrink-0 text-warning" aria-hidden="true" />
-								<span class="truncate">À faire ici : <b>{todo}</b></span>
-							</p>
+								<span>À faire ici :</span>
+								{#each todos as item (item.label)}
+									{#if item.section}
+										{@const section = item.section}
+										<button
+											type="button"
+											class="rc-todo__go {item.level === 'danger' ? '!bg-danger' : ''}"
+											onclick={() => goTo(section)}
+										>
+											{item.label}
+										</button>
+									{:else}
+										<b class="pr-1.5 {item.level === 'danger' ? 'text-danger' : ''}">
+											{item.label}
+										</b>
+									{/if}
+								{/each}
+							</div>
 						{/if}
 					</header>
 					<SaveBanner {session} />

@@ -697,22 +697,18 @@ test.describe('parcours de jeu', () => {
 		);
 	});
 
-	test('ouvre chaque section sur une ligne de résumé, le détail à la demande (D-02)', async ({
+	test('ouvre chaque section à plat, avec sa ligne de résumé (D-02, audit B-21)', async ({
 		page
 	}) => {
 		await startCareer(page, 'e2e-sections');
-		// « Fixe ce trimestre » ouvert d'office ; les autres sections, repliées.
+		// Plus de section repliable : fixe, situation et soutiens sont visibles d'emblée.
 		await expect(page.getByTestId('fixed')).toContainText('Base militante');
 		const situation = page.getByTestId('section-situation');
 		await expect(situation.getByTestId('section-summary-situation')).toContainText('Influence');
-		await expect(situation.getByRole('button').first()).toHaveAttribute('aria-expanded', 'false');
-		await expect(page.getByTestId('territory')).toHaveCount(0);
-		await openTab(page, 'Trimestre', 'situation');
+		await expect(situation.locator('button[aria-expanded]')).toHaveCount(0);
 		await expect(page.getByTestId('territory')).toBeVisible();
-		// L'état déplié survit au changement d'onglet.
-		await openTab(page, 'Journal');
-		await openTab(page, 'Trimestre');
-		await expect(page.getByTestId('territory')).toBeVisible();
+		// « À faire ici » : le temps encore libre du trimestre.
+		await expect(page.getByTestId('screen-todo')).toContainText('pts à placer');
 	});
 
 	test('conserve une décision en attente au rechargement et l’applique une fois', async ({
