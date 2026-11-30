@@ -77,7 +77,7 @@
 				<Hammer class="size-3.5" aria-hidden="true" />{small ? 'Préparer' : 'Préparer la réforme'}
 			</button>
 			{#if entry.prepareReason}
-				<Tip text={entry.prepareReason} mark="icon">Pourquoi ?</Tip>
+				<Tip text={entry.prepareReason} mark="icon"><span class="sr-only">Pourquoi ?</span></Tip>
 			{/if}
 		</span>
 	{/if}

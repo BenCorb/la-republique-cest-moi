@@ -1,19 +1,11 @@
 <script lang="ts">
-	import {
-		ClipboardCheck,
-		Flag,
-		Landmark,
-		Lock,
-		Newspaper,
-		ScrollText,
-		Vote
-	} from '@lucide/svelte';
+	import { ClipboardCheck, Flag, Landmark, Newspaper, ScrollText, Vote } from '@lucide/svelte';
 	import CareerPanel from '#lib/components/career/CareerPanel.svelte';
+	import MandatesBoard from '#lib/components/career/MandatesBoard.svelte';
 	import ElectionsBoard from '#lib/components/career/ElectionsBoard.svelte';
 	import PledgesBoard from '#lib/components/career/PledgesBoard.svelte';
 	import WorldPanel from '#lib/components/world/WorldPanel.svelte';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
-	import InfoCard from './InfoCard.svelte';
 	import Tile from './Tile.svelte';
 
 	/**
@@ -71,42 +63,10 @@
 				title={career.mandates.length > 1 ? 'Mandats' : 'Mandat'}
 				icon={Landmark}
 				summary={view.sections.mandates}
+				wide
 				bare
-				detailLabel={career.pastMandates.length > 0
-					? `Mandats en détail, démissions, cumul · ${career.pastMandates.length} passé${career.pastMandates.length > 1 ? 's' : ''}`
-					: 'Mandats en détail, démissions et cumul'}
 			>
-				<ul class="rc-hand">
-					{#each career.mandates as mandate (mandate.instanceId)}
-						<li>
-							<InfoCard
-								theme="var(--color-cat-institution)"
-								icon={Landmark}
-								time={mandate.timePerTurn}
-								kicker="{mandate.within ? 'Fonction' : 'Mandat'} · depuis {mandate.since}"
-								title={mandate.label}
-								hint="{mandate.label} · {mandate.ends}"
-								testid="mandate-card-{mandate.instanceId}"
-							>
-								{mandate.ends}
-								{#snippet foot()}
-									<span class="truncate text-xs font-semibold text-positive tabular-nums">
-										{mandate.income.join(' · ')}
-									</span>
-								{/snippet}
-							</InfoCard>
-						</li>
-					{:else}
-						<li>
-							<InfoCard theme="var(--color-cat-institution)" icon={Lock} title="Sans mandat" slot>
-								Les candidatures se déposent depuis les scrutins.
-							</InfoCard>
-						</li>
-					{/each}
-				</ul>
-				{#snippet detail()}
-					<CareerPanel {session} part="mandates" />
-				{/snippet}
+				<MandatesBoard {session} />
 			</Tile>
 
 			<Tile

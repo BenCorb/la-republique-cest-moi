@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Tip from './Tip.svelte';
 	/**
 	 * Démarche (B-05, D-02) : sans temps, signée depuis la fiche de l'objet, puis
 	 * « Signé · Annuler » tant que le trimestre n'est pas joué. Le composant ne
@@ -13,7 +14,7 @@
 		label: string;
 		signed: boolean;
 		addable: boolean;
-		/** Motif d'indisponibilité, affiché à côté du bouton. */
+		/** Motif d'indisponibilité, en infobulle ⓘ à côté du bouton grisé. */
 		reason?: string | null;
 		/** Nom accessible du bouton quand le libellé seul est ambigu. */
 		ariaLabel?: string | undefined;
@@ -60,7 +61,7 @@
 {:else}
 	<span class="inline-flex flex-wrap items-center gap-2" data-procedure="open">
 		{#if reason}
-			<span class="text-xs text-warning" id={reasonId}>{reason}</span>
+			<span class="sr-only" id={reasonId}>{reason}</span>
 		{/if}
 		<button
 			type="button"
@@ -73,5 +74,8 @@
 			{#if Icon}<Icon class="size-3.5" aria-hidden="true" />{/if}
 			{label}
 		</button>
+		{#if reason}
+			<Tip text={reason} mark="icon" class="-ml-1"><span class="sr-only">Pourquoi ?</span></Tip>
+		{/if}
 	</span>
 {/if}
