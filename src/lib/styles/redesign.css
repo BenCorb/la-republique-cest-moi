@@ -2267,3 +2267,47 @@ button.rc-row:focus-visible {
 		0 1px 0 var(--color-line),
 		1px 0 0 var(--color-line);
 }
+
+/* Carte d'onglet compacte (audit B-21) : bandeau d'une ligne au lieu de 104 px, hauteur
+   au contenu ; les cartes d'une rangée s'alignent sur la plus haute. */
+.rc-hand > li:has(> .rc-card--compact) {
+	display: flex;
+}
+.rc-card--compact {
+	height: auto;
+	min-height: 160px;
+}
+.rc-hand > li > .rc-card--compact,
+.rc-stack > .rc-card--compact {
+	height: 100%;
+}
+.rc-stack:has(> .rc-card--compact) {
+	height: auto;
+}
+.rc-card--compact .rc-card__band {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 6px;
+	height: auto;
+	min-height: 40px;
+	padding: 6px 6px 6px 8px;
+}
+.rc-card--compact .rc-card__band > .rc-ico {
+	font-size: 20px;
+}
+.rc-card--compact .rc-card__time,
+.rc-card--compact .rc-card__price,
+.rc-card--compact .rc-card__mark {
+	position: static;
+}
+.rc-card--compact .rc-card__price,
+.rc-card--compact .rc-card__mark {
+	margin-left: auto;
+}
+.rc-card--compact .rc-card__price + .rc-card__mark {
+	margin-left: 0;
+}
+.rc-card--compact.rc-card--slot {
+	padding: 12px;
+}

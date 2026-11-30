@@ -171,7 +171,7 @@
 			<tr>
 				<th scope="col">Placement</th>
 				<th scope="col" class="num">Prix</th>
-				<th scope="col">Par trimestre</th>
+				<th scope="col">Rendement et risques</th>
 				<th scope="col" class="num">Possédés</th>
 				<th scope="col"><span class="sr-only">Ouvrir</span></th>
 			</tr>
