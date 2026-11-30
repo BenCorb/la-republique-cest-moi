@@ -1,6 +1,6 @@
 # La République, c’est moi ! — Feuille de route beta
 
-**Mise à jour : 29 novembre 2026.** Phases 0 à 3 terminées : V1 livrée (tag `v1.0.0`, PR #45). Historique complet : [archive/v1/ROADMAP.md](archive/v1/ROADMAP.md).
+**Mise à jour : 30 novembre 2026.** Phases 0 à 3 terminées : V1 livrée (PR #45), publiée comme beta 1 (tag `v0.1.0`). **Beta v2 publiée en version `0.2.0`** le 30 novembre 2026 (tag `v0.2.0`, [notes de version](../CHANGELOG.md)) ; son playtest chronométré (B-18) reste à faire. Historique complet : [archive/v1/ROADMAP.md](archive/v1/ROADMAP.md).
 
 Ce document est la **source de vérité de l’avancement**. Une case n’est cochée que lorsque son critère est vérifié.
 
@@ -14,8 +14,8 @@ Contraintes : `AGENTS.md`. Sauvegardes : non conservées pendant la beta, sans m
 
 ## 2. État
 
-**Chantier en cours :** B-18 (playtest de la beta v2) ; B-21 (PR #74 à #78), B-20 (PR #73), B-17, B-19, B-16c, B-15, B-14, B-13, B-16b, B-16a, B-07, B-12, B-10, B-09, B-08, B-11, B-05, B-04, B-03 et B-06 fusionnés (PR #70, #69, #68, #67, #66, #64, #63, #61, #62, #60, #59, #58, #57, #56, #55, #54, #52, #51) ; B-02 dépouillé (décisions D-01 à D-12).
-**Prochaine étape :** B-18 (playtest chronométré, par le créateur) ; le site n’a pas été redéployé depuis B-20 : redéploiement à la demande du créateur. Un chantier à la fois (souhait du créateur, 29 novembre 2026).
+**Chantier en cours :** B-18 (playtest de la beta v2, par le créateur). La beta v2 est publiée en version `0.2.0` (30 novembre 2026, [notes de version](../CHANGELOG.md)) : B-00 à B-17 et B-19 à B-21 fusionnés (PR #46 à #78), puis la refonte des onglets et l’audit du design (PR #79 à #86) ; B-02 dépouillé (décisions D-01 à D-12).
+**Prochaine étape :** B-18 (deux carrières chronométrées) sur le site redéployé en `0.2.0` ; ses retours fixeront l’ordre de consolidation des fiches restantes. Un chantier à la fois (souhait du créateur, 29 novembre 2026).
 
 | ID | Chantier | Fiche(s) | Décisions | Dépend de | Critère de fin | État |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -72,7 +72,7 @@ Ajouts du dépouillement B-02 : montages financiers élaborés (association écr
 
 ## 5. Décisions attendues du créateur
 
-Tranchées le 29 novembre 2026 : l’ordre des chantiers (§2) est validé ; la beta v2 sera publiée en version `0.2.0` (`package.json` reste en `0.0.1` jusque-là).
+Tranchées le 29 novembre 2026 : l’ordre des chantiers (§2) est validé ; la beta v2 est publiée en version `0.2.0` (fait le 30 novembre 2026, avant le playtest B-18).
 
 - Accès à Matignon : réglé en B-17 (décision déléguée, provisoire, à valider par le créateur ; [partis-gouvernement-monde](features/partis-gouvernement-monde.md)).
 - Déplacement du dépôt local hors de `~/Documents` (iCloud) : des copies « nom 2.ext » apparaissent encore dans `build/`.

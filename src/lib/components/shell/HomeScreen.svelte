@@ -188,8 +188,8 @@
 
 	{#snippet status()}
 		<p class="min-w-0 flex-1">
-			Beta · sauvegardée dans ce navigateur ; une mise à jour de la beta peut empêcher de reprendre
-			une partie en cours
+			Beta {__APP_VERSION__} · sauvegardée dans ce navigateur ; une mise à jour de la beta peut empêcher
+			de reprendre une partie en cours
 		</p>
 		{#if firstStepsHidden && onShowFirstSteps}
 			<button type="button" class="rc-btn rc-btn--ghost rc-btn--sm" onclick={onShowFirstSteps}>

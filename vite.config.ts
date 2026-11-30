@@ -3,8 +3,11 @@ import { defineConfig } from 'vitest/config';
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { normalizeBasePath } from './scripts/base-path.ts';
+import pkg from './package.json' with { type: 'json' };
 
 export default defineConfig({
+	// Numéro de version affiché dans le jeu (accueil), lu dans package.json.
+	define: { __APP_VERSION__: JSON.stringify(pkg.version) },
 	plugins: [
 		tailwindcss(),
 		sveltekit({
