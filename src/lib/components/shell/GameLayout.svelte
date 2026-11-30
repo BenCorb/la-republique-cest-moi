@@ -15,6 +15,7 @@
 	import type { Snippet } from 'svelte';
 	import AlertBar from './AlertBar.svelte';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
+	import type { ChipSense } from '#lib/game/app/view-model.ts';
 	import SaveBanner from './SaveBanner.svelte';
 	import HeaderStat from './HeaderStat.svelte';
 	import PlanNotebook from './PlanNotebook.svelte';
@@ -46,6 +47,46 @@
 		planSearch = focusSearch;
 		planOpen = true;
 	}
+	/**
+	 * Variations animées après le tour (piste UI 8) : tant que la note de cabinet est
+	 * ouverte, les jauges de l'en-tête gardent leur valeur d'avant le tour ; à sa
+	 * fermeture, elles glissent vers la nouvelle et chaque cellule affiche brièvement
+	 * sa variation (`DeltaFlash`, sans animation sous prefers-reduced-motion).
+	 */
+	type Held = { popularity: number; health: number; stress: number };
+	let flashes = $state<Readonly<Record<string, { text: string; sense: ChipSense }>>>({});
+	let held = $state<Held | null>(null);
+	let lastSeen: Held | null = null;
+	let noteWasOpen = false;
+	let flashTimer: ReturnType<typeof setTimeout> | undefined;
+	$effect(() => {
+		const open = session.snapshot.note !== null;
+		const current = view
+			? {
+					popularity: view.supports.popularity.value,
+					health: view.health.value,
+					stress: view.stress.value
+				}
+			: null;
+		if (open && !noteWasOpen) held = lastSeen;
+		if (!open) {
+			if (noteWasOpen && view?.quarterNote) {
+				const next: Record<string, { text: string; sense: ChipSense }> = {};
+				for (const variation of view.quarterNote.variations)
+					if (variation.change && variation.change !== '0')
+						next[variation.identity] = { text: variation.change, sense: variation.sense };
+				flashes = next;
+				clearTimeout(flashTimer);
+				flashTimer = setTimeout(() => (flashes = {}), 2600);
+			}
+			held = null;
+			lastSeen = current;
+		}
+		noteWasOpen = open;
+	});
+	const heldGauge = <T extends { value: number }>(gauge: T, value: number | undefined): T =>
+		value === undefined ? gauge : { ...gauge, value };
+
 	/** Fil tournant de l'en-tête : titres du dernier trimestre publié (P3-13). */
 	const headlines = $derived(quarterHeadlines(view?.press ?? []));
 
@@ -165,26 +206,30 @@
 								trend: resource.trend,
 								unread: resource.forecastUnread
 							}}
+							flash={flashes[resource.id] ?? null}
 							testId="resource-{resource.id}"
 						/>
 					{/each}
 					<HeaderStat
 						identity="popularity"
 						label="Popularité"
-						value={String(view.supports.popularity.value)}
-						gauge={view.supports.popularity}
+						value={String(held?.popularity ?? view.supports.popularity.value)}
+						gauge={heldGauge(view.supports.popularity, held?.popularity)}
+						flash={flashes['popularity'] ?? null}
 					/>
 					<HeaderStat
 						identity="player.health"
 						label="Santé"
-						value={String(view.health.value)}
-						gauge={view.health}
+						value={String(held?.health ?? view.health.value)}
+						gauge={heldGauge(view.health, held?.health)}
+						flash={flashes['player.health'] ?? null}
 					/>
 					<HeaderStat
 						identity="player.stress"
 						label="Stress"
-						value={String(view.stress.value)}
-						gauge={view.stress}
+						value={String(held?.stress ?? view.stress.value)}
+						gauge={heldGauge(view.stress, held?.stress)}
+						flash={flashes['player.stress'] ?? null}
 						gaugeForecast={view.phase === 'planning' ? view.plan.stressAfter.value : null}
 					/>
 				</dl>
