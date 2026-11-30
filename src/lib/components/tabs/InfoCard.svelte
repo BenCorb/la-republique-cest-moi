@@ -9,6 +9,8 @@
 	 * collaborateur… Même face que l'agenda, sans action propre : bandeau à icône ou
 	 * médaillon, sablier, prix, marque ; surtitre et titre ; pied libre (bouton,
 	 * effets). Variante `slot` : emplacement vide en pointillé (poste à pourvoir).
+	 * Gabarit compact (audit B-21) : bandeau réduit à une ligne (icône ou médaillon,
+	 * sablier, prix, marque), hauteur au contenu ; la grande face reste à l'agenda.
 	 */
 	interface Props {
 		/** Couleur du bandeau (variable CSS). */
@@ -69,7 +71,7 @@
 {#if slot}
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (clavier : bouton d'ouverture) -->
 	<div
-		class="rc-card rc-card--info rc-card--slot shrink-0 bg-canvas"
+		class="rc-card rc-card--info rc-card--compact rc-card--slot shrink-0 bg-canvas"
 		style:--theme={theme}
 		onclick={openFromCard}
 		data-testid={testid}
@@ -85,7 +87,7 @@
 {:else}
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (clavier : bouton d'ouverture) -->
 	<div
-		class="rc-card rc-card--info shrink-0 {initials ? 'rc-card--person' : ''} {dim
+		class="rc-card rc-card--info rc-card--compact shrink-0 {initials ? 'rc-card--person' : ''} {dim
 			? 'rc-card--locked'
 			: ''}"
 		style:--theme={theme}
@@ -95,9 +97,9 @@
 	>
 		<span class="rc-card__band">
 			{#if initials}
-				<span class="rc-medal rc-medal--lg" aria-hidden="true">{initials}</span>
+				<span class="rc-medal rc-medal--sm" aria-hidden="true">{initials}</span>
 			{:else if Icon}
-				<span class="rc-ico"><Icon class="size-11" strokeWidth={1.6} aria-hidden="true" /></span>
+				<span class="rc-ico"><Icon class="size-5" strokeWidth={2} aria-hidden="true" /></span>
 			{/if}
 			{#if time !== null}
 				<span class="rc-time rc-card__time">
