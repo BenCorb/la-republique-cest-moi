@@ -1353,6 +1353,14 @@
 	color: var(--color-muted);
 }
 
+/* Panneau d'une section d'onglet (B-21, `.panel` des maquettes). */
+.rc-panel {
+	background: var(--color-surface);
+	border: 1px solid var(--color-line);
+	border-radius: var(--radius-lg);
+	padding: 16px;
+}
+
 /* ---------- Médaillon à initiales ---------- */
 .rc-medal {
 	display: inline-grid;

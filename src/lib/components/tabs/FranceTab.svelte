@@ -4,7 +4,6 @@
 	import NewsPanel from '#lib/components/news/NewsPanel.svelte';
 	import WorldPanel from '#lib/components/world/WorldPanel.svelte';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
-	import Meter from './Meter.svelte';
 	import Tile from './Tile.svelte';
 
 	/**
@@ -40,26 +39,39 @@
 				summary={view.sections.parties}
 				detailLabel="Programmes, dirigeants et adhésion"
 			>
-				<ul class="flex flex-col gap-1.5">
+				<div class="rc-race">
 					{#each world.parties as party (party.id)}
-						<li
-							class="grid grid-cols-[minmax(0,13rem)_minmax(0,1fr)_2.5rem] items-center gap-2 text-sm {party.member
-								? 'font-bold'
+						<div
+							class="rc-race__row !grid-cols-[28px_minmax(0,11rem)_minmax(0,1fr)_3rem] {party.member
+								? 'rc-race__row--you'
 								: ''}"
 						>
-							<span class="truncate" title={party.name}>
-								{party.acronym} · {party.name}
+							<span
+								class="rc-medal rc-medal--sm {party.acronym.length > 2 ? '!text-[9px]' : ''}"
+								style:--theme={party.member
+									? 'var(--color-cat-party)'
+									: party.governing
+										? 'var(--color-primary)'
+										: 'var(--color-muted)'}
+								aria-hidden="true"
+							>
+								{party.acronym.slice(0, 3)}
 							</span>
-							<Meter
-								label="Intentions de vote : {party.name}"
-								value={Math.round((party.share / top) * 100)}
-								color={party.member ? 'var(--color-cat-party)' : 'var(--color-res-electoral)'}
-								height={10}
-							/>
-							<span class="text-right tabular-nums">{party.share} %</span>
-						</li>
+							<span class="rc-race__name min-w-0 truncate" title={party.name}>
+								<span class="sr-only">{party.acronym} · </span>{party.name}
+							</span>
+							<span
+								class="rc-race__track"
+								role="img"
+								aria-label="Intentions de vote : {party.name}, {party.share} %"
+							>
+								<span class="rc-race__bar" style:width="{Math.round((party.share / top) * 100)}%"
+								></span>
+							</span>
+							<span class="rc-race__pct tabular-nums">{party.share} %</span>
+						</div>
 					{/each}
-				</ul>
+				</div>
 				<p class="text-xs text-muted">
 					Part de chaque parti dans les intentions de vote · gouvernement : {world.governingParty}.
 				</p>
@@ -108,28 +120,30 @@
 				summary={view.sections.press}
 				detailLabel="Toutes les actualités"
 				wide
+				bare
 			>
 				{#if !latest}
 					<p class="text-sm text-muted">Pas encore de nouvelles.</p>
 				{:else}
-					<ul class="grid gap-2 @lg:grid-cols-2 @4xl:grid-cols-3">
-						{#each latest.items.slice(0, 3) as item (item.key)}
+					<ul class="flex flex-wrap items-start gap-6 px-1 py-2">
+						{#each latest.items.slice(0, 3) as item, index (item.key)}
 							<li
-								class="flex flex-col gap-1 rounded-lg border bg-surface px-3 py-2 {item.critical
-									? 'border-l-4 border-warning'
-									: 'border-line'}"
+								class="rc-press w-[17rem] max-w-full"
+								style:rotate={['-0.6deg', '0.8deg', '-1deg'][index]}
 							>
-								<span class="text-xs text-muted">{item.media}</span>
-								<span class="font-serif text-[15px] leading-snug">{item.title}</span>
-								<span
-									class="text-xs {item.aboutPlayer
+								<div class="rc-press__paper">
+									<span class="min-w-0 truncate">{item.media}</span><span>{item.dateLabel}</span>
+								</div>
+								<h3 class="rc-press__head !text-lg !leading-[22px]">{item.title}</h3>
+								<p
+									class="rc-press__lede {item.aboutPlayer
 										? item.critical
-											? 'font-semibold text-warning'
-											: 'font-semibold text-positive'
-										: 'text-muted'}"
+											? 'font-semibold !text-warning'
+											: 'font-semibold !text-positive'
+										: ''}"
 								>
 									{item.aboutPlayer ? (item.toneLabel ?? 'Vous concerne') : 'Ambiance'}
-								</span>
+								</p>
 							</li>
 						{/each}
 					</ul>

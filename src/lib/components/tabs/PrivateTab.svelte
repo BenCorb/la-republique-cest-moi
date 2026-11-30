@@ -38,6 +38,7 @@
 				icon={BriefcaseBusiness}
 				summary={view.sections.employment}
 				wide
+				bare
 			>
 				<Employment {session} />
 			</Tile>

@@ -1,11 +1,22 @@
 <script lang="ts">
-	import { ClipboardCheck, Flag, Landmark, Newspaper, Vote } from '@lucide/svelte';
+	import { tick } from 'svelte';
+	import {
+		ChevronRight,
+		ClipboardCheck,
+		Flag,
+		Landmark,
+		Lock,
+		Newspaper,
+		Vote
+	} from '@lucide/svelte';
 	import CareerPanel from '#lib/components/career/CareerPanel.svelte';
 	import PromisesCard from '#lib/components/career/PromisesCard.svelte';
 	import Stamp from '#lib/components/common/Stamp.svelte';
 	import WorldPanel from '#lib/components/world/WorldPanel.svelte';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
 	import Meter from './Meter.svelte';
+	import InfoCard from './InfoCard.svelte';
+	import { setOpen } from './sections.svelte.ts';
 	import Tile from './Tile.svelte';
 
 	/**
@@ -24,6 +35,14 @@
 		view?.career.calendar.filter((ballot) => ballot.campaign !== null) ?? []
 	);
 	const upcoming = $derived(view?.career.calendar.slice(0, 3) ?? []);
+	/** « Se présenter › » : déplie le calendrier et amène le scrutin à l'écran. */
+	async function showBallot(ballotId: string): Promise<void> {
+		setOpen('elections', true);
+		await tick();
+		document
+			.querySelector(`[data-testid="ballot-${ballotId}"]`)
+			?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+	}
 	const inMonths = (turns: number): string =>
 		turns === 0
 			? 'scrutin à la fin de ce trimestre'
@@ -40,12 +59,13 @@
 					? `Campagne · ${campaigns[0]!.label}`
 					: campaigns.length > 1
 						? 'Campagnes en cours'
-						: 'Élections et campagnes'}
+						: 'Prochains scrutins'}
 				icon={campaigns.length > 0 ? ClipboardCheck : Vote}
 				summary={view.sections.elections}
 				detailLabel="Calendrier, candidatures, résultats et promesses"
 				accent={campaigns.length > 0 ? 'var(--color-cat-field)' : null}
 				wide
+				bare={campaigns.length === 0 && upcoming.length > 0}
 			>
 				{#snippet aside()}
 					{#if campaigns.length > 0}<Stamp label="Campagne" tone="danger" />{/if}
@@ -116,19 +136,36 @@
 						<PromisesCard {session} promises={career.promises} mode="offers" />
 					</div>
 				{:else if upcoming.length === 0}
-					<p class="text-sm text-muted">Aucun scrutin annoncé.</p>
+					<p class="rc-panel text-sm text-muted">Aucun scrutin annoncé.</p>
 				{:else}
-					<ul class="grid gap-2 @2xl:grid-cols-3">
+					<ul class="rc-hand">
 						{#each upcoming as ballot (ballot.ballotId)}
-							<li class="flex flex-col gap-0.5 rounded-lg border border-line p-2.5 text-sm">
-								<span class="flex items-baseline justify-between gap-2">
-									<span class="font-semibold text-primary">{ballot.label}</span>
-									<span class="shrink-0 text-xs tabular-nums">{ballot.dateLabel}</span>
-								</span>
-								<span class="text-xs text-muted first-letter:uppercase">
-									{inMonths(ballot.turnsLeft)}
-								</span>
-								<span class="text-xs text-muted">{ballot.filing}</span>
+							<li>
+								<InfoCard
+									theme="var(--color-cat-institution)"
+									icon={Vote}
+									mark={ballot.turnsLeft === 0 ? 'Ce trimestre' : `Dans ${ballot.turnsLeft} trim.`}
+									kicker="{ballot.label.replace(/^Élections /u, '')} · {ballot.dateLabel}"
+									title={ballot.stake.charAt(0).toUpperCase() + ballot.stake.slice(1)}
+									hint="{ballot.label} du {ballot.dateLabel} · {ballot.filing}"
+									testid="ballot-card-{ballot.ballotId}"
+								>
+									{ballot.filing.replace(/^Candidatures closes au /u, 'Dépôt avant le ')}
+									{#snippet foot()}
+										{#if ballot.candidacyPlanned}
+											<Stamp label="Signé" tone="institution" />
+										{:else}
+											<button
+												type="button"
+												class="rc-btn rc-btn--secondary rc-btn--sm"
+												aria-label="Voir la candidature : {ballot.label} du {ballot.dateLabel}"
+												onclick={() => showBallot(ballot.ballotId)}
+											>
+												Se présenter<ChevronRight class="size-3.5" aria-hidden="true" />
+											</button>
+										{/if}
+									{/snippet}
+								</InfoCard>
 							</li>
 						{/each}
 					</ul>
@@ -143,31 +180,39 @@
 				title={career.mandates.length > 1 ? 'Mandats' : 'Mandat'}
 				icon={Landmark}
 				summary={view.sections.mandates}
+				bare
 				detailLabel={career.pastMandates.length > 0
 					? `Mandats en détail, démissions, cumul · ${career.pastMandates.length} passé${career.pastMandates.length > 1 ? 's' : ''}`
 					: 'Mandats en détail, démissions et cumul'}
 			>
-				{#if career.mandates.length === 0}
-					<p class="text-sm text-muted">
-						Sans mandat : les candidatures se déposent depuis la carte des élections.
-					</p>
-				{:else}
-					<ul class="flex flex-col gap-2">
-						{#each career.mandates as mandate (mandate.instanceId)}
-							<li class="flex flex-wrap items-center justify-between gap-2 text-sm">
-								<span class="min-w-0">
-									<b>{mandate.label}</b>
-									<span class="block text-xs text-muted">{mandate.ends}</span>
-								</span>
-								<span class="text-xs text-muted tabular-nums">
-									{mandate.timePerTurn} pts / trim.{mandate.income.length > 0
-										? ` · ${mandate.income.join(' · ')}`
-										: ''}
-								</span>
-							</li>
-						{/each}
-					</ul>
-				{/if}
+				<ul class="rc-hand">
+					{#each career.mandates as mandate (mandate.instanceId)}
+						<li>
+							<InfoCard
+								theme="var(--color-cat-institution)"
+								icon={Landmark}
+								time={mandate.timePerTurn}
+								kicker="{mandate.within ? 'Fonction' : 'Mandat'} · depuis {mandate.since}"
+								title={mandate.label}
+								hint="{mandate.label} · {mandate.ends}"
+								testid="mandate-card-{mandate.instanceId}"
+							>
+								{mandate.ends}
+								{#snippet foot()}
+									<span class="truncate text-xs font-semibold text-positive tabular-nums">
+										{mandate.income.join(' · ')}
+									</span>
+								{/snippet}
+							</InfoCard>
+						</li>
+					{:else}
+						<li>
+							<InfoCard theme="var(--color-cat-institution)" icon={Lock} title="Sans mandat" slot>
+								Les candidatures se déposent depuis les scrutins.
+							</InfoCard>
+						</li>
+					{/each}
+				</ul>
 				{#snippet detail()}
 					<CareerPanel {session} part="mandates" />
 				{/snippet}

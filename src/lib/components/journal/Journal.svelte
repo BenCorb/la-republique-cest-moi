@@ -8,13 +8,20 @@
 		Newspaper,
 		Briefcase,
 		Users,
-		CircleStop
+		CircleStop,
+		Megaphone
 	} from '@lucide/svelte';
 	import CalendarDate from '#lib/components/common/CalendarDate.svelte';
+	import EffectChip from '#lib/components/common/EffectChip.svelte';
+	import Stamp from '#lib/components/common/Stamp.svelte';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
 	import type { JournalLine } from '#lib/game/app/view-model.ts';
 
-	/** Journal (DESIGN.md §4, §5) : trimestres résolus et décisions, du plus récent au plus ancien. */
+	/**
+	 * Journal (DESIGN.md §4, §5 ; gabarit B-21) : une entrée par trimestre, du plus
+	 * récent au plus ancien, titrée par « Le coup du trimestre » ; filtres Tout,
+	 * Décisions, Argent, Presse (état d'interface, hors sauvegarde).
+	 */
 	interface Props {
 		session: GameSession;
 	}
@@ -22,56 +29,109 @@
 	let { session }: Props = $props();
 	const view = $derived(session.snapshot.view);
 
-	/** Rubrique de chaque ligne (P3-27) : icône et couleur d'identité, libellé toujours écrit. */
+	/** Rubrique de chaque ligne (P3-27) : icône et couleur d'identité, libellé lu. */
 	const kinds: Record<
 		JournalLine['kind'],
 		{ label: string; icon: typeof Calendar; color: string }
 	> = {
 		step: { label: 'Agenda', icon: Calendar, color: 'var(--color-res-time)' },
-		economy: { label: 'Organisation', icon: Briefcase, color: 'var(--color-res-budget)' },
+		economy: { label: 'Argent', icon: Briefcase, color: 'var(--color-res-budget)' },
 		wellbeing: { label: 'Santé', icon: HeartPulse, color: 'var(--color-res-health)' },
 		world: { label: 'Politique', icon: Flag, color: 'var(--color-res-influence)' },
 		people: { label: 'Relations', icon: Users, color: 'var(--color-res-popularity)' },
 		career: { label: 'Carrière', icon: Landmark, color: 'var(--color-primary)' },
-		event: { label: 'Nouvelle', icon: Newspaper, color: 'var(--color-res-exposure)' },
+		event: { label: 'Nouvelle', icon: Megaphone, color: 'var(--color-res-exposure)' },
 		decision: { label: 'Décision', icon: Gavel, color: 'var(--color-res-justice)' },
+		press: { label: 'Presse', icon: Newspaper, color: 'var(--color-cat-media)' },
 		end: { label: 'Fin', icon: CircleStop, color: 'var(--color-danger)' }
 	};
+
+	const FILTERS = [
+		{ id: 'all', label: 'Tout', kinds: null },
+		{ id: 'decision', label: 'Décisions', kinds: ['decision'] },
+		{ id: 'money', label: 'Argent', kinds: ['economy'] },
+		{ id: 'press', label: 'Presse', kinds: ['press'] }
+	] as const satisfies readonly {
+		id: string;
+		label: string;
+		kinds: readonly JournalLine['kind'][] | null;
+	}[];
+	let filter = $state<(typeof FILTERS)[number]['id']>('all');
+	const active = $derived(FILTERS.find((entry) => entry.id === filter)!);
+	const quarters = $derived(
+		(view?.journal ?? [])
+			.map((quarter) => ({
+				...quarter,
+				shown: active.kinds
+					? quarter.lines.filter((line) =>
+							(active.kinds as readonly JournalLine['kind'][]).includes(line.kind)
+						)
+					: quarter.lines
+			}))
+			.filter((quarter) => quarter.shown.length > 0)
+	);
 </script>
 
 {#if view}
-	<section aria-labelledby="journal-title">
-		<h2 id="journal-title" class="section-title">Journal de carrière</h2>
+	<section aria-labelledby="journal-title" class="flex flex-col gap-4">
+		<h2 id="journal-title" class="sr-only">Journal de carrière</h2>
 		{#if view.journal.length === 0}
-			<p class="mt-2 text-sm text-muted">Le journal se remplira au fil des trimestres.</p>
+			<p class="text-sm text-muted">Le journal se remplira au fil des trimestres.</p>
 		{:else}
-			<ol class="mt-3 flex flex-col gap-3">
-				{#each view.journal as quarter (quarter.key)}
-					<li class="card">
-						<div class="flex items-center gap-3">
-							{#if /^T\d \d{4}$/u.test(quarter.label)}
-								<span aria-hidden="true"><CalendarDate label={quarter.label} /></span>
-								<h3 class="sr-only">{quarter.label}</h3>
-							{:else}
-								<h3 class="font-serif font-semibold">{quarter.label}</h3>
+			<div class="flex flex-wrap gap-2" role="group" aria-label="Filtrer le journal">
+				{#each FILTERS as entry (entry.id)}
+					<button
+						type="button"
+						class="rc-pickchip"
+						aria-pressed={filter === entry.id}
+						onclick={() => (filter = entry.id)}
+					>
+						{entry.label}
+					</button>
+				{/each}
+			</div>
+			{#if quarters.length === 0}
+				<p class="text-sm text-muted">Rien de ce genre au journal pour l’instant.</p>
+			{/if}
+			<ol class="grid gap-3">
+				{#each quarters as quarter (quarter.key)}
+					<li class="rc-entry" data-testid="journal-{quarter.key}">
+						{#if /^T\d \d{4}$/u.test(quarter.label)}
+							<span aria-hidden="true"><CalendarDate label={quarter.label} /></span>
+						{:else}
+							<span></span>
+						{/if}
+						<div class="min-w-0">
+							<div class="flex items-start justify-between gap-3">
+								<h3 class="font-display text-lg leading-6 font-bold text-primary">
+									<span class="sr-only">{quarter.label} · </span>
+									{quarter.headline
+										? `Le coup du trimestre : ${quarter.headline.label}`
+										: 'Le trimestre en bref'}
+								</h3>
+								<span class="shrink-0 text-[11px]"><Stamp label="Classé" tone="positive" /></span>
+							</div>
+							{#if quarter.headline && quarter.headline.chips.length > 0 && filter === 'all'}
+								<div class="mt-2 flex flex-wrap gap-1.5">
+									{#each quarter.headline.chips as chip, index (index)}
+										<EffectChip {chip} />
+									{/each}
+								</div>
 							{/if}
+							<ul class="rc-entry__lines">
+								{#each quarter.shown as line, index (index)}
+									{@const kind = kinds[line.kind]}
+									{@const Icon = kind.icon}
+									<li class="!justify-start">
+										<span class="mt-0.5 shrink-0" style:color={kind.color} title={kind.label}>
+											<Icon class="size-3.5" aria-hidden="true" />
+											<span class="sr-only">{kind.label} :</span>
+										</span>
+										<span class="text-ink">{line.text}</span>
+									</li>
+								{/each}
+							</ul>
 						</div>
-						<ul class="mt-2 flex flex-col gap-1 text-sm">
-							{#each quarter.lines as line, index (index)}
-								{@const kind = kinds[line.kind]}
-								{@const Icon = kind.icon}
-								<li class="grid grid-cols-[8rem_1fr] items-start gap-2">
-									<span
-										class="inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold text-white"
-										style="background-color: {kind.color}"
-									>
-										<Icon class="size-3" aria-hidden="true" />
-										{kind.label}
-									</span>
-									<span>{line.text}</span>
-								</li>
-							{/each}
-						</ul>
 					</li>
 				{/each}
 			</ol>

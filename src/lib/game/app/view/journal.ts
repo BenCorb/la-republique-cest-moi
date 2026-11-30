@@ -42,6 +42,7 @@ import {
 	STAFF_LEAVE_LABELS,
 	activistsWord,
 	articleTitle,
+	effectChips,
 	electionName,
 	eventTitle,
 	joinParts,
@@ -50,12 +51,22 @@ import {
 	peopleText,
 	politicsText,
 	sharesText,
-	upgradeLabel
+	upgradeLabel,
+	type ChipView
 } from './shared.ts';
 
 export interface JournalLine {
 	readonly kind:
-		'step' | 'economy' | 'wellbeing' | 'world' | 'people' | 'career' | 'event' | 'decision' | 'end';
+		| 'step'
+		| 'economy'
+		| 'wellbeing'
+		| 'world'
+		| 'people'
+		| 'career'
+		| 'event'
+		| 'decision'
+		| 'press'
+		| 'end';
 	readonly text: string;
 }
 
@@ -65,10 +76,40 @@ export interface PlanAdjustment {
 	readonly lines: readonly string[];
 }
 
+/** « Le coup du trimestre » (B-21) : l'activité qui a le plus rapporté, en titre d'entrée. */
+export interface JournalHeadline {
+	readonly label: string;
+	readonly chips: readonly ChipView[];
+}
+
 export interface JournalTurnView {
 	readonly key: string;
 	readonly label: string;
+	/** Titre de l'entrée, `null` pour un trimestre sans activité rentable. */
+	readonly headline: JournalHeadline | null;
 	readonly lines: readonly JournalLine[];
+}
+
+/**
+ * Activité qui a le plus rapporté au trimestre (influence, argent au 1/10 000,
+ * soutiens) : note de cabinet et titre du journal. `null` si aucune n'a rapporté.
+ */
+export function bestActivity(entry: HistoryEntry): HistoryEntry['steps'][number] | null {
+	const scoreOf = (step: HistoryEntry['steps'][number]): number =>
+		step.changes.reduce(
+			(total, change) =>
+				total + (change.resource === 'influence' ? change.delta : change.delta / 10_000),
+			0
+		) +
+		step.politics.reduce(
+			(total, change) => total + (change.kind === 'support' ? change.delta : 0),
+			0
+		);
+	const best = entry.steps
+		.filter((step) => step.kind === 'action')
+		.map((step) => ({ step, score: scoreOf(step) }))
+		.sort((left, right) => right.score - left.score)[0];
+	return best && best.score > 0 ? best.step : null;
 }
 
 function deadlineLines(
@@ -494,7 +535,7 @@ export function journalOfQuarter(
 		if (!effects) continue;
 		const media = content.media[article.mediaId]?.name ?? article.mediaId;
 		lines.push({
-			kind: 'career',
+			kind: 'press',
 			text: `Presse — ${media} : « ${articleTitle(article, state, content)} » — ${effects}`
 		});
 	}
@@ -586,6 +627,7 @@ export function buildJournal(
 	adjustments: readonly PlanAdjustment[] = []
 ): JournalTurnView[] {
 	const groups = new Map<number, JournalLine[]>();
+	const headlines = new Map<number, JournalHeadline>();
 	const add = (turn: number, lines: JournalLine[]): void => {
 		groups.set(turn, [...(groups.get(turn) ?? []), ...lines]);
 	};
@@ -597,10 +639,23 @@ export function buildJournal(
 		);
 	}
 	for (const entry of state.history) {
-		if (entry.type === 'turn.resolved') add(entry.turn, journalOfQuarter(entry, state, content));
-		else add(entry.turn, journalOfChoice(entry, state, content));
+		if (entry.type === 'turn.resolved') {
+			add(entry.turn, journalOfQuarter(entry, state, content));
+			const best = bestActivity(entry);
+			if (best) {
+				headlines.set(entry.turn, {
+					label: content.actions[best.id]?.label ?? best.id,
+					chips: effectChips({ ...best, people: [] }, state, content).chips
+				});
+			}
+		} else add(entry.turn, journalOfChoice(entry, state, content));
 	}
 	return [...groups.entries()]
 		.sort(([a], [b]) => b - a)
-		.map(([turn, lines]) => ({ key: `t${turn}`, label: formatTurn(turn), lines }));
+		.map(([turn, lines]) => ({
+			key: `t${turn}`,
+			label: formatTurn(turn),
+			headline: headlines.get(turn) ?? null,
+			lines
+		}));
 }
