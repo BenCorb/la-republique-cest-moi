@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Tip from '#lib/components/common/Tip.svelte';
 	import { Check, ChevronLeft, Download, House, LogOut, Play, Undo2 } from '@lucide/svelte';
 	import CalendarDate from '#lib/components/common/CalendarDate.svelte';
 	import ResourceIcon from '#lib/components/common/ResourceIcon.svelte';
@@ -117,12 +118,14 @@
 					type="button"
 					class="rc-btn rc-btn--ghost rc-btn--sm shrink-0"
 					disabled={!retirement.addable}
-					title={retirement.reason ?? 'Se retirer de la vie politique'}
 					aria-label="Se retirer de la vie politique"
 					onclick={() => confirmRetire?.showModal()}
 				>
 					<LogOut class="size-[15px]" aria-hidden="true" /> Retraite
 				</button>
+				{#if !retirement.addable && retirement.reason}<Tip text={retirement.reason} mark="icon">
+						<span class="sr-only">Pourquoi ?</span>
+					</Tip>{/if}
 			{/if}
 		{/if}
 		<AlertBar {alerts} />

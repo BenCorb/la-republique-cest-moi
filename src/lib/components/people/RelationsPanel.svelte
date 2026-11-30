@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Tip from '#lib/components/common/Tip.svelte';
 	import { ringOf } from '#lib/components/common/avatar-ring.ts';
 	import Avatar from '#lib/components/common/Avatar.svelte';
 	import TierBadge from '#lib/components/common/TierBadge.svelte';
@@ -56,19 +57,13 @@
 					</div>
 					<ul class="flex flex-wrap gap-1.5 text-xs" aria-label="Traits">
 						{#each person.knownTraits as trait (trait.label)}
-							<li
-								class="rounded-full border border-line bg-surface px-2 py-0.5 font-medium"
-								title={trait.description}
-							>
-								{trait.label}
+							<li class="rounded-full border border-line bg-surface px-2 py-0.5 font-medium">
+								<Tip text={trait.description}>{trait.label}</Tip>
 							</li>
 						{/each}
 						{#each Array.from({ length: person.unknownTraits }, (_, index) => index) as index (index)}
-							<li
-								class="rounded-full border border-dashed border-line px-2 py-0.5 text-muted"
-								title="Trait encore à découvrir"
-							>
-								?<span class="sr-only"> trait encore à découvrir</span>
+							<li class="rounded-full border border-dashed border-line px-2 py-0.5 text-muted">
+								<Tip text="Trait encore à découvrir">?</Tip>
 							</li>
 						{/each}
 						{#if person.knownTraits.length === 0 && person.unknownTraits === 0}

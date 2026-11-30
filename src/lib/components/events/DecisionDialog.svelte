@@ -285,7 +285,6 @@
 												type="button"
 												class="rc-btn rc-btn--primary rc-btn--sm"
 												disabled={disabled || !partner.available}
-												title={partner.reason ?? undefined}
 												onclick={() => onChoose(mergeChoice.choiceId, partner.id)}
 											>
 												Proposer la fusion

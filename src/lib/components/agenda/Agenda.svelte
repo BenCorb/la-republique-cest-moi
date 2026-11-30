@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Tip from '#lib/components/common/Tip.svelte';
 	import { CircleCheck, Hourglass, Lock, Minus, Plus, X } from '@lucide/svelte';
 	import AgendaCard from './AgendaCard.svelte';
 	import { cardMark } from './card-mark.ts';
@@ -318,11 +319,13 @@
 																<button
 																	type="button"
 																	class="btn-secondary btn-small ml-2"
-																	title={pocket.warning}
 																	onclick={() => addFromSheet(pocket.step)}
 																>
 																	{pocket.label}
 																</button>
+																{#if pocket.warning}<Tip text={pocket.warning} mark="icon">
+																		<span class="sr-only">Attention</span>
+																	</Tip>{/if}
 															{/if}
 														</span>
 													{/if}

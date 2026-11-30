@@ -75,6 +75,7 @@
 	}}
 	onclick={(event) => {
 		event.stopPropagation();
+		event.preventDefault();
 		if (pinned) {
 			pinned = false;
 			open = false;

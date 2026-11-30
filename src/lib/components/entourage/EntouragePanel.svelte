@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Tip from '#lib/components/common/Tip.svelte';
 	import { Coffee, FileSearch, Lock, Search, UserMinus, UserPlus } from '@lucide/svelte';
 	import ProcedureButton from '#lib/components/common/ProcedureButton.svelte';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
@@ -205,7 +206,6 @@
 													type="button"
 													class="btn-secondary btn-small"
 													disabled={!candidate.vettable}
-													title={candidate.vetReason ?? undefined}
 													aria-label="Vérifier le dossier de {candidate.name}"
 													onclick={() =>
 														entourage.vetActionId &&
@@ -217,6 +217,12 @@
 												>
 													<FileSearch class="size-3.5" aria-hidden="true" /> Vérifier
 												</button>
+												{#if !candidate.vettable && candidate.vetReason}<Tip
+														text={candidate.vetReason}
+														mark="icon"
+													>
+														<span class="sr-only">Pourquoi ?</span>
+													</Tip>{/if}
 											{/if}
 										</div>
 									{/if}
@@ -233,7 +239,6 @@
 												type="button"
 												class="btn-secondary btn-small"
 												disabled={!candidate.interviewable}
-												title={candidate.interviewReason ?? undefined}
 												aria-label="Prévoir un entretien approfondi avec {candidate.name}"
 												onclick={() =>
 													entourage.interviewActionId &&
@@ -245,6 +250,12 @@
 											>
 												<Coffee class="size-3.5" aria-hidden="true" /> Entretien
 											</button>
+											{#if !candidate.interviewable && candidate.interviewReason}<Tip
+													text={candidate.interviewReason}
+													mark="icon"
+												>
+													<span class="sr-only">Pourquoi ?</span>
+												</Tip>{/if}
 										</div>
 									{/if}
 									<ul class="mt-2 grid gap-1.5" aria-label="Offres possibles à {candidate.name}">
