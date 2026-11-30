@@ -1,0 +1,110 @@
+<script lang="ts">
+	import { Info } from '@lucide/svelte';
+	import type { Snippet } from 'svelte';
+
+	/**
+	 * Infobulle signalée (B-21, retour du créateur) : une info complémentaire reste au
+	 * survol, mais l'élément l'annonce toujours de la même façon — soulignement
+	 * pointillé pour un texte, petit « i » pour une icône ou une pastille. La bulle,
+	 * au style du design, s'ouvre au survol, au clic et au clavier (focus), se ferme
+	 * avec Échap ; elle est en position fixe pour ne pas être rognée par un panneau.
+	 */
+	interface Props {
+		/** Texte de la bulle. */
+		text: string;
+		/** Repère : `underline` (texte), `icon` (petit « i » après le contenu). */
+		mark?: 'underline' | 'icon';
+		/** Classes du déclencheur (mise en page). */
+		class?: string;
+		testid?: string;
+		children: Snippet;
+	}
+
+	let { text, mark = 'underline', class: extra = '', testid, children }: Props = $props();
+	const id = $props.id();
+	let anchor = $state<HTMLElement | null>(null);
+	let open = $state(false);
+	let pinned = $state(false);
+	let place = $state({ left: 0, top: 0, below: true });
+
+	const BUBBLE_MAX = 288;
+
+	function show(): void {
+		if (!anchor) return;
+		const rect = anchor.getBoundingClientRect();
+		const below = rect.bottom + 120 < window.innerHeight;
+		const left = Math.max(
+			8,
+			Math.min(rect.left + rect.width / 2 - BUBBLE_MAX / 2, window.innerWidth - BUBBLE_MAX - 8)
+		);
+		place = { left, top: below ? rect.bottom + 6 : rect.top - 6, below };
+		open = true;
+	}
+
+	function hide(): void {
+		if (!pinned) open = false;
+	}
+</script>
+
+<svelte:window
+	onkeydown={(event: KeyboardEvent) => {
+		if (event.key === 'Escape' && open) {
+			pinned = false;
+			open = false;
+		}
+	}}
+	onscroll={() => {
+		pinned = false;
+		open = false;
+	}}
+/>
+
+<span
+	bind:this={anchor}
+	class="rc-tip {mark === 'underline' ? 'rc-tip--underline' : ''} {extra}"
+	tabindex="0"
+	aria-describedby="tip-{id}"
+	data-testid={testid}
+	role="button"
+	onmouseenter={show}
+	onmouseleave={hide}
+	onfocus={show}
+	onblur={() => {
+		pinned = false;
+		open = false;
+	}}
+	onclick={(event) => {
+		event.stopPropagation();
+		if (pinned) {
+			pinned = false;
+			open = false;
+		} else {
+			pinned = true;
+			show();
+		}
+	}}
+	onkeydown={(event) => {
+		if (event.key === 'Enter' || event.key === ' ') {
+			event.preventDefault();
+			pinned = !pinned;
+			if (pinned) show();
+			else open = false;
+		}
+	}}
+>
+	{@render children()}
+	{#if mark === 'icon'}
+		<Info class="rc-tip__ico" aria-hidden="true" />
+	{/if}
+</span>
+<span
+	id="tip-{id}"
+	role="tooltip"
+	class="rc-tip__bubble {open ? '' : 'sr-only'}"
+	style:left={open ? `${place.left}px` : undefined}
+	style:top={open ? `${place.top}px` : undefined}
+	style:translate={open && !place.below ? '0 -100%' : undefined}
+	style:max-width="{BUBBLE_MAX}px"
+>
+	{text}
+</span>

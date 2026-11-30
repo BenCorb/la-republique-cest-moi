@@ -18,6 +18,7 @@
 	import HeaderStat from './HeaderStat.svelte';
 	import PlanNotebook from './PlanNotebook.svelte';
 	import PlanSheet from './PlanSheet.svelte';
+	import Tip from '#lib/components/common/Tip.svelte';
 	import PressTicker from './PressTicker.svelte';
 	import { quarterHeadlines } from './press-rotation.ts';
 	import { TAB_LABELS, type GameTab } from './tabs.ts';
@@ -169,17 +170,17 @@
 						{view.world.partyAcronym ? `étiquette ${view.world.partyAcronym}` : 'sans étiquette'}
 					</span>
 				</span>
-				<span
-					class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap"
-					data-testid="header-territory"
-					title="{view.territory.town} ({view.territory.department}, {view.territory
-						.region}) · {view.territory.description}"
+				<Tip
+					text="{view.territory.town} ({view.territory.department}, {view.territory.region}) · {view
+						.territory.description}"
+					class="shrink-0 gap-1 whitespace-nowrap"
+					testid="header-territory"
 				>
 					<MapPin class="size-3.5" aria-hidden="true" />
 					<span class="sr-only">Origine</span>
 					{`${view.territory.town} (${view.territory.department})`}
 					<span class="sr-only">{view.territory.region}</span>
-				</span>
+				</Tip>
 				<PressTicker
 					items={headlines}
 					onOpen={() => {
