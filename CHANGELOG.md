@@ -2,6 +2,12 @@
 
 Le jeu suit des versions `0.x` pendant la beta. Les sauvegardes ne sont pas conservées d’une version de la beta à l’autre ([décision 0002](docs/decisions/0002-sauvegardes-beta.md)) : une partie d’une version précédente est refusée avec un message, jamais effacée. L’avancement détaillé fait foi dans [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## 0.2.1 — Correctifs (30 novembre 2026)
+
+- La prévision de l’argent personnel compte le salaire de l’emploi (#86).
+- Les jauges des partis ont toutes la même largeur ; l’étiquette « Votre parti » passe sous le nom (#86).
+- L’agenda affiche cinq cartes côte à côte sur un écran de MacBook (1 512 px).
+
 ## 0.2.0 — Beta v2 (30 novembre 2026)
 
 La beta v2 applique les décisions du playtest de référence B-02 (D-01 à D-12) : un jeu plus lisible, plus incertain, plus réaliste et purement au tour par tour, dans une interface entièrement redessinée. Règles `0.59.0`, sauvegarde format 8 : les parties de la 0.1.0 ne se chargent plus.

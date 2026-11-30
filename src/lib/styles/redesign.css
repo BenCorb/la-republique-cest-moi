@@ -320,7 +320,7 @@
 .rc-hand {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, var(--size-card-w));
-	gap: 16px 12px;
+	gap: 16px 10px;
 	justify-content: start;
 }
 .rc-card {
