@@ -80,19 +80,11 @@ describe('thèmes de l’agenda', () => {
 		for (const category of content.actionCategories) expect(themes.has(category.theme!)).toBe(true);
 	});
 
-	it('masque un thème sans carte et garde ses motifs dans le repli', () => {
+	it('masque un thème sans carte', () => {
 		const view = projectView(createGame({ seed: 'agenda' }, content), [], content);
 		const shown = view.agenda.themes.map((theme) => theme.id);
 		// Sans adhésion ni mandat, ni poste à pourvoir : Parti, Mandat et Équipe sont vides.
 		expect(shown).toEqual(['field', 'media', 'network', 'personal']);
-		const party = view.agenda.outOfReach.find((group) => group.id === 'party')!;
-		expect(party.outOfReach.find((item) => item.id === 'party.section_meeting')?.reason).toBe(
-			content.actions['party.section_meeting']!.unavailableReason
-		);
-		const team = view.agenda.outOfReach.find((group) => group.id === 'team')!;
-		expect(team.outOfReach.find((item) => item.id === 'staff.search_simple')?.reason).toContain(
-			'Aucun poste'
-		);
 	});
 
 	it('montre aussitôt une carte débloquée par une démarche signée ce trimestre', () => {

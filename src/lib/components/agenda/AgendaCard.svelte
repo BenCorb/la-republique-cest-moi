@@ -182,7 +182,11 @@
 			<!-- Effets : à gauche ; la place du « + » est réservée à droite. -->
 			<span class="flex h-6 items-center gap-2 overflow-hidden {direct ? 'pr-10' : 'pr-[5.5rem]'}">
 				{#each shownEffects as chip, index (index)}
-					<span class="flex shrink-0 items-center {SENSE_TONE[chip.sense]}" title={chip.text}>
+					<span
+						class="flex shrink-0 items-center {SENSE_TONE[chip.sense]}"
+						title={chip.text}
+						data-sense={chip.sense}
+					>
 						<ResourceIcon identity={chip.identity} size="sm" />
 						{#if goesDown(chip)}
 							<ArrowDown class="size-3.5" strokeWidth={2.5} aria-hidden="true" />

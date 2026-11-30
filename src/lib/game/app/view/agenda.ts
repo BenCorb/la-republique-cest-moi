@@ -238,14 +238,12 @@ export interface AgendaThemeView {
 	readonly planned: number;
 }
 
-/** Agenda en cartes (B-11) : thèmes non vides, et repli des cartes hors de portée par thème. */
+/**
+ * Agenda en cartes (B-11) : thèmes non vides. Les cartes hors de portée ne sont
+ * plus montrées : le joueur les découvre en jouant (retour du créateur, 30 novembre 2026).
+ */
 export interface AgendaView {
 	readonly themes: readonly AgendaThemeView[];
-	/**
-	 * Cartes « toujours là » et de contexte hors de portée (condition non remplie,
-	 * aucune cible possible), par thème, avec leur motif ; thème sans carte omis.
-	 */
-	readonly outOfReach: readonly ActionGroupView[];
 }
 
 /** Format d'une famille d'actions à l'échelle (P3-23), avec son coût et son prérequis. */
@@ -383,7 +381,6 @@ export function buildAgenda(
 	// Une carte ciblée sans cible possible (aucun poste à pourvoir, aucun candidat) est hors de portée.
 	const withoutTarget = (item: CatalogItemView): boolean => item.targets?.length === 0;
 	const themes: AgendaThemeView[] = [];
-	const outOfReach: ActionGroupView[] = [];
 	for (const theme of content.agendaThemes) {
 		const members = items.filter(
 			(item) => agendaThemeOf(content.actions[item.id], content) === theme.id
@@ -424,14 +421,6 @@ export function buildAgenda(
 				}
 			];
 		});
-		const missing = members.filter(
-			(item) =>
-				(item.outOfReach || withoutTarget(item)) &&
-				!isDrawnCard(content.actions[item.id]?.card) &&
-				!cards.some((card) => card.id === item.id)
-		);
-		if (missing.length > 0)
-			outOfReach.push({ id: theme.id, label: theme.label, actions: [], outOfReach: missing });
 		if (cards.length === 0) continue;
 		themes.push({
 			id: theme.id,
@@ -440,7 +429,7 @@ export function buildAgenda(
 			planned: members.reduce((total, item) => total + item.planned, 0)
 		});
 	}
-	return { themes, outOfReach };
+	return { themes };
 }
 
 /**

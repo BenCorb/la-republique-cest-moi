@@ -75,6 +75,11 @@
 		return [...hand, ...classics];
 	}
 
+	/** Jouer la carte depuis la fiche : l'ajout referme la fiche, comme une carte posée. */
+	function addFromSheet(step: Parameters<GameSession['controller']['addStep']>[0]): void {
+		if (session.controller.addStep(step)) sheet?.close();
+	}
+
 	function selectTheme(id: string): void {
 		chosenTheme = id;
 		chosenCard = null;
@@ -326,8 +331,7 @@
 															disabled={!option.addable}
 															title={option.reason ?? undefined}
 															aria-label="Ajouter « {option.label} » au plan"
-															onclick={() =>
-																session.controller.addStep({ kind: 'action', id: option.id })}
+															onclick={() => addFromSheet({ kind: 'action', id: option.id })}
 														>
 															<Plus class="size-3.5" aria-hidden="true" /> Ajouter
 														</button>
@@ -342,7 +346,7 @@
 																	type="button"
 																	class="btn-secondary btn-small ml-2"
 																	title={pocket.warning}
-																	onclick={() => session.controller.addStep(pocket.step)}
+																	onclick={() => addFromSheet(pocket.step)}
 																>
 																	{pocket.label}
 																</button>
@@ -405,7 +409,7 @@
 															disabled={!target.addable}
 															aria-label="Ajouter « {card.item.label} » : {target.label}"
 															onclick={() =>
-																session.controller.addStep({
+																addFromSheet({
 																	kind: 'action',
 																	id: card.id,
 																	target: target.target
@@ -497,8 +501,7 @@
 												disabled={!addable}
 												aria-label="Ajouter « {label} » au plan"
 												aria-describedby={reason ? `reason-${card.id}` : undefined}
-												onclick={() =>
-													session.controller.addStep({ kind: 'action', id: format?.id ?? card.id })}
+												onclick={() => addFromSheet({ kind: 'action', id: format?.id ?? card.id })}
 											>
 												<Plus class="size-4" aria-hidden="true" /> Ajouter au trimestre
 											</button>
@@ -518,7 +521,7 @@
 													class="btn-secondary btn-small"
 													data-testid="pocket-{card.id}"
 													aria-describedby="pocket-warning-{card.id}"
-													onclick={() => session.controller.addStep(pocket.step)}
+													onclick={() => addFromSheet(pocket.step)}
 												>
 													{pocket.label}
 												</button>
