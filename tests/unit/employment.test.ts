@@ -116,6 +116,23 @@ describe('emploi : prise, préavis et temps réservé (B-10)', () => {
 		expect(worked.state.resources.personalCashCents).toBe(cash + 400_000);
 	});
 
+	it('la prévision de l’argent personnel compte le salaire du trimestre', () => {
+		const signed = commit(start(), [take('job.test_open', 'full')]);
+		const employed = previewPlan(signed.state, { steps: [] }, content);
+		// Même état sans l'emploi : l'écart de prévision vaut exactement le salaire.
+		const jobless = previewPlan(
+			{ ...signed.state, player: { ...signed.state.player, jobs: [] } },
+			{ steps: [] },
+			content
+		);
+		expect(
+			employed.resourceChanges.personalCashCents.min - jobless.resourceChanges.personalCashCents.min
+		).toBe(400_000);
+		expect(employed.resourceChanges.personalCashCents.max).toBe(
+			employed.resourceChanges.personalCashCents.min
+		);
+	});
+
 	it('le mi-temps réserve 40 points pour la moitié du salaire', () => {
 		const signed = commit(start(), [take('job.test_open', 'half')]);
 		expect(previewPlan(signed.state, { steps: [] }, content).timeEmployed).toBe(40);
