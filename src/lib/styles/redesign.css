@@ -1758,7 +1758,7 @@ button.rc-card:not(:disabled) .rc-tip,
 	left: -20px;
 	width: 44px;
 	text-align: center;
-	font-size: 10px;
+	font-size: 11px;
 	font-weight: 700;
 	color: var(--color-muted);
 }
