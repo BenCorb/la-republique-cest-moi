@@ -61,7 +61,14 @@ import {
 	topUpIssue,
 	type LoanContext
 } from './finance.ts';
-import { employmentTime, leaveJob, leaveJobIssue, takeJob, takeJobIssue } from './employment.ts';
+import {
+	employmentTime,
+	leaveJob,
+	leaveJobIssue,
+	resolveEmployment,
+	takeJob,
+	takeJobIssue
+} from './employment.ts';
 import type { RngState } from './random.ts';
 import type {
 	Fact,
@@ -1105,9 +1112,12 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 	// héritages, remboursements de recherche) restent hors de la prévision.
 	const frontier: Record<ResourceId, number> = { ...economy.resources };
 	for (const amount of mandates.income) frontier[amount.resource] += amount.amount;
+	// Salaire de l'emploi exercé pendant le trimestre (B-10), comme à la résolution :
+	// après les indemnités, sans reversement au parti.
+	const employment = resolveEmployment(frontier, workingPlayer, [], state.turn, content);
 	// Dotation du parti et reversement des indemnités (B-09), avant les salaires.
 	const funding = resolvePartyFunding(
-		frontier,
+		employment.resources,
 		workingPlayer,
 		workingCareer.campaigns,
 		workingWorld,
