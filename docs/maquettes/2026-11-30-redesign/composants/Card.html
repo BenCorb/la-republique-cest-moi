@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/components.css"><script src="../js/rcm.js"></script><title>Card</title>
+<style>body{margin:0;background:var(--canvas)}.pad{padding:24px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.col{display:grid;gap:16px}.cap{font-size:12px;color:var(--muted);margin:0 0 6px}</style>
+</head>
+<body>
+<div class="rc-root pad">
+<p class="cap">De gauche à droite : habituelle · tirée ce trimestre · au plan ×2 · à formats · à cible · hors de portée · Mandat (rattachement) · coût en budget.</p>
+<div class="rc-hand" id="hand" style="padding-top:6px"></div>
+</div>
+<script>
+document.getElementById('hand').innerHTML = [
+  {theme:'field',icon:'file-text',time:15,title:'Distribuer des tracts',effects:[{res:'influence',sense:'gain'},{res:'popular',sense:'gain'}]},
+  {theme:'field',icon:'store',time:15,title:'Faire le marché du dimanche',drawn:true,effects:[{res:'popular',sense:'gain'},{res:'stress',sense:'gain',dir:'down'}]},
+  {theme:'field',icon:'map-pin',time:15,title:'Arpenter un quartier avec ses habitants',drawn:true,planned:2,effects:[{res:'popular',sense:'gain'},{res:'influence',sense:'gain'},{res:'stress',sense:'risk'}]},
+  {theme:'media',icon:'mic',time:30,title:'Réunion publique et meeting',formats:3,effects:[{res:'exposure',sense:'gain'},{res:'popularity',sense:'gain'}]},
+  {theme:'media',icon:'newspaper',time:20,title:'Accorder un entretien',choose:true,effects:[{res:'exposure',sense:'gain'},{res:'justice',sense:'risk'}]},
+  {theme:'money',icon:'gem',time:25,price:'2 000 €',title:'Jouer au golf avec un banquier',locked:true,effects:[{res:'business',sense:'gain'},{res:'influence',sense:'gain'}]},
+  {theme:'institution',icon:'landmark',time:20,kicker:'Conseil municipal',title:'Siéger en commission des finances',effects:[{res:'influence',sense:'gain'},{res:'stress',sense:'risk'}]},
+  {theme:'party',icon:'handshake',time:20,price:'300 €',title:'Rencontrer des élus locaux',mark:'Opportunité',effects:[{res:'influence',sense:'gain'},{res:'apparatus',sense:'gain'}]}
+].map(RCM.card).join('');
+RCM.hydrate();
+</script>
+</body>
+</html>

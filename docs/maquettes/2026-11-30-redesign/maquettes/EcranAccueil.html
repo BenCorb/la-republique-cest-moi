@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/components.css"><script src="../js/rcm.js"></script><title>EcranAccueil</title>
+<style>
+body{margin:0;background:var(--canvas)}
+.shell{display:grid;grid-template-rows:auto 1fr auto;width:1440px;height:900px;overflow:hidden;background:var(--canvas);position:relative}
+.cols{display:grid;min-height:0}
+.center{overflow:hidden;padding:24px 32px;display:grid;gap:20px;align-content:start}
+.center>*{max-width:var(--content-max);width:100%;margin-left:auto;margin-right:auto}
+.aside{background:var(--sidebar);border-left:1px solid var(--line);padding:16px;display:grid;gap:16px;align-content:start;overflow:hidden}
+.fixed{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.fixed>div{display:flex;justify-content:space-between;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px}
+.steps{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.steps i{width:22px;height:6px;border-radius:3px;background:var(--gauge-track);display:inline-block}.steps i.on{background:var(--ink)}
+.overlay{position:absolute;inset:0;background:var(--scrim);display:grid;place-items:center;padding:24px;z-index:5}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.kv{display:grid;grid-template-columns:auto 1fr auto;gap:8px 12px;align-items:center;font-size:14px}
+
+</style>
+</head>
+<body>
+<div class="rc-root">
+<div class="shell" style="grid-template-rows:auto 1fr auto">
+  <div class="rc-tricolor"></div>
+  <div style="display:grid;grid-template-rows:auto 1fr;gap:28px;padding:44px 96px 28px;overflow:hidden">
+    <div style="display:grid;grid-template-columns:1fr 520px;align-items:center;gap:48px">
+      <div style="display:grid;gap:18px">
+        <div class="rc-label" style="color:var(--muted)">Une carrière politique en cartes</div>
+        <h1 class="display-une" style="margin:0;font-size:72px;color:var(--ink)">La République,<br>c'est moi !</h1>
+        <p class="flavor" style="margin:0;color:var(--muted);max-width:52ch">Vous avez 25 ans, quelques économies et beaucoup d'ambition. Un trimestre à la fois, jusqu'à la retraite ou la chute.</p>
+        <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+          <div style="display:flex;align-items:center;gap:12px;padding:10px 12px 10px 10px;background:var(--surface);border:1px solid var(--primary);border-radius:12px">
+            <span class="rc-medal" style="--theme:var(--ink)">MR</span>
+            <div style="line-height:18px"><b>Marc Rémy · T1 2003</b><br><span class="body-sm" style="color:var(--muted)">Sauvegardée le 30 novembre 2026 à 11:00</span></div>
+            <button class="rc-btn rc-btn--primary rc-btn--lg" style="margin-left:8px"><span class="rc-ico" data-icon="play"></span>Reprendre</button>
+          </div>
+          <button class="rc-btn rc-btn--secondary"><span class="rc-ico" data-icon="rotate-ccw"></span>Nouvelle carrière</button>
+          <button class="rc-btn rc-btn--ghost"><span class="rc-ico" data-icon="download"></span>Importer une sauvegarde</button>
+        </div>
+      </div>
+      <div style="position:relative;height:330px" id="fan"></div>
+    </div>
+    <section style="display:grid;gap:12px;align-content:start;min-height:0">
+      <div class="rc-section" style="margin:0;align-items:center"><h2 class="rc-section__title" style="display:flex;align-items:center;gap:8px"><span class="rc-ico" data-icon="book-open"></span>Carnet des carrières</h2><span class="rc-section__meta">3 carrières terminées · gardées dans ce navigateur</span><span style="flex:1"></span><button class="rc-btn rc-btn--ghost rc-btn--sm"><span class="rc-ico" data-icon="trash-2"></span>Vider le carnet</button></div>
+      <div class="rc-awards"><span class="rc-label" style="color:var(--muted);margin-right:4px">Distinctions obtenues</span><span class="rc-award" style="--tone:var(--positive)"><span class="rc-award__medal"><span class="rc-ico" data-icon="award"></span></span>Ministre</span><span class="rc-award" style="--tone:var(--primary)"><span class="rc-award__medal"><span class="rc-ico" data-icon="trophy"></span></span>Maire bâtisseur<span class="rc-award__count">×2</span></span><span class="rc-award" style="--tone:var(--warning)"><span class="rc-award__medal"><span class="rc-ico" data-icon="gavel"></span></span>Jamais condamné</span></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px;align-items:start;padding-top:4px">
+        <article class="rc-press" style="width:100%;rotate:-0.6deg;padding-right:44px">
+  <div class="rc-press__paper"><span>Marc Rémy</span><span>2000 – 2042</span></div>
+  <h3 class="rc-press__head" style="font-size:18px;line-height:21px">Marc Rémy quitte la scène, le rond-point de Crèvecourt porte son nom</h3>
+  <p class="rc-press__lede" style="margin-top:6px"><b style="color:var(--ink)">Plus haute fonction :</b> Ministre délégué aux Territoires · <b style="color:var(--ink)">Ambition :</b> Matignon</p>
+  <div class="rc-awards" style="margin-top:10px;gap:6px"><span class="rc-award rc-award--sm" style="--tone:var(--positive)"><span class="rc-award__medal"><span class="rc-ico" data-icon="award"></span></span>Ministre</span><span class="rc-award rc-award--sm" style="--tone:var(--primary)"><span class="rc-award__medal"><span class="rc-ico" data-icon="trophy"></span></span>Maire bâtisseur</span></div>
+  <p style="margin:10px 0 0;font:11px/14px ui-monospace,Menlo,monospace;color:var(--muted)">Seed : 8F3A-21C7</p>
+  <button class="rc-window__close" aria-label="Retirer cette carrière du carnet" style="position:absolute;top:30px;right:6px;width:30px;height:30px;font-size:16px;color:var(--muted)"><span class="rc-ico" data-icon="trash-2"></span></button>
+</article>
+        <article class="rc-press" style="width:100%;rotate:0.5deg;padding-right:44px">
+  <div class="rc-press__paper"><span>Sylvie Garnier</span><span>2000 – 2019</span></div>
+  <h3 class="rc-press__head" style="font-size:18px;line-height:21px">Mort politique d'une maire de Lisieux, emportée par l'affaire des ronds-points</h3>
+  <p class="rc-press__lede" style="margin-top:6px"><b style="color:var(--ink)">Plus haute fonction :</b> Maire de Lisieux · <b style="color:var(--ink)">Ambition :</b> Député</p>
+  <div class="rc-awards" style="margin-top:10px;gap:6px"><span class="rc-award rc-award--sm" style="--tone:var(--primary)"><span class="rc-award__medal"><span class="rc-ico" data-icon="trophy"></span></span>Maire bâtisseur</span></div>
+  <p style="margin:10px 0 0;font:11px/14px ui-monospace,Menlo,monospace;color:var(--muted)">Seed : 03D1-9B44</p>
+  <button class="rc-window__close" aria-label="Retirer cette carrière du carnet" style="position:absolute;top:30px;right:6px;width:30px;height:30px;font-size:16px;color:var(--muted)"><span class="rc-ico" data-icon="trash-2"></span></button>
+</article>
+        <article class="rc-press" style="width:100%;rotate:-0.3deg;padding-right:44px">
+  <div class="rc-press__paper"><span>Hugo Lemaire</span><span>2000 – 2011</span></div>
+  <h3 class="rc-press__head" style="font-size:18px;line-height:21px">Le benjamin de l'Assemblée rentre dans le rang</h3>
+  <p class="rc-press__lede" style="margin-top:6px"><b style="color:var(--ink)">Plus haute fonction :</b> Député de l'Orne</p>
+  <div class="rc-awards" style="margin-top:10px;gap:6px"><span class="rc-award rc-award--sm" style="--tone:var(--warning)"><span class="rc-award__medal"><span class="rc-ico" data-icon="gavel"></span></span>Jamais condamné</span></div>
+  <p style="margin:10px 0 0;font:11px/14px ui-monospace,Menlo,monospace;color:var(--muted)">Seed : C7E0-5512</p>
+  <button class="rc-window__close" aria-label="Retirer cette carrière du carnet" style="position:absolute;top:30px;right:6px;width:30px;height:30px;font-size:16px;color:var(--muted)"><span class="rc-ico" data-icon="trash-2"></span></button>
+</article>
+      </div>
+    </section>
+  </div>
+  <div class="rc-footbar"><span class="rc-footbar__status"><span class="rc-ico" data-icon="info"></span>Beta · sauvegardée dans ce navigateur ; une mise à jour de la beta peut empêcher de reprendre une partie en cours</span><span class="rc-spacer"></span><button class="rc-btn rc-btn--ghost rc-btn--sm"><span class="rc-ico" data-icon="compass"></span>Réactiver les premiers pas</button></div>
+</div>
+</div>
+<script>
+function put(id, html){ var el=document.getElementById(id); if(el) el.innerHTML=html; }
+var F=[{theme:'field',icon:'store',time:15,title:'Faire le marché du dimanche',noplay:true},{theme:'media',icon:'mic',time:30,title:'Réunion publique et meeting',noplay:true},{theme:'institution',icon:'landmark',time:20,title:'Siéger au conseil municipal',noplay:true,drawn:true},{theme:'money',icon:'gem',time:25,title:'Jouer au golf avec un banquier',noplay:true},{theme:'personal',icon:'coffee',time:10,title:'Dîner en famille',noplay:true}];
+put('fan', F.map(function(o,i){var r=(i-2)*9, x=(i-2)*84, y=Math.abs(i-2)*16;return '<div style="position:absolute;z-index:'+(10-Math.abs(i-2))+';left:50%;top:20px;margin-left:-88px;transform:translate('+x+'px,'+y+'px) rotate('+r+'deg) scale(.9);transform-origin:50% 120%">'+RCM.card(o)+'</div>';}).join(''));
+RCM.hydrate();
+</script>
+</body>
+</html>

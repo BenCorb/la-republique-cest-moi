@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/components.css"><script src="../js/rcm.js"></script><title>CabinetNote</title>
+<style>body{margin:0;background:var(--canvas)}.pad{padding:24px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.col{display:grid;gap:16px}.cap{font-size:12px;color:var(--muted);margin:0 0 6px}</style>
+</head>
+<body>
+<div class="rc-root pad">
+<div class="rc-scrim rc-scrim--inline" style="margin:-24px;padding:32px">
+<div class="rc-window rc-window--note" role="dialog" aria-labelledby="nt" style="width:820px">
+  <div class="rc-tricolor rc-window__rule"></div>
+  <div class="rc-window__head" style="align-items:center">
+    <div class="rc-cal"><div class="rc-cal__q">T2</div><div class="rc-cal__y">2000</div></div>
+    <div class="rc-window__titles"><div class="rc-label" style="color:var(--muted)">Cabinet · bilan du T1 2000</div><h2 class="rc-window__title" id="nt">Note de cabinet</h2></div>
+    <span class="rc-stamp">Confidentiel</span>
+  </div>
+  <div class="rc-window__body">
+    <div style="display:grid;grid-template-columns:1fr 280px;gap:24px;align-items:start">
+      <div>
+        <div class="rc-rubric" style="margin-top:4px">Le coup du trimestre</div>
+        <div style="display:flex;gap:14px;align-items:flex-start">
+          <div id="hero"></div>
+          <div><p class="body" style="margin:0 0 8px">Rencontrer des élus locaux vous a le plus rapporté : on vous salue désormais à la sortie de la messe.</p><div class="row" style="gap:6px" id="hc"></div></div>
+        </div>
+        <div class="rc-rubric">Variations</div>
+        <div class="row" style="gap:6px" id="v"></div>
+      </div>
+      <article class="rc-press"><div class="rc-press__paper"><span>Le Courrier du Bocage</span><span>Avril 2000</span></div><h3 class="rc-press__head">Un jeune conseiller fait le marché « par conviction »</h3></article>
+    </div>
+  </div>
+  <div class="rc-window__foot"><a href="#" class="body-sm" style="color:var(--primary)">+ 4 lignes au journal (revenus, charges…)</a><span class="rc-spacer"></span><button class="rc-btn rc-btn--secondary"><span class="rc-ico" data-icon="book-open"></span>Ouvrir le journal</button><button class="rc-btn rc-btn--primary rc-btn--lg"><span class="rc-ico" data-icon="square-pen"></span>Préparer ce trimestre</button></div>
+</div></div>
+</div>
+<script>
+document.getElementById('hero').innerHTML=RCM.card({theme:'party',icon:'handshake',time:20,title:'Rencontrer des élus locaux',noplay:true,planned:1,effects:[{res:'influence',sense:'gain'},{res:'apparatus',sense:'gain'}]});
+document.getElementById('hc').innerHTML=[{res:'influence',value:'+4',sense:'gain'},{res:'apparatus',value:'+1',sense:'gain'}].map(RCM.chip).join('');
+document.getElementById('v').innerHTML=[{res:'influence',value:'+5',sense:'gain'},{res:'budget',value:'+15 €',sense:'gain'},{res:'cash',value:'+1 050 €',sense:'gain'},{res:'health',value:'+1',sense:'gain'},{res:'stress',value:'−5',sense:'gain'}].map(RCM.chip).join('');
+RCM.hydrate();
+</script>
+</body>
+</html>

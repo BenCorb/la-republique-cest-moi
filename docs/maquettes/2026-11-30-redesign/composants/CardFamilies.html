@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/components.css"><script src="../js/rcm.js"></script><title>CardFamilies</title>
+<style>body{margin:0;background:var(--canvas)}.pad{padding:24px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.col{display:grid;gap:16px}.cap{font-size:12px;color:var(--muted);margin:0 0 6px}</style>
+</head>
+<body>
+<div class="rc-root pad">
+<p class="cap">Offre d'emploi · engagement de campagne · recrue · démarche (sans temps) · origine sociale · poste à pourvoir · pile de postes fermés.</p>
+<div class="rc-hand" id="hand" style="padding-top:6px"></div>
+</div>
+<script>
+var h = [
+  {theme:'money',icon:'briefcase',time:40,kicker:'Offre d\u2019emploi',title:'Chargé de mission à la chambre d\u2019agriculture',mark:'Expire T3',markIcon:'clock',effects:[{res:'cash',sense:'gain'},{res:'stress',sense:'risk'}],playIcon:'check'},
+  {theme:'field',icon:'clipboard-check',time:10,kicker:'Engagement',title:'Rouvrir la piscine municipale',effects:[{res:'middle',sense:'gain'},{res:'budget',sense:'cost'}]},
+  {theme:'team',medal:'CD',time:5,price:'600 €',priceRes:'cash',kicker:'Recrue',title:'Clémence Dufour-Vasseur',effects:[{res:'exposure',sense:'gain'}]},
+  {theme:'var(--cat-other)',icon:'stamp',kicker:'Démarche',title:'Déclarer son patrimoine en avance',effects:[{res:'justice',sense:'gain'}],playIcon:'pen-line'},
+  {theme:'personal',icon:'tractor',kicker:'Origine',title:'Enfant d\u2019agriculteurs',noplay:true,effects:[{res:'popular',sense:'gain'},{res:'cash',sense:'cost'}]}
+].map(RCM.card).join('');
+h += '<div class="rc-card rc-card--slot" tabindex="0"><span class="rc-ico" data-icon="user-round"></span><b style="color:var(--ink)">Poste à pourvoir</b><span style="font-size:13px">Conseil politique</span></div>';
+h += '<div class="rc-stack"><div class="rc-card rc-card--slot" style="background:var(--surface)"><span class="rc-ico" data-icon="lock"></span><b style="color:var(--ink)">4 postes fermés</b><span style="font-size:13px">S\u2019ouvrent avec un mandat</span></div></div>';
+document.getElementById('hand').innerHTML = h;
+RCM.hydrate();
+</script>
+</body>
+</html>

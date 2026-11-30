@@ -1,0 +1,109 @@
+/* La République, c'est moi ! — tokens du redesign (couleurs, typographie, tailles, espacements, rayons, ombres, mouvement) */
+:root, [data-theme="papier"] {
+  --canvas: #f3f0e9;
+  --surface: #fffdfa;
+  --sidebar: #eae6de;
+  --paper-note: #fbf7ec;
+  --gauge-track: #e3ded3;
+  --line: #d5d0c5;
+  --line-strong: #8a8376;
+  --ink: #202a35;
+  --muted: #565e68;
+  --primary: #203957;
+  --primary-hover: #2c4b72;
+  --on-primary: #fffdfa;
+  --positive: #286044;
+  --danger: #a32938;
+  --warning: #80520d;
+  --gain-soft: #ecf3ee;
+  --gain-line: #c5dacb;
+  --cost-soft: #f8ecec;
+  --cost-line: #e6c8cb;
+  --risk-soft: #f7efe3;
+  --risk-line: #e3cfae;
+  --drawn: #e0b23a;
+  --drawn-soft: #fbf1d6;
+  --tricolor-blue: #203957;
+  --tricolor-red: #b8293b;
+  --scrim: rgba(23, 30, 40, 0.55);
+  --res-influence: #6d3fa6;
+  --res-budget: #1d5c96;
+  --res-cash: #7a5b00;
+  --res-time: #3d4f63;
+  --res-popularity: #a3326e;
+  --res-health: #0f6e66;
+  --res-stress: #b0450c;
+  --res-exposure: #0b6a85;
+  --res-justice: #6b4a33;
+  --res-defense: #4b5e8a;
+  --res-preparation: #5f6516;
+  --res-electoral: #33557a;
+  --cat-field: #2f6b3a;
+  --cat-party: #5b3a8c;
+  --cat-media: #0b6a85;
+  --cat-money: #7a5b00;
+  --cat-personal: #0f6e66;
+  --cat-institution: #6a2c55;
+  --cat-justice: #6b4a33;
+  --cat-other: #565e68;
+  --shadow-card: 0 1px 2px rgba(32, 42, 53, 0.08), 0 2px 6px rgba(32, 42, 53, 0.06);
+  --shadow-card-lift: 0 10px 24px -8px rgba(32, 42, 53, 0.28);
+  --shadow-drawn: 0 0 0 2px #e0b23a, 0 4px 14px -4px #e0b23a;
+  --shadow-window: 0 24px 64px -16px rgba(23, 30, 40, 0.45);
+  --shadow-chip: 0 1px 2px rgba(32, 42, 53, 0.18);
+}
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-pill: 999px;
+  --card-w: 176px;
+  --card-h: 240px;
+  --card-band-h: 104px;
+  --choice-w: 232px;
+  --choice-h: 196px;
+  --mini-w: 84px;
+  --mini-h: 112px;
+  --sheet-art-w: 312px;
+  --nav-w: 200px;
+  --notebook-w: 300px;
+  --header-h: 116px;
+  --footer-h: 60px;
+  --content-max: 1160px;
+  --font-display: "Zilla Slab", Georgia, "Times New Roman", serif;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+.display-une { font-family: var(--font-display); font-size: 56px; line-height: 0.95; font-weight: 700; letter-spacing: -0.5px; }
+.title-screen { font-family: var(--font-display); font-size: 28px; line-height: 32px; font-weight: 700; }
+.title-section { font-family: var(--font-display); font-size: 20px; line-height: 24px; font-weight: 700; }
+.card-title { font-family: var(--font-display); font-size: 15px; line-height: 18px; font-weight: 700; }
+.card-title-sm { font-family: var(--font-display); font-size: 12px; line-height: 14px; font-weight: 700; }
+.counter { font-family: var(--font-display); font-size: 32px; line-height: 32px; font-weight: 700; }
+.body { font-family: var(--font-sans); font-size: 15px; line-height: 22px; font-weight: 400; }
+.body-sm { font-family: var(--font-sans); font-size: 13px; line-height: 18px; font-weight: 400; }
+.flavor { font-family: var(--font-sans); font-size: 16px; line-height: 24px; font-weight: 400; font-style: italic; }
+.stat-value { font-family: var(--font-sans); font-size: 24px; line-height: 28px; font-weight: 700; }
+.label { font-family: var(--font-sans); font-size: 11px; line-height: 14px; font-weight: 700; letter-spacing: 0.08em; }
+.chip { font-family: var(--font-sans); font-size: 12px; line-height: 16px; font-weight: 600; }
+@font-face { font-family: "Zilla Slab"; src: url("../fonts/ZillaSlab-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+
+/* Mouvement : durées et courbes (coupées sous prefers-reduced-motion) */
+:root {
+  --dur-press: 120ms;    /* survol d'un bouton, couleur de fond */
+  --dur-lift: 150ms;     /* carte qui se soulève de 4 px au survol ou au focus */
+  --dur-window: 220ms;   /* fenêtre en surimpression qui monte (rc-rise) */
+  --dur-segment: 350ms;  /* segment de la barre de temps quand une carte est posée */
+  --dur-stamp: 320ms;    /* tampon qui se pose, avec rebond */
+  --dur-gauge: 600ms;    /* jauge d'en-tête qui glisse vers sa nouvelle valeur */
+  --dur-flash: 900ms;    /* bulle de variation qui monte puis se fixe */
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-stamp: cubic-bezier(.3, 1.6, .5, 1);
+}

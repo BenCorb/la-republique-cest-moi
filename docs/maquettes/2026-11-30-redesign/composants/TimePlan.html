@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/components.css"><script src="../js/rcm.js"></script><title>TimePlan</title>
+<style>body{margin:0;background:var(--canvas)}.pad{padding:24px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.col{display:grid;gap:16px}.cap{font-size:12px;color:var(--muted);margin:0 0 6px}</style>
+</head>
+<body>
+<div class="rc-root pad">
+<aside style="width:300px;background:var(--sidebar);padding:16px;border-radius:8px;display:grid;gap:16px">
+  <div class="rc-section" style="margin:0"><h2 class="rc-section__title">Plan du trimestre</h2></div>
+  <div class="rc-timeplan">
+    <div class="rc-timeplan__head"><span class="rc-timeplan__glass"><span class="rc-ico" data-icon="hourglass"></span></span><span class="rc-timeplan__left">35<small>points libres sur 100</small></span></div>
+    <div class="rc-timeplan__bar" role="img" aria-label="65 points de temps engagés : terrain 30, mandat 20, médias 15">
+      <span class="rc-timeplan__seg" style="flex-basis:30%;--theme:var(--cat-field)"></span>
+      <span class="rc-timeplan__seg rc-timeplan__seg--reserved" style="flex-basis:20%"></span>
+      <span class="rc-timeplan__seg" style="flex-basis:15%;--theme:var(--cat-media)"></span>
+    </div>
+  </div>
+  <div class="rc-minis" id="m"></div>
+  <div>
+    <div class="rc-rubric" style="margin-top:0">Démarches signées</div>
+    <div style="position:relative;background:var(--paper-note);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px;line-height:18px">
+      Déclarer son patrimoine en avance<br>Adhérer au Parti du Mouvement
+      <span class="rc-stamp rc-stamp--institution" id="st" style="position:absolute;right:8px;bottom:-10px;font-size:12px">Signé</span>
+    </div>
+  </div>
+  <div>
+    <div class="rc-rubric" style="margin-top:4px">Fin de trimestre prévue</div>
+    <div style="display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;font-size:13px">
+      <span class="rc-ico" data-res="stress"></span><span class="rc-gauge" style="--res:var(--res-stress);--v:32;--g:48"><span class="rc-gauge__ghost"></span><span class="rc-gauge__fill"></span></span><b style="color:var(--danger)">32 → 48</b>
+      <span class="rc-ico" data-res="health"></span><span class="rc-gauge" style="--res:var(--res-health);--v:88;--g:95"><span class="rc-gauge__fill"></span><span class="rc-gauge__ghost"></span></span><b style="color:var(--danger)">95 → 88</b>
+    </div>
+  </div>
+  <button class="rc-btn rc-btn--secondary"><span class="rc-ico" data-icon="square-pen"></span>Modifier le plan</button>
+</aside>
+</div>
+<script>
+document.getElementById('m').innerHTML=[{theme:'field',icon:'store',time:15,title:'Faire le marché',drawn:true},{theme:'field',icon:'map-pin',time:15,title:'Arpenter un quartier',pinned:true},{theme:'institution',icon:'landmark',time:20,title:'Conseil municipal',reserved:true},{theme:'media',icon:'mic',time:15,title:'Entretien au Courrier'}].map(RCM.mini).join('')+'<div class="rc-mini rc-mini--empty"><span class="rc-ico" data-icon="plus"></span>35 pts libres</div>';
+setTimeout(function(){RCM.stamp(document.getElementById('st'));},400);
+RCM.hydrate();
+</script>
+</body>
+</html>

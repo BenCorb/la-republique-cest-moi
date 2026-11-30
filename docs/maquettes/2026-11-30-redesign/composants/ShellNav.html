@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/components.css"><script src="../js/rcm.js"></script><title>ShellNav</title>
+<style>body{margin:0;background:var(--canvas)}.pad{padding:24px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.col{display:grid;gap:16px}.cap{font-size:12px;color:var(--muted);margin:0 0 6px}</style>
+</head>
+<body>
+<div class="rc-root pad">
+<div class="col">
+<nav class="rc-nav" aria-label="Écrans" style="border-radius:8px">
+  <a class="rc-nav__item" aria-current="page" href="#"><span class="rc-ico" data-icon="calendar-days"></span>Trimestre</a>
+  <a class="rc-nav__item" href="#"><span class="rc-ico" data-icon="vote"></span>Politique<span class="rc-nav__badge">1</span></a>
+  <a class="rc-nav__item" href="#"><span class="rc-ico" data-icon="heart-pulse"></span>Vie privée</a>
+  <a class="rc-nav__item" href="#"><span class="rc-ico" data-icon="users"></span>Mon réseau</a>
+  <a class="rc-nav__item" href="#"><span class="rc-ico" data-icon="flag"></span>La France</a>
+  <a class="rc-nav__item" href="#"><span class="rc-ico" data-icon="book-open"></span>Journal</a>
+</nav>
+<div class="rc-footbar" style="border-radius:8px">
+  <button class="rc-btn rc-btn--ghost rc-btn--sm"><span class="rc-ico" data-icon="log-out"></span>Retraite</button>
+  <button class="rc-btn rc-btn--secondary rc-btn--sm" title="Sous 1100 px seulement, quand le carnet est replié"><span class="rc-ico" data-icon="hourglass" style="color:var(--res-time)"></span>35 points libres · Plan</button>
+  <span class="rc-footbar__status"><span class="rc-ico" data-icon="check" style="color:var(--positive)"></span>Sauvegardé</span>
+  <span class="rc-spacer"></span>
+  <button class="rc-btn rc-btn--ghost rc-btn--sm"><span class="rc-ico" data-icon="house"></span>Accueil</button>
+  <button class="rc-btn rc-btn--secondary rc-btn--sm"><span class="rc-ico" data-icon="download"></span>Exporter</button>
+  <button class="rc-btn rc-btn--primary rc-btn--lg"><span class="rc-ico" data-icon="play"></span>Trimestre suivant<span class="rc-btn__key">Entrée</span></button>
+</div>
+</div>
+</div>
+<script>
+
+RCM.hydrate();
+</script>
+</body>
+</html>

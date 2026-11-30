@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/components.css"><script src="../js/rcm.js"></script><title>ChoiceCard</title>
+<style>body{margin:0;background:var(--canvas)}.pad{padding:24px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.col{display:grid;gap:16px}.cap{font-size:12px;color:var(--muted);margin:0 0 6px}</style>
+</head>
+<body>
+<div class="rc-root pad">
+<div class="rc-choices" id="c" style="justify-content:flex-start"></div>
+</div>
+<script>
+document.getElementById('c').innerHTML = [
+  {key:'1',title:'Aller au rendez-vous',hint:'Une famille reconnaissante, une matinée perdue.',touches:['middle','stress']},
+  {key:'2',title:'Rappeler que vous n\u2019êtes pas courtier',hint:'Votre agenda tient. Une pointe de vexation.',touches:['popularity']},
+  {key:'3',title:'Envoyer votre suppléante',hint:'Personne n\u2019est dupe, mais tout le monde est poli.',touches:['influence','exposure','time']}
+].map(RCM.choice).join('');
+RCM.hydrate();
+</script>
+</body>
+</html>

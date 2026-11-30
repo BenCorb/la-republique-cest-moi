@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/components.css"><script src="../js/rcm.js"></script><title>MiniCard</title>
+<style>body{margin:0;background:var(--canvas)}.pad{padding:24px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.col{display:grid;gap:16px}.cap{font-size:12px;color:var(--muted);margin:0 0 6px}</style>
+</head>
+<body>
+<div class="rc-root pad">
+<div class="row" style="align-items:flex-start;gap:40px">
+<div><p class="cap">Carnet (lecture) : épinglée, tirée, mandat réservé, place libre.</p><div class="rc-minis" id="a"></div></div>
+<div><p class="cap">Modifier le plan : outils au survol, poignée de réordonnancement.</p><div class="rc-minis" id="b"></div></div>
+</div>
+</div>
+<script>
+var A=[{theme:'field',icon:'store',time:15,title:'Faire le marché du dimanche',drawn:true},{theme:'field',icon:'map-pin',time:15,title:'Arpenter un quartier',pinned:true},{theme:'institution',icon:'landmark',time:20,title:'Conseil municipal',reserved:true},{theme:'media',icon:'mic',time:30,title:'Réunion publique'},{theme:'personal',icon:'coffee',time:10,title:'Dîner en famille',pinned:true}];
+document.getElementById('a').innerHTML = A.map(RCM.mini).join('') + '<div class="rc-mini rc-mini--empty"><span class="rc-ico" data-icon="plus"></span>10 pts libres</div>';
+document.getElementById('b').innerHTML = A.slice(0,4).map(function(o){return RCM.mini(Object.assign({tools:true},o));}).join('');
+RCM.hydrate();
+</script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+/*
+ * Redesign — bloc à substituer dans src/routes/layout.css (Tailwind 4, @theme static).
+ * Les noms reprennent ceux du code (--color-*), les nouveaux sont marqués « nouveau ».
+ */
+@theme static {
+	--color-canvas: #f3f0e9;
+	--color-surface: #fffdfa;
+	--color-sidebar: #eae6de;
+	--color-paper-note: #fbf7ec; /* nouveau */
+	--color-gauge-track: #e3ded3; /* nouveau */
+	--color-line: #d5d0c5;
+	--color-line-strong: #8a8376; /* nouveau */
+	--color-ink: #202a35;
+	--color-muted: #565e68;
+	--color-primary: #203957;
+	--color-primary-hover: #2c4b72; /* nouveau */
+	--color-on-primary: #fffdfa; /* nouveau */
+	--color-positive: #286044;
+	--color-danger: #a32938;
+	--color-warning: #80520d;
+	--color-gain-soft: #ecf3ee;
+	--color-gain-line: #c5dacb;
+	--color-cost-soft: #f8ecec;
+	--color-cost-line: #e6c8cb;
+	--color-risk-soft: #f7efe3;
+	--color-risk-line: #e3cfae;
+	--color-drawn: #e0b23a;
+	--color-drawn-soft: #fbf1d6; /* nouveau */
+	--color-tricolor-blue: #203957;
+	--color-tricolor-red: #b8293b;
+	--color-scrim: rgba(23, 30, 40, 0.55); /* nouveau */
+	--color-res-influence: #6d3fa6;
+	--color-res-budget: #1d5c96;
+	--color-res-cash: #7a5b00;
+	--color-res-time: #3d4f63;
+	--color-res-popularity: #a3326e;
+	--color-res-health: #0f6e66;
+	--color-res-stress: #b0450c;
+	--color-res-exposure: #0b6a85;
+	--color-res-justice: #6b4a33;
+	--color-res-defense: #4b5e8a;
+	--color-res-preparation: #5f6516;
+	--color-res-electoral: #33557a;
+	--color-cat-field: #2f6b3a;
+	--color-cat-party: #5b3a8c;
+	--color-cat-media: #0b6a85;
+	--color-cat-money: #7a5b00;
+	--color-cat-personal: #0f6e66;
+	--color-cat-institution: #6a2c55;
+	--color-cat-justice: #6b4a33;
+	--color-cat-other: #565e68;
+
+	--font-display: 'Zilla Slab', Georgia, 'Times New Roman', serif;
+	--font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+	--radius-sm: 4px; /* nouveau */
+	--radius-md: 8px; /* nouveau */
+	--radius-lg: 12px; /* nouveau */
+	--radius-xl: 16px; /* nouveau */
+	--radius-pill: 999px; /* nouveau */
+	--shadow-card: 0 1px 2px rgba(32, 42, 53, 0.08), 0 2px 6px rgba(32, 42, 53, 0.06); /* nouveau */
+	--shadow-card-lift: 0 10px 24px -8px rgba(32, 42, 53, 0.28); /* nouveau */
+	--shadow-drawn: 0 0 0 2px #e0b23a, 0 4px 14px -4px #e0b23a; /* nouveau */
+	--shadow-window: 0 24px 64px -16px rgba(23, 30, 40, 0.45); /* nouveau */
+	--shadow-chip: 0 1px 2px rgba(32, 42, 53, 0.18); /* nouveau */
+}
+
+/* Gabarits et mouvement : variables simples (hors utilitaires Tailwind). */
+:root {
+	--space-1: 4px;
+	--space-2: 8px;
+	--space-3: 12px;
+	--space-4: 16px;
+	--space-6: 24px;
+	--space-8: 32px;
+	--space-12: 48px;
+	--size-card-w: 176px;
+	--size-card-h: 240px;
+	--size-card-band-h: 104px;
+	--size-choice-w: 232px;
+	--size-choice-h: 196px;
+	--size-mini-w: 84px;
+	--size-mini-h: 112px;
+	--size-sheet-art-w: 312px;
+	--size-nav-w: 200px;
+	--size-notebook-w: 300px;
+	--size-header-h: 116px;
+	--size-footer-h: 60px;
+	--size-content-max: 1160px;
+	--dur-press: 120ms;    /* survol d'un bouton, couleur de fond */
+	--dur-lift: 150ms;     /* carte qui se soulève de 4 px au survol ou au focus */
+	--dur-window: 220ms;   /* fenêtre en surimpression qui monte (rc-rise) */
+	--dur-segment: 350ms;  /* segment de la barre de temps quand une carte est posée */
+	--dur-stamp: 320ms;    /* tampon qui se pose, avec rebond */
+	--dur-gauge: 600ms;    /* jauge d'en-tête qui glisse vers sa nouvelle valeur */
+	--dur-flash: 900ms;    /* bulle de variation qui monte puis se fixe */
+	--ease-out: cubic-bezier(.2, .8, .2, 1);
+	--ease-stamp: cubic-bezier(.3, 1.6, .5, 1);
+}

@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+/* Composants du redesign (B-21, classes rc-*) : couche components, les utilitaires gardent la main. */
+@import '../lib/styles/redesign.css' layer(components);
 
 /*
  * Tokens visuels (DESIGN.md §2). Valeurs indicatives, ajustables après essais de
@@ -10,15 +12,23 @@
 	--color-canvas: #f3f0e9;
 	--color-surface: #fffdfa;
 	--color-sidebar: #eae6de;
+	/* Papier des pièces de dossier (note, décision, presse, journal). */
+	--color-paper-note: #fbf7ec;
+	--color-gauge-track: #e3ded3;
 	--color-primary: #203957;
+	--color-primary-hover: #2c4b72;
+	--color-on-primary: #fffdfa;
 	--color-ink: #202a35;
 	--color-muted: #565e68;
 	--color-line: #d5d0c5;
+	--color-line-strong: #8a8376;
 	--color-danger: #a32938;
 	--color-positive: #286044;
 	--color-warning: #80520d;
 	/* Carte tirée de la main du trimestre (agenda) : liseré et mention dorés. */
 	--color-drawn: #e0b23a;
+	--color-drawn-soft: #fbf1d6;
+	--color-scrim: rgba(23, 30, 40, 0.55);
 
 	/* Fonds teintés des pastilles (P3-26) : texte de sens ≥ 5,8:1 dessus. */
 	--color-gain-soft: #ecf3ee;
@@ -63,6 +73,51 @@
 	/* Titrage (P3-26) : Zilla Slab 700, OFL, auto-hébergée (sous-ensemble latin). */
 	--font-display: 'Zilla Slab', Georgia, 'Times New Roman', serif;
 	--font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+	/* Rayons et ombres du redesign (B-21) : les cartes se soulèvent, les fenêtres flottent. */
+	--radius-sm: 4px;
+	--radius-md: 8px;
+	--radius-lg: 12px;
+	--radius-xl: 16px;
+	--radius-pill: 999px;
+	--shadow-card: 0 1px 2px rgba(32, 42, 53, 0.08), 0 2px 6px rgba(32, 42, 53, 0.06);
+	--shadow-card-lift: 0 10px 24px -8px rgba(32, 42, 53, 0.28);
+	--shadow-drawn: 0 0 0 2px #e0b23a, 0 4px 14px -4px #e0b23a;
+	--shadow-window: 0 24px 64px -16px rgba(23, 30, 40, 0.45);
+	--shadow-chip: 0 1px 2px rgba(32, 42, 53, 0.18);
+}
+
+/* Gabarits et mouvement du redesign (B-21) : variables simples, hors utilitaires Tailwind. */
+:root {
+	--space-1: 4px;
+	--space-2: 8px;
+	--space-3: 12px;
+	--space-4: 16px;
+	--space-6: 24px;
+	--space-8: 32px;
+	--space-12: 48px;
+	--size-card-w: 176px;
+	--size-card-h: 240px;
+	--size-card-band-h: 104px;
+	--size-choice-w: 232px;
+	--size-choice-h: 196px;
+	--size-mini-w: 84px;
+	--size-mini-h: 112px;
+	--size-sheet-art-w: 312px;
+	--size-nav-w: 200px;
+	--size-notebook-w: 300px;
+	--size-header-h: 116px;
+	--size-footer-h: 60px;
+	--size-content-max: 1160px;
+	--dur-press: 120ms; /* survol d'un bouton */
+	--dur-lift: 150ms; /* carte qui se soulève au survol ou au focus */
+	--dur-window: 220ms; /* fenêtre qui monte */
+	--dur-segment: 350ms; /* segment de la barre de temps */
+	--dur-stamp: 320ms; /* tampon qui se pose */
+	--dur-gauge: 600ms; /* jauge d'en-tête qui glisse */
+	--dur-flash: 900ms; /* bulle de variation */
+	--ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+	--ease-stamp: cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 
 @layer base {

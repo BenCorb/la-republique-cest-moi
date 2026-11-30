@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/components.css"><script src="../js/rcm.js"></script><title>ThemeTabs</title>
+<style>body{margin:0;background:var(--canvas)}.pad{padding:24px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.col{display:grid;gap:16px}.cap{font-size:12px;color:var(--muted);margin:0 0 6px}</style>
+</head>
+<body>
+<div class="rc-root pad">
+<div class="rc-tabs" role="tablist" aria-label="Thèmes de l'agenda" id="t"></div>
+</div>
+<script>
+var T=[['field','Terrain',7,true,3],['party','Parti',4],['media','Médias',4],['institution','Mandat',3,false,1],['money','Réseau et argent',5],['personal','Vie perso',3],['team','Équipe',2]];
+document.getElementById('t').innerHTML = T.map(function(x){var th=RCM.THEMES[x[0]];return '<button class="rc-tab" role="tab" aria-selected="'+(x[3]?'true':'false')+'" style="--theme:'+th.color+'"><span class="rc-tab__ico"><span class="rc-ico" data-theme-icon="'+x[0]+'"></span></span><span class="rc-tab__name">'+x[1]+'</span><span class="rc-tab__count">'+x[2]+' cartes</span>'+(x[4]?'<span class="rc-tab__new" title="Cartes tirées ce trimestre">'+x[4]+'</span>':'')+'</button>';}).join('');
+RCM.hydrate();
+</script>
+</body>
+</html>
