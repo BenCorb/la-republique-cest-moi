@@ -203,7 +203,13 @@ export function effectChip(range: EffectRange, content: Content): ChipView {
 		case 'fact':
 			return { identity: 'justice.risk', value: 'Risque', sense: 'risk', variable: false, text };
 		case 'media':
-			return textChip(text, range.change === 'interview' ? 'neutral' : senseOf(range.value));
+			// Valeur courte sur la pastille (carte de l'agenda) ; la phrase complète reste en infobulle.
+			return range.change === 'interview'
+				? { ...textChip(text), value: 'Article à paraître' }
+				: {
+						...textChip(text, senseOf(range.value)),
+						value: `Relation ${formatGaugeDelta(range.value)}`
+					};
 		default:
 			return textChip(text);
 	}

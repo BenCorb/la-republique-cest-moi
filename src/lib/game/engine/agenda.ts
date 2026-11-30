@@ -18,6 +18,7 @@ import type { ActionDefinition, AgendaCardKind, Content } from '../content/types
 import { evaluateCondition } from './conditions.ts';
 import { eraReached } from './eras.ts';
 import { hashSeed } from './random.ts';
+import { occupantOf, postUnlocked } from './staff.ts';
 import type { GameState } from './state.ts';
 
 /** Nombre d'emplacements d'un thème de l'agenda (D-02). */
@@ -57,6 +58,32 @@ export function agendaThemeOf(
 /** Clé de la carte : la famille pour les formats à l'échelle, sinon l'action. */
 function cardKey(definition: ActionDefinition): string {
 	return definition.scale?.family ?? definition.id;
+}
+
+/**
+ * Une carte ciblée a-t-elle au moins une cible ce trimestre ? Sans cible (aucun
+ * poste à pourvoir, aucun candidat présélectionné), l'interface la range hors de
+ * portée : elle ne doit donc pas occuper d'emplacement (playtest B-18). Mêmes
+ * cibles que la projection (`agendaTargets`).
+ */
+function hasTarget(definition: ActionDefinition, state: GameState, content: Content): boolean {
+	const vacant = (postId: string): boolean => occupantOf(state.staff, postId) === null;
+	if (definition.target === 'search')
+		return content.postIds.some(
+			(postId) =>
+				vacant(postId) &&
+				postUnlocked(postId, state, content) &&
+				!state.searches.some((search) => search.postId === postId)
+		);
+	if (definition.target === 'candidate')
+		return content.postIds.some(
+			(postId) =>
+				vacant(postId) &&
+				(state.shortlists[postId] ?? []).some(
+					(entry) => state.characters[entry.characterId]?.status === 'active'
+				)
+		);
+	return true;
 }
 
 /** Rang de tirage d'une carte au trimestre : plus petit, plus prioritaire. */
@@ -125,7 +152,10 @@ function composeDraw(state: GameState, content: Content): AgendaThemeDraw[] {
 		const present = members.filter(([, definitions]) => reachable(definitions));
 		const ofKind = (...kinds: AgendaCardKind[]) =>
 			present.filter(([, definitions]) => kinds.includes(definitions[0]!.card!));
-		const fixed = [...ofKind('always'), ...ofKind('context')];
+		// Une carte ciblée sans cible est hors de portée : elle laisse sa place à la rotation.
+		const fixed = [...ofKind('always'), ...ofKind('context')].filter(([, definitions]) =>
+			definitions.some((definition) => hasTarget(definition, state, content))
+		);
 		const slots = Math.max(0, AGENDA_SLOTS - fixed.length);
 		const seed = state.rng.seed;
 		const ranked = (entries: [string, ActionDefinition[]][]) =>
