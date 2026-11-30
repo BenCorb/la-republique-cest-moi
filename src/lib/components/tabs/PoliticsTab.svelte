@@ -1,6 +1,15 @@
 <script lang="ts">
-	import { ClipboardCheck, Flag, Landmark, Newspaper, ScrollText, Vote } from '@lucide/svelte';
-	import CareerPanel from '#lib/components/career/CareerPanel.svelte';
+	import {
+		ChevronRight,
+		ClipboardCheck,
+		Flag,
+		History,
+		Landmark,
+		Newspaper,
+		ScrollText,
+		Vote
+	} from '@lucide/svelte';
+	import { journalFilter } from '#lib/components/journal/journal-filter.svelte.ts';
 	import MandatesBoard from '#lib/components/career/MandatesBoard.svelte';
 	import PartyBoard from '#lib/components/career/PartyBoard.svelte';
 	import MediaBoard from '#lib/components/career/MediaBoard.svelte';
@@ -12,13 +21,15 @@
 	/**
 	 * Onglet Politique en tableau de bord (D-02, B-19, refonte B-21) : campagnes et
 	 * scrutins, promesses en cours, mandats, parti et médias en cartes ; chaque carte
-	 * ouvre sa fiche (gabarit Sheet). Aucun dépliant hormis l’historique.
+	 * ouvre sa fiche (gabarit Sheet). L’historique électoral est au journal (filtre Élections).
 	 */
 	interface Props {
 		session: GameSession;
+		/** Ouvre le journal (filtre déjà posé sur l'historique électoral). */
+		onJournal?: () => void;
 	}
 
-	let { session }: Props = $props();
+	let { session, onJournal }: Props = $props();
 	const view = $derived(session.snapshot.view);
 	const campaigns = $derived(
 		view?.career.calendar.filter((ballot) => ballot.campaign !== null) ?? []
@@ -37,14 +48,28 @@
 				title={campaigns.length > 0 ? 'Campagnes et scrutins' : 'Prochains scrutins'}
 				icon={campaigns.length > 0 ? ClipboardCheck : Vote}
 				summary={view.sections.elections}
-				detailLabel="Historique, résultats et promesses"
 				wide
 				bare
 			>
-				<ElectionsBoard {session} />
-				{#snippet detail()}
-					<CareerPanel {session} part="elections" />
+				{#snippet aside()}
+					{#if onJournal}
+						<button
+							type="button"
+							class="rc-btn rc-btn--ghost rc-btn--sm"
+							data-testid="open-elections-history"
+							onclick={() => {
+								journalFilter.value = 'elections';
+								onJournal?.();
+							}}
+						>
+							<History class="size-3.5" aria-hidden="true" />Historique<ChevronRight
+								class="size-3.5"
+								aria-hidden="true"
+							/>
+						</button>
+					{/if}
 				{/snippet}
+				<ElectionsBoard {session} />
 			</Tile>
 
 			{#if openPledges > 0}
