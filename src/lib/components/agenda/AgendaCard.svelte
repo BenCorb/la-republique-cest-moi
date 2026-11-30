@@ -181,7 +181,6 @@
 			type="button"
 			class="rc-play absolute right-2.5 bottom-2.5 transition-[translate,scale] group-hover:-translate-y-1 motion-reduce:group-hover:translate-y-0"
 			aria-label={playLabel}
-			title={locked && reason ? reason : 'Ajouter au trimestre'}
 			disabled={locked}
 			data-testid="play-{entry.id}"
 			onclick={addable ? onAdd : onOpen}

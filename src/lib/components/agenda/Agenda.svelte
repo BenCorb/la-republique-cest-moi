@@ -303,7 +303,6 @@
 															type="button"
 															class="rc-btn rc-btn--primary rc-btn--sm"
 															disabled={!option.addable}
-															title={option.reason ?? undefined}
 															aria-label="Ajouter « {option.label} » au plan"
 															onclick={() => addFromSheet({ kind: 'action', id: option.id })}
 														>
