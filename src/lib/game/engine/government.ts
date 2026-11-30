@@ -60,6 +60,25 @@ export function governmentPost(career: Pick<CareerParts, 'mandates'>): string | 
 	);
 }
 
+/**
+ * Le chef du parti majoritaire peut être appelé à Matignon à la formation du
+ * gouvernement, s'il a aussi la stature d'un Premier ministre (B-17, provisoire).
+ */
+function leaderCalled(
+	player: PlayerState,
+	world: WorldState,
+	stature: number,
+	trigger: GovernmentTrigger,
+	rules: Content['balance']['government']
+): boolean {
+	return (
+		trigger.legislative &&
+		player.partyCareer?.rank === 'leader' &&
+		player.partyId === world.governingPartyId &&
+		stature >= rules.leaderPrimeMinisterStature
+	);
+}
+
 export interface GovernmentTrigger {
 	/** Législatives tenues à cette frontière (nouveau gouvernement). */
 	readonly legislative: boolean;
@@ -113,13 +132,32 @@ export function resolveGovernment(
 			changes.push(...ended.changes);
 			return { career: parts, rng: current, changes };
 		}
-		if (post === PRIME_MINISTER_MANDATE) return { career: parts, rng: current, changes };
+		if (post === PRIME_MINISTER_MANDATE) {
+			// B-17 (provisoire) : à chaque formation ou remaniement, le président ne
+			// reconduit le Premier ministre qu'une fois sur `primeMinisterKeepPercent`.
+			const roll = nextInt(current, 1, 100);
+			current = roll.rng;
+			if (roll.value <= rules.primeMinisterKeepPercent) {
+				return { career: parts, rng: current, changes };
+			}
+			const ended = endMandates(
+				parts.mandates,
+				(mandate) => mandate.mandateId === PRIME_MINISTER_MANDATE,
+				'removed',
+				turn
+			);
+			parts = { ...parts, mandates: ended.mandates };
+			changes.push(...ended.changes);
+			return { career: parts, rng: current, changes };
+		}
 		// Matignon (P3-36) : le chef du parti majoritaire, ou un ministre de très grande
 		// stature, que le président choisit dans une partie des remaniements seulement.
-		let matignon =
-			trigger.legislative &&
-			player.partyCareer?.rank === 'leader' &&
-			player.partyId === world.governingPartyId;
+		let matignon = false;
+		if (leaderCalled(player, world, stature, trigger, rules)) {
+			const roll = nextInt(current, 1, 100);
+			current = roll.rng;
+			matignon = roll.value <= rules.leaderPrimeMinisterPercent;
+		}
 		if (!matignon && post === MINISTER_MANDATE && stature >= rules.primeMinisterStature) {
 			const roll = nextInt(current, 1, 100);
 			current = roll.rng;
@@ -150,13 +188,7 @@ export function resolveGovernment(
 	// Le chef du parti majoritaire peut être appelé à Matignon à la formation du
 	// gouvernement ; le président choisit parfois une autre personnalité (P3-09).
 	let primeMinister = promoteToMatignon;
-	if (
-		!primeMinister &&
-		trigger.legislative &&
-		seasoned &&
-		player.partyCareer?.rank === 'leader' &&
-		player.partyId === world.governingPartyId
-	) {
+	if (!primeMinister && seasoned && leaderCalled(player, world, stature, trigger, rules)) {
 		const roll = nextInt(current, 1, 100);
 		current = roll.rng;
 		primeMinister = roll.value <= rules.leaderPrimeMinisterPercent;

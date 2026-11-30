@@ -209,6 +209,33 @@ describe('simulateur automatique', () => {
 		);
 	});
 
+	it('fait signer un emploi à la prudente sans le sou, puis démissionner une fois à l’aise (B-17)', () => {
+		const base = createGame({ seed: 'emploi', origin: 'origin.working_class' }, content);
+		const poor: GameState = { ...base, resources: { ...base.resources, personalCashCents: 0 } };
+		const take = chooseSimulationPlan(poor, 'prudent', 'emploi', content).steps.find(
+			(step) => step.kind === 'action' && step.id === 'job.take_half'
+		);
+		expect(take).toMatchObject({ kind: 'action', id: 'job.take_half' });
+		expect(
+			chooseSimulationPlan(poor, 'ambitious', 'emploi', content).steps.some(
+				(step) => step.kind === 'action' && step.id.startsWith('job.')
+			)
+		).toBe(false);
+		const target = take?.kind === 'action' ? take.target! : '';
+		const employed: GameState = {
+			...poor,
+			resources: { ...poor.resources, personalCashCents: 20_000_000 },
+			player: {
+				...poor.player,
+				jobs: [{ jobId: target, schedule: 'half', startTurn: 0, endTurn: null, endReason: null }]
+			}
+		};
+		expect(chooseSimulationPlan(employed, 'prudent', 'emploi', content).steps).toContainEqual({
+			kind: 'action',
+			id: 'job.leave'
+		});
+	});
+
 	it('estime la durée active avec le modèle provisoire déclaré', () => {
 		expect(estimateActiveMinutes(0, 0, 0)).toBe(0);
 		const expected =
@@ -232,7 +259,7 @@ describe('simulateur automatique', () => {
 		const lines = csv.split('\n');
 		expect(lines).toHaveLength(3);
 		expect(lines[0]).toBe(
-			'seed,strategy,status,turns,endingAge,endCause,decisions,alertEpisodes,significantInterventions,influence,politicalBudgetCents,personalCashCents,health,stress,upgradesOwned,actionsPerformed,purchases,quartersWithSuspension,eventsExperienced,eventOccurrences,repeatedEvents,repeatedHeadlines,finalParty,affiliations,quartersAffiliated,leaderChanges,charactersMet,characterDepartures,traitsRevealed,mandatesHeld,highestMandate,ballotsHeld,governmentChanges,campaigns,campaignsWon,campaignsLost,distinctOpponents,maxRivalEncounters,origin,region,townSize,engagement,children,separations,promisesMade,promisesKept,promisesPartial,promisesAbandoned,articles,criticalArticles,favorableArticles,interviews,mediaOwned,activistsFinal,activistsPeak,activistTierPeak,reformsProposed,reformsAdopted,governmentReforms,obituary,distinctions,staffHired,staffDepartures,hiresRefused,payrollFinalCents,teamCompetence,searchesOrdered,raisesGranted,staffProgress,donationsModest,donationsSustained,donationsMajor,campaignAdvances,personalSpentOnPoliticsCents,wealthSpentPercent,influenceCostEarlyCents,influenceCostLateCents,earlyActionsLateSharePercent,facts,playerCases,convictions,divertedFundsCents,resignations,estimatedActiveMinutes,finalPopularity,peakPopularity,indicatorRanges,invariantViolations,error'
+			'seed,strategy,status,turns,endingAge,endCause,decisions,alertEpisodes,significantInterventions,influence,politicalBudgetCents,personalCashCents,health,stress,upgradesOwned,actionsPerformed,purchases,quartersWithSuspension,eventsExperienced,eventOccurrences,repeatedEvents,repeatedHeadlines,finalParty,affiliations,quartersAffiliated,quartersEmployed,leaderChanges,charactersMet,characterDepartures,traitsRevealed,mandatesHeld,highestMandate,ballotsHeld,governmentChanges,campaigns,campaignsWon,campaignsLost,distinctOpponents,maxRivalEncounters,origin,region,townSize,engagement,children,separations,promisesMade,promisesKept,promisesPartial,promisesAbandoned,articles,criticalArticles,favorableArticles,interviews,mediaOwned,activistsFinal,activistsPeak,activistTierPeak,reformsProposed,reformsAdopted,governmentReforms,obituary,distinctions,staffHired,staffDepartures,hiresRefused,payrollFinalCents,teamCompetence,searchesOrdered,raisesGranted,staffProgress,donationsModest,donationsSustained,donationsMajor,campaignAdvances,personalSpentOnPoliticsCents,wealthSpentPercent,influenceCostEarlyCents,influenceCostLateCents,earlyActionsLateSharePercent,facts,playerCases,convictions,divertedFundsCents,resignations,estimatedActiveMinutes,finalPopularity,peakPopularity,indicatorRanges,invariantViolations,error'
 		);
 		expect(lines[1]).toContain('csv-1,mixed,ended');
 		expect(lines[1]).toContain('"[{""eventId""');

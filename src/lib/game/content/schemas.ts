@@ -1726,6 +1726,8 @@ export const balanceSchema: z.ZodType<Balance> = z.strictObject({
 		primeMinisterStature: nonNegativeInt,
 		primeMinisterChancePercent: z.number().int().min(0).max(100),
 		leaderPrimeMinisterPercent: z.number().int().min(0).max(100),
+		primeMinisterKeepPercent: z.number().int().min(0).max(100),
+		leaderPrimeMinisterStature: z.number().int().min(0),
 		reshuffleStability: nonNegativeInt,
 		reshuffleChancePercent: z.number().int().min(0).max(100),
 		keepPopularity: nonNegativeInt,

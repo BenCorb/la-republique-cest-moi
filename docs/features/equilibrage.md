@@ -1,6 +1,6 @@
 # Équilibrage et simulation
 
-> Fiche de fonctionnalité. **Statut beta : rapport de contenu livré (B-08) ; équilibrage de la beta v2 en B-17.** Modèle et mode d’emploi : [README](README.md).
+> Fiche de fonctionnalité. **Statut beta : rapport de contenu livré (B-08) ; équilibrage de la beta v2 fait (B-17), à confirmer par le playtest B-18.** Modèle et mode d’emploi : [README](README.md).
 
 ## Rôle dans le jeu
 
@@ -52,6 +52,14 @@ Mesurer avant d’ajuster : lots de carrières seedées par stratégie, durée a
   - Matignon comme plus haut mandat : 15 → 7 carrières sur 50, ministère 5 → 9 ; écart à surveiller en B-17 (petit lot, tirages décalés par les nouvelles démarches) ;
   - le payer de sa poche et le prêt personnel ne sont joués par aucune stratégie : seuls les tests les mesurent.
 - Mesure des cartes B-16b (`--runs 50 --seed b08 --strategy all`, 29 novembre 2026), avant (`main` après B-16a) → après : 50 carrières terminées, aucune plafonnée, en erreur ni en violation ; durée active estimée médiane 62 → 61 min ; trimestres joués (médiane) 182 → 196 ; mandats tenus (médiane) 15 → 15 ; Matignon comme plus haut mandat 17 → 17 carrières sur 50 (écart déjà présent sur `main`, à trancher en B-17). Les stratégies ne jouent les nouvelles cartes que lorsqu’elles sont tirées.
+- Équilibrage B-17 (`--runs 250 --seed b17 --strategy all`, 29 novembre 2026), avant (`main` après B-19) → après :
+  - 250 carrières terminées, aucune plafonnée, en erreur ni en violation ;
+  - **Matignon** comme plus haut mandat : 64 → 15 carrières sur 250, soit 64 → 15 carrières persévérantes sur 100 (ambitieuse 27 → 5 sur 50, mixte 37 → 10 sur 50) ; ministère 23 → 71. Avant, le chef du parti majoritaire était appelé une fois sur deux à chaque législatives, sans condition de stature quand il était déjà ministre, et le Premier ministre restait en place tant que son parti gouvernait (jusqu’à 29 ans dans le lot `b08`). Règles retenues : [partis-gouvernement-monde](partis-gouvernement-monde.md) ;
+  - **durée** active estimée médiane : 61 → 63 min (p10 40 → 44, p90 96 → 106) ; prudente 54 → 50, patrimoniale 54 → 58, aléatoire 58 → 58, ambitieuse 82 → 93, mixte 87 → 93. Les carrières persévérantes vivent plus longtemps sans l’usure de Matignon (âge de fin médian de l’ambitieuse 60 → 70 ans) et dépassent un peu les 90 minutes ;
+  - **emploi** : la prudente et la patrimoniale signent désormais un mi-temps quand l’argent manque (trimestres travaillés, médiane : prudente 11, patrimoniale 170) ;
+  - **origines** (après) : mandats tenus (médiane) de 14 à 16, campagnes gagnées de 8 à 10, gouvernement atteint dans 24 à 27 carrières sur 63, Matignon de 2 à 5 ; argent personnel final médian ≈ 1 303 000 € (milieu populaire), ≈ 1 505 000 € (classe moyenne), ≈ 2 692 000 € (grande bourgeoisie), ≈ 2 483 000 € (dynastie). L’écart tient à l’argent, pas à la carrière : la patrimoniale du milieu populaire travaille 240 trimestres (médiane), celle de la grande bourgeoisie 56 ; la prudente 38 contre 0. Chaque origine reste jouable jusqu’au sommet, conformément à D-10 ;
+  - lot de référence `--runs 50 --seed b08` : Matignon 15 → 4 sur 50, durée médiane 63 → 66 min ;
+  - chiffres provisoires de B-09 (plafond des dons), B-10 (emploi), B-12 (entourage), B-13 (revenus de famille, héritages, bonus d’origine) et B-15 (fusions) mesurés dans ce lot sans écart bloquant et laissés inchangés : ils restent provisoires jusqu’au playtest B-18.
 - Le scénario `economy-origins` vérifie que des carrières du milieu populaire et de la grande bourgeoisie restent complètes et peuvent être élues.
 - Dernier rapport (29 novembre 2026, B-16b) ; le prêt personnel de 100 000 € y figure au-delà de la fourchette habituelle des actions, comme attendu pour un emprunt :
   - deux montants d’événement au-delà de la fourchette habituelle (`chain.developer_opening`, `mandate.lobby_breakfast` : 40 000 €) ;
@@ -60,6 +68,9 @@ Mesurer avant d’ajuster : lots de carrières seedées par stratégie, durée a
 ## Décisions provisoires à confirmer
 
 - Tous les réglages du rush sont des décisions déléguées, à confirmer par le grand playtest chronométré (cible 60–90 minutes).
+- B-17, décision déléguée, provisoire : Matignon atteint par environ une carrière persévérante sur cinq (cible retenue : une sur cinq à une sur quatre), Premier ministre reconduit quatre fois sur dix ; à valider par le créateur.
+- B-17, décision déléguée, provisoire : seuils d’emploi des stratégies (mi-temps sous 30 000 €, démission à partir de 150 000 €).
+- B-17 : les carrières ambitieuses et mixtes sont estimées à 93 minutes, un peu au-delà de la cible ; la médiane de toutes les stratégies (63 min) y est. À trancher au playtest B-18 (moins d’interruptions, trimestres plus rapides ou vie plus courte, question 4 du protocole B-02).
 
 ## Limites connues
 
@@ -71,4 +82,5 @@ Mesurer avant d’ajuster : lots de carrières seedées par stratégie, durée a
 - [ ] Audit : règles en vigueur condensées ci-dessus, décisions provisoires listées, partie jouée sur ce système
 - [ ] Problèmes UX/UI relevés (captures, retours de playtest)
 - [ ] Plan de consolidation validé par le créateur
+- [x] B-17 : simulation sur les nouvelles règles, écart entre origines mesuré, accès à Matignon réglé (provisoire), durée mesurée ; tests et fiche à jour
 - [ ] Mise en œuvre, tests et fiche à jour

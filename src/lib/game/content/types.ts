@@ -1447,6 +1447,10 @@ export interface GovernmentBalance {
 	readonly primeMinisterChancePercent: number;
 	/** Chance (%) que le président appelle le chef du parti majoritaire à Matignon (P3-09). */
 	readonly leaderPrimeMinisterPercent: number;
+	/** B-17 : chance que le Premier ministre soit reconduit à une formation ou un remaniement. */
+	readonly primeMinisterKeepPercent: number;
+	/** B-17 : stature minimale du chef du parti majoritaire pour être appelé à Matignon. */
+	readonly leaderPrimeMinisterStature: number;
 	/** Remaniement possible sous cette stabilité, avec cette chance par trimestre (%). */
 	readonly reshuffleStability: number;
 	readonly reshuffleChancePercent: number;

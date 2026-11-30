@@ -251,6 +251,66 @@ describe('gouvernement (P3-35)', () => {
 		expect(evaluateCondition(context(60, 50), when('matignon.dismissed'))).toBe(false);
 	});
 
+	it('ne reconduit pas toujours le Premier ministre et n’appelle pas le chef sans stature (B-17)', () => {
+		const state = heavyweight();
+		const leader = {
+			...state.player,
+			partyCareer: {
+				rank: 'leader' as const,
+				rankSince: 0,
+				nextCongressTurn: 6,
+				bid: null,
+				retryTurn: null
+			}
+		};
+		const rules = (government: Partial<Content['balance']['government']>): Content => ({
+			...content,
+			balance: {
+				...content.balance,
+				government: { ...content.balance.government, ...government }
+			}
+		});
+		const inOffice: CareerParts = {
+			...career(state),
+			mandates: [
+				...state.mandates,
+				{
+					instanceId: 'term.2',
+					mandateId: 'mandate.prime_minister',
+					startTurn: 0,
+					access: 'nomination',
+					status: 'active',
+					endTurn: null,
+					endReason: null,
+					side: null,
+					portfolio: null
+				}
+			]
+		};
+		const form = (parts: CareerParts, content: Content) =>
+			resolveGovernment(
+				parts,
+				leader,
+				state.world,
+				100,
+				{ legislative: true },
+				10,
+				createRng('reconduction'),
+				content
+			);
+		const kept = form(inOffice, rules({ primeMinisterKeepPercent: 100 }));
+		expect(kept.career.mandates[1]).toMatchObject({ status: 'active' });
+		const replaced = form(inOffice, rules({ primeMinisterKeepPercent: 0 }));
+		expect(replaced.career.mandates[1]).toMatchObject({ status: 'ended', endReason: 'removed' });
+		expect(replaced.career.appointment).toBeNull();
+		// Un chef de parti sans la stature d'un Premier ministre reçoit un autre poste.
+		const modest = form(career(state), rules({ leaderPrimeMinisterStature: 1000 }));
+		expect(modest.career.appointment?.mandateId).not.toBe('mandate.prime_minister');
+		// La chance d'appel du chef est tirée : à 0 %, pas de Matignon.
+		const unlucky = form(career(state), rules({ leaderPrimeMinisterPercent: 0 }));
+		expect(unlucky.career.appointment?.mandateId).not.toBe('mandate.prime_minister');
+	});
+
 	it('ouvre à chaque portefeuille sa crise propre (P3-35)', () => {
 		const real = loadContent();
 		const base = createGame({ seed: 'crises' }, real);

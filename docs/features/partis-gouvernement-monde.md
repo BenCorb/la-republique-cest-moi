@@ -30,7 +30,7 @@ La France alternative qui vit sans le joueur : huit partis fictifs, contexte nat
 
 ## Règles en vigueur
 
-_Audit partiel (B-09, 29 novembre 2026) : carrière partisane et argent, à jour de B-09. Le reste (monde, gouvernement, Matignon) sera condensé après la beta v2._
+_Audit partiel (B-09, 29 novembre 2026) : carrière partisane et argent, à jour de B-09 ; accès à Matignon réglé en B-17. Le reste (monde, gouvernement) sera condensé après la beta v2._
 
 - Huit partis fictifs (`world.json`), force de départ (`baseStrength`) de 3 à 25 ; la force évolue avec le contexte et sert aux intentions de vote (`partyPollShare`).
 - Carrière partisane (`engine/party.ts`, `balance.partyCareer`) :
@@ -44,9 +44,13 @@ _Audit partiel (B-09, 29 novembre 2026) : carrière partisane et argent, à jour
   - reversement d’une part des indemnités, taux propre à chaque parti (`world.json`, `rebatePercent` : de 5 % à 70 %) ;
   - « Solliciter une rallonge » (démarche au parti) : une dotation de plus, une fois tous les quatre trimestres, si l’appui de l’appareil atteint 30, au prix de 2 points d’appui.
 
+- **Matignon** (`engine/government.ts`, `balance.government`, réglé en B-17) :
+  - à la formation d’un gouvernement (législatives), le chef du parti majoritaire n’est appelé qu’avec une stature d’au moins 95 et une fois sur dix (`leaderPrimeMinisterStature`, `leaderPrimeMinisterPercent`) ; un ministre de stature 100 peut l’être à 3 % à chaque formation ou remaniement (`primeMinisterStature`, `primeMinisterChancePercent`) ;
+  - à chaque formation ou remaniement, le Premier ministre en place n’est reconduit que quatre fois sur dix (`primeMinisterKeepPercent`) ; sinon il quitte Matignon (fin « remercié ») et redevient éligible à la formation suivante.
+
 ## Décisions provisoires à confirmer
 
-- Matignon peut-être trop accessible : à juger en playtest.
+- Accès à Matignon (B-17, décision déléguée, provisoire, à valider par le créateur) : cible d’environ une carrière persévérante (ambitieuse ou mixte) sur cinq à quatre, durée moyenne en poste de quelques années ; chiffres ci-dessus et mesure dans [equilibrage](equilibrage.md).
 
 ## Limites connues
 
