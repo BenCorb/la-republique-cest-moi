@@ -16,12 +16,7 @@
 	});
 </script>
 
-<span
-	class="inline-flex min-w-16 flex-col items-center overflow-hidden rounded-md border border-line bg-surface"
-	aria-hidden="true"
->
-	<span class="w-full bg-primary text-center font-display text-sm leading-5 font-bold text-surface">
-		{parts.quarter}
-	</span>
-	<span class="px-2 font-display text-xl leading-7 font-bold tabular-nums">{parts.year}</span>
+<span class="rc-cal block" aria-hidden="true">
+	<span class="rc-cal__q block">{parts.quarter}</span>
+	<span class="rc-cal__y block tabular-nums">{parts.year}</span>
 </span>

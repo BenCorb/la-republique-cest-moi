@@ -228,6 +228,7 @@
 	{:else if snapshot.view?.decision || (snapshot.outcomeOpen && snapshot.view?.lastOutcome)}
 		<DecisionDialog
 			decision={snapshot.view.decision}
+			dateLabel={snapshot.view.dateLabel}
 			outcome={snapshot.outcomeOpen ? snapshot.view.lastOutcome : null}
 			disabled={!snapshot.canAct}
 			onChoose={(choiceId: string, target?: string) => session?.controller.choose(choiceId, target)}

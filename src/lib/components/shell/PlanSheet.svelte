@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Plus, Search, X } from '@lucide/svelte';
+	import { Check, Plus, Search, Undo2, X } from '@lucide/svelte';
 	import PlanPanel from '#lib/components/agenda/PlanPanel.svelte';
 	import EffectChip from '#lib/components/common/EffectChip.svelte';
 	import TimeChip from '#lib/components/common/TimeChip.svelte';
@@ -7,7 +7,7 @@
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
 
 	/**
-	 * Panneau « Modifier le plan » (P3-13) : feuille latérale modale (`<dialog>`)
+	 * Fenêtre « Modifier le plan » (P3-13, redesign B-21) : modale centrée (`<dialog>`)
 	 * superposée à l'onglet courant, qui n'est ni changé ni défilé. Plan détaillé
 	 * (ordre, épingles, prévisions) et ajout d'une activité par recherche dans les
 	 * cartes de l'agenda du trimestre (B-11). Échap ou « Fermer » rendent le contexte précédent.
@@ -65,40 +65,43 @@
 
 <dialog
 	bind:this={dialog}
-	class="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-[min(34rem,100vw)] max-w-none border-l border-line bg-canvas p-0 text-ink shadow-xl backdrop:bg-ink/30"
+	class="m-auto max-h-none max-w-none overflow-visible bg-transparent p-0 text-ink backdrop:bg-[rgba(23,30,40,0.55)]"
 	aria-labelledby="plan-sheet-title"
 	data-testid="plan-sheet"
 	onclose={onClose}
 >
 	{#if open && view}
-		<div class="flex h-full flex-col">
-			<div class="flex items-center gap-2 border-b border-line bg-surface px-5 py-3">
-				<h2 id="plan-sheet-title" class="section-title">Modifier le plan</h2>
-				<span class="text-sm text-muted">{view.dateLabel}</span>
+		<!-- Fenêtre (B-21, `rc-window`) : ordre et prévisions, puis ajout par recherche. -->
+		<div class="rc-window w-[min(720px,94vw)]">
+			<header class="rc-window__head">
+				<div class="rc-window__titles">
+					<h2 id="plan-sheet-title" class="rc-window__title">Modifier le plan</h2>
+					<p class="rc-window__sub">
+						{view.dateLabel} · les cartes s’exécutent dans cet ordre ; ← → les déplacent.
+					</p>
+				</div>
 				<button
 					type="button"
-					class="btn-secondary btn-small ml-auto"
+					class="rc-window__close"
+					aria-label="Fermer"
 					onclick={() => dialog?.close()}
 				>
-					<X class="size-3.5" aria-hidden="true" /> Fermer
+					<X class="size-5" aria-hidden="true" />
 				</button>
-			</div>
-			<div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-5">
+			</header>
+			<div class="rc-window__body flex flex-col gap-5">
 				{#if locked}
-					<p class="rounded border border-line bg-surface px-3 py-2 text-sm text-muted">
+					<p class="rounded-md border border-line bg-canvas px-3 py-2 text-sm text-muted">
 						Le plan se modifie pendant la préparation du trimestre.
 					</p>
 				{/if}
-				<div class="rounded-md border border-line bg-surface p-4">
-					<PlanPanel {session} />
-				</div>
+				<PlanPanel {session} />
 
-				<section
-					class="rounded-md border border-line bg-surface p-4"
-					aria-labelledby="plan-add-title"
-				>
-					<h3 id="plan-add-title" class="section-title">Ajouter une activité</h3>
-					<label class="mt-2 flex items-center gap-2 rounded border border-line bg-canvas px-2">
+				<section aria-labelledby="plan-add-title">
+					<h3 id="plan-add-title" class="rc-rubric !mt-0">Ajouter une activité</h3>
+					<label
+						class="flex items-center gap-2 rounded-md border border-line-strong bg-surface px-3"
+					>
 						<Search class="size-4 shrink-0 text-muted" aria-hidden="true" />
 						<span class="sr-only">Rechercher une activité</span>
 						<input
@@ -106,7 +109,7 @@
 							bind:value={query}
 							type="search"
 							id="plan-search"
-							class="w-full bg-transparent py-1.5 text-sm outline-none"
+							class="h-10 w-full bg-transparent text-sm outline-none"
 							placeholder="Rechercher (tracts, collecte, repos…)"
 							autocomplete="off"
 						/>
@@ -154,13 +157,13 @@
 									{/if}
 									<button
 										type="button"
-										class="btn-secondary btn-small"
+										class="rc-play shrink-0"
 										disabled={!action.addable || locked}
 										aria-label="Ajouter « {action.label} » au plan"
 										aria-describedby={action.reason ? `sheet-reason-${action.id}` : undefined}
 										onclick={() => session.controller.addStep({ kind: 'action', id: action.id })}
 									>
-										<Plus class="size-3.5" aria-hidden="true" />
+										<Plus class="size-4" aria-hidden="true" />
 									</button>
 								</li>
 							{/each}
@@ -168,6 +171,20 @@
 					{/each}
 				</section>
 			</div>
+			<footer class="rc-window__foot">
+				<button
+					type="button"
+					class="rc-btn rc-btn--ghost"
+					disabled={locked || view.plan.steps.length === 0}
+					onclick={() => session.controller.clearPlan()}
+				>
+					<Undo2 class="size-[18px]" aria-hidden="true" /> Tout retirer
+				</button>
+				<span class="rc-spacer"></span>
+				<button type="button" class="rc-btn rc-btn--primary" onclick={() => dialog?.close()}>
+					<Check class="size-[18px]" aria-hidden="true" /> Terminer
+				</button>
+			</footer>
 		</div>
 	{/if}
 </dialog>
