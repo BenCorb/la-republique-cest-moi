@@ -1,12 +1,14 @@
 /**
  * Agenda en cartes (B-11, D-02 ; fiche docs/features/agenda.md, ARCHITECTURE.md §6).
  *
- * Chaque thème de l'agenda présente cinq cartes : les cartes « toujours là » et
- * de contexte dont la condition est remplie, toujours présentes (au-delà de cinq,
- * elles débordent : décision du créateur), puis la rotation et les opportunités
- * dans les emplacements restants. Une opportunité ne se présente qu'à certains
- * trimestres (`balance.agenda.opportunityChancePercent`, B-16b) ; présente, elle
- * passe avant la rotation.
+ * Chaque thème de l'agenda présente ses classiques (cartes « toujours là » et de
+ * contexte dont la condition est remplie), tous et sans limite, puis une **main**
+ * garantie d'au plus `balance.agenda.handSize` cartes tirées (opportunités, puis
+ * rotation), qui ne partage pas ses places avec les classiques (décision du
+ * créateur du 30 novembre 2026, qui remplace les « cinq cartes par thème » de
+ * D-02). Une opportunité ne se présente qu'à certains trimestres
+ * (`balance.agenda.opportunityChancePercent`, B-16b) ; présente, elle passe avant
+ * la rotation.
  *
  * Le tirage de la rotation est un ordre de priorité dérivé de la graine de la
  * partie, du trimestre et de la carte (hachage FNV-1a, `hashSeed`) : renouvelé à
@@ -20,9 +22,6 @@ import { eraReached } from './eras.ts';
 import { hashSeed } from './random.ts';
 import { occupantOf, postUnlocked } from './staff.ts';
 import type { GameState } from './state.ts';
-
-/** Nombre d'emplacements d'un thème de l'agenda (D-02). */
-export const AGENDA_SLOTS = 5;
 
 /** Cartes d'un thème pour le trimestre, dans l'ordre d'affichage. */
 export interface AgendaThemeDraw {
@@ -156,7 +155,6 @@ function composeDraw(state: GameState, content: Content): AgendaThemeDraw[] {
 		const fixed = [...ofKind('always'), ...ofKind('context')].filter(([, definitions]) =>
 			definitions.some((definition) => hasTarget(definition, state, content))
 		);
-		const slots = Math.max(0, AGENDA_SLOTS - fixed.length);
 		const seed = state.rng.seed;
 		const ranked = (entries: [string, ActionDefinition[]][]) =>
 			entries
@@ -172,7 +170,11 @@ function composeDraw(state: GameState, content: Content): AgendaThemeDraw[] {
 		const opportunities = ofKind('opportunity').filter(([key]) =>
 			opportunityOffered(seed, state.turn, key, chance)
 		);
-		const drawn = [...ranked(opportunities), ...ranked(ofKind('rotation'))].slice(0, slots);
+		// Main garantie : ses places ne dépendent pas du nombre de classiques.
+		const drawn = [...ranked(opportunities), ...ranked(ofKind('rotation'))].slice(
+			0,
+			content.balance.agenda.handSize
+		);
 		const cards = [...fixed, ...drawn].map(([, definitions]) => representative(definitions).id);
 		return cards.length === 0 ? [] : [{ themeId: theme.id, cards }];
 	});

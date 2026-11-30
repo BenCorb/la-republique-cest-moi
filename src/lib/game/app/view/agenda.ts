@@ -4,7 +4,7 @@
  * Partie de la projection publique (`PlayerView`, ARCHITECTURE.md §9) : fonctions pures,
  * sans PRNG ni information cachée. Point d’entrée : `../view-model.ts`.
  */
-import type { ActionIcon, AgendaCardKind, Content } from '../../content/types.ts';
+import type { ActionIcon, AgendaCardKind, Condition, Content } from '../../content/types.ts';
 import type { AgendaThemeDraw, GameState, PlanStep } from '../../engine/index.ts';
 import {
 	agendaThemeOf,
@@ -167,16 +167,38 @@ export interface AgendaCardView {
 	/** Nombre de formats (1, ou 3 pour une famille à l'échelle). */
 	readonly formatCount: number;
 	readonly pinnable: boolean;
+	/**
+	 * Mandat ou portefeuille dont relève la carte (sa condition `holdsMandate` ou
+	 * `holdsPortfolio`), pour regrouper les classiques du thème Mandat ; `null` sinon.
+	 */
+	readonly group: string | null;
 	readonly item: CatalogItemView;
 }
 
-/** Thème de l'agenda en cartes (B-11) : cinq emplacements, plus si les classiques débordent. */
+/** Libellé du mandat ou du portefeuille exigé par une condition, s'il y en a un. */
+function mandateGroup(condition: Condition | undefined, content: Content): string | null {
+	if (!condition) return null;
+	if (condition.op === 'holdsMandate')
+		return content.mandates[condition.mandate]?.label ?? condition.mandate;
+	if (condition.op === 'holdsPortfolio')
+		return content.portfolios[condition.portfolio]?.title ?? condition.portfolio;
+	if (condition.op === 'all' || condition.op === 'any') {
+		for (const inner of condition.conditions) {
+			const found = mandateGroup(inner, content);
+			if (found) return found;
+		}
+	}
+	return null;
+}
+
+/**
+ * Thème de l'agenda (B-11 ; décision du créateur du 30 novembre 2026) : les
+ * classiques, tous, puis la main de cartes tirées (`kind` rotation ou opportunité).
+ */
 export interface AgendaThemeView {
 	readonly id: string;
 	readonly label: string;
 	readonly cards: readonly AgendaCardView[];
-	/** Emplacements libres à afficher (cinq moins les cartes, jamais négatif). */
-	readonly emptySlots: number;
 	/** Occurrences du thème déjà au plan. */
 	readonly planned: number;
 }
@@ -319,7 +341,6 @@ const LIFESPAN: Readonly<Record<AgendaCardKind, string>> = {
 export function buildAgenda(
 	draw: readonly AgendaThemeDraw[],
 	items: readonly CatalogItemView[],
-	slots: number,
 	content: Content
 ): AgendaView {
 	const itemOf = new Map(items.map((item) => [item.id, item]));
@@ -362,6 +383,7 @@ export function buildAgenda(
 					lifespan: LIFESPAN[definition.card],
 					formatCount: item.formats?.length ?? 1,
 					pinnable: !isDrawnCard(definition.card),
+					group: mandateGroup(definition.requires, content),
 					item
 				}
 			];
@@ -379,7 +401,6 @@ export function buildAgenda(
 			id: theme.id,
 			label: theme.label,
 			cards,
-			emptySlots: Math.max(0, slots - cards.length),
 			planned: members.reduce((total, item) => total + item.planned, 0)
 		});
 	}

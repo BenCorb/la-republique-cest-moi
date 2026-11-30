@@ -19,6 +19,44 @@ export interface ChoiceView {
 	readonly costs: readonly string[];
 	readonly available: boolean;
 	readonly reason: string | null;
+	/**
+	 * Ce que le choix touche (piste UI 7) : identités de ressources, jauges et
+	 * soutiens, dans l'ordre du catalogue, sans doublon. Jamais le sens ni le
+	 * montant ; les relations, faits et suites restent tus.
+	 */
+	readonly touched: readonly TouchedView[];
+}
+
+export interface TouchedView {
+	/** Identité visuelle (`identity.ts`) : ressource, jauge ou groupe de soutien. */
+	readonly identity: string;
+	readonly label: string;
+}
+
+/** Identités touchées par des effets de choix, sans sens ni montant. */
+export function touchedBy(effects: readonly Effect[], content: Content): TouchedView[] {
+	const touched: TouchedView[] = [];
+	const add = (identity: string, label: string): void => {
+		if (!touched.some((entry) => entry.identity === identity)) touched.push({ identity, label });
+	};
+	for (const effect of effects) {
+		const range = effectRange(effect);
+		switch (range.kind) {
+			case 'resource':
+				add(range.resource, RESOURCE_NAMES[range.resource]);
+				break;
+			case 'gauge':
+				add(range.gauge, GAUGE_NAMES[range.gauge]);
+				break;
+			case 'support':
+				add(range.group, content.supportGroups[range.group]?.label ?? range.group);
+				break;
+			case 'preparation':
+				add('preparation', 'Préparation de campagne');
+				break;
+		}
+	}
+	return touched;
 }
 
 /**

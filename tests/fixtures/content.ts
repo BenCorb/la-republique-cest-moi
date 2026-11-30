@@ -326,7 +326,7 @@ export const fixtureBalance = {
 			'player.defense': { post: 'post.lawyer', strong: 6 }
 		}
 	},
-	agenda: { opportunityChancePercent: 25 },
+	agenda: { opportunityChancePercent: 25, handSize: 3 },
 	economy: {
 		moneyBands: [
 			{

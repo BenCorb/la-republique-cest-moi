@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { ArrowLeft, ArrowRight, Check, ChevronDown, ChevronUp, X } from '@lucide/svelte';
 	import EffectChip from '#lib/components/common/EffectChip.svelte';
+	import ResourceIcon from '#lib/components/common/ResourceIcon.svelte';
 	import Stamp from '#lib/components/common/Stamp.svelte';
 	import TierBadge from '#lib/components/common/TierBadge.svelte';
 	import BallotReport from '#lib/components/career/BallotReport.svelte';
@@ -259,8 +260,29 @@
 								aria-describedby="choice-{choice.id}-details"
 								onclick={() => choose(choice.id)}
 							>
-								<span class="block font-semibold">{choice.label}</span>
+								<span class="flex items-start justify-between gap-3">
+									<span class="font-semibold">{choice.label}</span>
+									<!-- Ce que le choix touche (piste UI 7) : quoi, jamais le sens ni le montant. -->
+									{#if choice.touched.length > 0}
+										<span
+											class="flex shrink-0 items-center gap-1 pt-0.5"
+											aria-hidden="true"
+											data-testid="touched-{choice.id}"
+										>
+											{#each choice.touched as entry (entry.identity)}
+												<span title={entry.label}>
+													<ResourceIcon identity={entry.identity} disc size="xs" />
+												</span>
+											{/each}
+										</span>
+									{/if}
+								</span>
 								<span id="choice-{choice.id}-details" class="mt-1 block text-sm text-muted">
+									{#if choice.touched.length > 0}
+										<span class="sr-only">
+											Touche : {choice.touched.map((entry) => entry.label).join(', ')}.
+										</span>
+									{/if}
 									{#if choice.hints.length > 0}
 										Tendances : {choice.hints.join(' · ')}.
 									{/if}

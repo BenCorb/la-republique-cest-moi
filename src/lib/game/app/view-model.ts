@@ -2,6 +2,7 @@ import type {
 	ActionDefinition,
 	ActionFamilyDefinition,
 	Content,
+	Effect,
 	Gender
 } from '../content/types.ts';
 import { RESOURCE_IDS } from '../content/types.ts';
@@ -9,7 +10,6 @@ import type { GameState, PlanStep } from '../engine/index.ts';
 import {
 	agreeDeep,
 	fullName,
-	AGENDA_SLOTS,
 	accelerationAlerts,
 	activistTier,
 	agendaDraw,
@@ -76,7 +76,7 @@ import type { EntourageView } from './view/entourage.ts';
 import { buildEntourage } from './view/entourage.ts';
 import type { DecisionView } from './view/events.ts';
 import { buildMergeChoice, mergeChoiceId } from './view/merges.ts';
-import { buildAdvice } from './view/events.ts';
+import { buildAdvice, touchedBy } from './view/events.ts';
 import type { JournalTurnView, PlanAdjustment } from './view/journal.ts';
 import { buildJournal, targetLabel } from './view/journal.ts';
 import type { JusticeView } from './view/justice.ts';
@@ -154,7 +154,7 @@ export type {
 	SearchOptionView,
 	StaffPersonView
 } from './view/entourage.ts';
-export type { AdviceView, ChoiceView, DecisionView } from './view/events.ts';
+export type { AdviceView, ChoiceView, DecisionView, TouchedView } from './view/events.ts';
 export type { MergeChoiceView, MergeFactorView, MergePartnerView } from './view/merges.ts';
 export type { JournalLine, JournalTurnView, PlanAdjustment } from './view/journal.ts';
 export type { CaseView, FactView, JusticeView } from './view/justice.ts';
@@ -591,6 +591,12 @@ export function projectView(
 		}));
 
 	const pending = describePendingEvent(state, content);
+	/** Effets déclarés d'un choix au catalogue (piste UI 7 : seulement ce qu'il touche). */
+	const choiceEffects = (eventId: string, choiceId: string): readonly Effect[] => {
+		const event = content.events[eventId];
+		if (!event || !('choices' in event)) return [];
+		return event.choices.find((entry) => entry.id === choiceId)?.effects ?? [];
+	};
 	const decision: DecisionView | null = pending
 		? {
 				instanceId: pending.instanceId,
@@ -604,7 +610,8 @@ export function projectView(
 					hints: choice.hints,
 					costs: amounts(choice.costs, -1),
 					available: choice.available,
-					reason: choice.reason
+					reason: choice.reason,
+					touched: touchedBy(choiceEffects(pending.eventId, choice.id), content)
 				})),
 				advice: buildAdvice(state, pending.instanceId, pending.eventId, content),
 				appointment:
@@ -751,7 +758,7 @@ export function projectView(
 		},
 		actions,
 		actionGroups: groupActions(actions, content),
-		agenda: buildAgenda(agendaDraw(state, content), actions, AGENDA_SLOTS, content),
+		agenda: buildAgenda(agendaDraw(state, content), actions, content),
 		procedureGroups: groupActions(procedures, content),
 		wealth: buildWealth(state, plan, procedures, assetOffers, content),
 		employment: buildEmployment(state, plan, content),
