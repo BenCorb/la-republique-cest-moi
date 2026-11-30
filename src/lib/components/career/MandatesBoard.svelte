@@ -69,7 +69,7 @@
 								data-testid="open-mandate-{entry.instanceId}"
 								onclick={() => open(entry.instanceId)}
 							>
-								Voir<ChevronRight class="size-3.5" aria-hidden="true" />
+								<ChevronRight class="size-3.5" aria-hidden="true" />
 							</button>
 						{/snippet}
 					</InfoCard>

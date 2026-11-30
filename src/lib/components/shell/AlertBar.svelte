@@ -48,10 +48,10 @@
 	data-testid="alert-bar"
 >
 	{#each danger.slice(0, 1) as alert, index (index)}
-		<p class="rc-alert rc-alert--urgent min-h-7 min-w-0" title={alert.text}>
+		<p class="rc-alert rc-alert--urgent min-h-7 min-w-0">
 			<OctagonExclamationPoint class="size-4 shrink-0" aria-hidden="true" />
 			<span class="rc-alert__kind">Urgent<span class="sr-only"> :</span></span>
-			<span class="truncate">{alert.text}</span>
+			<span class="min-w-0">{alert.text}</span>
 		</p>
 	{/each}
 	{#if danger.length > 1}
@@ -61,10 +61,10 @@
 		</span>
 	{/if}
 	{#if warning.length === 1 && danger.length === 0}
-		<p class="rc-alert rc-alert--todo min-h-7 min-w-0" title={warning[0]!.text}>
+		<p class="rc-alert rc-alert--todo min-h-7 min-w-0">
 			<TriangleExclamationPoint class="size-4 shrink-0" aria-hidden="true" />
 			<span class="rc-alert__kind">À traiter<span class="sr-only"> :</span></span>
-			<span class="truncate font-medium text-ink">{warning[0]!.text}</span>
+			<span class="min-w-0 font-medium text-ink">{warning[0]!.text}</span>
 		</p>
 	{:else if warning.length > 0}
 		<button

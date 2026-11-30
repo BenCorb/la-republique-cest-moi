@@ -47,7 +47,7 @@
 								data-testid="open-party"
 								onclick={() => sheet?.show()}
 							>
-								Voir<ChevronRight class="size-3.5" aria-hidden="true" />
+								<ChevronRight class="size-3.5" aria-hidden="true" />
 							</button>
 						{/snippet}
 					</InfoCard>

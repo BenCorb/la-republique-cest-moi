@@ -85,7 +85,7 @@
 								data-testid="open-ballot-{entry.ballotId}"
 								onclick={() => open(entry.ballotId)}
 							>
-								{campaign ? 'Gérer' : entry.candidacyPlanned ? 'Voir' : 'Se présenter'}<ChevronRight
+								{campaign ? 'Gérer' : entry.candidacyPlanned ? '' : 'Se présenter'}<ChevronRight
 									class="size-3.5"
 									aria-hidden="true"
 								/>
@@ -250,7 +250,7 @@
 							<ul class="flex flex-col gap-1 text-sm" data-testid="announced-{campaign.campaignId}">
 								{#each announced as pledge (pledge.pledgeId)}
 									<li class="flex items-baseline gap-2">
-										<span class="rc-label shrink-0 !text-[10px]">{pledge.theme}</span>
+										<span class="rc-label shrink-0 !text-[11px]">{pledge.theme}</span>
 										<span>{pledge.label}</span>
 									</li>
 								{/each}

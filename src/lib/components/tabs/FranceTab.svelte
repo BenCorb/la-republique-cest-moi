@@ -147,10 +147,7 @@
 										data-testid="open-party-{party.id}"
 										onclick={() => open({ kind: 'party', id: party.id })}
 									>
-										{#if party.member || !world.joinActionId || (world.leave && !party.joinPlanned)}Voir{/if}<ChevronRight
-											class="size-3.5"
-											aria-hidden="true"
-										/>
+										<ChevronRight class="size-3.5" aria-hidden="true" />
 									</button>
 								{/snippet}
 							</InfoCard>
@@ -261,7 +258,7 @@
 									>
 										{world.institutions.adoptionPercent !== null && !parameter.pending
 											? 'Réformer'
-											: 'Voir'}<ChevronRight class="size-3.5" aria-hidden="true" />
+											: ''}<ChevronRight class="size-3.5" aria-hidden="true" />
 									</button>
 								{/snippet}
 							</InfoCard>

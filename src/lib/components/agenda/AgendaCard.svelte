@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { ArrowDown, ArrowUp, ChevronRight, Hourglass, Plus } from '@lucide/svelte';
+	import { tip } from '#lib/components/common/tip.ts';
 	import ResourceIcon from '#lib/components/common/ResourceIcon.svelte';
 	import { actionIcon } from '#lib/components/common/action-icons.ts';
 	import { identityOf, type Identity } from '#lib/components/common/identity.ts';
@@ -94,7 +95,7 @@
 		style:--theme={theme.color}
 		aria-label={ariaLabel}
 		aria-haspopup="dialog"
-		title={locked && reason ? reason : undefined}
+		use:tip={locked && reason ? reason : null}
 		data-testid="card-{entry.id}"
 		onclick={onOpen}
 	>
@@ -132,7 +133,7 @@
 					<!-- Rattachement (Mandat) : mention discrète, même style pour toutes les cartes. -->
 					<span class="rc-card__kicker">{entry.group}</span>
 				{/if}
-				<span class="rc-card__title" lang="fr" title={entry.item.label}>
+				<span class="rc-card__title" lang="fr">
 					{entry.item.label}
 				</span>
 			</span>

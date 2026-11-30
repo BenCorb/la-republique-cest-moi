@@ -81,7 +81,7 @@
 		{session}
 		groupId="loans"
 		label="Train de vie, biens et prêts"
-		theme="var(--color-danger)"
+		theme={THEME}
 		icon={HandCoins}
 	>
 		{#snippet lead()}
@@ -132,7 +132,7 @@
 								data-testid="open-wealth-asset-{entry.instanceId}"
 								onclick={() => open({ kind: 'asset', id: entry.instanceId })}
 							>
-								Voir<ChevronRight class="size-3.5" aria-hidden="true" />
+								<ChevronRight class="size-3.5" aria-hidden="true" />
 							</button>
 						{/snippet}
 					</InfoCard>
@@ -141,7 +141,7 @@
 			{#if wealth.loans.length > 0}
 				<li data-testid="loans">
 					<InfoCard
-						theme="var(--color-danger)"
+						theme={THEME}
 						icon={HandCoins}
 						kicker="Emprunts"
 						title="{wealth.loans.length} prêt{wealth.loans.length > 1 ? 's' : ''} en cours"
@@ -155,7 +155,7 @@
 								data-testid="open-wealth-loans"
 								onclick={() => open({ kind: 'loans' })}
 							>
-								Voir<ChevronRight class="size-3.5" aria-hidden="true" />
+								<ChevronRight class="size-3.5" aria-hidden="true" />
 							</button>
 						{/snippet}
 					</InfoCard>
@@ -186,7 +186,7 @@
 							data-testid="open-wealth-offer-{entry.id}"
 							onclick={() => open({ kind: 'offer', id: entry.id })}
 						>
-							Voir<ChevronRight class="size-3.5" aria-hidden="true" />
+							<ChevronRight class="size-3.5" aria-hidden="true" />
 						</button>
 					{/snippet}
 				</InfoCard>

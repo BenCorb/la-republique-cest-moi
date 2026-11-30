@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Tip from '#lib/components/common/Tip.svelte';
+	import { tip } from '#lib/components/common/tip.ts';
 	import { ChevronLeft, Dices, Footprints, House, MapPin, Play, UserRound } from '@lucide/svelte';
 	import { initialsOf } from '#lib/components/common/avatar-ring.ts';
 	import type {
@@ -98,7 +99,7 @@
 			? '!border-ink shadow-[0_0_0_2px_var(--color-ink)]'
 			: ''} has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary"
 		style:--theme={theme}
-		title={option.description}
+		use:tip={option.description}
 	>
 		<input
 			type="radio"

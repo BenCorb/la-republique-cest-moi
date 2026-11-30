@@ -72,7 +72,7 @@
 							data-testid="open-media-{entry.mediaId}"
 							onclick={() => open(entry.mediaId)}
 						>
-							Voir<ChevronRight class="size-3.5" aria-hidden="true" />
+							<ChevronRight class="size-3.5" aria-hidden="true" />
 						</button>
 					{/snippet}
 				</InfoCard>
