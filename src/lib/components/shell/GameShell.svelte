@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { Landmark } from '@lucide/svelte';
 	import type { Snippet } from 'svelte';
 
 	/**
@@ -10,9 +9,13 @@
 	interface Props {
 		children: Snippet;
 		status: Snippet;
+		/** Écran à grand titre (accueil) : la marque n'est lue que par le lecteur d'écran. */
+		hero?: boolean;
+		/** Précision à droite de la marque (« Nouvelle carrière »). */
+		subtitle?: string | null;
 	}
 
-	let { children, status }: Props = $props();
+	let { children, status, hero = false, subtitle = null }: Props = $props();
 </script>
 
 <a
@@ -23,12 +26,14 @@
 </a>
 
 <div class="grid h-dvh grid-rows-[auto_1fr_auto]">
-	<header class="border-b border-line bg-surface">
-		<div class="flex items-center gap-3 px-6 py-3">
-			<Landmark class="size-6 shrink-0 text-primary" aria-hidden="true" />
-			<h1 class="text-xl font-bold tracking-wide text-primary uppercase">
+	<!-- Gabarit B-21 : filet tricolore, marque en petites capitales, précision de l'écran. -->
+	<header class={hero ? 'bg-canvas' : 'border-b border-line bg-surface'}>
+		<div class="rc-tricolor"></div>
+		<div class="flex h-9 items-center gap-4 px-4 text-[13px] text-muted {hero ? 'sr-only' : ''}">
+			<h1 class="font-display text-xs tracking-[0.03em] whitespace-nowrap text-ink uppercase">
 				La République, c’est moi !
 			</h1>
+			{#if subtitle}<span>{subtitle}</span>{/if}
 		</div>
 	</header>
 
@@ -36,7 +41,9 @@
 		{@render children()}
 	</main>
 
-	<footer class="border-t border-line bg-sidebar px-6 py-2 text-sm text-muted">
+	<footer
+		class="flex min-h-10 items-center gap-4 border-t border-line bg-sidebar px-4 py-2 text-[13px] text-muted"
+	>
 		{@render status()}
 	</footer>
 </div>
