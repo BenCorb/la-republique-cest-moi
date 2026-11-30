@@ -294,7 +294,7 @@
 			<main
 				id="contenu"
 				tabindex="-1"
-				class="relative min-h-0 overflow-y-auto px-8 py-6 focus:outline-none max-[1300px]:px-5"
+				class="relative min-h-0 overflow-y-auto px-6 py-6 focus:outline-none max-[1300px]:px-5"
 			>
 				<div class="mx-auto flex w-full max-w-[var(--size-content-max)] flex-col gap-5">
 					<!-- En-tête d'écran (B-21) : titre de l'onglet et « À faire ici ». -->
