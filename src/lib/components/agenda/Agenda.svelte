@@ -175,39 +175,13 @@
 		{#if theme}
 			{@const identity = themeIdentity(theme.id)}
 			{@const ordered = orderedCards(theme.cards)}
-			{@const hand = ordered.filter((entry) => isHand(entry))}
-			{@const classics = ordered.filter((entry) => !isHand(entry))}
-			<!-- La main du trimestre (cartes tirées), puis les habituelles. -->
-			<div class="flex flex-col gap-5" data-testid="cards-{theme.id}">
-				{#if hand.length > 0}
-					<section aria-labelledby="hand-title">
-						<div class="rc-section">
-							<h2 id="hand-title" class="rc-section__title">Main du trimestre</h2>
-							<span class="rc-section__meta">
-								{hand.length} carte{hand.length > 1 ? 's' : ''} tirée{hand.length > 1 ? 's' : ''},
-								repartent à la fin du trimestre
-							</span>
-						</div>
-						<ul class="rc-hand pt-1" aria-label="Main du trimestre : {theme.label}">
-							{#each hand as entry (entry.id)}
-								{@render agendaItem(entry, identity)}
-							{/each}
-						</ul>
-					</section>
-				{/if}
-				{#if classics.length > 0}
-					<section aria-labelledby="always-title">
-						<div class="rc-section">
-							<h2 id="always-title" class="rc-section__title">Habituelles</h2>
-							<span class="rc-section__meta">Toujours là</span>
-						</div>
-						<ul class="rc-hand pt-1" aria-label="Habituelles : {theme.label}">
-							{#each classics as entry (entry.id)}
-								{@render agendaItem(entry, identity)}
-							{/each}
-						</ul>
-					</section>
-				{/if}
+			<!-- Une seule main : cartes tirées d'abord (étiquette sur la carte), puis les habituelles. -->
+			<div data-testid="cards-{theme.id}">
+				<ul class="rc-hand pt-1" aria-label="Cartes : {theme.label}">
+					{#each ordered as entry (entry.id)}
+						{@render agendaItem(entry, identity)}
+					{/each}
+				</ul>
 			</div>
 		{/if}
 
