@@ -53,16 +53,12 @@
 	aria-labelledby="section-{id}"
 	data-testid="section-{id}"
 >
-	<div class="rc-section">
+	<div class="rc-section flex-wrap gap-y-1">
 		<h2 id="section-{id}" class="rc-section__title flex shrink-0 items-center gap-2">
 			<Icon class="size-5 shrink-0 text-muted" aria-hidden="true" />
 			{title}
 		</h2>
-		<span
-			class="rc-section__meta min-w-0 truncate"
-			title={summary}
-			data-testid="section-summary-{id}"
-		>
+		<span class="rc-section__meta min-w-0" data-testid="section-summary-{id}">
 			{summary}
 		</span>
 		{#if aside}<span class="ml-auto self-center">{@render aside()}</span>{/if}

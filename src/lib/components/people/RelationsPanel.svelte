@@ -13,10 +13,14 @@
 	 */
 	interface Props {
 		session: GameSession;
+		/** Une seule personne (fiche de la carte, refonte B-21), sans cadre ni en-tête. */
+		personId?: string | null;
 	}
 
-	let { session }: Props = $props();
-	const people = $derived(session.snapshot.view?.people ?? []);
+	let { session, personId = null }: Props = $props();
+	const people = $derived(
+		(session.snapshot.view?.people ?? []).filter((person) => !personId || person.id === personId)
+	);
 
 	/** Palier d'attitude (P3-27) : le mot est écrit, la couleur le souligne. */
 	const toneColor = {
@@ -35,13 +39,15 @@
 			journalistes, des donateurs, des militants… qui se souviendront de vous.
 		</p>
 	{:else}
-		<ul class="mt-3 grid gap-3 xl:grid-cols-2">
+		<ul class="grid gap-3 {personId ? '' : 'mt-3 xl:grid-cols-2'}">
 			{#each people as person (person.id)}
 				<li
-					class="card flex flex-col gap-2 {person.active ? '' : 'opacity-75'}"
+					class="{personId ? '' : 'card'} flex flex-col gap-2 {person.active || personId
+						? ''
+						: 'opacity-75'}"
 					data-testid="person-{person.id}"
 				>
-					<div class="flex items-start gap-3">
+					<div class="flex items-start gap-3 {personId ? 'hidden' : ''}">
 						<Avatar id={person.id} name={person.name} role={ringOf(person.role)} />
 						<div class="flex-1">
 							<h3 class="font-serif text-base">{person.name}</h3>

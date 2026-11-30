@@ -289,16 +289,19 @@ test.describe('parcours de jeu', () => {
 		await expect(page.getByTestId('announced-campaign.1')).toContainText(label);
 		await ballotSheet.getByRole('button', { name: 'Fermer', exact: true }).click();
 
-		// Entourage : postes verrouillés tant que l'influence manque.
-		await openTab(page, 'Mon réseau', 'team');
-		await expect(page.getByTestId('post-post.chief_of_staff')).toContainText(
+		// Entourage : postes verrouillés tant que l'influence manque (fiche « Conditions »).
+		await openTab(page, 'Mon réseau');
+		await page.getByTestId('open-closed-posts').click();
+		const networkSheet = page.getByTestId('network-sheet');
+		await expect(networkSheet.getByTestId('post-post.chief_of_staff')).toContainText(
 			'Il faut au moins 15 points d’influence'
 		);
 		// Recrutement (P3-20) : attractivité en mots et masse salariale convenue.
-		await expect(page.getByTestId('attractiveness')).toHaveText('Structure émergente');
-		await expect(page.getByTestId('recruitment-summary')).toContainText('Influence');
-		await expect(page.getByTestId('payroll')).toContainText('par trimestre');
-		await expect(page.getByTestId('post-post.chief_of_staff')).toContainText('Référence :');
+		await expect(networkSheet.getByTestId('attractiveness')).toHaveText('Structure émergente');
+		await expect(networkSheet.getByTestId('recruitment-summary')).toContainText('Influence');
+		await expect(networkSheet.getByTestId('payroll')).toContainText('par trimestre');
+		await expect(networkSheet.getByTestId('post-post.chief_of_staff')).toContainText('Référence :');
+		await networkSheet.getByRole('button', { name: 'Fermer', exact: true }).click();
 	});
 
 	test('présente le quotidien de la région d’origine et lui seul (P3-18)', async ({ page }) => {
@@ -453,34 +456,39 @@ test.describe('parcours de jeu', () => {
 
 	test('planifie un achat qui ne produit qu’au trimestre suivant', async ({ page }) => {
 		await startCareer(page, 'e2e-achat');
-		await openTab(page, 'Mon réseau', 'organisation');
-		// Base militante organique (P3-19) : plus de militant acheté.
-		await expect(page.getByTestId('activists')).toContainText('Base militante');
-		await expect(page.getByTestId('activists-count')).toHaveText('3 militants');
-		await expect(
-			page.getByRole('button', { name: 'Planifier l’achat « Recruter un militant bénévole »' })
-		).toHaveCount(0);
-		await page
+		await openTab(page, 'Mon réseau');
+		// Base militante organique (P3-19) : plus de militant acheté (fiche, refonte B-21).
+		const sheet = page.getByTestId('network-sheet');
+		const close = sheet.getByRole('button', { name: 'Fermer', exact: true });
+		await page.getByTestId('open-activists').click();
+		await expect(sheet.getByTestId('activists')).toContainText('Base militante');
+		await expect(sheet.getByTestId('activists-count')).toHaveText('3 militants');
+		await close.click();
+		await expect(page.getByText('Recruter un militant bénévole')).toHaveCount(0);
+		await page.getByTestId('open-upgrade-network.think_tank').click();
+		await sheet
 			.getByRole('button', { name: 'Planifier l’achat « Adhérer à un cercle de réflexion »' })
 			.click();
-		await expect(page.getByTestId('group-network.think_tank')).toContainText(
-			'Actif à partir du trimestre prochain'
-		);
+		await close.click();
+		await page.getByTestId('open-group-network.think_tank').click();
+		const group = sheet.getByTestId('group-network.think_tank');
+		await expect(group).toContainText('Actif à partir du trimestre prochain');
+		await close.click();
 		await nextQuarter(page);
-		await openTab(page, 'Mon réseau', 'organisation');
-		const group = page.getByTestId('group-network.think_tank');
+		await openTab(page, 'Mon réseau');
+		await page.getByTestId('open-group-network.think_tank').click();
 		await expect(group).toContainText('Cercle de réflexion');
 		await expect(group).toContainText('Actif ce trimestre');
 
 		// Départ gratuit, effectif dès ce trimestre : démarche annulable (B-05).
-		await page
+		await sheet
 			.getByRole('button', { name: 'Se séparer d’un exemplaire : Cercle de réflexion' })
 			.click();
 		await expect(group).toContainText('Signé');
+		await close.click();
 		await nextQuarter(page);
-		await openTab(page, 'Mon réseau', 'organisation');
-		await expect(group).toHaveCount(0);
-		await expect(page.getByText('Personne ne travaille encore pour vous.')).toBeVisible();
+		await openTab(page, 'Mon réseau');
+		await expect(page.getByTestId('group-card-network.think_tank')).toHaveCount(0);
 	});
 
 	test('annonce le bonus de la base militante sur les actions de terrain (P3-19)', async ({
@@ -501,9 +509,17 @@ test.describe('parcours de jeu', () => {
 		// L'agenda ne liste plus de démarche : le don se signe depuis l'organisation.
 		await openTab(page, 'Trimestre');
 		await expect(page.getByTestId('action-personal.donate')).toHaveCount(0);
-		await openTab(page, 'Mon réseau', 'organisation');
-		const row = page.getByTestId('procedure-personal.donate');
-		await expect(row).toContainText('Verser un don à son organisation');
+		await openTab(page, 'Mon réseau');
+		await expect(page.getByTestId('procedure-personal.donate')).toContainText(
+			'Verser un don à son organisation'
+		);
+		// Formats dans la fiche de la démarche (refonte B-21).
+		const opener = page.getByTestId('open-procedure-personal.donate');
+		const row = page.getByTestId('procedure-sheet-personal.donate');
+		const closeSheet = page
+			.getByTestId('procedure-sheet')
+			.getByRole('button', { name: 'Fermer', exact: true });
+		await opener.click();
 		await expect(row).toContainText('Plafond annuel');
 		await expect(
 			row.getByRole('button', { name: 'Verser un don majeur à son organisation' })
@@ -520,27 +536,34 @@ test.describe('parcours de jeu', () => {
 			row.getByRole('button', { name: 'Verser un don soutenu à son organisation' })
 		).toBeDisabled();
 		// Annulée depuis le carnet, puis signée de nouveau et appliquée une seule fois.
+		await closeSheet.click();
 		await signed
 			.getByRole('button', { name: 'Annuler « Verser un don modeste à son organisation »' })
 			.click();
 		await expect(signed).toContainText('Aucune ce trimestre.');
+		await opener.click();
 		await row.getByRole('button', { name: 'Verser un don modeste à son organisation' }).click();
+		await closeSheet.click();
 		await nextQuarter(page);
 		await settleDecisions(page);
 		await expect(page.getByTestId('plan-procedures')).toContainText('Aucune ce trimestre.');
-		await openTab(page, 'Mon réseau', 'organisation');
+		await openTab(page, 'Mon réseau');
+		await opener.click();
 		await expect(row).toContainText('500 € déjà versés cette année');
 	});
 
 	test('explique comment faire grandir la base militante (PT-B1-006)', async ({ page }) => {
 		await startCareer(page, 'e2e-leviers');
-		await openTab(page, 'Mon réseau', 'organisation');
+		await openTab(page, 'Mon réseau');
+		await page.getByTestId('open-activists').click();
 		const levers = page.getByTestId('activist-levers');
-		await levers.getByText('Faire grandir la base militante').click();
 		await expect(levers).toContainText('Ce qui fait venir des militants');
 		await expect(levers).toContainText('Ce qui les fait partir');
 		await expect(levers).toContainText('Adhérer à un parti');
-		await expect(page.getByTestId('upgrade-activists-organization.local_office')).toContainText(
+		const sheet = page.getByTestId('network-sheet');
+		await sheet.getByRole('button', { name: 'Fermer', exact: true }).click();
+		await page.getByTestId('open-upgrade-organization.local_office').click();
+		await expect(sheet.getByTestId('upgrade-activists-organization.local_office')).toContainText(
 			'+ 120 places d’accueil'
 		);
 	});
@@ -802,7 +825,8 @@ test.describe('parcours de jeu', () => {
 
 		await page.goto('./');
 		await page.getByTestId('import-input').setInputFiles(file);
-		await openTab(page, 'Mon réseau', 'relations');
+		await openTab(page, 'Mon réseau');
+		await page.getByTestId('open-person-cast.sophie_roux').click();
 		const card = page.getByTestId('person-cast.sophie_roux');
 		await expect(card).toContainText('Sophie Roux, du quotidien régional');
 		await expect(card).toContainText('Attitude : favorable');
@@ -905,7 +929,6 @@ test.describe('parcours de jeu', () => {
 				(await page.getByTestId(`section-${id}`).boundingBox())?.y ?? -1;
 			for (const [tab, left, right] of [
 				['Vie privée', 'health', 'justice'],
-				['Mon réseau', 'organisation', 'relations'],
 				['La France', 'parties', 'context']
 			] as const) {
 				await openTab(page, tab);
@@ -926,7 +949,7 @@ test.describe('parcours de jeu', () => {
 			// Postes ouverts en cartes, postes fermés en pile (B-21).
 			await expect(page.getByTestId('posts-closed')).toContainText('postes fermés');
 			await expect(page.getByTestId('recruitment-summary')).toHaveCount(0);
-			await openTab(page, 'Mon réseau', 'team');
+			await page.getByTestId('open-team-overview').click();
 			await expect(page.getByTestId('recruitment-summary')).toBeVisible();
 		}
 	);

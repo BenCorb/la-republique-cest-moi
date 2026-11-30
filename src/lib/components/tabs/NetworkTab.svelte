@@ -18,15 +18,16 @@
 	import Organisation from '#lib/components/organisation/Organisation.svelte';
 	import RelationsPanel from '#lib/components/people/RelationsPanel.svelte';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
-	import Meter from './Meter.svelte';
+	import ProcedureCards from '#lib/components/common/ProcedureCards.svelte';
+	import Sheet from '#lib/components/common/Sheet.svelte';
 	import InfoCard from './InfoCard.svelte';
-	import { setOpen } from './sections.svelte.ts';
 	import Tile from './Tile.svelte';
 
 	/**
 	 * Onglet Mon réseau en tableau de bord (D-02, B-19) : l'équipe en cinq postes
-	 * (titulaire ou vacance), puis organisation et financement, et les relations
-	 * les plus proches. Recruter, négocier et licencier restent dans le détail.
+	 * (titulaire ou vacance), organisation et financement, et tous les contacts, en
+	 * cartes (refonte B-21) ; chaque carte ouvre sa fiche (recruter, négocier,
+	 * acheter, traits et souvenirs). Aucun dépliant.
 	 */
 	interface Props {
 		session: GameSession;
@@ -53,11 +54,88 @@
 		warning: 'text-warning',
 		danger: 'text-danger'
 	} as const;
-	/** Relations du résumé : les personnes actives, dans l'ordre de la projection. */
-	const RELATIONS_SHOWN = 4;
 	const openPosts = $derived(view?.entourage.posts.filter((post) => !post.lockedReason) ?? []);
 	const closedPosts = $derived(view?.entourage.posts.filter((post) => post.lockedReason) ?? []);
-	const active = $derived(view?.people.filter((person) => person.active) ?? []);
+	/** Contacts : les personnes actives d'abord, puis les anciennes (grisées). */
+	const people = $derived([
+		...(view?.people.filter((person) => person.active) ?? []),
+		...(view?.people.filter((person) => !person.active) ?? [])
+	]);
+	type Chosen =
+		| { kind: 'team' }
+		| { kind: 'activists' }
+		| { kind: 'post' | 'group' | 'upgrade' | 'person'; id: string }
+		| null;
+	let chosen = $state<Chosen>(null);
+	let sheet: { show: () => void; close: () => void } | undefined = $state();
+
+	function open(next: NonNullable<Chosen>): void {
+		chosen = next;
+		sheet?.show();
+	}
+
+	/** Salaire court pour la pastille (« 17 500 € par trimestre » → « 17 500 € »). */
+	const short = (salary: string): string => salary.replace(/ par trimestre$/u, '');
+
+	const sheetLook = $derived.by(() => {
+		const base = {
+			theme: 'var(--color-cat-field)',
+			icon: UsersRound as typeof UserRound | null,
+			initials: null as string | null,
+			kicker: null as string | null,
+			title: '',
+			sub: null as string | null
+		};
+		if (!view || !chosen) return base;
+		if (chosen.kind === 'team')
+			return { ...base, kicker: 'Votre équipe', title: 'Recrutement et anciens collaborateurs' };
+		if (chosen.kind === 'activists')
+			return {
+				...base,
+				theme: 'var(--color-res-influence)',
+				icon: Megaphone,
+				kicker: 'Base militante',
+				title: `${view.activists.count} militants`,
+				sub: view.activists.tierLabel
+			};
+		const id = chosen.id;
+		if (chosen.kind === 'post') {
+			const post = view.entourage.posts.find((entry) => entry.id === id);
+			return {
+				...base,
+				icon: POST_ICONS[id] ?? UserRound,
+				initials: post?.occupant ? initialsOf(post.occupant.name) : null,
+				kicker: post?.salary ? `Poste · ${post.salary}` : 'Poste',
+				title: post?.label ?? '',
+				sub: post?.description ?? null
+			};
+		}
+		if (chosen.kind === 'group' || chosen.kind === 'upgrade') {
+			const upgrade =
+				chosen.kind === 'upgrade' ? view.upgrades.find((entry) => entry.id === id) : null;
+			const group = view.organisation.find((entry) => entry.upgradeId === id);
+			return {
+				...base,
+				theme: 'var(--color-cat-party)',
+				icon: Building,
+				kicker: upgrade ? upgrade.family : 'Votre organisation',
+				title: upgrade?.label ?? group?.label ?? '',
+				sub: upgrade?.description ?? null
+			};
+		}
+		const person = view.people.find((entry) => entry.id === id);
+		return {
+			...base,
+			theme: person ? RING_THEME[ringOf(person.role)] : base.theme,
+			icon: null,
+			initials: person ? initialsOf(person.name) : null,
+			kicker: person?.role ?? null,
+			title: person?.name ?? '',
+			sub: person
+				? `${person.age} ans · ${person.status} · attitude ${person.attitude.toLocaleLowerCase('fr')}`
+				: null
+		};
+	});
 	const budget = $derived(
 		view?.resources.find((resource) => resource.id === 'politicalBudgetCents') ?? null
 	);
@@ -67,17 +145,19 @@
 	{@const entourage = view.entourage}
 	<div class="@container">
 		<div class="tiles">
-			<Tile
-				id="team"
-				title="Votre équipe"
-				icon={UsersRound}
-				summary={view.sections.team}
-				detailLabel="Recruter, négocier, missions et anciens collaborateurs"
-				wide
-				bare
-			>
+			<Tile id="team" title="Votre équipe" icon={UsersRound} summary={view.sections.team} wide bare>
 				{#snippet aside()}
-					<TierBadge label={entourage.attractiveness.label} color="var(--color-res-electoral)" />
+					<span class="flex items-center gap-2">
+						<TierBadge label={entourage.attractiveness.label} color="var(--color-res-electoral)" />
+						<button
+							type="button"
+							class="rc-btn rc-btn--ghost rc-btn--sm"
+							data-testid="open-team-overview"
+							onclick={() => open({ kind: 'team' })}
+						>
+							Recrutement et anciens<ChevronRight class="size-3.5" aria-hidden="true" />
+						</button>
+					</span>
 				{/snippet}
 				<ul class="rc-hand">
 					{#each openPosts as post (post.id)}
@@ -88,18 +168,24 @@
 								<InfoCard
 									theme="var(--color-cat-field)"
 									initials={initialsOf(occupant.name)}
-									price={occupant.salary}
+									price={short(occupant.salary)}
 									kicker={post.label}
 									title={occupant.name}
-									hint="{post.label} : {occupant.name} · compétence {occupant.competence.label.toLocaleLowerCase(
-										'fr'
-									)} · {occupant.salary}"
 								>
 									{#snippet foot()}
 										<TierBadge
 											label={occupant.competence.label}
 											color={TONE_COLOR[occupant.competence.tone]}
 										/>
+										<button
+											type="button"
+											class="rc-btn rc-btn--secondary rc-btn--sm ml-auto shrink-0"
+											aria-label="Voir le poste : {post.label}"
+											data-testid="open-post-{post.id}"
+											onclick={() => open({ kind: 'post', id: post.id })}
+										>
+											Voir<ChevronRight class="size-3.5" aria-hidden="true" />
+										</button>
 									{/snippet}
 								</InfoCard>
 							{:else}
@@ -111,14 +197,15 @@
 											{post.candidates.length} candidat{post.candidates.length > 1 ? 's' : ''} à examiner
 										</b>
 									{:else}
-										Poste vacant · référence {post.salary}
+										Poste vacant · {post.salary}
 									{/if}
 									{#snippet foot()}
 										<button
 											type="button"
 											class="rc-btn rc-btn--secondary rc-btn--sm"
 											aria-label="Recruter : {post.label}"
-											onclick={() => setOpen('team', true)}
+											data-testid="open-post-{post.id}"
+											onclick={() => open({ kind: 'post', id: post.id })}
 										>
 											Recruter<ChevronRight class="size-3.5" aria-hidden="true" />
 										</button>
@@ -136,7 +223,6 @@
 								title={closedPosts.length > 1
 									? `${closedPosts.length} postes fermés`
 									: closedPosts[0]!.label}
-								hint={closedPosts.map((post) => `${post.label} : ${post.lockedReason}`).join('\n')}
 								slot
 							>
 								<span class="line-clamp-4">
@@ -144,13 +230,20 @@
 										? `${closedPosts.map((post) => post.label).join(', ')} : s’ouvrent avec l’influence et les mandats.`
 										: `Poste fermé : ${closedPosts[0]!.lockedReason}`}
 								</span>
+								{#snippet foot()}
+									<button
+										type="button"
+										class="rc-btn rc-btn--secondary rc-btn--sm"
+										data-testid="open-closed-posts"
+										onclick={() => open({ kind: 'team' })}
+									>
+										Conditions<ChevronRight class="size-3.5" aria-hidden="true" />
+									</button>
+								{/snippet}
 							</InfoCard>
 						</li>
 					{/if}
 				</ul>
-				{#snippet detail()}
-					<EntouragePanel {session} />
-				{/snippet}
 			</Tile>
 
 			<Tile
@@ -158,49 +251,115 @@
 				title="Organisation et financement"
 				icon={Building}
 				summary={view.sections.organisation}
-				detailLabel="Base militante, organisation, dons et améliorations"
+				wide
+				bare
 			>
-				<div class="flex flex-col gap-1.5">
-					<div class="flex items-baseline justify-between gap-2 text-sm">
-						<span class="flex items-center gap-1.5">
-							<Megaphone class="size-4 text-res-influence" aria-hidden="true" /> Militants actifs
-						</span>
-						<span class="tabular-nums">
-							<b>{view.activists.count}</b>
-							<span class="text-xs text-muted">sur {view.activists.capacity} places</span>
-						</span>
-					</div>
-					<Meter
-						label="Remplissage de l’accueil militant"
-						value={view.activists.fillPercent}
-						color="var(--color-res-influence)"
-						ticks={[25, 50, 75]}
-					/>
-					<span class="text-xs text-muted">
-						{view.activists.tierLabel}{view.activists.next
-							? ` · encore ${view.activists.next.missing} pour « ${view.activists.next.label} »`
-							: ''}
-					</span>
-				</div>
-				{#if budget}
-					<div class="flex items-baseline justify-between gap-2 border-t border-line pt-3 text-sm">
-						<span class="flex items-center gap-1.5">
-							<PiggyBank class="size-4 text-res-budget" aria-hidden="true" /> Budget politique
-						</span>
-						<span class="text-right">
-							<b class="tabular-nums">{budget.value}</b>
-							<span class="block text-xs text-muted">{budget.forecast} prévu</span>
-						</span>
-					</div>
-				{/if}
-				<p class="text-xs text-muted">
-					{view.producers.length === 0
-						? 'Aucune amélioration : permanence, site, local se développent dans le détail.'
-						: `${view.producers.length} amélioration${view.producers.length > 1 ? 's' : ''} en place.`}
-				</p>
-				{#snippet detail()}
-					<Organisation {session} />
-				{/snippet}
+				<ProcedureCards
+					{session}
+					groupId="political_finance"
+					label="Organisation et financement"
+					theme="var(--color-res-budget)"
+					icon={PiggyBank}
+				>
+					{#snippet lead()}
+						<li data-testid="activists-card">
+							<InfoCard
+								theme="var(--color-res-influence)"
+								icon={Megaphone}
+								price="{view.activists.count} / {view.activists.capacity}"
+								mark={view.activists.tierLabel}
+								kicker="Base militante"
+								title="{view.activists.count} militant{view.activists.count > 1 ? 's' : ''}"
+							>
+								{view.activists.next
+									? `Encore ${view.activists.next.missing} pour « ${view.activists.next.label} »`
+									: 'Palier le plus haut'}
+								{#snippet foot()}
+									<button
+										type="button"
+										class="rc-btn rc-btn--secondary rc-btn--sm ml-auto"
+										aria-label="Voir la base militante"
+										data-testid="open-activists"
+										onclick={() => open({ kind: 'activists' })}
+									>
+										Voir<ChevronRight class="size-3.5" aria-hidden="true" />
+									</button>
+								{/snippet}
+							</InfoCard>
+						</li>
+						{#if budget}
+							<li>
+								<InfoCard
+									theme="var(--color-res-budget)"
+									icon={PiggyBank}
+									kicker="Budget politique"
+									title={budget.value}
+								>
+									{budget.forecast} prévu
+								</InfoCard>
+							</li>
+						{/if}
+						{#each view.organisation as group (group.upgradeId)}
+							{@const count = group.owned + group.pending - group.releasesPlanned}
+							<li data-testid="group-card-{group.upgradeId}">
+								<InfoCard
+									theme="var(--color-cat-party)"
+									icon={Building}
+									mark={group.suspended > 0
+										? 'Suspendu'
+										: group.pending > 0 && group.active === 0
+											? 'Au prochain trimestre'
+											: null}
+									price={count > 1 ? `× ${count}` : null}
+									kicker="Votre organisation"
+									title={group.label}
+								>
+									{#snippet foot()}
+										<button
+											type="button"
+											class="rc-btn rc-btn--secondary rc-btn--sm ml-auto"
+											aria-label="Voir : {group.label}"
+											data-testid="open-group-{group.upgradeId}"
+											onclick={() => open({ kind: 'group', id: group.upgradeId })}
+										>
+											Voir<ChevronRight class="size-3.5" aria-hidden="true" />
+										</button>
+									{/snippet}
+								</InfoCard>
+							</li>
+						{/each}
+					{/snippet}
+				</ProcedureCards>
+				<h3 class="rc-rubric !mb-0">Développer l’organisation</h3>
+				<ul class="rc-hand" aria-label="Développer l’organisation">
+					{#each view.upgrades as upgrade (upgrade.id)}
+						{@const planned = upgrade.planned > 0}
+						<li data-testid="upgrade-card-{upgrade.id}">
+							<InfoCard
+								theme="var(--color-cat-party)"
+								icon={Building}
+								time={upgrade.timeCost > 0 ? upgrade.timeCost : null}
+								price={upgrade.costs[0]?.replace(/^[^−-]*[−-]\s*/u, '') ?? null}
+								mark={planned ? 'Achat prévu' : `${upgrade.owned} / ${upgrade.maxOwned}`}
+								kicker={upgrade.family}
+								title={upgrade.label}
+								dim={!upgrade.addable && !planned && !upgrade.pocket}
+							>
+								{#snippet foot()}
+									<button
+										type="button"
+										class="rc-btn rc-btn--secondary rc-btn--sm ml-auto"
+										aria-label="Voir l’amélioration : {upgrade.label}"
+										data-testid="open-upgrade-{upgrade.id}"
+										onclick={() => open({ kind: 'upgrade', id: upgrade.id })}
+									>
+										Voir<ChevronRight class="size-3.5" aria-hidden="true" />
+									</button>
+								{/snippet}
+							</InfoCard>
+						</li>
+					{/each}
+				</ul>
 			</Tile>
 
 			<Tile
@@ -208,38 +367,73 @@
 				title="Relations"
 				icon={Handshake}
 				summary={view.sections.relations}
+				wide
 				bare
-				detailLabel={view.people.length > RELATIONS_SHOWN
-					? `Les ${view.people.length} contacts · traits connus et souvenirs`
-					: 'Traits connus et souvenirs'}
 			>
-				{#if active.length === 0}
+				{#if view.people.length === 0}
 					<p class="rc-panel text-sm text-muted">Personne de marquant pour l’instant.</p>
 				{:else}
 					<ul class="rc-hand">
-						{#each active.slice(0, RELATIONS_SHOWN) as person (person.id)}
-							<li>
+						{#each people as person (person.id)}
+							<li data-testid="person-card-{person.id}">
 								<InfoCard
 									theme={RING_THEME[ringOf(person.role)]}
 									initials={initialsOf(person.name)}
 									kicker={person.role}
 									title={person.name}
-									hint="{person.name} · {person.role} · {person.attitude}"
+									dim={!person.active}
 								>
 									{#snippet foot()}
 										<span class="text-xs font-semibold {TONE_TEXT[person.attitudeTone]}">
 											{person.attitude}
 										</span>
+										<button
+											type="button"
+											class="rc-btn rc-btn--secondary rc-btn--sm ml-auto shrink-0"
+											aria-label="Voir : {person.name}"
+											data-testid="open-person-{person.id}"
+											onclick={() => open({ kind: 'person', id: person.id })}
+										>
+											Voir<ChevronRight class="size-3.5" aria-hidden="true" />
+										</button>
 									{/snippet}
 								</InfoCard>
 							</li>
 						{/each}
 					</ul>
 				{/if}
-				{#snippet detail()}
-					<RelationsPanel {session} />
-				{/snippet}
 			</Tile>
 		</div>
 	</div>
+
+	<Sheet
+		bind:this={sheet}
+		theme={sheetLook.theme}
+		icon={sheetLook.icon}
+		initials={sheetLook.initials}
+		kicker={sheetLook.kicker}
+		title={sheetLook.title}
+		sub={sheetLook.sub}
+		testid="network-sheet"
+		onclose={() => (chosen = null)}
+	>
+		{#if chosen?.kind === 'team'}
+			<EntouragePanel {session} overview />
+		{:else if chosen?.kind === 'post'}
+			<EntouragePanel {session} postId={chosen.id} />
+		{:else if chosen?.kind === 'activists'}
+			<Organisation {session} part="activists" />
+		{:else if chosen?.kind === 'group'}
+			<Organisation {session} part="group" id={chosen.id} />
+		{:else if chosen?.kind === 'upgrade'}
+			<Organisation {session} part="upgrade" id={chosen.id} />
+		{:else if chosen?.kind === 'person'}
+			<RelationsPanel {session} personId={chosen.id} />
+		{/if}
+		{#snippet foot()}
+			<button type="button" class="rc-btn rc-btn--secondary ml-auto" onclick={() => sheet?.close()}>
+				Fermer
+			</button>
+		{/snippet}
+	</Sheet>
 {/if}
