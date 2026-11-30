@@ -2080,6 +2080,13 @@ button.rc-card:not(:disabled) .rc-tip,
 .rc-tip:hover .rc-tip__ico {
 	color: var(--color-primary);
 }
+/* Couche supérieure (popover) : au-dessus d'une fiche ouverte ; position calculée en JS. */
+.rc-tip__bubble[popover] {
+	margin: 0;
+	inset: auto;
+	border: 0;
+	overflow: visible;
+}
 .rc-tip__bubble:not(.sr-only):not([hidden]) {
 	position: fixed;
 	z-index: 60;

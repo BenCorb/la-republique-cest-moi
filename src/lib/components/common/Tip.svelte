@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Info } from '@lucide/svelte';
-	import type { Snippet } from 'svelte';
+	import { tick, type Snippet } from 'svelte';
+	import { closeLayer, openLayer, placeBubble } from './tip-place.ts';
 
 	/**
 	 * Infobulle signalée (B-21, retour du créateur) : une info complémentaire reste au
@@ -37,21 +38,23 @@
 	let anchor = $state<HTMLElement | null>(null);
 	let open = $state(false);
 	let pinned = $state(false);
-	let place = $state({ left: 0, top: 0, below: true });
+	let bubble = $state<HTMLElement | null>(null);
 
 	const BUBBLE_MAX = 288;
 
-	function show(): void {
+	/** Ouvre la bulle dans la couche supérieure, puis la place d'après sa taille réelle. */
+	async function show(): Promise<void> {
 		if (!anchor) return;
-		const rect = anchor.getBoundingClientRect();
-		const below = rect.bottom + 120 < window.innerHeight;
-		const left = Math.max(
-			8,
-			Math.min(rect.left + rect.width / 2 - BUBBLE_MAX / 2, window.innerWidth - BUBBLE_MAX - 8)
-		);
-		place = { left, top: below ? rect.bottom + 6 : rect.top - 6, below };
 		open = true;
+		await tick();
+		if (!bubble || !anchor || !open) return;
+		openLayer(bubble);
+		placeBubble(bubble, anchor);
 	}
+
+	$effect(() => {
+		if (!open && bubble) closeLayer(bubble);
+	});
 
 	/**
 	 * Bulle rattachée à `body` : un parent transformé (carte soulevée, coupure inclinée)
@@ -74,7 +77,10 @@
 			open = false;
 		}
 	}}
-	onscroll={() => {
+/>
+<!-- Défilement d'une colonne (pas seulement de la fenêtre) : la bulle se fermerait sinon décalée. -->
+<svelte:document
+	onscrollcapture={() => {
 		pinned = false;
 		open = false;
 	}}
@@ -117,14 +123,14 @@
 				open = false;
 			} else {
 				pinned = true;
-				show();
+				void show();
 			}
 		}}
 		onkeydown={(event) => {
 			if (event.key === 'Enter' || event.key === ' ') {
 				event.preventDefault();
 				pinned = !pinned;
-				if (pinned) show();
+				if (pinned) void show();
 				else open = false;
 			}
 		}}
@@ -137,13 +143,11 @@
 {/if}
 <span
 	use:portal
+	bind:this={bubble}
 	id="tip-{id}"
 	role="tooltip"
 	aria-hidden={passive ? 'true' : undefined}
 	class="rc-tip__bubble {open ? '' : 'sr-only'}"
-	style:left={open ? `${place.left}px` : undefined}
-	style:top={open ? `${place.top}px` : undefined}
-	style:translate={open && !place.below ? '0 -100%' : undefined}
 	style:max-width="{BUBBLE_MAX}px"
 >
 	<!-- Passive : texte seulement à l'ouverture (déjà lu par le parent, pas de doublon). -->
