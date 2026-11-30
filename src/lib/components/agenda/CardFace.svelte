@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Tip from '#lib/components/common/Tip.svelte';
 	import { ArrowDown, ArrowUp, Hourglass } from '@lucide/svelte';
 	import ResourceIcon from '#lib/components/common/ResourceIcon.svelte';
 	import { actionIcon } from '#lib/components/common/action-icons.ts';
@@ -40,16 +41,15 @@
 		<span class="rc-card__foot">
 			<span class="rc-card__effects">
 				{#each shown as chip, index (index)}
-					<span
-						class="rc-eff rc-eff--{chip.sense === 'neutral' ? 'risk' : chip.sense}"
-						title={chip.text}
-					>
-						<ResourceIcon identity={chip.identity} size="md" />
-						{#if goesDown(chip)}
-							<ArrowDown class="rc-eff__arrow size-3.5" strokeWidth={2.5} aria-hidden="true" />
-						{:else}
-							<ArrowUp class="rc-eff__arrow size-3.5" strokeWidth={2.5} aria-hidden="true" />
-						{/if}
+					<span class="rc-eff rc-eff--{chip.sense === 'neutral' ? 'risk' : chip.sense}">
+						<Tip text={chip.text} mark="none" passive class="!gap-0">
+							<ResourceIcon identity={chip.identity} size="md" />
+							{#if goesDown(chip)}
+								<ArrowDown class="rc-eff__arrow size-3.5" strokeWidth={2.5} aria-hidden="true" />
+							{:else}
+								<ArrowUp class="rc-eff__arrow size-3.5" strokeWidth={2.5} aria-hidden="true" />
+							{/if}
+						</Tip>
 						<span class="sr-only">{chip.text}</span>
 					</span>
 				{/each}

@@ -3,6 +3,7 @@
 	import type { ChipView } from '#lib/game/app/view-model.ts';
 	import { identityOf } from './identity.ts';
 	import ResourceIcon from './ResourceIcon.svelte';
+	import Tip from './Tip.svelte';
 
 	/**
 	 * Pastille de coût ou d'effet (P3-26, DESIGN.md §10.4) : l'icône porte la
@@ -29,17 +30,18 @@
 	class="inline-flex max-w-full items-center gap-1 rounded-full border px-1.5 py-px text-xs font-semibold whitespace-nowrap tabular-nums {tone[
 		chip.sense
 	]}"
-	title={chip.text}
 	data-sense={chip.sense}
 >
-	<span class="sr-only">{chip.text}{chip.variable ? ' (variable)' : ''}</span>
-	{#if identity}
-		<ResourceIcon {identity} size="sm" />
-		<span aria-hidden="true">{chip.value}</span>
-	{:else}
-		<span class="truncate font-medium" aria-hidden="true">{chip.value}</span>
-	{/if}
-	{#if chip.variable}
-		<Dices class="size-3 text-muted" aria-hidden="true" />
-	{/if}
+	<Tip text={chip.text} mark="none" passive class="max-w-full gap-1">
+		<span class="sr-only">{chip.text}{chip.variable ? ' (variable)' : ''}</span>
+		{#if identity}
+			<ResourceIcon {identity} size="sm" />
+			<span aria-hidden="true">{chip.value}</span>
+		{:else}
+			<span class="truncate font-medium" aria-hidden="true">{chip.value}</span>
+		{/if}
+		{#if chip.variable}
+			<Dices class="size-3 text-muted" aria-hidden="true" />
+		{/if}
+	</Tip>
 </span>

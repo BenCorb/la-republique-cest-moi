@@ -5,6 +5,7 @@
 	import { identityOf, type Identity } from '#lib/components/common/identity.ts';
 	import type { AgendaCardView, ChipView } from '#lib/game/app/view-model.ts';
 	import { cardMark } from './card-mark.ts';
+	import Tip from '#lib/components/common/Tip.svelte';
 
 	/**
 	 * Carte d'agenda repliée (pistes UI 5 et 6, gabarit `rc-card` de B-21) : taille fixe quelle que soit la
@@ -99,25 +100,31 @@
 	>
 		<span class="rc-card__band">
 			<span class="rc-ico"><Icon class="size-11" strokeWidth={1.6} aria-hidden="true" /></span>
-			<span class="rc-time rc-card__time" title="{timeCost} points de temps sur le trimestre">
-				<Hourglass class="size-4" strokeWidth={2.25} aria-hidden="true" />
-				<b class="tabular-nums">{timeCost}</b>
-				<span class="sr-only">points de temps</span>
+			<span class="rc-time rc-card__time">
+				<Tip text="{timeCost} points de temps sur le trimestre" mark="none" passive>
+					<Hourglass class="size-4" strokeWidth={2.25} aria-hidden="true" />
+					<b class="tabular-nums">{timeCost}</b>
+					<span class="sr-only">points de temps</span>
+				</Tip>
 			</span>
 			{#if money}
-				<span class="rc-price rc-card__price max-w-[45%] overflow-hidden" title={money.text}>
-					<ResourceIcon identity={money.identity} size="xs" />
-					<span class="truncate tabular-nums">{compactMoney(money.value)}</span>
-					<span class="sr-only">({money.text})</span>
+				<span class="rc-price rc-card__price max-w-[45%] overflow-hidden">
+					<Tip text={money.text} mark="none" passive class="min-w-0">
+						<ResourceIcon identity={money.identity} size="xs" />
+						<span class="truncate tabular-nums">{compactMoney(money.value)}</span>
+						<span class="sr-only">({money.text})</span>
+					</Tip>
 				</span>
 			{/if}
 			{#if planned > 0}
 				<span class="rc-card__count" aria-hidden="true">+{planned}</span>
 			{/if}
 			{#if mark}
-				<span class="rc-card__mark" title={entry.kindLabel}>
-					<mark.icon class="size-3" aria-hidden="true" />
-					{mark.label}
+				<span class="rc-card__mark">
+					<Tip text={entry.kindLabel} mark="none" passive>
+						<mark.icon class="size-3" aria-hidden="true" />
+						{mark.label}
+					</Tip>
 				</span>
 			{/if}
 		</span>
@@ -137,27 +144,31 @@
 					{#each shownEffects as chip, index (index)}
 						<span
 							class="rc-eff rc-eff--{chip.sense === 'neutral' ? 'risk' : chip.sense} shrink-0"
-							title={chip.text}
 							data-sense={chip.sense}
 						>
-							<ResourceIcon identity={chip.identity} size="md" />
-							{#if goesDown(chip)}
-								<ArrowDown class="rc-eff__arrow size-3.5" strokeWidth={2.5} aria-hidden="true" />
-							{:else}
-								<ArrowUp class="rc-eff__arrow size-3.5" strokeWidth={2.5} aria-hidden="true" />
-							{/if}
+							<Tip text={chip.text} mark="none" passive class="!gap-0">
+								<ResourceIcon identity={chip.identity} size="md" />
+								{#if goesDown(chip)}
+									<ArrowDown class="rc-eff__arrow size-3.5" strokeWidth={2.5} aria-hidden="true" />
+								{:else}
+									<ArrowUp class="rc-eff__arrow size-3.5" strokeWidth={2.5} aria-hidden="true" />
+								{/if}
+							</Tip>
 							<span class="sr-only">{chip.text}</span>
 						</span>
 					{/each}
 					{#if extraEffects > 0}
-						<span
-							class="text-xs font-semibold text-muted"
-							title={iconEffects
-								.slice(shownEffects.length)
-								.map((chip) => chip.text)
-								.join(' · ')}
-						>
-							+{extraEffects}
+						<span class="text-xs font-semibold text-muted">
+							<Tip
+								text={iconEffects
+									.slice(shownEffects.length)
+									.map((chip) => chip.text)
+									.join(' · ')}
+								mark="none"
+								passive
+							>
+								+{extraEffects}
+							</Tip>
 						</span>
 					{/if}
 				</span>

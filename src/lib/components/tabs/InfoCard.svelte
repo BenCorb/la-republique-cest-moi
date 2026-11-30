@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Hourglass } from '@lucide/svelte';
 	import type { Snippet } from 'svelte';
+	import Tip from '#lib/components/common/Tip.svelte';
 
 	/**
 	 * Carte d'un onglet (B-21, gabarit `rc-card`) : scrutin, mandat, emploi, proche,
@@ -79,10 +80,14 @@
 				<span class="rc-ico"><Icon class="size-11" strokeWidth={1.6} aria-hidden="true" /></span>
 			{/if}
 			{#if time !== null}
-				<span class="rc-time rc-card__time" title="{time} points de temps par trimestre">
-					<Hourglass class="size-4" strokeWidth={2.25} aria-hidden="true" /><b class="tabular-nums">
-						{time}
-					</b><span class="sr-only"> points de temps par trimestre</span>
+				<span class="rc-time rc-card__time">
+					<Tip text="{time} points de temps par trimestre" mark="none" passive>
+						<Hourglass class="size-4" strokeWidth={2.25} aria-hidden="true" /><b
+							class="tabular-nums"
+						>
+							{time}
+						</b><span class="sr-only"> points de temps par trimestre</span>
+					</Tip>
 				</span>
 			{/if}
 			{#if price}

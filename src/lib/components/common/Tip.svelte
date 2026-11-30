@@ -12,15 +12,27 @@
 	interface Props {
 		/** Texte de la bulle. */
 		text: string;
-		/** Repère : `underline` (texte), `icon` (petit « i » après le contenu). */
-		mark?: 'underline' | 'icon';
+		/** Repère : `underline` (texte), `icon` (petit « i » après le contenu), `none` (curseur seul). */
+		mark?: 'underline' | 'icon' | 'none';
+		/**
+		 * Dans un élément déjà interactif (carte-bouton) : survol seulement, ni focus ni
+		 * clic propres ; le texte est déjà lu par le nom accessible du parent.
+		 */
+		passive?: boolean;
 		/** Classes du déclencheur (mise en page). */
 		class?: string;
 		testid?: string;
 		children: Snippet;
 	}
 
-	let { text, mark = 'underline', class: extra = '', testid, children }: Props = $props();
+	let {
+		text,
+		mark = 'underline',
+		passive = false,
+		class: extra = '',
+		testid,
+		children
+	}: Props = $props();
 	const id = $props.id();
 	let anchor = $state<HTMLElement | null>(null);
 	let open = $state(false);
@@ -41,6 +53,15 @@
 		open = true;
 	}
 
+	/**
+	 * Bulle rattachée à `body` : un parent transformé (carte soulevée, coupure inclinée)
+	 * ferait sinon de lui le repère de la position fixe.
+	 */
+	function portal(node: HTMLElement): { destroy: () => void } {
+		document.body.appendChild(node);
+		return { destroy: () => node.remove() };
+	}
+
 	function hide(): void {
 		if (!pinned) open = false;
 	}
@@ -59,53 +80,72 @@
 	}}
 />
 
-<span
-	bind:this={anchor}
-	class="rc-tip {mark === 'underline' ? 'rc-tip--underline' : ''} {extra}"
-	tabindex="0"
-	aria-describedby="tip-{id}"
-	data-testid={testid}
-	role="button"
-	onmouseenter={show}
-	onmouseleave={hide}
-	onfocus={show}
-	onblur={() => {
-		pinned = false;
-		open = false;
-	}}
-	onclick={(event) => {
-		event.stopPropagation();
-		event.preventDefault();
-		if (pinned) {
+{#if passive}
+	<span
+		bind:this={anchor}
+		class="rc-tip {mark === 'underline' ? 'rc-tip--underline' : ''} {extra}"
+		data-testid={testid}
+		role="presentation"
+		onmouseenter={show}
+		onmouseleave={hide}
+	>
+		{@render children()}
+		{#if mark === 'icon'}
+			<Info class="rc-tip__ico" aria-hidden="true" />
+		{/if}
+	</span>
+{:else}
+	<span
+		bind:this={anchor}
+		class="rc-tip {mark === 'underline' ? 'rc-tip--underline' : ''} {extra}"
+		tabindex="0"
+		aria-describedby="tip-{id}"
+		data-testid={testid}
+		role="button"
+		onmouseenter={show}
+		onmouseleave={hide}
+		onfocus={show}
+		onblur={() => {
 			pinned = false;
 			open = false;
-		} else {
-			pinned = true;
-			show();
-		}
-	}}
-	onkeydown={(event) => {
-		if (event.key === 'Enter' || event.key === ' ') {
+		}}
+		onclick={(event) => {
+			event.stopPropagation();
 			event.preventDefault();
-			pinned = !pinned;
-			if (pinned) show();
-			else open = false;
-		}
-	}}
->
-	{@render children()}
-	{#if mark === 'icon'}
-		<Info class="rc-tip__ico" aria-hidden="true" />
-	{/if}
-</span>
+			if (pinned) {
+				pinned = false;
+				open = false;
+			} else {
+				pinned = true;
+				show();
+			}
+		}}
+		onkeydown={(event) => {
+			if (event.key === 'Enter' || event.key === ' ') {
+				event.preventDefault();
+				pinned = !pinned;
+				if (pinned) show();
+				else open = false;
+			}
+		}}
+	>
+		{@render children()}
+		{#if mark === 'icon'}
+			<Info class="rc-tip__ico" aria-hidden="true" />
+		{/if}
+	</span>
+{/if}
 <span
+	use:portal
 	id="tip-{id}"
 	role="tooltip"
+	aria-hidden={passive ? 'true' : undefined}
 	class="rc-tip__bubble {open ? '' : 'sr-only'}"
 	style:left={open ? `${place.left}px` : undefined}
 	style:top={open ? `${place.top}px` : undefined}
 	style:translate={open && !place.below ? '0 -100%' : undefined}
 	style:max-width="{BUBBLE_MAX}px"
 >
-	{text}
+	<!-- Passive : texte seulement à l'ouverture (déjà lu par le parent, pas de doublon). -->
+	{#if open || !passive}{text}{/if}
 </span>
