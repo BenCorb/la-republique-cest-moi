@@ -3,7 +3,7 @@
  * « Fixe ce trimestre » et ligne de résumé de chaque section, le détail restant
  * à la demande. Aucune donnée cachée : seulement ce que les écrans montrent déjà.
  */
-import type { Content, ResourceAmount } from '../../content/types.ts';
+import { RESOURCE_IDS, type Content, type ResourceAmount } from '../../content/types.ts';
 import {
 	activeJob,
 	activeLoans,
@@ -28,6 +28,28 @@ import {
 import { formatMoney } from '../format.ts';
 import type { PlayerView } from '../view-model.ts';
 import { amountChips, upgradeLabel, type ChipView } from './shared.ts';
+
+/**
+ * Solde du « Fixe ce trimestre » (B-21) : somme par ressource des montants certains,
+ * dans l'ordre des ressources ; une ressource à solde nul reste affichée (0).
+ */
+export function fixedBalance(lines: readonly FixedLineView[]): ChipView[] {
+	const totals = new Map<ResourceAmount['resource'], number>();
+	for (const line of lines) {
+		for (const chip of line.chips) {
+			const resource = RESOURCE_IDS.find((id) => id === chip.identity);
+			if (resource === undefined || chip.delta === undefined) continue;
+			totals.set(resource, (totals.get(resource) ?? 0) + chip.delta);
+		}
+	}
+	return RESOURCE_IDS.flatMap((resource) => {
+		const total = totals.get(resource);
+		if (total === undefined) return [];
+		return total >= 0
+			? amountChips([{ resource, amount: total }], 1)
+			: amountChips([{ resource, amount: -total }], -1);
+	});
+}
 
 /** Revenu ou charge certain du trimestre, hors actions du plan. */
 export interface FixedLineView {

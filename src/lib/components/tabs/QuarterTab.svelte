@@ -26,7 +26,7 @@
 			summary={view.sections.fixed}
 			initiallyOpen
 		>
-			<FixedCard lines={view.fixed} />
+			<FixedCard lines={view.fixed} balance={view.fixedBalance} />
 		</Section>
 		<Section id="situation" title="Situation" icon={Gauge} summary={view.sections.situation}>
 			<Dashboard {session} part="situation" />

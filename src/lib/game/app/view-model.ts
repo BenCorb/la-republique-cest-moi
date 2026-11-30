@@ -75,7 +75,12 @@ import type { BadgedTab, FixedLineView, SectionId, TabBadgeView } from './view/s
 export type { BadgedTab, FixedLineView, SectionId, TabBadgeView } from './view/shell.ts';
 export type { Gender } from '../content/types.ts';
 export type { PlayerIdentity } from '../engine/index.ts';
-import { buildFixedLines, buildSectionSummaries, buildTabBadges } from './view/shell.ts';
+import {
+	buildFixedLines,
+	buildSectionSummaries,
+	buildTabBadges,
+	fixedBalance
+} from './view/shell.ts';
 import type { TrendView } from './view/dashboard.ts';
 import { buildTrends } from './view/dashboard.ts';
 import type { EntourageView } from './view/entourage.ts';
@@ -97,7 +102,7 @@ import type { ActivistsView, OrganisationGroupView, ProducerView } from './view/
 import { buildActivists, buildOrganisation } from './view/organisation.ts';
 import type { PersonView } from './view/people.ts';
 import { buildPeople } from './view/people.ts';
-import type { Alert, ResourceView } from './view/shared.ts';
+import type { Alert, ChipView, ResourceView } from './view/shared.ts';
 import {
 	ACTION_FORMAT_LABELS,
 	FAMILY_LABELS,
@@ -217,6 +222,8 @@ export type {
 export interface PlayerView {
 	/** Revenus et charges certains du trimestre, hors actions (« Fixe ce trimestre », D-02). */
 	readonly fixed: readonly FixedLineView[];
+	/** Solde par ressource du « Fixe ce trimestre » (B-21). */
+	readonly fixedBalance: readonly ChipView[];
 	/** Ligne de résumé de chaque section des onglets (D-02). */
 	readonly sections: Readonly<Record<SectionId, string>>;
 	/** Pastilles d'alerte des onglets (B-19), `null` quand rien ne presse. */
@@ -701,8 +708,10 @@ export function projectView(
 		});
 	}
 
+	const fixed = buildFixedLines(state, content);
 	const view: Omit<PlayerView, 'sections' | 'tabBadges'> = {
-		fixed: buildFixedLines(state, content),
+		fixed,
+		fixedBalance: fixedBalance(fixed),
 		trends: buildTrends(state),
 		lastOutcome: buildOutcome(state, content),
 		quarterNote: buildQuarterNote(state, content, adjustments),
