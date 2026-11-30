@@ -346,22 +346,24 @@
 	translate: 0 -4px;
 	box-shadow: var(--shadow-card-lift);
 }
-/* Toute carte bouton (agenda, place libre du carnet) : la main, comme les cartes d'onglet. */
-button.rc-card:not(:disabled),
-button.rc-mini:not(:disabled) {
-	cursor: pointer;
+/* Cartes, mini-cartes, lignes de registre et de tableau cliquables : la flèche, jamais
+   la main (choix du créateur, 30 novembre 2026) ; le survol suffit à les signaler. */
+button.rc-card,
+button.rc-mini,
+.rc-card--info,
+button.rc-row,
+.rc-table tbody tr[data-open],
+.rc-statline > button {
+	cursor: default;
 }
-/* Dans une carte cliquable, une infobulle garde la main (bulle au survol inchangée) :
-   un seul curseur par carte. */
+/* Dans une carte cliquable, une infobulle garde le curseur de la carte (bulle au survol
+   inchangée) : un seul curseur par carte. */
 button.rc-card:not(:disabled) .rc-tip,
 .rc-card--info:has(button[data-testid^='open-']:not(:disabled)) .rc-tip {
 	cursor: inherit;
 }
 /* Carte d'onglet (InfoCard, B-21) : cliquable et soulevée si elle porte un bouton
-   d'ouverture « open-… », sinon flèche et carte immobile ; partout la même règle. */
-.rc-card--info:has(button[data-testid^='open-']:not(:disabled)) {
-	cursor: pointer;
-}
+   d'ouverture « open-… », sinon carte immobile ; partout la même règle. */
 .rc-card--info:not(:has(button[data-testid^='open-']:not(:disabled))):hover,
 .rc-card--info:not(:has(button[data-testid^='open-']:not(:disabled))):focus-within {
 	translate: none;
@@ -2136,9 +2138,6 @@ button.rc-card:not(:disabled) .rc-tip,
 	font-size: 14px;
 	color: var(--color-ink);
 }
-button.rc-row {
-	cursor: pointer;
-}
 button.rc-row:hover {
 	background: var(--color-paper-note);
 }
@@ -2244,9 +2243,6 @@ button.rc-row:focus-visible {
 	text-align: right;
 	font-variant-numeric: tabular-nums;
 	white-space: nowrap;
-}
-.rc-table tbody tr[data-open] {
-	cursor: pointer;
 }
 .rc-table tbody tr[data-open]:hover td {
 	background: var(--color-paper-note);

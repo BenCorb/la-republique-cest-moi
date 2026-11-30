@@ -5,7 +5,8 @@ import { closeLayer, openLayer, placeBubble } from './tip-place.ts';
  * `Tip.svelte`, posée sur un élément existant (segment, icône, bouton-icône) à la
  * place de l'attribut `title` natif. Survol seulement ; le texte doit déjà être lu
  * par ailleurs (nom accessible, texte masqué) : la bulle est `aria-hidden`.
- * Curseur « ? », sauf sur un bouton, un lien ou une étiquette cliquable (ils gardent la main).
+ * Curseur « ? », sauf sur un bouton, un lien, une étiquette cliquable ou dans une carte
+ * (ils gardent leur curseur).
  */
 const BUBBLE_MAX = 288;
 let bubble: HTMLDivElement | null = null;
@@ -46,7 +47,9 @@ export function tip(
 ): { update: (text: string | null | undefined) => void; destroy: () => void } {
 	let text = initial ?? null;
 	const button =
-		node.closest('button') !== null || node.tagName === 'A' || node.tagName === 'LABEL';
+		node.closest('button, .rc-card, .rc-mini, .rc-row') !== null ||
+		node.tagName === 'A' ||
+		node.tagName === 'LABEL';
 	const enter = (): void => {
 		if (text) showBubble(node, text);
 	};
