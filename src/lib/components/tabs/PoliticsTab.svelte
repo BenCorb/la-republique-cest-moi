@@ -3,6 +3,7 @@
 	import CareerPanel from '#lib/components/career/CareerPanel.svelte';
 	import MandatesBoard from '#lib/components/career/MandatesBoard.svelte';
 	import PartyBoard from '#lib/components/career/PartyBoard.svelte';
+	import MediaBoard from '#lib/components/career/MediaBoard.svelte';
 	import ElectionsBoard from '#lib/components/career/ElectionsBoard.svelte';
 	import PledgesBoard from '#lib/components/career/PledgesBoard.svelte';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
@@ -10,7 +11,8 @@
 
 	/**
 	 * Onglet Politique en tableau de bord (D-02, B-19, refonte B-21) : campagnes et
-	 * scrutins en cartes (fiche du scrutin au clic), puis mandats, parti et médias.
+	 * scrutins, promesses en cours, mandats, parti et médias en cartes ; chaque carte
+	 * ouvre sa fiche (gabarit Sheet). Aucun dépliant hormis l’historique.
 	 */
 	interface Props {
 		session: GameSession;
@@ -80,31 +82,8 @@
 				<PartyBoard {session} />
 			</Tile>
 
-			<Tile
-				id="media"
-				title="Médias"
-				icon={Newspaper}
-				summary={view.sections.media}
-				detailLabel="Lignes éditoriales, interviews et déjeuners"
-			>
-				<ul class="flex flex-col gap-1.5">
-					{#each [...career.media.outlets]
-						.sort((a, b) => Number(b.follows) - Number(a.follows))
-						.slice(0, 4) as outlet (outlet.mediaId)}
-						<li class="flex items-center justify-between gap-2 text-sm">
-							<span class="min-w-0 truncate">
-								{outlet.name}
-								<span class="text-xs text-muted">· {outlet.kindLabel}</span>
-							</span>
-							<span class="shrink-0 text-xs {outlet.follows ? '' : 'text-muted'}">
-								{outlet.follows ? outlet.relationLabel : 'Ne vous suit pas'}
-							</span>
-						</li>
-					{/each}
-				</ul>
-				{#snippet detail()}
-					<CareerPanel {session} part="media" />
-				{/snippet}
+			<Tile id="media" title="Médias" icon={Newspaper} summary={view.sections.media} wide bare>
+				<MediaBoard {session} />
 			</Tile>
 		</div>
 	</div>

@@ -3,16 +3,14 @@
 	import { Vote } from '@lucide/svelte';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
 	import PromisesCard from './PromisesCard.svelte';
-	import MediaCard from './MediaCard.svelte';
 
 	/**
 	 * Carrière politique (P2-02), découpée en parties pour l'onglet Politique (D-02) :
-	 * historique électoral (campagnes, mandats passés, résultats, promesses) et
-	 * médias. Démissions, candidatures et motions sont des démarches (B-05).
+	 * historique électoral (campagnes, mandats passés, résultats, promesses). Démissions, candidatures et motions sont des démarches (B-05).
 	 */
 	interface Props {
 		session: GameSession;
-		part: 'elections' | 'media';
+		part: 'elections';
 	}
 
 	let { session, part }: Props = $props();
@@ -21,10 +19,6 @@
 
 {#if career}
 	<div class="grid gap-5 xl:grid-cols-2">
-		{#if part === 'media'}
-			<div class="xl:col-span-2"><MediaCard {session} media={career.media} /></div>
-		{/if}
-
 		{#if part === 'elections'}
 			<!-- Historique (la fiche du scrutin porte candidatures et campagnes, B-21). -->
 			<section class="card flex flex-col gap-3" aria-labelledby="historique-title">
