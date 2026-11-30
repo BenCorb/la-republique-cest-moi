@@ -29,6 +29,7 @@ import {
 	lowerFirstUpper,
 	mandateName,
 	politicsText,
+	articleTitle,
 	senseOf,
 	textHash
 } from './shared.ts';
@@ -94,7 +95,9 @@ export interface NoteHighlightView {
 		| 'justice'
 		| 'people'
 		| 'event'
-		| 'institution';
+		| 'institution'
+		| 'activity'
+		| 'press';
 	readonly tone: ChipSense;
 	readonly title: string;
 	readonly text: string;
@@ -108,6 +111,8 @@ export interface NoteHighlightView {
 	readonly chips: readonly ChipView[];
 	/** Autres conséquences de l'événement (mandats, partis, personnes…), repliées. */
 	readonly details: readonly string[];
+	/** Écran où poursuivre (piste UI 11), sinon `null`. */
+	readonly link?: { readonly tab: 'france' | 'quarter'; readonly label: string } | null;
 }
 
 /**
@@ -506,6 +511,65 @@ function noteHighlights(
 	return items;
 }
 
+/**
+ * Faits qui racontent le trimestre (piste UI 11) : l'activité qui a le plus
+ * rapporté, puis l'article de presse qui vous concerne. Tirés du journal
+ * sauvegardé, sans rien révéler de caché.
+ */
+function storyHighlights(
+	entry: HistoryEntry,
+	state: GameState,
+	content: Content
+): NoteHighlightView[] {
+	const items: NoteHighlightView[] = [];
+	const scoreOf = (step: HistoryEntry['steps'][number]): number =>
+		step.changes.reduce(
+			(total, change) =>
+				total + (change.resource === 'influence' ? change.delta : change.delta / 10_000),
+			0
+		) +
+		step.politics.reduce(
+			(total, change) => total + (change.kind === 'support' ? change.delta : 0),
+			0
+		);
+	const best = entry.steps
+		.filter((step) => step.kind === 'action')
+		.map((step) => ({ step, score: scoreOf(step) }))
+		.sort((left, right) => right.score - left.score)[0];
+	if (best && best.score > 0) {
+		const { chips, details } = effectChips({ ...best.step, people: [] }, state, content);
+		items.push({
+			key: `activity:${best.step.id}`,
+			kind: 'activity',
+			tone: 'gain',
+			title: 'Le coup du trimestre',
+			text: `${content.actions[best.step.id]?.label ?? best.step.id} : ce qui vous a le plus rapporté.`,
+			chart: null,
+			record: null,
+			chips,
+			details
+		});
+	}
+	const article =
+		entry.press?.articles.find((item) => item.tone !== 'neutral') ?? entry.press?.articles[0];
+	if (article) {
+		items.push({
+			key: `press:${article.headlineId}:${article.mediaId}`,
+			kind: 'press',
+			tone:
+				article.tone === 'favorable' ? 'gain' : article.tone === 'critical' ? 'cost' : 'neutral',
+			title: `${content.media[article.mediaId]?.name ?? 'La presse'} parle de vous`,
+			text: `« ${articleTitle(article, state, content)} »`,
+			chart: null,
+			record: null,
+			chips: [],
+			details: [],
+			link: { tab: 'france', label: 'Voir la presse' }
+		});
+	}
+	return items;
+}
+
 export function buildQuarterNote(
 	state: GameState,
 	content: Content,
@@ -535,7 +599,11 @@ export function buildQuarterNote(
 	const journalLines = journalOfQuarter(entry, state, content).filter(
 		(line) => line.kind !== 'step' && line.text !== 'Trimestre calme : rien à signaler.'
 	).length;
-	const shown = highlights.slice(0, MAX_HIGHLIGHTS_IN_NOTE);
+	// Trois faits du trimestre au plus, puis l'activité phare et la presse (piste UI 11).
+	const shown = [...highlights.slice(0, 3), ...storyHighlights(entry, state, content)].slice(
+		0,
+		MAX_HIGHLIGHTS_IN_NOTE
+	);
 	return {
 		key: `t${entry.turn}`,
 		dateLabel: formatTurn(entry.turn + 1),

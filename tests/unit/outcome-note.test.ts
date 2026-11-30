@@ -241,11 +241,11 @@ describe('effets des événements dans la note (PT-B1-003)', () => {
 			expect.objectContaining({ identity: 'personalCashCents', sense: 'gain', variable: false })
 		]);
 		expect(fact?.chips[0]?.text).toMatch(/\+\s?10\s?€/u);
-		// Les autres faits ne portent pas de pastilles.
+		// Les autres faits ne portent pas de pastilles, sauf l'activité phare (piste UI 11).
 		const note = game.snapshot().view?.quarterNote;
 		expect(
 			note?.highlights
-				.filter((item) => item.kind !== 'event')
+				.filter((item) => item.kind !== 'event' && item.kind !== 'activity')
 				.every((item) => item.chips.length === 0)
 		).toBe(true);
 
