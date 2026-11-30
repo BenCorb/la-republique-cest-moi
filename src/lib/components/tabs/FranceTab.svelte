@@ -6,13 +6,13 @@
 	import NewsPanel from '#lib/components/news/NewsPanel.svelte';
 	import InstitutionsCard from '#lib/components/world/InstitutionsCard.svelte';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
-	import InfoCard from './InfoCard.svelte';
 	import { isOpen, setOpen } from './sections.svelte.ts';
 	import Tile from './Tile.svelte';
 
 	/**
-	 * Onglet La France (D-02, B-19, refonte B-21) : partis en cartes, contexte national
-	 * à plat, presse du trimestre en coupures, institutions en cartes. Sans dépliant :
+	 * Onglet La France (D-02, B-19, refonte B-21, audit) : partis en course aux
+	 * intentions de vote (classement), contexte national à plat, presse du trimestre
+	 * en coupures, institutions en tableau. Sans dépliant :
 	 * programme et adhésion, archives de presse et réformes s'ouvrent dans une fiche.
 	 */
 	interface Props {
@@ -47,6 +47,11 @@
 			: party.governing
 				? 'var(--color-primary)'
 				: 'var(--color-muted)';
+
+	/** Partis du plus haut au plus bas dans les intentions de vote (classement lisible). */
+	const ranked = $derived(view ? [...view.world.parties].sort((a, b) => b.share - a.share) : []);
+	const reformable = (parameter: { pending: string | null }): boolean =>
+		view?.world.institutions.adoptionPercent !== null && !parameter.pending;
 
 	const chosenId = $derived(chosen && 'id' in chosen ? chosen.id : null);
 	const chosenParty = $derived(
@@ -96,12 +101,12 @@
 	});
 </script>
 
-{#snippet join(party: NonNullable<typeof chosenParty>, ariaOnly = false)}
+{#snippet join(party: NonNullable<typeof chosenParty>)}
 	{@const world = view!.world}
 	{#if !party.member && world.joinActionId && (party.joinPlanned || !world.leave)}
 		{@const step = { kind: 'action', id: world.joinActionId, target: party.id } as const}
 		<ProcedureButton
-			label={ariaOnly ? 'Adhérer' : 'Adhérer au parti'}
+			label="Adhérer au parti"
 			icon={Plus}
 			ariaLabel="Adhérer au {party.name}"
 			subject="adhésion au {party.name}"
@@ -126,34 +131,45 @@
 				wide
 				bare
 			>
-				<ul class="rc-hand">
-					{#each world.parties as party (party.id)}
-						<li>
-							<InfoCard
-								theme={partyTheme(party)}
-								initials={party.acronym.slice(0, 3)}
-								price="{party.share} %"
-								mark={party.member ? 'Votre parti' : party.governing ? 'Au gouvernement' : null}
-								kicker={party.family}
-								title={party.name}
-								testid="party-{party.id}"
+				<ul class="rc-rows" aria-label="Intentions de vote">
+					{#each ranked as party (party.id)}
+						<li data-testid="party-{party.id}" style:--theme={partyTheme(party)}>
+							<button
+								type="button"
+								class="rc-row"
+								aria-label="Voir le parti : {party.name}"
+								aria-haspopup="dialog"
+								data-testid="open-party-{party.id}"
+								onclick={() => open({ kind: 'party', id: party.id })}
 							>
-								{#snippet foot()}
-									{@render join(party, true)}
-									<button
-										type="button"
-										class="rc-btn rc-btn--secondary rc-btn--sm ml-auto shrink-0"
-										aria-label="Voir le parti : {party.name}"
-										data-testid="open-party-{party.id}"
-										onclick={() => open({ kind: 'party', id: party.id })}
-									>
-										<ChevronRight class="size-3.5" aria-hidden="true" />
-									</button>
-								{/snippet}
-							</InfoCard>
+								<span class="rc-row__swatch">{party.acronym.slice(0, 3)}</span>
+								<span class="rc-row__main sm:max-w-[16rem]">
+									<span class="rc-row__title">{party.name}</span>
+									<span class="rc-row__sub">{party.family}</span>
+								</span>
+								<span class="rc-race__track hidden flex-1 sm:block" aria-hidden="true">
+									<span
+										class="rc-race__bar"
+										style:width="{Math.min(100, party.share * 2)}%"
+										style:background={partyTheme(party)}
+									></span>
+								</span>
+								{#if party.member}
+									<span class="rc-row__tag">Votre parti</span>
+								{:else if party.governing}
+									<span class="rc-row__tag">Au gouvernement</span>
+								{:else if party.joinPlanned}
+									<span class="rc-row__tag">Adhésion signée</span>
+								{/if}
+								<span class="rc-row__value w-14">{party.share} %</span>
+								<ChevronRight class="rc-row__chev size-4" aria-hidden="true" />
+							</button>
 						</li>
 					{/each}
 				</ul>
+				<p class="text-xs text-muted">
+					Barres à l’échelle de 50 %. Un clic ouvre le programme et l’adhésion.
+				</p>
 			</Tile>
 
 			<Tile id="context" title="Contexte national" icon={Flag} summary={view.sections.context} wide>
@@ -237,34 +253,53 @@
 				wide
 				bare
 			>
-				<ul class="rc-hand">
-					{#each world.institutions.parameters as parameter (parameter.parameterId)}
-						<li data-testid="institution-card-{parameter.parameterId}">
-							<InfoCard
-								theme="var(--color-cat-institution)"
-								icon={Gavel}
-								mark={parameter.pending ? 'Réforme en cours' : null}
-								kicker="Institution"
-								title={parameter.label}
+				<table class="rc-table" data-testid="institutions-table">
+					<thead>
+						<tr>
+							<th scope="col">Institution</th>
+							<th scope="col">Régime en vigueur</th>
+							<th scope="col"><span class="sr-only">Ouvrir</span></th>
+						</tr>
+					</thead>
+					<tbody>
+						{#each world.institutions.parameters as parameter (parameter.parameterId)}
+							<tr
+								data-testid="institution-card-{parameter.parameterId}"
+								data-open
+								onclick={(event) => {
+									if (!(event.target as HTMLElement).closest('button'))
+										open({ kind: 'institution', id: parameter.parameterId });
+								}}
 							>
-								<b class="text-ink">{parameter.currentLabel}</b>
-								{#snippet foot()}
+								<th scope="row">
+									{parameter.label}
+								</th>
+								<td>
+									{parameter.currentLabel}
+									{#if parameter.pending}
+										<span class="rc-row__tag ml-2 align-middle">Réforme en cours</span>
+									{/if}
+								</td>
+								<td class="num">
 									<button
 										type="button"
-										class="rc-btn rc-btn--secondary rc-btn--sm ml-auto"
-										aria-label="Voir l’institution : {parameter.label}"
+										class="rc-btn rc-btn--secondary rc-btn--sm"
+										aria-label="{reformable(parameter)
+											? 'Réformer'
+											: 'Voir'} l’institution : {parameter.label}"
 										data-testid="open-institution-{parameter.parameterId}"
 										onclick={() => open({ kind: 'institution', id: parameter.parameterId })}
 									>
-										{world.institutions.adoptionPercent !== null && !parameter.pending
-											? 'Réformer'
-											: ''}<ChevronRight class="size-3.5" aria-hidden="true" />
+										{reformable(parameter) ? 'Réformer' : ''}<ChevronRight
+											class="size-3.5"
+											aria-hidden="true"
+										/>
 									</button>
-								{/snippet}
-							</InfoCard>
-						</li>
-					{/each}
-				</ul>
+								</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
 				<p class="text-xs text-muted">
 					{world.institutions.adoptionPercent !== null
 						? `Vos propositions de réforme : ${world.institutions.adoptionPercent} % de chances d’adoption.`

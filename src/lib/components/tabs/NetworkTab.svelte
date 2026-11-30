@@ -262,6 +262,56 @@
 				wide
 				bare
 			>
+				<div class="rc-statline" data-testid="organisation-stats">
+					<button
+						type="button"
+						class="rc-panel flex flex-col gap-1.5 text-left hover:bg-paper-note"
+						aria-label="Voir la base militante"
+						aria-haspopup="dialog"
+						data-testid="open-activists"
+						onclick={() => open({ kind: 'activists' })}
+					>
+						<span class="flex items-center justify-between gap-2" data-testid="activists-card">
+							<span class="rc-label inline-flex items-center gap-1.5 text-muted">
+								<Megaphone class="size-3.5" aria-hidden="true" /> Base militante
+							</span>
+							<span class="rc-row__tag">{view.activists.tierLabel}</span>
+						</span>
+						<span class="font-display text-2xl font-bold tabular-nums">
+							{view.activists.count}<span class="text-base font-normal text-muted">
+								/ {view.activists.capacity} places
+							</span>
+						</span>
+						<span class="rc-race__track !h-2" aria-hidden="true">
+							<span
+								class="rc-race__bar"
+								style:width="{view.activists.fillPercent}%"
+								style:background="var(--color-res-influence)"
+							></span>
+						</span>
+						<span class="text-xs text-muted">
+							{view.activists.next
+								? `Encore ${view.activists.next.missing} pour « ${view.activists.next.label} »`
+								: 'Palier le plus haut'}
+						</span>
+					</button>
+					{#if budget}
+						<button
+							type="button"
+							class="rc-panel flex flex-col gap-1.5 text-left hover:bg-paper-note"
+							aria-label="Voir le budget politique"
+							aria-haspopup="dialog"
+							data-testid="open-budget"
+							onclick={() => open({ kind: 'budget' })}
+						>
+							<span class="rc-label inline-flex items-center gap-1.5 text-muted">
+								<PiggyBank class="size-3.5" aria-hidden="true" /> Budget politique
+							</span>
+							<span class="font-display text-2xl font-bold tabular-nums">{budget.value}</span>
+							<span class="text-xs text-muted">{budget.forecast} prévu ce trimestre</span>
+						</button>
+					{/if}
+				</div>
 				<ProcedureCards
 					{session}
 					groupId="political_finance"
@@ -270,54 +320,6 @@
 					icon={PiggyBank}
 				>
 					{#snippet lead()}
-						<li data-testid="activists-card">
-							<InfoCard
-								theme="var(--color-res-influence)"
-								icon={Megaphone}
-								price="{view.activists.count} / {view.activists.capacity}"
-								mark={view.activists.tierLabel}
-								kicker="Base militante"
-								title="{view.activists.count} militant{view.activists.count > 1 ? 's' : ''}"
-							>
-								{view.activists.next
-									? `Encore ${view.activists.next.missing} pour « ${view.activists.next.label} »`
-									: 'Palier le plus haut'}
-								{#snippet foot()}
-									<button
-										type="button"
-										class="rc-btn rc-btn--secondary rc-btn--sm ml-auto"
-										aria-label="Voir la base militante"
-										data-testid="open-activists"
-										onclick={() => open({ kind: 'activists' })}
-									>
-										<ChevronRight class="size-3.5" aria-hidden="true" />
-									</button>
-								{/snippet}
-							</InfoCard>
-						</li>
-						{#if budget}
-							<li>
-								<InfoCard
-									theme="var(--color-res-budget)"
-									icon={PiggyBank}
-									kicker="Budget politique"
-									title={budget.value}
-								>
-									{budget.forecast} prévu
-									{#snippet foot()}
-										<button
-											type="button"
-											class="rc-btn rc-btn--secondary rc-btn--sm ml-auto"
-											aria-label="Voir le budget politique"
-											data-testid="open-budget"
-											onclick={() => open({ kind: 'budget' })}
-										>
-											<ChevronRight class="size-3.5" aria-hidden="true" />
-										</button>
-									{/snippet}
-								</InfoCard>
-							</li>
-						{/if}
 						{#each view.organisation as group (group.upgradeId)}
 							{@const count = group.owned + group.pending - group.releasesPlanned}
 							<li data-testid="group-card-{group.upgradeId}">
@@ -392,31 +394,30 @@
 				{#if view.people.length === 0}
 					<p class="rc-panel text-sm text-muted">Personne de marquant pour l’instant.</p>
 				{:else}
-					<ul class="rc-hand">
+					<ul class="rc-rows rc-rows--grid" aria-label="Relations">
 						{#each people as person (person.id)}
-							<li data-testid="person-card-{person.id}">
-								<InfoCard
-									theme={RING_THEME[ringOf(person.role)]}
-									initials={initialsOf(person.name)}
-									kicker={person.role}
-									title={person.name}
-									dim={!person.active}
+							<li
+								data-testid="person-card-{person.id}"
+								style:--theme={RING_THEME[ringOf(person.role)]}
+							>
+								<button
+									type="button"
+									class="rc-row {person.active ? '' : 'rc-row--dim'}"
+									aria-label="Voir : {person.name}"
+									aria-haspopup="dialog"
+									data-testid="open-person-{person.id}"
+									onclick={() => open({ kind: 'person', id: person.id })}
 								>
-									{#snippet foot()}
-										<span class="text-xs font-semibold {TONE_TEXT[person.attitudeTone]}">
-											{person.attitude}
-										</span>
-										<button
-											type="button"
-											class="rc-btn rc-btn--secondary rc-btn--sm ml-auto shrink-0"
-											aria-label="Voir : {person.name}"
-											data-testid="open-person-{person.id}"
-											onclick={() => open({ kind: 'person', id: person.id })}
-										>
-											<ChevronRight class="size-3.5" aria-hidden="true" />
-										</button>
-									{/snippet}
-								</InfoCard>
+									<span class="rc-row__swatch !rounded-full">{initialsOf(person.name)}</span>
+									<span class="rc-row__main">
+										<span class="rc-row__title">{person.name}</span>
+										<span class="rc-row__sub">{person.role}</span>
+									</span>
+									<span class="rc-row__value !font-semibold {TONE_TEXT[person.attitudeTone]}">
+										{person.attitude}
+									</span>
+									<ChevronRight class="rc-row__chev size-4" aria-hidden="true" />
+								</button>
 							</li>
 						{/each}
 					</ul>

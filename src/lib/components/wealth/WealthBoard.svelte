@@ -10,8 +10,9 @@
 
 	/**
 	 * Patrimoine en cartes (refonte B-21) : la ligne de la valeur nette, puis une
-	 * rangée « train de vie, biens possédés, prêts en cours, emprunter » et une
-	 * rangée « investir ». Chaque carte ouvre sa fiche (changer de train de vie,
+	 * rangée « train de vie, biens possédés, prêts en cours, emprunter » et le
+	 * tableau « investir » (audit B-21 : on compare prix et rendements). Chaque carte
+	 * ou ligne ouvre sa fiche (changer de train de vie,
 	 * vendre, acheter) ; boutons grisés avec leur motif en ⓘ. Tout est payé sur
 	 * l'argent personnel, jamais sur le budget politique.
 	 */
@@ -165,34 +166,50 @@
 	</ProcedureCards>
 
 	<h3 class="rc-rubric !mb-0">Investir</h3>
-	<ul class="rc-hand" aria-label="Investir">
-		{#each wealth.offers as entry (entry.id)}
-			{@const signed = entry.planned > 0}
-			<li data-testid="offer-{entry.id}">
-				<InfoCard
-					theme={THEME}
-					icon={Gem}
-					price={amount(entry.costs[0])}
-					mark={signed ? 'Achat prévu' : `${entry.owned} / ${entry.maxOwned}`}
-					kicker="Investir"
-					title={entry.label}
-					dim={!entry.addable && !signed}
+	<table class="rc-table" aria-label="Investir" data-testid="offers-table">
+		<thead>
+			<tr>
+				<th scope="col">Placement</th>
+				<th scope="col" class="num">Prix</th>
+				<th scope="col">Par trimestre</th>
+				<th scope="col" class="num">Possédés</th>
+				<th scope="col"><span class="sr-only">Ouvrir</span></th>
+			</tr>
+		</thead>
+		<tbody>
+			{#each wealth.offers as entry (entry.id)}
+				{@const signed = entry.planned > 0}
+				<tr
+					data-testid="offer-{entry.id}"
+					data-open
+					class={!entry.addable && !signed ? 'text-muted' : ''}
+					onclick={(event) => {
+						if (!(event.target as HTMLElement).closest('button'))
+							open({ kind: 'offer', id: entry.id });
+					}}
 				>
-					{#snippet foot()}
+					<th scope="row">
+						{entry.label}
+						{#if signed}<span class="rc-row__tag ml-2 align-middle">Achat prévu</span>{/if}
+					</th>
+					<td class="num">{amount(entry.costs[0]) ?? '—'}</td>
+					<td class="text-sm">{entry.effects.join(', ')}</td>
+					<td class="num">{entry.owned} / {entry.maxOwned}</td>
+					<td class="num">
 						<button
 							type="button"
-							class="rc-btn rc-btn--secondary rc-btn--sm ml-auto"
+							class="rc-btn rc-btn--secondary rc-btn--sm"
 							aria-label="Voir l’investissement : {entry.label}"
 							data-testid="open-wealth-offer-{entry.id}"
 							onclick={() => open({ kind: 'offer', id: entry.id })}
 						>
 							<ChevronRight class="size-3.5" aria-hidden="true" />
 						</button>
-					{/snippet}
-				</InfoCard>
-			</li>
-		{/each}
-	</ul>
+					</td>
+				</tr>
+			{/each}
+		</tbody>
+	</table>
 
 	<Sheet
 		bind:this={sheet}
