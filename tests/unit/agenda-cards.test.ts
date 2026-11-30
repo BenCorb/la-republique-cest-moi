@@ -181,6 +181,46 @@ describe('composition des cinq cartes', () => {
 	});
 });
 
+describe('cartes de mandat (playtest B-18)', () => {
+	const start = createGame({ seed: 'mandats' }, content);
+	const holding = (
+		mandateId: string,
+		extra: { side?: 'majority' | 'opposition'; portfolio?: string } = {}
+	): GameState => ({
+		// 2020, deuxième trimestre : après la fin de la réserve parlementaire, hors Salon de l'agriculture.
+		...at(start, 2020, 2),
+		mandates: [
+			{
+				instanceId: 'term.1',
+				mandateId,
+				startTurn: turnOf(2019, 1),
+				access: 'election',
+				status: 'active',
+				endTurn: null,
+				endReason: null,
+				side: extra.side ?? null,
+				portfolio: extra.portfolio ?? null
+			}
+		]
+	});
+
+	it('remplit les cinq cartes du thème Mandat pour chaque mandat et chaque portefeuille, seul', () => {
+		const roles: [string, GameState][] = [
+			['opposition', holding('mandate.municipal_councillor', { side: 'opposition' })],
+			['majorité', holding('mandate.municipal_councillor', { side: 'majority' })],
+			...['mandate.mayor', 'mandate.regional_councillor', 'mandate.deputy', 'mandate.senator']
+				.concat(['mandate.secretary_of_state', 'mandate.prime_minister'])
+				.map((id): [string, GameState] => [id, holding(id)]),
+			...content.portfolioIds.map((portfolio): [string, GameState] => [
+				portfolio,
+				holding('mandate.minister', { portfolio })
+			])
+		];
+		for (const [role, state] of roles)
+			expect([role, cardsOf(state, 'mandate').length]).toEqual([role, AGENDA_SLOTS]);
+	});
+});
+
 describe('opportunités (B-16b)', () => {
 	const start = createGame({ seed: 'opportunites' }, content);
 	const withChance = (opportunityChancePercent: number): Content => ({
