@@ -72,6 +72,8 @@ export interface ResourceView {
 	readonly forecast: string;
 	/** Variation prévue abrégée pour l'en-tête. */
 	readonly shortForecast: string;
+	/** Prévision non chiffrée (part lue par personne) : direction seulement, pas de « prévu ». */
+	readonly forecastUnread: boolean;
 	/** Sens de la variation prévue (flèche de la tuile) : hausse, stable, baisse. */
 	readonly trend: -1 | 0 | 1;
 }

@@ -5,9 +5,11 @@
 		Flag,
 		Gavel,
 		Landmark,
+		Newspaper,
 		Pencil,
 		Scale,
 		Sparkles,
+		TrendingUp,
 		Trophy,
 		Users,
 		Vote,
@@ -35,9 +37,11 @@
 		decisionPending: boolean;
 		onPrepare: () => void;
 		onJournal: () => void;
+		/** Poursuivre sur un écran depuis un fait (piste UI 11). */
+		onOpenTab?: (tab: 'france' | 'quarter') => void;
 	}
 
-	let { note, decisionPending, onPrepare, onJournal }: Props = $props();
+	let { note, decisionPending, onPrepare, onJournal, onOpenTab }: Props = $props();
 	let dialog: HTMLDialogElement | undefined = $state();
 	let primary: HTMLButtonElement | undefined = $state();
 
@@ -72,7 +76,9 @@
 		justice: { icon: Gavel, color: 'var(--color-res-justice)' },
 		people: { icon: Users, color: 'var(--color-cat-personal)' },
 		event: { icon: Sparkles, color: 'var(--color-cat-media)' },
-		institution: { icon: Scale, color: 'var(--color-cat-institution)' }
+		institution: { icon: Scale, color: 'var(--color-cat-institution)' },
+		activity: { icon: TrendingUp, color: 'var(--color-positive)' },
+		press: { icon: Newspaper, color: 'var(--color-cat-media)' }
 	};
 
 	/** Pastilles d'un fait visibles d'emblée ; le reste sous « Détail » (PT-B1-003). */
@@ -138,7 +144,7 @@
 				</h3>
 				{#if note.highlights.length === 0}
 					<p class="mt-2 text-sm text-muted">
-						Rien de marquant : la République a tourné sans vous ce trimestre.
+						Trimestre sans relief : la République a tourné sans vous.
 					</p>
 				{:else}
 					<ul class="mt-2 flex flex-col gap-2">
@@ -196,6 +202,16 @@
 													</ul>
 												{/if}
 											</details>
+										{/if}
+										{#if fact.link && onOpenTab}
+											{@const link = fact.link}
+											<button
+												type="button"
+												class="mt-1 text-sm text-primary underline underline-offset-2 hover:no-underline"
+												onclick={() => onOpenTab(link.tab)}
+											>
+												{link.label} ›
+											</button>
 										{/if}
 										{#if fact.chart?.kind === 'report'}
 											<div class="mt-2">
@@ -262,11 +278,14 @@
 				</p>
 			{/if}
 			{#if note.journalLines > 0}
-				<p class="text-xs text-muted">
-					Et {note.journalLines} autre{note.journalLines > 1 ? 's' : ''} ligne{note.journalLines > 1
-						? 's'
-						: ''} au journal (revenus, charges, presse).
-				</p>
+				<button
+					type="button"
+					class="self-start text-xs text-primary underline underline-offset-2 hover:no-underline"
+					onclick={onJournal}
+				>
+					+ {note.journalLines} ligne{note.journalLines > 1 ? 's' : ''} au journal (revenus, charges…)
+					›
+				</button>
 			{/if}
 		</div>
 	{/if}

@@ -1347,6 +1347,12 @@ export interface AgendaBalance {
 	 * (tirage seedé par carte et par trimestre). Présente, elle passe avant la rotation.
 	 */
 	readonly opportunityChancePercent: number;
+	/**
+	 * Taille de la main de cartes tirées par thème (opportunités et rotation),
+	 * garantie quel que soit le nombre de classiques (décision du créateur du
+	 * 30 novembre 2026 ; chiffre provisoire).
+	 */
+	readonly handSize: number;
 }
 
 /**

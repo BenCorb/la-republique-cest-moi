@@ -36,7 +36,6 @@ export {
 	supportCap
 } from './origins.ts';
 export {
-	AGENDA_SLOTS,
 	agendaDraw,
 	agendaThemeOf,
 	drawnThisQuarter,

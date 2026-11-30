@@ -1806,5 +1806,8 @@ export const balanceSchema: z.ZodType<Balance> = z.strictObject({
 		})
 	}),
 	forecast: forecastBalanceSchema,
-	agenda: z.strictObject({ opportunityChancePercent: z.number().int().min(0).max(100) })
+	agenda: z.strictObject({
+		opportunityChancePercent: z.number().int().min(0).max(100),
+		handSize: z.number().int().min(1).max(10)
+	})
 });

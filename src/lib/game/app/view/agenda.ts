@@ -4,7 +4,7 @@
  * Partie de la projection publique (`PlayerView`, ARCHITECTURE.md §9) : fonctions pures,
  * sans PRNG ni information cachée. Point d’entrée : `../view-model.ts`.
  */
-import type { ActionIcon, AgendaCardKind, Content } from '../../content/types.ts';
+import type { ActionIcon, AgendaCardKind, Condition, Content } from '../../content/types.ts';
 import type { AgendaThemeDraw, GameState, PlanStep } from '../../engine/index.ts';
 import {
 	agendaThemeOf,
@@ -46,6 +46,10 @@ export interface PlanStepView {
 	readonly pinnable: boolean;
 	/** Carte de contexte : épinglée tant que son contexte dure (B-11). */
 	readonly contextual: boolean;
+	/** Icône de la carte (mini-carte du carnet), `null` hors agenda. */
+	readonly icon: ActionIcon | null;
+	/** Rattachement de mandat affiché sur la carte, `null` sinon. */
+	readonly group: string | null;
 }
 
 export interface PlanView {
@@ -167,28 +171,79 @@ export interface AgendaCardView {
 	/** Nombre de formats (1, ou 3 pour une famille à l'échelle). */
 	readonly formatCount: number;
 	readonly pinnable: boolean;
+	/**
+	 * Mandat ou portefeuille dont relève la carte (sa condition `holdsMandate` ou
+	 * `holdsPortfolio`), pour regrouper les classiques du thème Mandat ; `null` sinon.
+	 */
+	readonly group: string | null;
+	/** Ordre d'affichage du rattachement : du local au national, mandats liés rapprochés ; `null` sinon. */
+	readonly groupRank: number | null;
 	readonly item: CatalogItemView;
 }
 
-/** Thème de l'agenda en cartes (B-11) : cinq emplacements, plus si les classiques débordent. */
+/**
+ * Rattachement des cartes de mandat (retour du créateur, 30 novembre 2026) :
+ * mention courte affichée sur la carte et ordre du local au national, la commune
+ * d'abord (conseil municipal puis mairie), puis la région, le Parlement et le
+ * gouvernement.
+ */
+const MANDATE_GROUPS: Readonly<Record<string, { readonly label: string; readonly order: number }>> =
+	{
+		'mandate.municipal_councillor': { label: 'Conseil municipal', order: 10 },
+		'mandate.mayor': { label: 'Mairie', order: 20 },
+		'mandate.regional_councillor': { label: 'Région', order: 30 },
+		'mandate.deputy': { label: 'Assemblée', order: 40 },
+		'mandate.senator': { label: 'Sénat', order: 50 },
+		'mandate.secretary_of_state': { label: 'Secrétariat d’État', order: 60 },
+		'mandate.minister': { label: 'Ministère', order: 70 },
+		'mandate.prime_minister': { label: 'Matignon', order: 80 }
+	};
+
+/** Mandat ou portefeuille exigé par une condition (mention et ordre), s'il y en a un. */
+export function mandateGroup(
+	condition: Condition | undefined,
+	content: Content
+): { label: string; rank: number } | null {
+	if (!condition) return null;
+	if (condition.op === 'holdsMandate') {
+		const known = MANDATE_GROUPS[condition.mandate];
+		return {
+			label: known?.label ?? content.mandates[condition.mandate]?.label ?? condition.mandate,
+			rank: known?.order ?? 90
+		};
+	}
+	if (condition.op === 'holdsPortfolio')
+		return {
+			label: content.portfolios[condition.portfolio]?.label ?? condition.portfolio,
+			rank: MANDATE_GROUPS['mandate.minister']!.order
+		};
+	if (condition.op === 'all' || condition.op === 'any') {
+		for (const inner of condition.conditions) {
+			const found = mandateGroup(inner, content);
+			if (found) return found;
+		}
+	}
+	return null;
+}
+
+/**
+ * Thème de l'agenda (B-11 ; décision du créateur du 30 novembre 2026) : les
+ * classiques, tous, puis la main de cartes tirées (`kind` rotation ou opportunité).
+ */
 export interface AgendaThemeView {
 	readonly id: string;
 	readonly label: string;
 	readonly cards: readonly AgendaCardView[];
-	/** Emplacements libres à afficher (cinq moins les cartes, jamais négatif). */
-	readonly emptySlots: number;
 	/** Occurrences du thème déjà au plan. */
 	readonly planned: number;
 }
 
-/** Agenda en cartes (B-11) : thèmes non vides, et repli des cartes hors de portée par thème. */
+/**
+ * Agenda en cartes (B-11) : thèmes non vides. Les cartes hors de portée ne sont
+ * plus montrées : le joueur les découvre en jouant (retour du créateur, 30 novembre 2026).
+ */
 export interface AgendaView {
 	readonly themes: readonly AgendaThemeView[];
-	/**
-	 * Cartes « toujours là » et de contexte hors de portée (condition non remplie,
-	 * aucune cible possible), par thème, avec leur motif ; thème sans carte omis.
-	 */
-	readonly outOfReach: readonly ActionGroupView[];
 }
 
 /** Format d'une famille d'actions à l'échelle (P3-23), avec son coût et son prérequis. */
@@ -319,7 +374,6 @@ const LIFESPAN: Readonly<Record<AgendaCardKind, string>> = {
 export function buildAgenda(
 	draw: readonly AgendaThemeDraw[],
 	items: readonly CatalogItemView[],
-	slots: number,
 	content: Content
 ): AgendaView {
 	const itemOf = new Map(items.map((item) => [item.id, item]));
@@ -327,7 +381,6 @@ export function buildAgenda(
 	// Une carte ciblée sans cible possible (aucun poste à pourvoir, aucun candidat) est hors de portée.
 	const withoutTarget = (item: CatalogItemView): boolean => item.targets?.length === 0;
 	const themes: AgendaThemeView[] = [];
-	const outOfReach: ActionGroupView[] = [];
 	for (const theme of content.agendaThemes) {
 		const members = items.filter(
 			(item) => agendaThemeOf(content.actions[item.id], content) === theme.id
@@ -362,28 +415,21 @@ export function buildAgenda(
 					lifespan: LIFESPAN[definition.card],
 					formatCount: item.formats?.length ?? 1,
 					pinnable: !isDrawnCard(definition.card),
+					group: mandateGroup(definition.requires, content)?.label ?? null,
+					groupRank: mandateGroup(definition.requires, content)?.rank ?? null,
 					item
 				}
 			];
 		});
-		const missing = members.filter(
-			(item) =>
-				(item.outOfReach || withoutTarget(item)) &&
-				!isDrawnCard(content.actions[item.id]?.card) &&
-				!cards.some((card) => card.id === item.id)
-		);
-		if (missing.length > 0)
-			outOfReach.push({ id: theme.id, label: theme.label, actions: [], outOfReach: missing });
 		if (cards.length === 0) continue;
 		themes.push({
 			id: theme.id,
 			label: theme.label,
 			cards,
-			emptySlots: Math.max(0, slots - cards.length),
 			planned: members.reduce((total, item) => total + item.planned, 0)
 		});
 	}
-	return { themes, outOfReach };
+	return { themes };
 }
 
 /**

@@ -247,9 +247,12 @@ describe('projection des fourchettes', () => {
 		const planned = projectView(state, [{ kind: 'action', id: meeting.id }], content);
 		const influence = planned.plan.changeChips.find((chip) => chip.identity === 'influence')!;
 		expect(influence.value).toBe('↑↑');
-		expect(planned.resources.find((resource) => resource.id === 'influence')!.forecast).toContain(
-			'non chiffré'
-		);
+		const influenceView = planned.resources.find((resource) => resource.id === 'influence')!;
+		expect(influenceView.forecast).toContain('non chiffré');
+		// En-tête : mot de direction seul, sans flèche (l'icône la porte) ni détail.
+		expect(influenceView.shortForecast).toBe('en nette hausse');
+		expect(influenceView.forecastUnread).toBe(true);
+		expect(influenceView.forecast).not.toMatch(/[↑↓↕]/u);
 	});
 
 	it('chiffre la fourchette resserrée avec un titulaire', () => {

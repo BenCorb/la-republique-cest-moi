@@ -84,14 +84,24 @@
 </script>
 
 {#if view}
-	<footer class="flex flex-wrap items-center gap-4 border-t border-line bg-sidebar px-5 py-3">
+	<!-- Une seule ligne (pistes UI 1) : les statuts se tronquent, le texte complet reste en
+	     infobulle et dans le DOM pour le lecteur d'écran ; les boutons ne passent jamais à la ligne. -->
+	<footer
+		class="flex flex-nowrap items-center gap-4 border-t border-line bg-sidebar px-5 py-3 [&_button]:whitespace-nowrap"
+		data-testid="turn-controls"
+	>
 		{#if retirement && view.phase !== 'ended'}
 			{#if retirement.planIndex !== null}
-				<p class="flex items-center gap-2 text-sm text-danger" data-testid="retirement-announced">
-					Retraite annoncée : effet à la fin du trimestre.
+				<p
+					class="flex min-w-0 shrink items-center gap-2 text-sm text-danger"
+					data-testid="retirement-announced"
+				>
+					<span class="truncate" title="Retraite annoncée : effet à la fin du trimestre.">
+						Retraite annoncée : effet à la fin du trimestre.
+					</span>
 					<button
 						type="button"
-						class="btn-secondary btn-small"
+						class="btn-secondary btn-small shrink-0"
 						disabled={view.phase !== 'planning'}
 						onclick={cancelRetirement}
 					>
@@ -101,7 +111,7 @@
 			{:else}
 				<button
 					type="button"
-					class="btn-secondary btn-small"
+					class="btn-secondary btn-small shrink-0"
 					disabled={!retirement.addable}
 					title={retirement.reason ?? undefined}
 					onclick={() => confirmRetire?.showModal()}
@@ -110,17 +120,35 @@
 				</button>
 			{/if}
 		{/if}
-		<p class="text-sm tabular-nums">
-			Temps utilisé : <span class="font-semibold" data-testid="time-used">
-				{view.plan.timeUsed}/{view.plan.timeAvailable}
-			</span>
-		</p>
-		<p class="text-sm text-muted" data-testid="plan-repeat">{repeatText}</p>
-		<p class="text-sm text-muted" data-testid="save-status" aria-live="polite">{saveText}</p>
-		{#if blockedReason}
-			<p class="text-sm text-warning" id="advance-blocked">{blockedReason}</p>
-		{/if}
-		<div class="ml-auto flex gap-2">
+		<div class="flex min-w-0 flex-1 items-center gap-4">
+			<!-- Le carnet affiche déjà le temps à partir de 1 100 px : rappel seulement en dessous. -->
+			<p class="shrink-0 text-sm tabular-nums min-[1100px]:hidden">
+				Temps utilisé : <span class="font-semibold" data-testid="time-used">
+					{view.plan.timeUsed}/{view.plan.timeAvailable}
+				</span>
+			</p>
+			{#if blockedReason}
+				<p
+					class="max-w-[60%] min-w-0 shrink-0 truncate text-sm text-warning"
+					id="advance-blocked"
+					title={blockedReason}
+				>
+					{blockedReason}
+				</p>
+			{/if}
+			<p class="min-w-0 truncate text-sm text-muted" data-testid="plan-repeat" title={repeatText}>
+				{repeatText}
+			</p>
+			<p
+				class="min-w-0 truncate text-sm text-muted"
+				data-testid="save-status"
+				aria-live="polite"
+				title={saveText}
+			>
+				{saveText}
+			</p>
+		</div>
+		<div class="flex shrink-0 gap-2">
 			<button type="button" class="btn-secondary" onclick={() => session.controller.leave()}>
 				<House class="size-4" aria-hidden="true" /> Accueil
 			</button>

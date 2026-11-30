@@ -17,7 +17,7 @@ async function startCareer(page: Page, seed = 'e2e'): Promise<void> {
 
 /**
  * Ajoute une activité depuis l'agenda en cartes (B-11) : thème, carte, puis
- * « Ajouter au trimestre » dans le panneau de détail.
+ * « Ajouter au trimestre » dans la fiche en surimpression, qui se referme.
  */
 async function addFromAgenda(
 	page: Page,
@@ -27,7 +27,11 @@ async function addFromAgenda(
 ): Promise<void> {
 	await page.getByTestId(`theme-${theme}`).click();
 	await page.getByTestId(`card-${card}`).click();
-	await page.getByRole('button', { name: `Ajouter « ${label} » au plan` }).click();
+	await page
+		.getByTestId('card-detail')
+		.getByRole('button', { name: `Ajouter « ${label} » au plan` })
+		.click();
+	await expect(page.getByTestId('card-detail')).toHaveCount(0);
 }
 
 /**
@@ -124,19 +128,16 @@ test.describe('parcours de jeu', () => {
 		);
 		await expect(page.getByTestId('time-used')).toHaveText('50/100');
 		await expect(page.getByTestId('theme-network')).toContainText('1 au plan');
-		await expect(page.getByTestId('cards-personal').getByTestId('empty-slot')).toHaveCount(0);
 		await addFromAgenda(page, 'field', 'activism.leaflets', 'Distribuer des tracts');
+		await page.getByTestId('card-activism.leaflets').click();
 		await page
 			.getByRole('button', { name: 'Retirer une occurrence de « Distribuer des tracts » du plan' })
 			.click();
+		await page.keyboard.press('Escape');
 		await expect(page.getByTestId('time-used')).toHaveText('50/100');
 
-		// Hors de portée : masquée, puis affichée à la demande avec son coût et son motif.
-		const meeting = page.getByTestId('action-activism.public_meeting');
-		await expect(meeting).toHaveCount(0);
-		await page.getByRole('button', { name: /Afficher les actions hors de portée/u }).click();
-		await expect(meeting).toContainText('Budget politique − 1 000 €');
-		await expect(meeting).toContainText('Il faut au moins 10 points d’influence');
+		// Hors de portée : jamais montrée, le joueur la découvre en jouant (30 novembre 2026).
+		await expect(page.getByTestId('card-activism.public_meeting')).toHaveCount(0);
 		await expect(
 			page.getByRole('button', { name: 'Ajouter « Organiser une réunion publique » au plan' })
 		).toHaveCount(0);
@@ -981,8 +982,8 @@ test.describe('plan permanent (P3-13)', () => {
 			await notebook
 				.getByRole('button', { name: 'Retirer « Rencontrer des élus locaux »' })
 				.click();
-			await expect(notebook).toContainText('Aucune activité ce trimestre.');
-			await expect(page.getByTestId('time-remaining')).toContainText('100 restants sur 100');
+			await expect(notebook).toContainText('Aucune activité.');
+			await expect(page.getByTestId('time-remaining')).toContainText('100 restants');
 		}
 	);
 
@@ -1309,7 +1310,7 @@ test.describe('livraison (P3-10)', () => {
 });
 
 test.describe('agenda en cartes (B-11)', () => {
-	test('montre thèmes, cartes, emplacements libres et détail ; la rotation ne s’épingle pas', async ({
+	test('montre thèmes, classiques, main du trimestre et fiche ; la rotation ne s’épingle pas', async ({
 		page
 	}) => {
 		await startCareer(page);
@@ -1321,22 +1322,19 @@ test.describe('agenda en cartes (B-11)', () => {
 			'Réseau et argent',
 			'Vie perso'
 		]);
-		const field = page.getByTestId('cards-field');
-		await expect(field.getByRole('button')).toHaveCount(5);
-		await expect(field.getByTestId('empty-slot')).toHaveCount(0);
-		// Même sans notoriété, les Médias remplissent leurs cinq cartes (playtest B-18).
+		// Deux classiques et une main garantie de trois cartes tirées (30 novembre 2026).
+		const cards = (theme: string) =>
+			page.getByTestId(`cards-${theme}`).locator('[data-testid^="card-"]');
+		expect(await cards('field').count()).toBeGreaterThanOrEqual(4);
+		// Même sans notoriété, les Médias ont leur main complète (playtest B-18).
 		await page.getByTestId('theme-media').click();
-		const media = page.getByTestId('cards-media');
-		await expect(media.getByRole('button')).toHaveCount(5);
-		await expect(media.getByTestId('empty-slot')).toHaveCount(0);
-		// Pastille courte, phrase complète en infobulle.
-		await expect(page.getByTestId('card-media.interview')).toContainText('Article à paraître');
+		expect(await cards('media').count()).toBeGreaterThanOrEqual(4);
 		await page.getByTestId('theme-field').click();
-		await expect(page.getByTestId('card-activism.leaflets')).toContainText('Toujours là');
+		await expect(page.getByTestId('card-activism.leaflets')).not.toContainText('Ce trimestre');
 		const rotation = page.getByTestId('card-activism.football_club');
-		await expect(rotation).toContainText('Rotation');
+		await expect(rotation).toContainText('Ce trimestre');
 
-		// Panneau de détail : description, pastilles, ajout.
+		// Fiche en surimpression : description, pastilles, ajout (qui la referme).
 		await rotation.click();
 		const detail = page.getByTestId('card-detail');
 		await expect(detail).toContainText('Soutenir le club de football local');
@@ -1359,9 +1357,12 @@ test.describe('agenda en cartes (B-11)', () => {
 
 		// Famille à l'échelle : trois formats dans le détail.
 		await page.getByTestId('theme-network').click();
+		await expect(page.getByTestId('play-organization.fundraising')).toContainText('3 formats');
 		await page.getByTestId('card-organization.fundraising').click();
-		await expect(page.getByTestId('card-organization.fundraising')).toContainText('3 formats');
-		await expect(detail.getByRole('group', { name: 'Formats' }).getByRole('button')).toHaveCount(3);
+		await expect(detail.getByRole('list', { name: 'Formats' }).getByRole('listitem')).toHaveCount(
+			3
+		);
+		await page.keyboard.press('Escape');
 
 		// Carte ciblée : la cible se choisit dans le détail.
 		await page.getByTestId('theme-media').click();
@@ -1369,6 +1370,7 @@ test.describe('agenda en cartes (B-11)', () => {
 		await expect(
 			detail.getByRole('list', { name: /Cibles/u }).getByRole('listitem')
 		).not.toHaveCount(0);
+		await page.keyboard.press('Escape');
 
 		// « Modifier le plan » ne cherche que dans les cartes du trimestre.
 		await page.getByRole('button', { name: 'Modifier le plan' }).click();

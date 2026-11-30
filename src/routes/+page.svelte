@@ -220,6 +220,10 @@
 				session?.controller.dismissNote();
 				tab = 'journal';
 			}}
+			onOpenTab={(next: 'france' | 'quarter') => {
+				session?.controller.dismissNote();
+				tab = next;
+			}}
 		/>
 	{:else if snapshot.view?.decision || (snapshot.outcomeOpen && snapshot.view?.lastOutcome)}
 		<DecisionDialog

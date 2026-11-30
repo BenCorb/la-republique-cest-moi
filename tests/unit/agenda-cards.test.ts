@@ -1,6 +1,7 @@
 /**
- * Agenda en cartes (B-11, D-02) : thèmes, composition des cinq cartes, rotation
- * seedée sans effet sur l'état, règles d'épinglage et validation du catalogue.
+ * Agenda en cartes (B-11, D-02 modifiée le 30 novembre 2026) : thèmes, classiques
+ * et main garantie de cartes tirées, rotation seedée sans effet sur l'état, règles
+ * d'épinglage et validation du catalogue.
  */
 import { describe, expect, it } from 'vitest';
 import { GameController } from '../../src/lib/game/app/controller.ts';
@@ -10,7 +11,6 @@ import { validateContent } from '../../src/lib/game/content/validate.ts';
 import type { ActionDefinition, Content } from '../../src/lib/game/content/types.ts';
 import { ACTION_ICONS } from '../../src/lib/game/content/types.ts';
 import {
-	AGENDA_SLOTS,
 	agendaDraw,
 	carryOverPlan,
 	createGame,
@@ -80,19 +80,11 @@ describe('thèmes de l’agenda', () => {
 		for (const category of content.actionCategories) expect(themes.has(category.theme!)).toBe(true);
 	});
 
-	it('masque un thème sans carte et garde ses motifs dans le repli', () => {
+	it('masque un thème sans carte', () => {
 		const view = projectView(createGame({ seed: 'agenda' }, content), [], content);
 		const shown = view.agenda.themes.map((theme) => theme.id);
 		// Sans adhésion ni mandat, ni poste à pourvoir : Parti, Mandat et Équipe sont vides.
 		expect(shown).toEqual(['field', 'media', 'network', 'personal']);
-		const party = view.agenda.outOfReach.find((group) => group.id === 'party')!;
-		expect(party.outOfReach.find((item) => item.id === 'party.section_meeting')?.reason).toBe(
-			content.actions['party.section_meeting']!.unavailableReason
-		);
-		const team = view.agenda.outOfReach.find((group) => group.id === 'team')!;
-		expect(team.outOfReach.find((item) => item.id === 'staff.search_simple')?.reason).toContain(
-			'Aucun poste'
-		);
 	});
 
 	it('montre aussitôt une carte débloquée par une démarche signée ce trimestre', () => {
@@ -114,23 +106,28 @@ describe('thèmes de l’agenda', () => {
 	});
 });
 
-describe('composition des cinq cartes', () => {
+describe('classiques et main garantie', () => {
 	const start = createGame({ seed: 'cartes' }, content);
+	const HAND = content.balance.agenda.handSize;
+	const handOf = (theme: { cards: readonly { kind: string }[] }) =>
+		theme.cards.filter((card) => isDrawnCard(card.kind as never));
 
-	it('montre au plus cinq cartes et les emplacements libres', () => {
+	it('garantit une main d’au plus handSize cartes tirées, quel que soit le nombre de classiques', () => {
 		const view = projectView(start, [], content);
-		for (const theme of view.agenda.themes) {
-			expect(theme.cards.length + theme.emptySlots).toBeGreaterThanOrEqual(AGENDA_SLOTS);
-			expect(theme.emptySlots).toBe(Math.max(0, AGENDA_SLOTS - theme.cards.length));
-		}
-		// Même sans notoriété, les thèmes hors rôle remplissent leurs cinq cartes (playtest B-18) ;
-		// Parti (adhésion) et Mandat dépendent du rôle.
+		for (const theme of view.agenda.themes) expect(handOf(theme).length).toBeLessThanOrEqual(HAND);
+		// Même sans notoriété, les thèmes hors rôle ont leur main complète (playtest B-18) ;
+		// Parti (adhésion), Mandat et Équipe (vivier réduit en début de partie) dépendent du rôle :
+		// leur main peut être plus petite, jamais plus grande.
 		for (const origin of Object.keys(content.origins)) {
 			const game = projectView(createGame({ seed: 'cartes', origin }, content), [], content);
 			for (const theme of game.agenda.themes)
-				if (theme.id !== 'mandate' && theme.id !== 'party')
-					expect([origin, theme.id, theme.emptySlots]).toEqual([origin, theme.id, 0]);
+				if (!['mandate', 'party', 'team'].includes(theme.id))
+					expect([origin, theme.id, handOf(theme).length]).toEqual([origin, theme.id, HAND]);
 		}
+		// Vie perso compte plus de classiques que l'ancienne limite de cinq : la main reste entière.
+		const personal = view.agenda.themes.find((theme) => theme.id === 'personal')!;
+		expect(personal.cards.length - handOf(personal).length).toBeGreaterThan(0);
+		expect(handOf(personal)).toHaveLength(HAND);
 		const field = view.agenda.themes.find((theme) => theme.id === 'field')!;
 		expect(field.cards[0]).toMatchObject({
 			kind: 'always',
@@ -140,7 +137,7 @@ describe('composition des cinq cartes', () => {
 		});
 	});
 
-	it('garde les classiques, place le contexte avant la rotation et tire celle-ci dans les places restantes', () => {
+	it('garde les classiques, place le contexte avant la main et tire celle-ci à part', () => {
 		// 2031 : cinq actions de rotation au Terrain (marché, club, vidéo, direct, hologramme).
 		const q1 = at(start, 2031, 1, 20);
 		// Classiques d'abord, dans l'ordre du catalogue.
@@ -148,13 +145,13 @@ describe('composition des cinq cartes', () => {
 			'activism.leaflets',
 			'activism.public_meeting'
 		]);
-		expect(cardsOf(q1, 'field')).toHaveLength(AGENDA_SLOTS);
-		// Au troisième trimestre, le comice (contexte) prend une place à la rotation.
+		expect(cardsOf(q1, 'field')).toHaveLength(2 + HAND);
+		// Au troisième trimestre, le comice (contexte) s'ajoute sans prendre de place à la main.
 		const q3 = at(start, 2031, 3, 20);
 		const cards = cardsOf(q3, 'field');
 		expect(cards.slice(0, 2).sort()).toEqual(['activism.leaflets', 'activism.public_meeting']);
 		expect(cards[2]).toBe('activism.agricultural_show');
-		expect(cards).toHaveLength(AGENDA_SLOTS);
+		expect(cards).toHaveLength(3 + HAND);
 		// Puis les cartes tirées : les opportunités présentes avant la rotation.
 		const drawn = cards.slice(3).map((id) => content.actions[id]!.card);
 		for (const kind of drawn) expect(['rotation', 'opportunity']).toContain(kind);
@@ -204,7 +201,8 @@ describe('cartes de mandat (playtest B-18)', () => {
 		]
 	});
 
-	it('remplit les cinq cartes du thème Mandat pour chaque mandat et chaque portefeuille, seul', () => {
+	it('donne au thème Mandat ses classiques et une main d’au plus handSize cartes, pour chaque mandat et portefeuille', () => {
+		const hand = content.balance.agenda.handSize;
 		const roles: [string, GameState][] = [
 			['opposition', holding('mandate.municipal_councillor', { side: 'opposition' })],
 			['majorité', holding('mandate.municipal_councillor', { side: 'majority' })],
@@ -216,8 +214,12 @@ describe('cartes de mandat (playtest B-18)', () => {
 				holding('mandate.minister', { portfolio })
 			])
 		];
-		for (const [role, state] of roles)
-			expect([role, cardsOf(state, 'mandate').length]).toEqual([role, AGENDA_SLOTS]);
+		for (const [role, state] of roles) {
+			const cards = cardsOf(state, 'mandate');
+			const drawn = cards.filter((id) => isDrawnCard(content.actions[id]!.card));
+			expect([role, cards.length - drawn.length > 0]).toEqual([role, true]);
+			expect(drawn.length).toBeLessThanOrEqual(hand);
+		}
 	});
 });
 
@@ -225,7 +227,10 @@ describe('opportunités (B-16b)', () => {
 	const start = createGame({ seed: 'opportunites' }, content);
 	const withChance = (opportunityChancePercent: number): Content => ({
 		...content,
-		balance: { ...content.balance, agenda: { opportunityChancePercent } }
+		balance: {
+			...content.balance,
+			agenda: { ...content.balance.agenda, opportunityChancePercent }
+		}
 	});
 	const opportunitiesOf = (state: GameState, catalogue: Content): string[] =>
 		agendaDraw(state, catalogue)

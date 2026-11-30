@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { GameController } from '../../src/lib/game/app/controller.ts';
 import type { Content, EventChoice } from '../../src/lib/game/content/types.ts';
 import type { KeyValueStorage } from '../../src/lib/game/persistence/index.ts';
+import { quoteLabel } from '../../src/lib/game/app/format.ts';
 import { projectView, type NoteHighlightView } from '../../src/lib/game/app/view-model.ts';
 import {
 	commitTurn,
@@ -101,6 +102,11 @@ describe('résultat d’une décision', () => {
 		expect(outcome?.text).toContain('Vous tranchez : « Accepter »');
 		expect(outcome?.chips).toEqual([]);
 		expect(JSON.stringify(outcome)).not.toMatch(/article|Visibilité à venir|followUp/i);
+	});
+
+	it('n’imbrique pas de guillemets autour d’un libellé qui en contient déjà', () => {
+		expect(quoteLabel('Accepter')).toBe('« Accepter »');
+		expect(quoteLabel('Nier : « Ce fax est un faux »')).toBe('Nier : « Ce fax est un faux »');
 	});
 });
 
@@ -235,11 +241,11 @@ describe('effets des événements dans la note (PT-B1-003)', () => {
 			expect.objectContaining({ identity: 'personalCashCents', sense: 'gain', variable: false })
 		]);
 		expect(fact?.chips[0]?.text).toMatch(/\+\s?10\s?€/u);
-		// Les autres faits ne portent pas de pastilles.
+		// Les autres faits ne portent pas de pastilles, sauf l'activité phare (piste UI 11).
 		const note = game.snapshot().view?.quarterNote;
 		expect(
 			note?.highlights
-				.filter((item) => item.kind !== 'event')
+				.filter((item) => item.kind !== 'event' && item.kind !== 'activity')
 				.every((item) => item.chips.length === 0)
 		).toBe(true);
 
