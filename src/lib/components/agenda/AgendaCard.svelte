@@ -74,8 +74,6 @@
 	}
 
 	const mark = $derived(cardMark(entry));
-	/** Carte tirée (main du trimestre) : liseré doré et mention « Ce trimestre ». */
-	const drawn = $derived(entry.kind === 'rotation' || entry.kind === 'opportunity');
 	const ariaLabel = $derived(
 		`${entry.item.label} — ${entry.kindLabel}${planned > 0 ? `, au plan ×${planned}` : ''}`
 	);
@@ -89,9 +87,7 @@
 <div class="group relative h-[var(--size-card-h)] w-[var(--size-card-w)]">
 	<button
 		type="button"
-		class="rc-card {drawn ? 'rc-card--drawn' : ''} {planned > 0 && !drawn
-			? 'rc-card--planned'
-			: ''} {locked
+		class="rc-card {planned > 0 ? 'rc-card--planned' : ''} {locked
 			? 'rc-card--locked'
 			: 'group-hover:-translate-y-1 motion-reduce:group-hover:translate-y-0'}"
 		style:--theme={theme.color}
