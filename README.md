@@ -13,10 +13,11 @@ compte, aucune IA au runtime ; les sauvegardes restent dans le navigateur.
 - **Jouer :** <https://bencorb.github.io/la-republique-cest-moi/>
 - **Code source :** <https://github.com/BenCorb/la-republique-cest-moi>
 
-> **État actuel : beta.** La V1 est livrée (tag `v1.0.0`) ; la beta consolide les
-> fonctionnalités une par une et retravaille l’interface. Les sauvegardes sont conservées d’une
-> version à l’autre depuis la V1. Le site publié n’est redéployé que sur demande. L’avancement fait
-> foi dans [docs/ROADMAP.md](docs/ROADMAP.md).
+> **État actuel : beta v2, version 0.2.0** ([notes de version](CHANGELOG.md)). La V1 est livrée
+> (beta 1, tag `v0.1.0`) ; la beta consolide les fonctionnalités une par une et retravaille
+> l’interface. Pendant la beta, les sauvegardes ne sont pas conservées d’une version à l’autre
+> ([décision 0002](docs/decisions/0002-sauvegardes-beta.md)). Le site publié n’est redéployé que
+> sur demande. L’avancement fait foi dans [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Jouer
 
