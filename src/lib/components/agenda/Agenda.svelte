@@ -215,7 +215,7 @@
 			<!-- Vue agrandie (pistes UI 5 et 6) : la carte retournée, en surimpression. -->
 			<dialog
 				bind:this={sheet}
-				class="card-sheet m-auto max-h-[90dvh] w-[min(46rem,94vw)] overflow-hidden rounded-2xl border-0 bg-surface p-0 text-ink shadow-2xl backdrop:bg-ink/55"
+				class="m-auto max-h-none max-w-none overflow-visible bg-transparent p-0 text-ink backdrop:bg-[rgba(23,30,40,0.55)]"
 				aria-labelledby="card-sheet-title"
 				onclose={() => (chosenCard = null)}
 				onclick={(event) => {
@@ -239,57 +239,43 @@
 						card.item.familyNote,
 						card.item.forecastNote
 					].filter((line) => !!line)}
+					<!-- Fiche en surimpression (B-21, `rc-sheet`) : la carte en grand à gauche. -->
 					<div
-						class="grid max-h-[90dvh] grid-cols-1 sm:grid-cols-[14rem_1fr]"
+						class="rc-window rc-sheet max-h-[min(90dvh,640px)] w-[min(880px,94vw)]"
+						style:--theme={sheetIdentity.color}
 						data-testid="card-detail"
 					>
-						<!-- La carte en grand : même gabarit que la carte repliée, suit le format survolé. -->
-						<div class="flex flex-col sm:min-h-[22rem]" aria-hidden="true">
-							<div
-								class="relative grid flex-1 place-items-center p-5 text-surface"
-								style:background={sheetIdentity.color}
-							>
-								<Icon class="size-20" strokeWidth={1.4} />
-								<span
-									class="absolute top-3 left-3 flex items-center gap-1.5 rounded-full bg-surface py-1 pr-3 pl-2 text-res-time shadow"
-								>
-									<Hourglass class="size-5" strokeWidth={2.25} />
-									<span class="font-display text-xl leading-none font-bold tabular-nums">
-										{shown.timeCost}
-									</span>
-								</span>
-								{#if money}
-									<span
-										class="absolute top-3.5 right-3 flex items-center gap-0.5 rounded-full bg-surface px-2 py-0.5 text-xs font-bold whitespace-nowrap text-danger tabular-nums shadow"
-									>
-										{money.value.replace(/^[−-]\s?/u, '')}
-									</span>
-								{/if}
-								<span
-									class="absolute bottom-3 left-0 w-full text-center text-[11px] tracking-wider uppercase opacity-90"
-								>
-									{card.kindLabel}{lit && formats ? ` · ${lit.format}` : ''}
-								</span>
-							</div>
+						<div class="rc-sheet__art max-[700px]:!hidden" aria-hidden="true">
+							<span class="rc-ico"><Icon class="size-24" strokeWidth={1.4} /></span>
+							<span class="rc-time">
+								<Hourglass class="size-[22px]" strokeWidth={2.25} />
+								<b class="tabular-nums">{shown.timeCost}</b>
+							</span>
+							{#if money}
+								<span class="rc-price tabular-nums">{money.value.replace(/^[−-]\s?/u, '')}</span>
+							{/if}
+							<span class="rc-card__mark">
+								{card.kindLabel}{lit && formats ? ` · ${lit.format}` : ''}
+							</span>
 						</div>
 
-						<div class="flex min-h-0 min-w-0 flex-col">
-							<div class="flex min-h-0 flex-col gap-4 overflow-y-auto p-5">
+						<div class="rc-sheet__main">
+							<div class="flex min-h-0 flex-col gap-4 overflow-y-auto px-6 pt-5 pb-5">
 								<header class="flex items-start justify-between gap-2">
 									<div>
-										<h3
-											id="card-sheet-title"
-											class="font-display text-2xl leading-tight font-bold text-primary"
-										>
+										<p class="rc-label" style:color={sheetIdentity.color}>
+											{sheetIdentity.label}
+										</p>
+										<h3 id="card-sheet-title" class="rc-window__title">
 											{card.item.label}
 										</h3>
-										<p class="mt-0.5 text-xs text-muted">
+										<p class="rc-window__sub">
 											{card.contextNote ? `${card.contextNote}. ` : ''}{card.lifespan}
 										</p>
 									</div>
 									<button
 										type="button"
-										class="rounded p-1 text-muted hover:text-ink"
+										class="rc-window__close shrink-0"
 										aria-label="Fermer"
 										onclick={() => sheet?.close()}
 									>
@@ -297,20 +283,21 @@
 									</button>
 								</header>
 
-								<p class="text-sm leading-relaxed text-ink italic">{card.item.description}</p>
+								<p class="text-base leading-6 text-ink italic">{card.item.description}</p>
 
 								<section aria-labelledby="sheet-effects-title" class="flex flex-col gap-2">
-									<h4 id="sheet-effects-title" class="sheet-title">
+									<h4 id="sheet-effects-title" class="rc-rubric !my-0">
 										{formats ? 'Formats' : 'Ce que ça fait'}
 									</h4>
 									{#if formats}
 										<!-- Une ligne par format : nom, temps, coût, effets, ajout. -->
-										<ul class="flex flex-col divide-y divide-line" aria-label="Formats">
+										<ul
+											class="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-2"
+											aria-label="Formats"
+										>
 											{#each formats as option, index (option.id)}
 												<li
-													class="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-2 {option.addable
-														? ''
-														: 'opacity-70'}"
+													class="rc-format content-start {option.addable ? '' : 'opacity-70'}"
 													data-testid="format-{option.id}"
 													onmouseenter={() => (hoverFormat = option.id)}
 													onmouseleave={() => (hoverFormat = null)}
@@ -319,14 +306,14 @@
 														formatChoice.set(card.id, index);
 													}}
 												>
-													<span class="w-20 shrink-0 font-semibold">{option.format}</span>
+													<span class="rc-format__name">{option.format}</span>
 													<span
 														class="flex items-center gap-0.5 text-sm font-semibold text-res-time tabular-nums"
 													>
 														<Hourglass class="size-3.5" aria-hidden="true" />{option.timeCost}
 														<span class="sr-only">points de temps</span>
 													</span>
-													<span class="flex min-w-0 flex-1 flex-wrap gap-1">
+													<span class="rc-format__line">
 														{#each option.costChips as chip, i (i)}
 															<EffectChip {chip} />
 														{/each}
@@ -334,13 +321,13 @@
 															<EffectChip {chip} />
 														{/each}
 													</span>
-													<span class="ml-auto flex items-center gap-2">
+													<span class="flex items-center justify-end gap-2">
 														{#if option.planned > 0}
 															<span class="text-xs font-bold text-positive">×{option.planned}</span>
 														{/if}
 														<button
 															type="button"
-															class="btn-primary btn-small"
+															class="rc-btn rc-btn--primary rc-btn--sm"
 															disabled={!option.addable}
 															title={option.reason ?? undefined}
 															aria-label="Ajouter « {option.label} » au plan"
@@ -391,11 +378,15 @@
 									{/if}
 									{#if card.item.targets}
 										<ul
-											class="flex flex-col divide-y divide-line"
+											class="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-2"
 											aria-label="Cibles de « {card.item.label} »"
 										>
 											{#each card.item.targets as target (target.target)}
-												<li class="flex flex-wrap items-center gap-2 py-2">
+												<li
+													class="rc-format content-between {target.planned
+														? '!border-2 !border-primary'
+														: ''}"
+												>
 													<span class="min-w-0 flex-1">
 														<span
 															class="text-sm font-semibold {target.addable ? '' : 'text-muted'}"
@@ -418,7 +409,7 @@
 													{:else}
 														<button
 															type="button"
-															class="btn-primary btn-small"
+															class="rc-btn rc-btn--primary rc-btn--sm justify-self-end"
 															disabled={!target.addable}
 															aria-label="Ajouter « {card.item.label} » : {target.label}"
 															onclick={() =>
@@ -439,7 +430,7 @@
 
 								{#if reading.length > 0}
 									<section aria-labelledby="sheet-reading-title" class="flex flex-col gap-1">
-										<h4 id="sheet-reading-title" class="sheet-title">Lecture de l’entourage</h4>
+										<h4 id="sheet-reading-title" class="rc-rubric !my-0">Lecture de l’entourage</h4>
 										{#if card.item.fieldBonus}
 											<p class="text-xs text-primary" data-testid="field-bonus-{card.id}">
 												{card.item.fieldBonus}
@@ -468,7 +459,7 @@
 										class="flex flex-col gap-1"
 										data-testid="last-time-{card.id}"
 									>
-										<h4 id="sheet-last-title" class="sheet-title">
+										<h4 id="sheet-last-title" class="rc-rubric !my-0">
 											La dernière fois · {last.turn}{last.label !== card.item.label
 												? ` · ${last.label}`
 												: ''}
@@ -486,9 +477,7 @@
 
 							<!-- Pied : ajout principal (action simple) et retrait, toujours visibles. -->
 							{#if (!formats && !card.item.targets) || card.item.planned > 0}
-								<footer
-									class="flex flex-wrap items-center gap-2 border-t border-line bg-canvas px-5 py-3"
-								>
+								<footer class="rc-window__foot flex-wrap !justify-start">
 									{#if card.item.planned > 0}
 										<span class="flex items-center gap-1.5 text-sm font-semibold text-positive">
 											<CircleCheck class="size-4" aria-hidden="true" />
@@ -496,7 +485,7 @@
 										</span>
 										<button
 											type="button"
-											class="btn-secondary btn-small"
+											class="rc-btn rc-btn--secondary rc-btn--sm"
 											aria-label="Retirer une occurrence de « {card.item.label} » du plan"
 											onclick={() => removeOne(card.item)}
 										>
@@ -510,7 +499,9 @@
 										<div class="ml-auto flex flex-col items-end gap-1">
 											<button
 												type="button"
-												class="{addable ? 'btn-primary' : 'btn-secondary'} px-5 py-2.5 text-base"
+												class="rc-btn {addable
+													? 'rc-btn--primary'
+													: 'rc-btn--secondary'} rc-btn--lg"
 												disabled={!addable}
 												aria-label="Ajouter « {label} » au plan"
 												aria-describedby={reason ? `reason-${card.id}` : undefined}
@@ -553,30 +544,3 @@
 		{/if}
 	</section>
 {/if}
-
-<style>
-	@media (prefers-reduced-motion: no-preference) {
-		.card-sheet[open] {
-			animation: card-flip-in 180ms ease-out;
-		}
-	}
-
-	.sheet-title {
-		font-size: 0.7rem;
-		font-weight: 700;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-		color: var(--color-muted);
-	}
-
-	@keyframes card-flip-in {
-		from {
-			opacity: 0;
-			transform: translateY(12px) scale(0.96);
-		}
-		to {
-			opacity: 1;
-			transform: none;
-		}
-	}
-</style>

@@ -7,7 +7,14 @@
 import type { Content } from '../../content/types.ts';
 import { RESOURCE_IDS } from '../../content/types.ts';
 import type { ChoiceRecord, GameState, HistoryEntry, QuarterSnapshot } from '../../engine/index.ts';
-import { caseStepMessage, displayName, formatTurn, renderTemplate } from '../../engine/index.ts';
+import {
+	agendaThemeOf,
+	caseStepMessage,
+	displayName,
+	formatTurn,
+	renderTemplate
+} from '../../engine/index.ts';
+import type { ActionIcon } from '../../content/types.ts';
 import { formatCompactRange, formatResource, quoteLabel } from '../format.ts';
 import type { BallotReportView } from './career.ts';
 import { ballotReportView, runoffReport } from './career.ts';
@@ -113,6 +120,15 @@ export interface NoteHighlightView {
 	readonly details: readonly string[];
 	/** Écran où poursuivre (piste UI 11), sinon `null`. */
 	readonly link?: { readonly tab: 'france' | 'quarter'; readonly label: string } | null;
+	/** Article de presse (B-21) : titre du journal, pour la coupure. */
+	readonly source?: string | null;
+	/** « Le coup du trimestre » (B-21) : la carte jouée, au gabarit de l'agenda. */
+	readonly card?: {
+		readonly label: string;
+		readonly icon: ActionIcon | null;
+		readonly theme: string | null;
+		readonly timeCost: number;
+	} | null;
 }
 
 /**
@@ -538,16 +554,23 @@ function storyHighlights(
 		.sort((left, right) => right.score - left.score)[0];
 	if (best && best.score > 0) {
 		const { chips, details } = effectChips({ ...best.step, people: [] }, state, content);
+		const definition = content.actions[best.step.id];
 		items.push({
 			key: `activity:${best.step.id}`,
 			kind: 'activity',
 			tone: 'gain',
 			title: 'Le coup du trimestre',
-			text: `${content.actions[best.step.id]?.label ?? best.step.id} : ce qui vous a le plus rapporté.`,
+			text: `${definition?.label ?? best.step.id} : ce qui vous a le plus rapporté.`,
 			chart: null,
 			record: null,
 			chips,
-			details
+			details,
+			card: {
+				label: definition?.label ?? best.step.id,
+				icon: definition?.icon ?? null,
+				theme: agendaThemeOf(definition, content),
+				timeCost: definition?.timeCost ?? 0
+			}
 		});
 	}
 	const article =
@@ -560,6 +583,7 @@ function storyHighlights(
 				article.tone === 'favorable' ? 'gain' : article.tone === 'critical' ? 'cost' : 'neutral',
 			title: `${content.media[article.mediaId]?.name ?? 'La presse'} parle de vous`,
 			text: `« ${articleTitle(article, state, content)} »`,
+			source: content.media[article.mediaId]?.name ?? 'La presse',
 			chart: null,
 			record: null,
 			chips: [],

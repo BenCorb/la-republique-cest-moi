@@ -171,9 +171,8 @@
 				>
 					<MapPin class="size-3.5" aria-hidden="true" />
 					<span class="sr-only">Origine</span>
-					{view.territory.town} ({view.territory.department}<span class="sr-only">
-						, {view.territory.region}
-					</span>)
+					{`${view.territory.town} (${view.territory.department})`}
+					<span class="sr-only">{view.territory.region}</span>
 				</span>
 			</div>
 			<!-- Bande des indicateurs : date dans la colonne de la navigation, puis six cellules égales. -->

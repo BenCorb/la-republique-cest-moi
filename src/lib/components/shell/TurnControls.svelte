@@ -1,5 +1,7 @@
 <script lang="ts">
-	import { Check, Download, House, LogOut, Play, Undo2 } from '@lucide/svelte';
+	import { Check, ChevronLeft, Download, House, LogOut, Play, Undo2 } from '@lucide/svelte';
+	import CalendarDate from '#lib/components/common/CalendarDate.svelte';
+	import ResourceIcon from '#lib/components/common/ResourceIcon.svelte';
 	import AlertBar from './AlertBar.svelte';
 	import type { Alert } from '#lib/game/app/view-model.ts';
 	import { downloadExport } from '#lib/game/app/browser.ts';
@@ -189,21 +191,47 @@
 		bind:this={confirmRetire}
 		aria-labelledby="retire-title"
 		data-testid="retire-dialog"
-		class="m-auto w-[min(32rem,92vw)] rounded-lg border border-line bg-surface p-5 text-ink shadow-lg backdrop:bg-ink/50"
+		class="m-auto max-h-none max-w-none overflow-visible bg-transparent p-0 text-ink backdrop:bg-[rgba(23,30,40,0.55)]"
 	>
-		<h2 id="retire-title" class="font-serif text-xl font-semibold">Quitter la vie politique ?</h2>
-		<p class="mt-3 text-sm leading-relaxed">
-			Votre carrière s’achèvera à la fin de ce trimestre : votre plan est encore joué, puis tous vos
-			mandats sont rendus et le bilan s’ouvre. Vous pouvez y renoncer tant que le trimestre n’est
-			pas joué.
-		</p>
-		<div class="mt-5 flex justify-end gap-2">
-			<button type="button" class="btn-secondary" onclick={() => confirmRetire?.close()}>
-				Rester en politique
-			</button>
-			<button type="button" class="btn-danger" onclick={announceRetirement}>
-				Annoncer ma retraite
-			</button>
+		<!-- Lettre de démission (B-21) : pièce de dossier, rappel du parcours, deux issues. -->
+		<div class="rc-window rc-window--note w-[min(560px,94vw)]">
+			<div class="rc-tricolor rc-window__rule" aria-hidden="true"></div>
+			<header class="rc-window__head items-center">
+				<CalendarDate label={view.dateLabel} />
+				<div class="rc-window__titles">
+					<p class="rc-label text-muted">Lettre de démission</p>
+					<h2 id="retire-title" class="rc-window__title">Quitter la vie politique ?</h2>
+				</div>
+			</header>
+			<div class="rc-window__body">
+				<p class="text-[15px] leading-[22px]">
+					Vous quittez la scène à {view.age} ans, {view.career.mainFunction
+						.charAt(0)
+						.toLowerCase()}{view.career.mainFunction.slice(1)}. Votre carrière s’achèvera à la fin
+					de ce trimestre : votre plan est encore joué, puis tous vos mandats sont rendus et le
+					bilan s’ouvre. Vous pouvez y renoncer tant que le trimestre n’est pas joué.
+				</p>
+				<dl
+					class="mt-4 grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-2 rounded-md border border-line bg-surface px-4 py-3 text-sm"
+				>
+					{#each view.resources.filter((resource) => resource.id !== 'politicalBudgetCents') as resource (resource.id)}
+						<dt class="contents">
+							<ResourceIcon identity={resource.id} size="md" />
+							<span>{resource.name}</span>
+						</dt>
+						<dd class="text-right font-semibold tabular-nums">{resource.value}</dd>
+					{/each}
+				</dl>
+			</div>
+			<footer class="rc-window__foot">
+				<button type="button" class="rc-btn rc-btn--primary" onclick={() => confirmRetire?.close()}>
+					<ChevronLeft class="size-[18px]" aria-hidden="true" /> Rester en politique
+				</button>
+				<span class="rc-spacer"></span>
+				<button type="button" class="rc-btn rc-btn--danger" onclick={announceRetirement}>
+					<LogOut class="size-[18px]" aria-hidden="true" /> Annoncer ma retraite
+				</button>
+			</footer>
 		</div>
 	</dialog>
 {/if}

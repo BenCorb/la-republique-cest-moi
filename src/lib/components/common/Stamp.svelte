@@ -5,22 +5,24 @@
 	 */
 	interface Props {
 		label: string;
-		tone?: 'danger' | 'primary' | 'warning' | 'positive';
+		tone?: 'danger' | 'primary' | 'warning' | 'positive' | 'institution';
+		/** Grand format (une de journal, lettre). */
+		large?: boolean;
+		/** Se pose avec un rebond à l'apparition (coupé sous prefers-reduced-motion). */
+		land?: boolean;
 	}
 
-	let { label, tone = 'primary' }: Props = $props();
-	const color = {
-		danger: 'border-danger text-danger',
-		primary: 'border-primary text-primary',
-		warning: 'border-warning text-warning',
-		positive: 'border-positive text-positive'
+	let { label, tone = 'primary', large = false, land = false }: Props = $props();
+	/** Classe de couleur `rc-stamp--*` (B-21) ; « primary » garde l'encre. */
+	const TONE = {
+		danger: 'rc-stamp--danger',
+		primary: '',
+		warning: 'rc-stamp--warning',
+		positive: 'rc-stamp--positive',
+		institution: 'rc-stamp--institution'
 	} as const;
 </script>
 
-<span
-	class="inline-block -rotate-2 rounded-sm border-2 px-2 font-display text-xs font-bold tracking-widest uppercase {color[
-		tone
-	]}"
->
+<span class="rc-stamp {TONE[tone]} {large ? 'rc-stamp--lg' : ''} {land ? 'rc-stamp--land' : ''}">
 	{label}
 </span>

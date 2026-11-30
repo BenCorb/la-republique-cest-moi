@@ -53,12 +53,16 @@ Ce qui est commun à tous les écrans : en-tête, onglets, alertes, carnet du pl
 - **Carnet du plan** permanent en colonne droite de 300 px dès 1 100 px (`PlanNotebook`) ; en dessous, bouton compact qui ouvre le panneau `PlanSheet`.
 - **Barre du bas** (`TurnControls`) : une seule ligne à 1 100, 1 280 et 1 440 px. À gauche « Se retirer de la vie politique » (ou « Retraite annoncée… Renoncer ») ; puis motif de blocage, rappel des épinglages, état de sauvegarde, tronqués avec points de suspension (texte complet en infobulle et pour le lecteur d’écran) ; à droite Accueil, Exporter, « Trimestre suivant », jamais renvoyés à la ligne. « Temps utilisé » n’y figure que sous 1 100 px, quand le carnet est masqué.
 - **Prévision d’en-tête** (`HeaderStat`) : une ligne, sans débordement. Une prévision non chiffrée (part lue par personne de l’équipe) s’écrit par le seul mot de direction, sans seconde flèche ni « prévu » (« ↑ en hausse », `ResourceView.forecastUnread`) ; le détail « en hausse, non chiffré (poste à pourvoir) » reste en infobulle et pour le lecteur d’écran.
-- **Fenêtre de décision** (`DecisionDialog`) : même typographie que la note de cabinet (titre en Zilla Slab `font-display`, texte en sans-serif). Un libellé de choix déjà entre guillemets n’en reçoit pas une seconde paire (`quoteLabel`). Les pastilles du résultat sont précédées du libellé visible « Conséquences : ».
+- **Fenêtres** (B-21, gabarit `rc-window`) : en-tête commun (date en calendrier `CalendarDate`, surtitre, titre en Zilla Slab, tampon `Stamp`), corps sur papier, pied à boutons ; fond assombri.
+  - **Fiche de carte** : panneau d’illustration du thème (temps, prix, marque), texte, formats et cibles en petites cartes avec leur bouton d’ajout.
+  - **Modifier le plan** (`PlanSheet`) : jauge de temps, ordre d’exécution en cartes numérotées (épingle, retrait, déplacement ← →), erreurs et notes, démarches tamponnées, prévision ; recherche « Ajouter une activité » ; pied « Tout retirer » et « Terminer ».
+  - **Décision** (`DecisionDialog`) : tampon de catégorie, choix en cartes `rc-choice` (titre, tendances en italique, coûts, ce que le choix touche en icônes), touches 1 à 9 ; le résultat remplace les choix dans la même fenêtre (titre du choix entre guillemets sans double paire, `quoteLabel`, encadré « Ce qui s’est passé », pastilles précédées de « Conséquences : »).
+  - **Retraite** : « Lettre de démission » rappelant fonction et ressources, « Rester en politique » par défaut, « Annoncer ma retraite » en danger.
 - **Premiers pas** (`FirstSteps`) : à l’onglet Trimestre, une ligne (« Premiers pas · n/6 », étape en cours, « Voir les étapes », « Aller à : … », fermeture) ; consigne et liste des six étapes dépliables, repliées par défaut. À 1 440 × 900, les cinq cartes de l’agenda restent visibles sans défiler au premier trimestre. Ailleurs, bulle inchangée sur l’onglet où agir.
 - Les tuiles de thème de l’agenda réservent la ligne « n au plan » même vide : ajouter une activité ne décale pas la page.
 - **Carnet du plan** (`PlanNotebook`, B-20) : jauge de temps au sablier (« utilisé / disponible », restants à côté) puis barre par couleur de thème, visible même vide ; chaque activité en mini-carte (carré d’icône du thème, mention de mandat, titre, pastille sablier, épingle, retrait) ; démarches signées sous un tampon « Signé » ; état vide sur une ligne.
 - **Variations après le tour** (B-20) : tant que la note de cabinet est ouverte, les jauges de l’en-tête gardent leur valeur d’avant le tour ; à sa fermeture, elles glissent vers la nouvelle et chaque cellule affiche sa variation environ 2,5 s (`DeltaFlash`, sans animation sous prefers-reduced-motion).
-- **Note de cabinet** (B-20) : trois faits marquants au plus, puis « Le coup du trimestre » (activité qui a le plus rapporté, avec ses pastilles) et l’article de presse du trimestre (« Voir la presse › ») ; le reste du journal en lien « + n lignes au journal ».
+- **Note de cabinet** (B-20, gabarit B-21) : tampon « Confidentiel » ; à gauche l’activité qui a le plus rapporté, en carte d’agenda en lecture seule (`CardFace`), puis trois faits marquants au plus ; à droite l’article de presse du trimestre en coupure (titre du média) ; dessous, point de départ ou variations en pastilles ; pied « Préparer », « Ouvrir le journal » et « + n lignes au journal ».
 - **Fenêtre de décision** : chaque choix montre les icônes de ce qu’il touche (ressources, jauges, soutiens, préparation), jamais le sens ni le montant (`ChoiceView.touched`).
 - Identité visuelle : DESIGN §10.10 (tokens de `routes/layout.css`, pastilles `EffectChip`, barres `StatBar`, `TierBadge`). Vérifiée à 1 100, 1 280 et 1 440 px (tests `@layout`).
 
@@ -98,6 +102,6 @@ Ce qui est commun à tous les écrans : en-tête, onglets, alertes, carnet du pl
 - [ ] Redesign Claude Design (B-21, [DESIGN.md §11](../DESIGN.md#11-redesign-claude-design-b-21-30-novembre-2026)) :
   - [x] Design system : tokens, classes `rc-*`, maquettes archivées
   - [x] Coque et Trimestre
-  - [ ] Fenêtres : fiche de carte, Modifier le plan, note de cabinet, décision, retraite
+  - [x] Fenêtres : fiche de carte, Modifier le plan, note de cabinet, décision, retraite
   - [ ] Politique, Vie privée, Mon réseau, La France, Journal
   - [ ] Accueil, création, fin de carrière
