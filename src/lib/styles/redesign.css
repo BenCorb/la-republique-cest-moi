@@ -1972,3 +1972,35 @@
 .rc-compact .rc-stat__hint {
 	display: none;
 }
+
+/* ---------- Ajouts du jeu (B-21) : états portés par aria-pressed ---------- */
+.rc-tab[aria-pressed='true'] {
+	border: 2px solid var(--theme);
+	padding: 9px 5px 7px;
+	/* Teinte en image de fond sur la surface : le texte reste mesuré sur fond clair. */
+	background-color: var(--color-surface);
+	background-image: linear-gradient(
+		color-mix(in srgb, var(--theme) 8%, transparent),
+		color-mix(in srgb, var(--theme) 8%, transparent)
+	);
+}
+.rc-tab[aria-pressed='true']::after {
+	content: '';
+	position: absolute;
+	left: 14px;
+	right: 14px;
+	bottom: -8px;
+	height: 3px;
+	border-radius: 2px;
+	background: var(--theme);
+}
+.rc-compact .rc-tab[aria-pressed='true'] {
+	padding: 7px 2px 5px;
+}
+.rc-tab:hover {
+	border-color: var(--theme);
+}
+/* Carnet de 300 px moins 16 px de marge de chaque côté : trois mini-cartes tiennent. */
+.rc-minis {
+	gap: 8px;
+}

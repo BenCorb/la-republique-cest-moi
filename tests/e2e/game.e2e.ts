@@ -217,7 +217,7 @@ test.describe('parcours de jeu', () => {
 
 	test('affiche le calendrier électoral et la fonction principale', async ({ page }) => {
 		await startCareer(page, 'e2e-carriere');
-		await expect(page.getByTestId('header-function')).toHaveText('Fonction Sans mandat');
+		await expect(page.getByTestId('header-function')).toHaveText(/^Fonction\s*:\s*Sans mandat$/u);
 		await openTab(page, 'Politique', 'elections', 'mandates');
 		await expect(page.getByTestId('main-function')).toHaveText('Fonction principale : Sans mandat');
 		const municipal = page.getByTestId('ballot-ballot.1');
@@ -326,22 +326,10 @@ test.describe('parcours de jeu', () => {
 		await expect(bocage).toContainText('Accorder une interview : prévu ce trimestre.');
 		await nextQuarter(page);
 		await settleDecisions(page);
-		// Fil de presse de l'en-tête : un article vous concernant passe en premier (P3-13).
-		await expect(page.getByRole('banner').getByTestId('press-item')).toContainText(
-			'Le Courrier du Bocage'
-		);
-		// Fil tournant : le compteur fait passer d'un titre du trimestre au suivant.
-		const feed = page.getByRole('banner').getByTestId('press-item');
-		const next = feed.getByTestId('press-next');
-		if (await next.isVisible()) {
-			const first = await feed.getByTestId('press-title').textContent();
-			await expect(next).toHaveText(/^1\/\d+$/);
-			await next.click();
-			await expect(next).toHaveText(/^2\/\d+$/);
-			await expect(feed.getByTestId('press-title')).not.toHaveText(first ?? '');
-		}
-		await feed.getByRole('button', { name: /lire les actualités/ }).click();
+		// La presse du trimestre est dans La France (B-21 : plus de fil dans l'en-tête).
+		await openTab(page, 'La France', 'press');
 		await expect(tabButton(page, 'La France')).toHaveAttribute('aria-current', 'page');
+		await expect(page.locator('#contenu')).toContainText('Le Courrier du Bocage');
 		await expect(page.getByRole('heading', { name: 'Actualités', exact: true })).toBeVisible();
 	});
 
@@ -407,7 +395,7 @@ test.describe('parcours de jeu', () => {
 
 	test('adhère à un parti depuis le monde politique', async ({ page }) => {
 		await startCareer(page, 'e2e-parti');
-		await expect(page.getByTestId('header-party')).toHaveText('Étiquette aucune');
+		await expect(page.getByTestId('header-party')).toHaveText('sans étiquette');
 		await openTab(page, 'La France', 'context', 'parties');
 		await expect(page.getByRole('heading', { name: 'Contexte national' }).first()).toBeVisible();
 		await expect(page.getByText('Gouvernement conduit par Parti des Synthèses.')).toBeVisible();
@@ -429,7 +417,7 @@ test.describe('parcours de jeu', () => {
 		await expect(page.getByTestId('game-date')).toHaveText('T2 2000 · 25 ans');
 		await settleDecisions(page);
 
-		await expect(page.getByTestId('header-party')).toHaveText('Étiquette PS');
+		await expect(page.getByTestId('header-party')).toHaveText('étiquette PS');
 		// Étiquette du joueur : section Parti de l'onglet Politique (D-02).
 		await openTab(page, 'Politique', 'party');
 		await expect(page.getByTestId('affiliation')).toHaveText(
@@ -983,7 +971,7 @@ test.describe('plan permanent (P3-13)', () => {
 				.getByRole('button', { name: 'Retirer « Rencontrer des élus locaux »' })
 				.click();
 			await expect(notebook).toContainText('Aucune activité.');
-			await expect(page.getByTestId('time-remaining')).toContainText('100 restants');
+			await expect(page.getByTestId('time-remaining')).toHaveText(/^100\s*points libres sur 100$/u);
 		}
 	);
 
@@ -1035,78 +1023,6 @@ test.describe('plan permanent (P3-13)', () => {
 			await expect(page.locator('#alert-bar-list')).toContainText('Élections municipales');
 			await page.keyboard.press('Escape');
 			await expect(page.locator('#alert-bar-list')).toBeHidden();
-		}
-	);
-
-	test(
-		'fait tourner les titres du trimestre dans l’en-tête',
-		{ tag: '@layout' },
-		async ({ page }, testInfo) => {
-			test.setTimeout(60_000);
-			// Dernier trimestre à trois articles d'ambiance, dans trois médias différents.
-			const content = loadContentFromFiles();
-			const base = createGame({ seed: 'e2e-fil' }, content);
-			const played = transition(base, commitTurn(), content);
-			if (!played.ok) throw new Error(played.error.message);
-			const ambient = (mediaId: string, headlineId: string) => ({
-				mediaId,
-				topic: 'ambient' as const,
-				tone: 'neutral' as const,
-				headlineId,
-				subjectId: null,
-				detail: null,
-				supports: [],
-				exposure: 0
-			});
-			const history = played.state.history.map((entry) =>
-				entry.type === 'turn.resolved' && entry.turn === base.turn
-					? {
-							...entry,
-							press: {
-								relations: [],
-								articles: [
-									ambient('media.horizon', 'headline.ambient_pothole'),
-									ambient('media.gazette', 'headline.ambient_pool'),
-									ambient('media.bocage', 'headline.ambient_poll')
-								]
-							}
-						}
-					: entry
-			);
-			const state = { ...played.state, history };
-			const exported = exportSave(createEnvelope(state, content, '2026-11-26T10:00:00.000Z'));
-			const file = testInfo.outputPath(exported.fileName);
-			writeFileSync(file, exported.text);
-
-			await page.goto('./');
-			await page.getByTestId('import-input').setInputFiles(file);
-			await settleDecisions(page);
-			const feed = page.getByRole('banner').getByTestId('press-item');
-			const next = feed.getByTestId('press-next');
-			await expect(next).toHaveText('1/3');
-			const first = await feed.innerText();
-			// Rotation automatique, sans clic : environ 6 s pour un titre court, plus s’il défile.
-			await page.mouse.move(5, 600);
-			await expect(next).toHaveText('2/3', { timeout: 25_000 });
-			expect(await feed.innerText()).not.toBe(first);
-			// Survol : pause sur place, sans retour au début ; le compteur fait avancer à la main.
-			const title = feed.getByTestId('press-title');
-			const progress = (): Promise<number> =>
-				title.evaluate((element) => Number(element.getAnimations()[0]?.currentTime ?? 0));
-			await page.waitForTimeout(1500);
-			const before = await progress();
-			expect(before).toBeGreaterThan(0);
-			await feed.hover();
-			const paused = await progress();
-			expect(paused).toBeGreaterThanOrEqual(before);
-			await page.waitForTimeout(1000);
-			expect(await progress()).toBe(paused);
-			await next.click();
-			await expect(next).toHaveText('3/3');
-			await next.click();
-			await expect(next).toHaveText('1/3');
-			await page.waitForTimeout(7000);
-			await expect(next).toHaveText('1/3');
 		}
 	);
 
@@ -1217,10 +1133,10 @@ test.describe('premiers pas guidés (P3-40)', () => {
 		await startCareer(page, 'e2e-premiers-pas');
 		// Le lancement ouvre l'onglet Trimestre : la carte complète y présente les objectifs.
 		const card = page.getByTestId('first-steps');
-		await expect(card).toContainText('Premiers pas · 1/6');
+		await expect(card).toContainText('Premiers pas 1/6');
 		await expect(card).toContainText('Composer un premier trimestre');
 		await nextQuarter(page);
-		await expect(card).toContainText('Premiers pas · 2/6');
+		await expect(card).toContainText('Premiers pas 2/6');
 		await expect(card).toContainText('Adhérer à un parti ou rester indépendant');
 		await card.getByRole('button', { name: 'Aller à : La France' }).click();
 		await expect(page.getByTestId('first-steps-bubble')).toBeVisible();
@@ -1317,10 +1233,10 @@ test.describe('agenda en cartes (B-11)', () => {
 		const themes = page.getByRole('group', { name: 'Thèmes de l’agenda' });
 		// Thèmes vides masqués : ni Parti ni Mandat sans adhésion ni mandat.
 		await expect(themes.getByRole('button')).toHaveText([
-			'Terrain',
-			'Médias',
-			'Réseau et argent',
-			'Vie perso'
+			/Terrain/u,
+			/Médias/u,
+			/Réseau et argent/u,
+			/Vie perso/u
 		]);
 		// Deux classiques et une main garantie de trois cartes tirées (30 novembre 2026).
 		const cards = (theme: string) =>

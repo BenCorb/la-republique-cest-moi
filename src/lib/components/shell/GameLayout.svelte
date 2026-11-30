@@ -1,35 +1,31 @@
 <script lang="ts">
 	import {
-		BadgeCheck,
 		BookOpen,
 		CalendarDays,
 		ClipboardList,
 		Flag,
 		HeartPulse,
-		Landmark,
 		MapPin,
 		Network,
 		OctagonExclamationPoint,
+		TriangleExclamationPoint,
 		Vote
 	} from '@lucide/svelte';
 	import type { Snippet } from 'svelte';
-	import AlertBar from './AlertBar.svelte';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
 	import type { ChipSense } from '#lib/game/app/view-model.ts';
 	import SaveBanner from './SaveBanner.svelte';
 	import HeaderStat from './HeaderStat.svelte';
 	import PlanNotebook from './PlanNotebook.svelte';
 	import PlanSheet from './PlanSheet.svelte';
-	import PressTicker from './PressTicker.svelte';
-	import { quarterHeadlines } from './press-rotation.ts';
 	import { TAB_LABELS, type GameTab } from './tabs.ts';
 	import TurnControls from './TurnControls.svelte';
-	import { setOpen } from '#lib/components/tabs/sections.svelte.ts';
 
 	/**
-	 * Coque de partie (DESIGN.md §3) : en-tête avec date, âge, ressources et jauges ;
-	 * six onglets à gauche (D-02) ; contenu central défilant ; carnet du plan à
-	 * droite (replié en bouton sous 1 100 px) ; barre du bas toujours visible.
+	 * Coque de partie (DESIGN.md §3 et §11) : en-tête avec date, âge, ressources et
+	 * jauges ; six onglets à gauche (D-02) ; en-tête d'écran puis contenu central
+	 * défilant ; carnet du plan à droite (replié en bouton sous 1 100 px) ; barre du
+	 * bas toujours visible, avec les alertes.
 	 */
 	interface Props {
 		session: GameSession;
@@ -87,8 +83,19 @@
 	const heldGauge = <T extends { value: number }>(gauge: T, value: number | undefined): T =>
 		value === undefined ? gauge : { ...gauge, value };
 
-	/** Fil tournant de l'en-tête : titres du dernier trimestre publié (P3-13). */
-	const headlines = $derived(quarterHeadlines(view?.press ?? []));
+	/** Coque compacte sous 1 300 px (maquette `EcranTrimestre1100`). */
+	let width = $state(1440);
+	const compact = $derived(width < 1300);
+
+	/** Initiales du médaillon d'identité. */
+	function initials(name: string): string {
+		return name
+			.split(/[\s-]+/u)
+			.filter((part) => part.length > 0)
+			.slice(0, 2)
+			.map((part) => part[0]!.toUpperCase())
+			.join('');
+	}
 
 	const tabs: { id: GameTab; icon: typeof CalendarDays }[] = [
 		{ id: 'quarter', icon: CalendarDays },
@@ -98,6 +105,18 @@
 		{ id: 'france', icon: Flag },
 		{ id: 'journal', icon: BookOpen }
 	];
+	const current = $derived(tabs.find((item) => item.id === tab) ?? tabs[0]!);
+
+	/**
+	 * « À faire ici » (B-21, décision déléguée, provisoire) : le plan à corriger sur
+	 * Trimestre, sinon la pastille de l'onglet (campagne, justice, CV, presse…).
+	 */
+	const todo = $derived.by(() => {
+		if (!view || view.phase === 'ended') return null;
+		if (tab === 'quarter') return view.plan.valid ? null : 'plan à corriger';
+		if (tab === 'journal') return null;
+		return view.tabBadges[tab]?.label ?? null;
+	});
 </script>
 
 <a
@@ -107,77 +126,65 @@
 	Aller au contenu principal
 </a>
 
+<svelte:window bind:innerWidth={width} />
+
 {#if view}
 	<!--
-		Coque à la hauteur exacte de la fenêtre : seules les colonnes défilent. Les zones
-		défilantes sont « relative » pour contenir les éléments absolus (textes « sr-only »
-		des pastilles), qui sinon allongent le document et font défiler toute la page.
+		Coque à la hauteur exacte de la fenêtre (redesign B-21) : seules les colonnes
+		défilent. Les zones défilantes sont « relative » pour contenir les éléments
+		absolus (textes « sr-only » des pastilles), qui sinon allongent le document.
 	-->
 	<div
-		class="relative grid h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[auto_auto_1fr_auto] overflow-hidden"
+		class="relative grid h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr_auto] overflow-hidden {compact
+			? 'rc-compact'
+			: ''}"
 	>
 		<header class="border-b border-line bg-surface">
-			<div class="tricolor-rule h-1" aria-hidden="true"></div>
+			<div class="rc-tricolor" aria-hidden="true"></div>
 			<!-- Bande d'identité : marque alignée sur la navigation, puis le personnage. -->
-			<div class="grid h-9 grid-cols-[200px_minmax(0,1fr)] items-center border-b border-line">
-				<h1
-					class="flex items-center gap-1.5 px-5 text-[11px] font-bold tracking-wider whitespace-nowrap text-primary uppercase"
+			<div class="flex h-9 items-center gap-4 px-4 text-[13px] text-muted">
+				<p
+					class="w-[168px] shrink-0 font-display text-xs tracking-[0.03em] whitespace-nowrap text-ink uppercase"
 				>
-					<Landmark class="size-3.5 shrink-0" aria-hidden="true" />
 					La République, c’est moi !
-				</h1>
-				<div class="flex min-w-0 items-center gap-4 px-4 text-sm">
-					<span class="shrink-0 font-serif font-semibold" data-testid="header-name">
-						{view.profile.name}
+				</p>
+				<span class="rc-medal rc-medal--sm" style:--theme="var(--color-ink)" aria-hidden="true">
+					{initials(view.profile.name)}
+				</span>
+				<b class="shrink-0 whitespace-nowrap text-ink" data-testid="header-name">
+					{view.profile.name}
+				</b>
+				<span class="min-w-0 truncate">
+					<span data-testid="header-function">
+						<span class="sr-only">Fonction : </span>{view.career.mainFunction}
 					</span>
-					<span
-						class="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary px-2 py-px text-xs font-semibold text-surface"
-						data-testid="header-function"
-					>
-						<BadgeCheck class="size-3" aria-hidden="true" />
-						<span class="sr-only">Fonction</span>
-						{view.career.mainFunction}
+					·
+					<span data-testid="header-party">
+						{view.world.partyAcronym ? `étiquette ${view.world.partyAcronym}` : 'sans étiquette'}
 					</span>
-					<span class="inline-flex shrink-0 items-center gap-1.5" data-testid="header-party">
-						<Flag class="size-3.5 text-muted" aria-hidden="true" />
-						<span class="text-muted">Étiquette</span>
-						<span class="font-semibold">{view.world.partyAcronym ?? 'aucune'}</span>
-					</span>
-					<span
-						class="inline-flex min-w-0 items-center gap-1.5"
-						data-testid="header-territory"
-						title={view.territory.description}
-					>
-						<MapPin class="size-3.5 shrink-0 text-muted" aria-hidden="true" />
-						<span class="sr-only">Origine</span>
-						<span class="truncate">
-							<span class="font-semibold">{view.territory.town}</span>
-							<span class="text-muted">
-								({view.territory.department}, {view.territory.region})
-							</span>
-						</span>
-					</span>
-					<PressTicker
-						items={headlines}
-						onOpen={() => {
-							setOpen('press', true);
-							onTab('france');
-						}}
-					/>
-				</div>
+				</span>
+				<span
+					class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap"
+					data-testid="header-territory"
+					title="{view.territory.town} ({view.territory.department}, {view.territory
+						.region}) · {view.territory.description}"
+				>
+					<MapPin class="size-3.5" aria-hidden="true" />
+					<span class="sr-only">Origine</span>
+					{view.territory.town} ({view.territory.department}<span class="sr-only">
+						, {view.territory.region}
+					</span>)
+				</span>
 			</div>
 			<!-- Bande des indicateurs : date dans la colonne de la navigation, puis six cellules égales. -->
-			<div class="grid grid-cols-[200px_minmax(0,1fr)]">
-				<div class="flex flex-col justify-center gap-1 border-r border-line px-5 py-2.5">
-					<p class="text-[11px] font-bold tracking-wider text-muted uppercase" aria-hidden="true">
-						Trimestre
-					</p>
-					<p data-testid="game-date" class="leading-none">
-						<span class="block font-display text-xl font-bold">{view.dateLabel}</span><span
-							class="sr-only"
-						>
+			<div class="grid grid-cols-[var(--size-nav-w)_minmax(0,1fr)] border-t border-line">
+				<div class="flex flex-col justify-center gap-0.5 bg-sidebar px-4 py-3">
+					<p data-testid="game-date">
+						<span class="rc-label block text-muted">{view.dateLabel}</span><span class="sr-only">
 							&nbsp;·&nbsp;
-						</span><span class="mt-1 block text-xs text-muted">{view.age} ans</span>
+						</span><span class="block font-display text-2xl leading-7 font-bold">
+							{view.age} ans
+						</span>
 					</p>
 					{#if view.quarterNote && view.phase !== 'ended'}
 						<button
@@ -191,7 +198,7 @@
 					{/if}
 				</div>
 				<dl
-					class="grid grid-cols-6 divide-x divide-line max-[1100px]:grid-cols-3"
+					class="grid grid-cols-6 bg-surface max-[1100px]:grid-cols-3"
 					aria-label="Ressources et jauges"
 				>
 					{#each view.resources as resource (resource.id)}
@@ -235,65 +242,65 @@
 				</dl>
 			</div>
 		</header>
-		<AlertBar alerts={view.alerts} />
 
-		<div class="grid min-h-0 grid-cols-[200px_1fr] min-[1100px]:grid-cols-[200px_1fr_300px]">
+		<div
+			class="grid min-h-0 grid-cols-[var(--size-nav-w)_minmax(0,1fr)] min-[1100px]:grid-cols-[var(--size-nav-w)_minmax(0,1fr)_var(--size-notebook-w)]"
+		>
 			<nav
 				aria-label="Écrans de la partie"
-				class="relative min-h-0 overflow-y-auto border-r border-line bg-sidebar p-3"
+				class="rc-nav relative min-h-0 !w-auto content-start overflow-y-auto"
 			>
-				<ul class="flex flex-col gap-1">
-					{#each tabs as item (item.id)}
-						<li>
-							<button
-								type="button"
-								class="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-sm {tab ===
-								item.id
-									? 'bg-primary text-surface'
-									: 'hover:bg-surface'}"
-								aria-current={tab === item.id ? 'page' : undefined}
-								aria-describedby={item.id !== 'quarter' &&
-								item.id !== 'journal' &&
-								view.tabBadges[item.id]
-									? `tab-badge-${item.id}`
-									: undefined}
-								onclick={() => onTab(item.id)}
+				{#each tabs as item (item.id)}
+					{@const badge =
+						item.id !== 'quarter' && item.id !== 'journal' ? view.tabBadges[item.id] : null}
+					<button
+						type="button"
+						class="rc-nav__item"
+						aria-current={tab === item.id ? 'page' : undefined}
+						aria-describedby={badge ? `tab-badge-${item.id}` : undefined}
+						onclick={() => onTab(item.id)}
+					>
+						<span class="rc-ico"><item.icon class="size-[18px]" aria-hidden="true" /></span>
+						{TAB_LABELS[item.id]}
+						{#if badge}
+							<span
+								class="rc-nav__badge"
+								style:background={badge.level === 'danger'
+									? 'var(--color-danger)'
+									: 'var(--color-warning)'}
+								id="tab-badge-{item.id}"
+								data-testid="tab-badge-{item.id}"
+								aria-hidden="true"
 							>
-								<item.icon class="size-4 shrink-0" aria-hidden="true" />
-								{TAB_LABELS[item.id]}
-								{#if item.id !== 'quarter' && item.id !== 'journal' && view.tabBadges[item.id]}
-									{@const badge = view.tabBadges[item.id]!}
-									<span
-										class="ml-auto rounded-sm px-1 text-[10px] leading-4 font-bold tracking-wider uppercase {tab ===
-										item.id
-											? 'bg-surface'
-											: 'text-surface'} {badge.level === 'danger'
-											? tab === item.id
-												? 'text-danger'
-												: 'bg-danger'
-											: tab === item.id
-												? 'text-warning'
-												: 'bg-warning'}"
-										id="tab-badge-{item.id}"
-										data-testid="tab-badge-{item.id}"
-										aria-hidden="true"
-									>
-										{badge.label}
-									</span>
-								{/if}
-							</button>
-						</li>
-					{/each}
-				</ul>
+								{badge.label}
+							</span>
+						{/if}
+					</button>
+				{/each}
 			</nav>
 
 			<main
 				id="contenu"
 				tabindex="-1"
-				class="relative min-h-0 overflow-y-auto p-5 focus:outline-none"
+				class="relative min-h-0 overflow-y-auto px-8 py-6 focus:outline-none max-[1300px]:px-5"
 			>
-				<SaveBanner {session} />
-				{@render children()}
+				<div class="mx-auto flex w-full max-w-[var(--size-content-max)] flex-col gap-5">
+					<!-- En-tête d'écran (B-21) : titre de l'onglet et « À faire ici ». -->
+					<header class="rc-screenhead">
+						<h1 class="rc-screenhead__title" data-testid="screen-title">
+							<current.icon class="size-[26px]" aria-hidden="true" />
+							{TAB_LABELS[tab]}
+						</h1>
+						{#if todo}
+							<p class="rc-todo min-w-0 !pr-3" data-testid="screen-todo">
+								<TriangleExclamationPoint class="size-4 shrink-0 text-warning" aria-hidden="true" />
+								<span class="truncate">À faire ici : <b>{todo}</b></span>
+							</p>
+						{/if}
+					</header>
+					<SaveBanner {session} />
+					{@render children()}
+				</div>
 			</main>
 
 			<aside
@@ -306,7 +313,7 @@
 
 		<div>
 			<!-- Sous 1 100 px, la colonne du carnet disparaît : le plan reste à un clic (P3-13). -->
-			<div class="border-t border-line bg-surface px-5 py-2 min-[1100px]:hidden">
+			<div class="border-t border-line bg-surface px-4 py-2 min-[1100px]:hidden">
 				<button
 					type="button"
 					class="btn-secondary w-full justify-between"
@@ -327,7 +334,7 @@
 					{/if}
 				</button>
 			</div>
-			<TurnControls {session} {onTab} />
+			<TurnControls {session} {onTab} alerts={view.alerts} />
 		</div>
 		<PlanSheet
 			{session}

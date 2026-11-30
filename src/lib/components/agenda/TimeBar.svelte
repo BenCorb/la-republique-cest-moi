@@ -18,7 +18,7 @@
 </script>
 
 <div
-	class="flex gap-0.5 overflow-hidden rounded bg-sidebar {thin ? 'h-2' : 'h-4'}"
+	class="rc-timeplan__bar {thin ? '!h-2' : ''}"
 	role="meter"
 	aria-label="Temps utilisé"
 	aria-valuemin={0}
@@ -28,9 +28,9 @@
 >
 	{#each segments as segment (segment.key)}
 		<span
-			class="block h-full {segment.reserved ? 'plan-reserved' : ''}"
-			style:width="{segment.width}%"
-			style:background={segment.reserved ? undefined : segment.color}
+			class="rc-timeplan__seg {segment.reserved ? 'rc-timeplan__seg--reserved' : ''}"
+			style:flex-basis="{segment.width}%"
+			style:--theme={segment.color}
 			title="{segment.label} : {segment.points}"
 		></span>
 	{/each}
@@ -40,7 +40,9 @@
 		{#each segments as segment (segment.key)}
 			<li class="flex items-center gap-1">
 				<span
-					class="inline-block size-2.5 rounded-sm {segment.reserved ? 'plan-reserved' : ''}"
+					class="inline-block size-2.5 rounded-sm {segment.reserved
+						? 'rc-timeplan__seg--reserved'
+						: ''}"
 					style:background={segment.reserved ? undefined : segment.color}
 					aria-hidden="true"
 				></span>

@@ -1,5 +1,7 @@
 <script lang="ts">
-	import { Download, House, LogOut, Play, Undo2 } from '@lucide/svelte';
+	import { Check, Download, House, LogOut, Play, Undo2 } from '@lucide/svelte';
+	import AlertBar from './AlertBar.svelte';
+	import type { Alert } from '#lib/game/app/view-model.ts';
 	import { downloadExport } from '#lib/game/app/browser.ts';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
 	import { formatSavedAt } from '#lib/game/app/format.ts';
@@ -13,9 +15,11 @@
 	interface Props {
 		session: GameSession;
 		onTab: (tab: GameTab) => void;
+		/** Alertes de la partie, affichées dans la barre (B-21). */
+		alerts: readonly Alert[];
 	}
 
-	let { session, onTab }: Props = $props();
+	let { session, onTab, alerts }: Props = $props();
 	const snapshot = $derived(session.snapshot);
 	const view = $derived(snapshot.view);
 	const retirement = $derived(view?.plan.retirement ?? null);
@@ -84,12 +88,10 @@
 </script>
 
 {#if view}
-	<!-- Une seule ligne (pistes UI 1) : les statuts se tronquent, le texte complet reste en
-	     infobulle et dans le DOM pour le lecteur d'écran ; les boutons ne passent jamais à la ligne. -->
-	<footer
-		class="flex flex-nowrap items-center gap-4 border-t border-line bg-sidebar px-5 py-3 [&_button]:whitespace-nowrap"
-		data-testid="turn-controls"
-	>
+	<!-- Une seule ligne (pistes UI 1, redesign B-21) : retraite à gauche, loin de l'avance ;
+	     alertes ; statuts tronqués (texte complet en infobulle et pour le lecteur d'écran) ;
+	     les boutons ne passent jamais à la ligne. -->
+	<footer class="rc-footbar [&_button]:whitespace-nowrap" data-testid="turn-controls">
 		{#if retirement && view.phase !== 'ended'}
 			{#if retirement.planIndex !== null}
 				<p
@@ -97,79 +99,89 @@
 					data-testid="retirement-announced"
 				>
 					<span class="truncate" title="Retraite annoncée : effet à la fin du trimestre.">
-						Retraite annoncée : effet à la fin du trimestre.
+						Retraite annoncée
 					</span>
 					<button
 						type="button"
-						class="btn-secondary btn-small shrink-0"
+						class="rc-btn rc-btn--secondary rc-btn--sm shrink-0"
 						disabled={view.phase !== 'planning'}
 						onclick={cancelRetirement}
 					>
-						<Undo2 class="size-3.5" aria-hidden="true" /> Renoncer
+						<Undo2 class="size-[15px]" aria-hidden="true" /> Renoncer
 					</button>
 				</p>
 			{:else}
 				<button
 					type="button"
-					class="btn-secondary btn-small shrink-0"
+					class="rc-btn rc-btn--ghost rc-btn--sm shrink-0"
 					disabled={!retirement.addable}
-					title={retirement.reason ?? undefined}
+					title={retirement.reason ?? 'Se retirer de la vie politique'}
+					aria-label="Se retirer de la vie politique"
 					onclick={() => confirmRetire?.showModal()}
 				>
-					<LogOut class="size-3.5" aria-hidden="true" /> Se retirer de la vie politique
+					<LogOut class="size-[15px]" aria-hidden="true" /> Retraite
 				</button>
 			{/if}
 		{/if}
+		<AlertBar {alerts} />
 		<div class="flex min-w-0 flex-1 items-center gap-4">
 			<!-- Le carnet affiche déjà le temps à partir de 1 100 px : rappel seulement en dessous. -->
-			<p class="shrink-0 text-sm tabular-nums min-[1100px]:hidden">
-				Temps utilisé : <span class="font-semibold" data-testid="time-used">
+			<p class="rc-footbar__status shrink-0 tabular-nums min-[1100px]:hidden">
+				Temps : <span class="font-semibold text-ink" data-testid="time-used">
 					{view.plan.timeUsed}/{view.plan.timeAvailable}
 				</span>
 			</p>
 			{#if blockedReason}
 				<p
-					class="max-w-[60%] min-w-0 shrink-0 truncate text-sm text-warning"
+					class="max-w-[50%] min-w-0 shrink-0 truncate text-[13px] text-warning"
 					id="advance-blocked"
 					title={blockedReason}
 				>
 					{blockedReason}
 				</p>
 			{/if}
-			<p class="min-w-0 truncate text-sm text-muted" data-testid="plan-repeat" title={repeatText}>
-				{repeatText}
-			</p>
+			<p class="sr-only" data-testid="plan-repeat">{repeatText}</p>
 			<p
-				class="min-w-0 truncate text-sm text-muted"
+				class="rc-footbar__status min-w-0"
 				data-testid="save-status"
 				aria-live="polite"
 				title={saveText}
 			>
-				{saveText}
+				{#if snapshot.saveStatus?.kind === 'saved'}
+					<Check class="size-[15px] shrink-0 text-positive" aria-hidden="true" />
+					<span class="truncate">Sauvegardé</span>
+					<span class="sr-only">{saveText}</span>
+				{:else}
+					<span class="truncate">{saveText}</span>
+				{/if}
 			</p>
 		</div>
-		<div class="flex shrink-0 gap-2">
-			<button type="button" class="btn-secondary" onclick={() => session.controller.leave()}>
-				<House class="size-4" aria-hidden="true" /> Accueil
+		<div class="flex shrink-0 items-center gap-2">
+			<button
+				type="button"
+				class="rc-btn rc-btn--ghost rc-btn--sm"
+				onclick={() => session.controller.leave()}
+			>
+				<House class="size-[15px]" aria-hidden="true" /> Accueil
 			</button>
 			<button
 				type="button"
-				class="btn-secondary"
+				class="rc-btn rc-btn--secondary rc-btn--sm"
 				onclick={() => {
 					const exported = session.controller.exportCurrent();
 					if (exported) downloadExport(exported);
 				}}
 			>
-				<Download class="size-4" aria-hidden="true" /> Exporter
+				<Download class="size-[15px]" aria-hidden="true" /> Exporter
 			</button>
 			<button
 				type="button"
-				class="btn-primary"
+				class="rc-btn rc-btn--primary rc-btn--lg"
 				disabled={blockedReason !== null}
 				aria-describedby={blockedReason ? 'advance-blocked' : undefined}
 				onclick={commit}
 			>
-				<Play class="size-4" aria-hidden="true" /> Trimestre suivant
+				<Play class="size-[18px]" aria-hidden="true" /> Trimestre suivant
 			</button>
 		</div>
 	</footer>

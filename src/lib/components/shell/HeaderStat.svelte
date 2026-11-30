@@ -1,15 +1,13 @@
 <script lang="ts">
 	import { ArrowDown, ArrowRight, ArrowUp } from '@lucide/svelte';
-	import DeltaFlash from '#lib/components/common/DeltaFlash.svelte';
-	import ResourceIcon from '#lib/components/common/ResourceIcon.svelte';
 	import { identityOf } from '#lib/components/common/identity.ts';
 	import type { GaugeDescription } from '#lib/game/app/format.ts';
 	import type { ChipSense } from '#lib/game/app/view-model.ts';
 
 	/**
-	 * Cellule de l'en-tête (P3-26) : même gabarit pour chaque indicateur, sur trois
-	 * lignes de hauteur fixe — libellé à icône, valeur forte (et mot du palier),
-	 * puis variation prévue (ressource) ou barre à paliers (jauge).
+	 * Cellule de l'en-tête (P3-26, redesign B-21) : même gabarit pour chaque
+	 * indicateur — médaillon de la ressource, valeur forte, puis variation prévue
+	 * (ressource) ou mot du palier et jauge.
 	 */
 	interface Props {
 		identity: string;
@@ -53,6 +51,10 @@
 				? { icon: ArrowUp, tone: 'text-positive', flash: 'gain' as const }
 				: { icon: ArrowDown, tone: 'text-danger', flash: 'cost' as const }
 	);
+	/** Cellule au rouge : santé ou stress en danger seulement (le reste n'est pas une urgence). */
+	const alert = $derived(
+		gauge?.tone === 'danger' && (identity === 'player.health' || identity === 'player.stress')
+	);
 	const clamp = (n: number): number => Math.max(0, Math.min(100, n));
 	const ghost = $derived.by(() => {
 		if (!gauge || gaugeForecast === null || gaugeForecast === gauge.value) return null;
@@ -61,14 +63,21 @@
 	});
 </script>
 
-<div class="flex min-w-0 flex-col justify-center gap-1 px-3.5 py-2.5">
-	<dt class="flex items-center gap-1.5 text-[11px] font-bold tracking-wide uppercase" style:color>
-		<ResourceIcon identity={resolved} size="sm" />
-		<span class="truncate">{label}</span>
-	</dt>
-	<dd class="flex items-baseline justify-between gap-2 leading-none">
+<!-- Cellule de l'indicateur (B-21, `rc-stat`) : médaillon teinté, valeur forte, puis
+     variation prévue (ressource) ou mot du palier et jauge (0–100). Le libellé reste
+     pour le lecteur d'écran et en infobulle ; la couleur et l'icône portent l'identité. -->
+<div
+	class="rc-stat rc-flashhost min-w-0 {alert ? 'rc-stat--alert' : ''}"
+	style:--res={color}
+	title={label}
+>
+	<span class="rc-stat__ico" aria-hidden="true">
+		{#if resolved}<resolved.icon class="size-5" />{/if}
+	</span>
+	<dt class="sr-only">{label}</dt>
+	<dd class="flex min-w-0 items-baseline gap-2">
 		<span
-			class="text-xl font-bold whitespace-nowrap tabular-nums"
+			class="rc-stat__value tabular-nums"
 			data-testid={testId}
 			title={fullValue && fullValue !== value ? fullValue : undefined}
 		>
@@ -79,76 +88,62 @@
 				</span>{:else}{value}{/if}
 		</span>
 		{#if flash}
-			<span class="shrink-0" aria-hidden="true">
-				<DeltaFlash
-					text={flash.text}
-					tone={flash.sense === 'gain' ? 'gain' : flash.sense === 'cost' ? 'cost' : 'neutral'}
-				/>
-			</span>
-		{/if}
-		{#if gauge}
-			<span class="flex min-w-0 items-baseline gap-1 text-xs text-muted">
-				{#if ghost}<span class="shrink-0 tabular-nums">→ {gaugeForecast}</span><span
-						aria-hidden="true"
-					>
-						·
-					</span>{/if}
-				<span class="truncate">{gauge.label}</span>
+			<span
+				class="rc-flash rc-flash--{flash.sense === 'gain'
+					? 'gain'
+					: flash.sense === 'cost'
+						? 'cost'
+						: 'risk'}"
+				aria-hidden="true"
+			>
+				{flash.text}
 			</span>
 		{/if}
 	</dd>
-	<dd class="flex h-4 items-center">
+	<dd class="rc-stat__sub col-start-2 min-w-0">
 		{#if gauge}
-			<div
-				class="relative h-1.5 w-full overflow-hidden rounded-full bg-sidebar"
-				role="meter"
-				aria-label={label}
-				aria-valuemin={0}
-				aria-valuemax={100}
-				aria-valuenow={gauge.value}
-				aria-valuetext="{gauge.value} sur 100, {gauge.label}{ghost
-					? `, ${gaugeForecast} prévu en fin de trimestre`
-					: ''}"
-			>
-				<div
-					class="absolute inset-y-0 left-0 rounded-full transition-[width] duration-500"
-					style:width="{clamp(gauge.value)}%"
-					style:background={color}
-				></div>
-				{#if ghost}
-					<div
-						class="header-ghost absolute inset-y-0"
-						style:left="{ghost.left}%"
-						style:width="{ghost.width}%"
-						style:color
-					></div>
-				{/if}
-				{#each gauge.tiers.slice(1).filter((tier) => tier.from >= 5) as tier (tier.from)}
-					<span class="absolute inset-y-0 w-0.5 bg-surface" style:left="{tier.from}%"></span>
-				{/each}
-			</div>
+			<span class="grid w-full min-w-0 gap-1">
+				<span class="flex min-w-0 items-baseline gap-1">
+					<span class="truncate">{gauge.label}</span>
+					{#if ghost}<span class="shrink-0 tabular-nums">→ {gaugeForecast}</span>{/if}
+				</span>
+				<span
+					class="rc-gauge w-24 max-w-full"
+					style:--v={clamp(gauge.value)}
+					role="meter"
+					aria-label={label}
+					aria-valuemin={0}
+					aria-valuemax={100}
+					aria-valuenow={gauge.value}
+					aria-valuetext="{gauge.value} sur 100, {gauge.label}{ghost
+						? `, ${gaugeForecast} prévu en fin de trimestre`
+						: ''}"
+				>
+					<span class="rc-gauge__fill"></span>
+					{#if ghost}
+						<span class="rc-gauge__ghost" style:left="{ghost.left}%" style:width="{ghost.width}%"
+						></span>
+					{/if}
+				</span>
+			</span>
 		{:else if forecast}
 			{@const detail =
 				forecast.fullText && forecast.fullText !== forecast.text ? forecast.fullText : null}
-			<!-- Une ligne, jamais de débordement (pistes UI 2) : le détail passe en infobulle. -->
+			<!-- Une ligne, jamais de débordement : le détail passe en infobulle. -->
 			<span
-				class="flex min-w-0 items-center gap-0.5 text-xs whitespace-nowrap tabular-nums {arrow.tone}"
+				class="flex min-w-0 items-center gap-1 whitespace-nowrap tabular-nums"
 				title={detail ?? undefined}
 			>
-				<arrow.icon class="size-3 shrink-0" aria-hidden="true" />
 				<span class="sr-only">Prévu ce trimestre : {detail ?? forecast.text}</span>
-				<span class="min-w-0 truncate" aria-hidden="true">
-					<DeltaFlash text={forecast.text} tone={arrow.flash} />
-					{#if !forecast.unread}<span class="text-muted">prévu</span>{/if}
+				<span
+					class="flex min-w-0 items-center gap-0.5 {arrow.tone} font-semibold"
+					aria-hidden="true"
+				>
+					<arrow.icon class="size-3 shrink-0" />
+					<span class="truncate">{forecast.text}</span>
 				</span>
+				{#if !forecast.unread}<span class="rc-stat__hint" aria-hidden="true">prévu</span>{/if}
 			</span>
 		{/if}
 	</dd>
 </div>
-
-<style>
-	.header-ghost {
-		background: repeating-linear-gradient(135deg, currentColor 0 3px, transparent 3px 6px);
-		opacity: 0.5;
-	}
-</style>
