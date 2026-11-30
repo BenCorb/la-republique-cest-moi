@@ -1,0 +1,102 @@
+<script lang="ts">
+	import { Hourglass } from '@lucide/svelte';
+	import type { Snippet } from 'svelte';
+
+	/**
+	 * Carte d'un onglet (B-21, gabarit `rc-card`) : scrutin, mandat, emploi, proche,
+	 * collaborateur… Même face que l'agenda, sans action propre : bandeau à icône ou
+	 * médaillon, sablier, prix, marque ; surtitre et titre ; pied libre (bouton,
+	 * effets). Variante `slot` : emplacement vide en pointillé (poste à pourvoir).
+	 */
+	interface Props {
+		/** Couleur du bandeau (variable CSS). */
+		theme: string;
+		icon?: typeof Hourglass | null;
+		/** Initiales d'une personne : médaillon à la place de l'icône. */
+		initials?: string | null;
+		time?: number | null;
+		price?: string | null;
+		/** Marque en bas du bandeau (« Dans 3 trim. », « Expire T3 »). */
+		mark?: string | null;
+		kicker?: string | null;
+		title: string;
+		/** Emplacement vide en pointillé (titre et texte centrés). */
+		slot?: boolean;
+		/** Carte grisée (hors de portée). */
+		dim?: boolean;
+		testid?: string;
+		/** Texte complet en infobulle. */
+		hint?: string;
+		foot?: Snippet;
+		children?: Snippet;
+	}
+
+	let {
+		theme,
+		icon: Icon = null,
+		initials = null,
+		time = null,
+		price = null,
+		mark = null,
+		kicker = null,
+		title,
+		slot = false,
+		dim = false,
+		testid,
+		hint,
+		foot,
+		children
+	}: Props = $props();
+</script>
+
+{#if slot}
+	<div
+		class="rc-card rc-card--slot shrink-0 bg-canvas"
+		style:--theme={theme}
+		data-testid={testid}
+		title={hint}
+	>
+		{#if Icon}<span class="rc-ico">
+				<Icon class="size-7" strokeWidth={1.6} aria-hidden="true" />
+			</span>{/if}
+		<b class="text-[15px] leading-5 text-ink">{title}</b>
+		{#if children}<span class="text-[13px] leading-[18px]">{@render children()}</span>{/if}
+		{#if foot}{@render foot()}{/if}
+	</div>
+{:else}
+	<div
+		class="rc-card shrink-0 hover:!translate-y-0 {initials ? 'rc-card--person' : ''} {dim
+			? 'rc-card--locked'
+			: ''}"
+		style:--theme={theme}
+		data-testid={testid}
+		title={hint}
+	>
+		<span class="rc-card__band">
+			{#if initials}
+				<span class="rc-medal rc-medal--lg" aria-hidden="true">{initials}</span>
+			{:else if Icon}
+				<span class="rc-ico"><Icon class="size-11" strokeWidth={1.6} aria-hidden="true" /></span>
+			{/if}
+			{#if time !== null}
+				<span class="rc-time rc-card__time" title="{time} points de temps par trimestre">
+					<Hourglass class="size-4" strokeWidth={2.25} aria-hidden="true" /><b class="tabular-nums">
+						{time}
+					</b><span class="sr-only"> points de temps par trimestre</span>
+				</span>
+			{/if}
+			{#if price}
+				<span class="rc-price rc-card__price max-w-[55%] truncate tabular-nums">{price}</span>
+			{/if}
+			{#if mark}<span class="rc-card__mark">{mark}</span>{/if}
+		</span>
+		<span class="rc-card__body">
+			<span class="flex min-w-0 flex-col gap-0.5">
+				{#if kicker}<span class="rc-card__kicker">{kicker}</span>{/if}
+				<span class="rc-card__title" lang="fr">{title}</span>
+				{#if children}<span class="text-xs text-muted">{@render children()}</span>{/if}
+			</span>
+			{#if foot}<span class="rc-card__foot">{@render foot()}</span>{/if}
+		</span>
+	</div>
+{/if}

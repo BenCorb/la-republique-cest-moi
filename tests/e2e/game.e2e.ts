@@ -883,14 +883,17 @@ test.describe('parcours de jeu', () => {
 				await openTab(page, tab);
 				// Deux cartes côte à côte, un seul titre par carte, détail replié par défaut.
 				expect(await top(left), tab).toBe(await top(right));
-				await expect(page.getByTestId(`section-${left}`).locator('.section-title')).toHaveCount(1);
+				await expect(page.getByTestId(`section-${left}`).locator('.rc-section__title')).toHaveCount(
+					1
+				);
 				const fold = page.getByTestId(`section-${right}-toggle`);
 				await expect(fold, tab).toHaveAttribute('aria-expanded', 'false');
 				await expect(page.locator(`#section-${right}-body`)).toHaveCount(0);
 			}
 			// L'équipe en cinq postes, résumée sans ouvrir le détail.
 			await openTab(page, 'Mon réseau');
-			await expect(page.locator('[data-testid^="post-summary-"]')).toHaveCount(5);
+			// Postes ouverts en cartes, postes fermés en pile (B-21).
+			await expect(page.getByTestId('posts-closed')).toContainText('postes fermés');
 			await expect(page.getByTestId('recruitment-summary')).toHaveCount(0);
 			await openTab(page, 'Mon réseau', 'team');
 			await expect(page.getByTestId('recruitment-summary')).toBeVisible();

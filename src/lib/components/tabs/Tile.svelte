@@ -5,8 +5,8 @@
 	import { isOpen, setOpen } from './sections.svelte.ts';
 
 	/**
-	 * Carte résumée d'un onglet en tableau de bord (B-19, D-02, maquette de la
-	 * coque) : titre, ligne de résumé et l'essentiel toujours visibles ; le détail
+	 * Section d'un onglet en tableau de bord (B-19, D-02 ; gabarit B-21) : titre
+	 * `rc-section` et ligne de résumé, l'essentiel en panneau ou en cartes ; le détail
 	 * (panneau complet) se déplie en second niveau, sous un bouton « fold ». L'état
 	 * déplié survit au changement d'onglet pendant la session (hors sauvegarde).
 	 */
@@ -23,6 +23,8 @@
 		accentSide?: 'top' | 'left';
 		/** Occupe toute la largeur de la grille. */
 		wide?: boolean;
+		/** Contenu posé à même la page (rangée de cartes, coupures), sans panneau. */
+		bare?: boolean;
 		/** Élément aligné à droite du titre (tampon, palier). */
 		aside?: Snippet;
 		children?: Snippet;
@@ -38,6 +40,7 @@
 		accent = null,
 		accentSide = 'top',
 		wide = false,
+		bare = false,
 		aside,
 		children,
 		detail
@@ -46,43 +49,53 @@
 </script>
 
 <section
-	class="card flex min-w-0 flex-col gap-3 {wide ? 'col-span-full' : ''}"
-	style:border-top={accent && accentSide === 'top' ? `4px solid ${accent}` : undefined}
-	style:border-left={accent && accentSide === 'left' ? `4px solid ${accent}` : undefined}
+	class="flex min-w-0 flex-col {wide ? 'col-span-full' : ''}"
 	aria-labelledby="section-{id}"
 	data-testid="section-{id}"
 >
-	<div class="flex flex-col gap-0.5">
-		<div class="flex flex-wrap items-center justify-between gap-2">
-			<h2 id="section-{id}" class="section-title flex items-center gap-2 text-base">
-				<Icon class="size-4 shrink-0" aria-hidden="true" />
-				{title}
-			</h2>
-			{#if aside}{@render aside()}{/if}
-		</div>
-		<p class="text-xs text-muted" data-testid="section-summary-{id}">{summary}</p>
-	</div>
-	{#if children}{@render children()}{/if}
-	{#if detail}
-		<button
-			type="button"
-			class="-mx-1 mt-auto flex items-center gap-1.5 self-start rounded px-1 py-0.5 text-left text-sm font-medium text-primary hover:bg-sidebar"
-			aria-expanded={open}
-			aria-controls="section-{id}-body"
-			data-testid="section-{id}-toggle"
-			onclick={() => setOpen(id, !open)}
+	<div class="rc-section">
+		<h2 id="section-{id}" class="rc-section__title flex shrink-0 items-center gap-2">
+			<Icon class="size-5 shrink-0 text-muted" aria-hidden="true" />
+			{title}
+		</h2>
+		<span
+			class="rc-section__meta min-w-0 truncate"
+			title={summary}
+			data-testid="section-summary-{id}"
 		>
+			{summary}
+		</span>
+		{#if aside}<span class="ml-auto self-center">{@render aside()}</span>{/if}
+	</div>
+	<div
+		class="{bare ? '' : 'rc-panel'} flex min-w-0 flex-col gap-3"
+		style:border-top={accent && accentSide === 'top' ? `4px solid ${accent}` : undefined}
+		style:border-left={accent && accentSide === 'left' ? `4px solid ${accent}` : undefined}
+	>
+		{#if children}{@render children()}{/if}
+		{#if detail}
+			<button
+				type="button"
+				class="mt-auto flex items-center gap-1.5 self-start rounded px-1 py-0.5 text-left text-sm font-semibold text-primary hover:bg-sidebar {bare
+					? ''
+					: '-mx-1'}"
+				aria-expanded={open}
+				aria-controls="section-{id}-body"
+				data-testid="section-{id}-toggle"
+				onclick={() => setOpen(id, !open)}
+			>
+				{#if open}
+					<ChevronDown class="size-4 shrink-0" aria-hidden="true" />
+				{:else}
+					<ChevronRight class="size-4 shrink-0" aria-hidden="true" />
+				{/if}
+				{detailLabel}
+			</button>
 			{#if open}
-				<ChevronDown class="size-4 shrink-0" aria-hidden="true" />
-			{:else}
-				<ChevronRight class="size-4 shrink-0" aria-hidden="true" />
+				<div id="section-{id}-body" class="tile-detail {bare ? 'tile-detail--bare' : ''}">
+					{@render detail()}
+				</div>
 			{/if}
-			{detailLabel}
-		</button>
-		{#if open}
-			<div id="section-{id}-body" class="tile-detail">
-				{@render detail()}
-			</div>
 		{/if}
-	{/if}
+	</div>
 </section>

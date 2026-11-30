@@ -2,22 +2,25 @@
 	import {
 		Building,
 		CalendarClock,
+		ChevronRight,
 		Compass,
 		Gavel,
 		Handshake,
+		Lock,
 		Megaphone,
 		PiggyBank,
 		UserRound,
 		UsersRound
 	} from '@lucide/svelte';
-	import { ringOf } from '#lib/components/common/avatar-ring.ts';
-	import Avatar from '#lib/components/common/Avatar.svelte';
+	import { RING_THEME, initialsOf, ringOf } from '#lib/components/common/avatar-ring.ts';
 	import TierBadge from '#lib/components/common/TierBadge.svelte';
 	import EntouragePanel from '#lib/components/entourage/EntouragePanel.svelte';
 	import Organisation from '#lib/components/organisation/Organisation.svelte';
 	import RelationsPanel from '#lib/components/people/RelationsPanel.svelte';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
 	import Meter from './Meter.svelte';
+	import InfoCard from './InfoCard.svelte';
+	import { setOpen } from './sections.svelte.ts';
 	import Tile from './Tile.svelte';
 
 	/**
@@ -52,6 +55,8 @@
 	} as const;
 	/** Relations du résumé : les personnes actives, dans l'ordre de la projection. */
 	const RELATIONS_SHOWN = 4;
+	const openPosts = $derived(view?.entourage.posts.filter((post) => !post.lockedReason) ?? []);
+	const closedPosts = $derived(view?.entourage.posts.filter((post) => post.lockedReason) ?? []);
 	const active = $derived(view?.people.filter((person) => person.active) ?? []);
 	const budget = $derived(
 		view?.resources.find((resource) => resource.id === 'politicalBudgetCents') ?? null
@@ -69,51 +74,79 @@
 				summary={view.sections.team}
 				detailLabel="Recruter, négocier, missions et anciens collaborateurs"
 				wide
+				bare
 			>
 				{#snippet aside()}
 					<TierBadge label={entourage.attractiveness.label} color="var(--color-res-electoral)" />
 				{/snippet}
-				<ul class="grid gap-2 @lg:grid-cols-3 @4xl:grid-cols-5">
-					{#each entourage.posts as post (post.id)}
+				<ul class="rc-hand">
+					{#each openPosts as post (post.id)}
 						{@const Icon = POST_ICONS[post.id] ?? UserRound}
 						{@const occupant = post.occupant}
-						<li
-							class="flex min-w-0 flex-col gap-2 rounded-lg border p-2.5 text-sm {occupant
-								? 'border-line bg-surface'
-								: 'border-dashed border-line'}"
-							data-testid="post-summary-{post.id}"
-						>
-							<span class="flex items-center gap-1.5 font-semibold">
-								<Icon class="size-4 shrink-0 text-primary" aria-hidden="true" />
-								<span class="leading-tight">{post.label}</span>
-							</span>
+						<li data-testid="post-summary-{post.id}">
 							{#if occupant}
-								<span class="flex items-center gap-2">
-									<Avatar id={occupant.characterId} name={occupant.name} role="staff" size="sm" />
-									<span class="min-w-0">
-										<span class="block truncate font-medium">{occupant.name}</span>
+								<InfoCard
+									theme="var(--color-cat-field)"
+									initials={initialsOf(occupant.name)}
+									price={occupant.salary}
+									kicker={post.label}
+									title={occupant.name}
+									hint="{post.label} : {occupant.name} · compétence {occupant.competence.label.toLocaleLowerCase(
+										'fr'
+									)} · {occupant.salary}"
+								>
+									{#snippet foot()}
 										<TierBadge
 											label={occupant.competence.label}
 											color={TONE_COLOR[occupant.competence.tone]}
 										/>
-									</span>
-								</span>
-								<span class="text-xs text-muted">{occupant.salary}</span>
-							{:else if post.lockedReason}
-								<span class="line-clamp-3 text-xs text-muted" title={post.lockedReason}>
-									Poste fermé : {post.lockedReason}
-								</span>
-							{:else if post.search?.inProgress}
-								<span class="text-xs">Recherche en cours · {post.search.inProgress.due}</span>
-							{:else if post.candidates.length > 0}
-								<span class="text-xs font-semibold text-warning">
-									{post.candidates.length} candidat{post.candidates.length > 1 ? 's' : ''} à examiner
-								</span>
+									{/snippet}
+								</InfoCard>
 							{:else}
-								<span class="text-xs text-muted">Poste vacant · référence {post.salary}</span>
+								<InfoCard theme="var(--color-cat-field)" icon={Icon} title={post.label} slot>
+									{#if post.search?.inProgress}
+										Recherche en cours · {post.search.inProgress.due}
+									{:else if post.candidates.length > 0}
+										<b class="text-warning">
+											{post.candidates.length} candidat{post.candidates.length > 1 ? 's' : ''} à examiner
+										</b>
+									{:else}
+										Poste vacant · référence {post.salary}
+									{/if}
+									{#snippet foot()}
+										<button
+											type="button"
+											class="rc-btn rc-btn--secondary rc-btn--sm"
+											aria-label="Recruter : {post.label}"
+											onclick={() => setOpen('team', true)}
+										>
+											Recruter<ChevronRight class="size-3.5" aria-hidden="true" />
+										</button>
+									{/snippet}
+								</InfoCard>
 							{/if}
 						</li>
 					{/each}
+					{#if closedPosts.length > 0}
+						<!-- Postes fermés en pile (maquette) : intitulés et conditions en infobulle. -->
+						<li data-testid="posts-closed" class={closedPosts.length > 1 ? 'rc-stack' : ''}>
+							<InfoCard
+								theme="var(--color-muted)"
+								icon={Lock}
+								title={closedPosts.length > 1
+									? `${closedPosts.length} postes fermés`
+									: closedPosts[0]!.label}
+								hint={closedPosts.map((post) => `${post.label} : ${post.lockedReason}`).join('\n')}
+								slot
+							>
+								<span class="line-clamp-4">
+									{closedPosts.length > 1
+										? `${closedPosts.map((post) => post.label).join(', ')} : s’ouvrent avec l’influence et les mandats.`
+										: `Poste fermé : ${closedPosts[0]!.lockedReason}`}
+								</span>
+							</InfoCard>
+						</li>
+					{/if}
 				</ul>
 				{#snippet detail()}
 					<EntouragePanel {session} />
@@ -175,24 +208,30 @@
 				title="Relations"
 				icon={Handshake}
 				summary={view.sections.relations}
+				bare
 				detailLabel={view.people.length > RELATIONS_SHOWN
 					? `Les ${view.people.length} contacts · traits connus et souvenirs`
 					: 'Traits connus et souvenirs'}
 			>
 				{#if active.length === 0}
-					<p class="text-sm text-muted">Personne de marquant pour l’instant.</p>
+					<p class="rc-panel text-sm text-muted">Personne de marquant pour l’instant.</p>
 				{:else}
-					<ul class="flex flex-col">
+					<ul class="rc-hand">
 						{#each active.slice(0, RELATIONS_SHOWN) as person (person.id)}
-							<li class="flex items-center gap-2.5 border-b border-sidebar py-1.5 last:border-b-0">
-								<Avatar id={person.id} name={person.name} role={ringOf(person.role)} size="sm" />
-								<span class="min-w-0 flex-1 text-sm">
-									<b class="block truncate">{person.name}</b>
-									<span class="block truncate text-xs text-muted">{person.role}</span>
-								</span>
-								<span class="shrink-0 text-xs {TONE_TEXT[person.attitudeTone]}">
-									{person.attitude}
-								</span>
+							<li>
+								<InfoCard
+									theme={RING_THEME[ringOf(person.role)]}
+									initials={initialsOf(person.name)}
+									kicker={person.role}
+									title={person.name}
+									hint="{person.name} · {person.role} · {person.attitude}"
+								>
+									{#snippet foot()}
+										<span class="text-xs font-semibold {TONE_TEXT[person.attitudeTone]}">
+											{person.attitude}
+										</span>
+									{/snippet}
+								</InfoCard>
 							</li>
 						{/each}
 					</ul>

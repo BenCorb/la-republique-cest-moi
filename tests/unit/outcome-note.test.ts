@@ -257,3 +257,18 @@ describe('effets des événements dans la note (PT-B1-003)', () => {
 		expect(again?.chips).toEqual(fact?.chips);
 	});
 });
+
+describe('titre du journal (B-21)', () => {
+	it('reprend « Le coup du trimestre » de la note, pastilles comprises', () => {
+		const game = controller(new MemoryStorage());
+		game.newCareer();
+		game.addStep({ kind: 'action', id: 'test.earn' });
+		game.commitTurn();
+		const view = game.snapshot().view;
+		const activity = view?.quarterNote?.highlights.find((item) => item.kind === 'activity');
+		const entry = view?.journal.find((quarter) => quarter.headline !== null);
+		expect(activity?.card?.label).toBeTruthy();
+		expect(entry?.headline?.label).toBe(activity?.card?.label);
+		expect(entry?.headline?.chips).toEqual(activity?.chips);
+	});
+});

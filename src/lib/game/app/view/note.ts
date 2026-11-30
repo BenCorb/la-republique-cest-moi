@@ -21,6 +21,7 @@ import { ballotReportView, runoffReport } from './career.ts';
 import { mergeRefusalText } from './merges.ts';
 import type { PlanAdjustment } from './journal.ts';
 import {
+	bestActivity,
 	characterLines,
 	familyLines,
 	journalOfQuarter,
@@ -538,35 +539,22 @@ function storyHighlights(
 	content: Content
 ): NoteHighlightView[] {
 	const items: NoteHighlightView[] = [];
-	const scoreOf = (step: HistoryEntry['steps'][number]): number =>
-		step.changes.reduce(
-			(total, change) =>
-				total + (change.resource === 'influence' ? change.delta : change.delta / 10_000),
-			0
-		) +
-		step.politics.reduce(
-			(total, change) => total + (change.kind === 'support' ? change.delta : 0),
-			0
-		);
-	const best = entry.steps
-		.filter((step) => step.kind === 'action')
-		.map((step) => ({ step, score: scoreOf(step) }))
-		.sort((left, right) => right.score - left.score)[0];
-	if (best && best.score > 0) {
-		const { chips, details } = effectChips({ ...best.step, people: [] }, state, content);
-		const definition = content.actions[best.step.id];
+	const best = bestActivity(entry);
+	if (best) {
+		const { chips, details } = effectChips({ ...best, people: [] }, state, content);
+		const definition = content.actions[best.id];
 		items.push({
-			key: `activity:${best.step.id}`,
+			key: `activity:${best.id}`,
 			kind: 'activity',
 			tone: 'gain',
 			title: 'Le coup du trimestre',
-			text: `${definition?.label ?? best.step.id} : ce qui vous a le plus rapporté.`,
+			text: `${definition?.label ?? best.id} : ce qui vous a le plus rapporté.`,
 			chart: null,
 			record: null,
 			chips,
 			details,
 			card: {
-				label: definition?.label ?? best.step.id,
+				label: definition?.label ?? best.id,
 				icon: definition?.icon ?? null,
 				theme: agendaThemeOf(definition, content),
 				timeCost: definition?.timeCost ?? 0
