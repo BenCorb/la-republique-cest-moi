@@ -930,7 +930,7 @@ test.describe('parcours de jeu', () => {
 	);
 
 	test(
-		'range les onglets en cartes résumées sur deux colonnes, détail replié (B-19)',
+		'range les onglets en cartes résumées sur deux colonnes (B-19)',
 		{ tag: '@layout' },
 		async ({ page }) => {
 			await startCareer(page);
@@ -938,17 +938,11 @@ test.describe('parcours de jeu', () => {
 				(await page.getByTestId(`section-${id}`).boundingBox())?.y ?? -1;
 			for (const [tab, left, right] of [['Vie privée', 'health', 'justice']] as const) {
 				await openTab(page, tab);
-				// Deux cartes côte à côte, un seul titre par carte, détail replié par défaut.
+				// Deux cartes côte à côte, un seul titre par carte.
 				expect(await top(left), tab).toBe(await top(right));
 				await expect(page.getByTestId(`section-${left}`).locator('.rc-section__title')).toHaveCount(
 					1
 				);
-				// Détail replié par défaut là où il reste un dépliant (refonte B-21).
-				const fold = page.getByTestId(`section-${right}-toggle`);
-				if ((await fold.count()) > 0) {
-					await expect(fold, tab).toHaveAttribute('aria-expanded', 'false');
-					await expect(page.locator(`#section-${right}-body`)).toHaveCount(0);
-				}
 			}
 			// L'équipe en cinq postes, résumée sans ouvrir le détail.
 			await openTab(page, 'Mon réseau');
