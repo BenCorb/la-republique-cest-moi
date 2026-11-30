@@ -1384,6 +1384,12 @@
 	height: 64px;
 	font-size: 24px;
 }
+.rc-medal--xl {
+	width: 120px;
+	height: 120px;
+	font-size: 44px;
+	border: 3px solid var(--color-on-primary);
+}
 .rc-medal--sm {
 	width: 28px;
 	height: 28px;

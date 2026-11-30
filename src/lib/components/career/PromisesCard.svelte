@@ -21,9 +21,16 @@
 		 * campagne, sans cadre), registre des promesses (détail), ou les deux.
 		 */
 		mode?: 'offers' | 'pledges' | 'all';
+		/** Engagements d'une seule campagne (fiche du scrutin). */
+		campaignId?: string | null;
 	}
 
-	let { session, promises, mode = 'all' }: Props = $props();
+	let { session, promises, mode = 'all', campaignId = null }: Props = $props();
+	const shownCampaigns = $derived(
+		campaignId
+			? promises.campaigns.filter((campaign) => campaign.campaignId === campaignId)
+			: promises.campaigns
+	);
 </script>
 
 {#if mode === 'offers'}
@@ -39,7 +46,7 @@
 {/if}
 
 {#snippet offers()}
-	{#each promises.campaigns as campaign (campaign.campaignId)}
+	{#each shownCampaigns as campaign (campaign.campaignId)}
 		{@const topical = campaign.offers.filter((offer) => offer.origin === 'topical').length}
 		<section
 			class="flex flex-col gap-2"
