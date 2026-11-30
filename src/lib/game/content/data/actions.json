@@ -3904,6 +3904,870 @@
 			]
 		},
 		{
+			"id": "mandate.council_minutes",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "scan-search",
+			"label": "Éplucher les délibérations du conseil",
+			"description": "Deux cents pages de comptes rendus et une virgule mal placée dans un marché public. Vous tenez votre question pour la prochaine séance.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "all",
+				"conditions": [
+					{ "op": "holdsMandate", "mandate": "mandate.municipal_councillor" },
+					{ "op": "eq", "stat": "player.councilOpposition", "value": 1 }
+				]
+			},
+			"unavailableReason": "Il faut siéger dans l’opposition municipale.",
+			"effects": [
+				{ "op": "addResource", "resource": "influence", "value": 1 },
+				{ "op": "addStat", "stat": "player.exposure", "value": 1 }
+			]
+		},
+		{
+			"id": "mandate.council_petition",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "megaphone",
+			"label": "Lancer une pétition contre un projet du maire",
+			"description": "Un parking à la place du square : six cents signatures, une photo devant la mairie et un maire qui ne vous salue plus.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "all",
+				"conditions": [
+					{ "op": "holdsMandate", "mandate": "mandate.municipal_councillor" },
+					{ "op": "eq", "stat": "player.councilOpposition", "value": 1 }
+				]
+			},
+			"unavailableReason": "Il faut siéger dans l’opposition municipale.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.working_class", "value": 1 },
+				{ "op": "addSupport", "group": "support.activists", "value": 1 },
+				{ "op": "addStat", "stat": "player.stress", "value": 1 }
+			]
+		},
+		{
+			"id": "mandate.council_counter_budget",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "calculator",
+			"label": "Présenter un contre-budget",
+			"description": "Douze pages, trois graphiques et la promesse de ne pas toucher aux impôts. La majorité ricane ; la presse locale en cite deux lignes.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "all",
+				"conditions": [
+					{ "op": "holdsMandate", "mandate": "mandate.municipal_councillor" },
+					{ "op": "eq", "stat": "player.councilOpposition", "value": 1 }
+				]
+			},
+			"unavailableReason": "Il faut siéger dans l’opposition municipale.",
+			"effects": [
+				{ "op": "addResource", "resource": "influence", "value": 2 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 }
+			]
+		},
+		{
+			"id": "mandate.majority_delegation",
+			"category": "mandate",
+			"card": "always",
+			"icon": "clipboard-list",
+			"label": "Tenir sa délégation municipale",
+			"description": "Adjoint aux espaces verts ou délégué au jumelage : un bureau sans fenêtre, un parapheur et le droit de dire « ma délégation ».",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "all",
+				"conditions": [
+					{ "op": "holdsMandate", "mandate": "mandate.municipal_councillor" },
+					{ "op": "eq", "stat": "player.councilOpposition", "value": 0 }
+				]
+			},
+			"unavailableReason": "Il faut siéger dans la majorité municipale.",
+			"effects": [
+				{ "op": "addResource", "resource": "influence", "value": 1 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 }
+			]
+		},
+		{
+			"id": "mandate.majority_vote",
+			"category": "mandate",
+			"card": "always",
+			"icon": "stamp",
+			"label": "Voter avec la majorité",
+			"description": "Main levée, sourire de circonstance. Le maire note qui lève la main le premier, et qui la lève en dernier.",
+			"timeCost": 5,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "all",
+				"conditions": [
+					{ "op": "holdsMandate", "mandate": "mandate.municipal_councillor" },
+					{ "op": "eq", "stat": "player.councilOpposition", "value": 0 }
+				]
+			},
+			"unavailableReason": "Il faut siéger dans la majorité municipale.",
+			"effects": [
+				{ "op": "addResource", "resource": "influence", "value": 1 },
+				{ "op": "addSupport", "group": "support.apparatus", "value": 1 }
+			]
+		},
+		{
+			"id": "mandate.majority_fair",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "tent",
+			"label": "Tenir le stand de la mairie à la foire",
+			"description": "Un barnum, des stylos au logo de la ville et un plan du futur rond-point. On vous demande surtout où sont les toilettes.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "all",
+				"conditions": [
+					{ "op": "holdsMandate", "mandate": "mandate.municipal_councillor" },
+					{ "op": "eq", "stat": "player.councilOpposition", "value": 0 }
+				]
+			},
+			"unavailableReason": "Il faut siéger dans la majorité municipale.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.working_class", "value": 1 },
+				{ "op": "addStat", "stat": "player.exposure", "value": 2 }
+			]
+		},
+		{
+			"id": "mandate.majority_school",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "graduation-cap",
+			"label": "Représenter le maire au conseil d’école",
+			"description": "Une salle de classe, des chaises trop basses et deux heures sur le prix de la cantine. Les parents d’élèves retiennent votre nom.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "all",
+				"conditions": [
+					{ "op": "holdsMandate", "mandate": "mandate.municipal_councillor" },
+					{ "op": "eq", "stat": "player.councilOpposition", "value": 0 }
+				]
+			},
+			"unavailableReason": "Il faut siéger dans la majorité municipale.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 },
+				{ "op": "addStat", "stat": "player.exposure", "value": 1 }
+			]
+		},
+		{
+			"id": "mandate.majority_wedding",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "party-popper",
+			"label": "Célébrer un mariage en mairie",
+			"description": "Écharpe tricolore, lecture du Code civil et deux familles qui se toisent. Vous vous trompez d’un prénom, une seule fois.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "all",
+				"conditions": [
+					{ "op": "holdsMandate", "mandate": "mandate.municipal_councillor" },
+					{ "op": "eq", "stat": "player.councilOpposition", "value": 0 }
+				]
+			},
+			"unavailableReason": "Il faut siéger dans la majorité municipale.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.working_class", "value": 1 },
+				{ "op": "addStat", "stat": "player.stress", "value": -1 }
+			]
+		},
+		{
+			"id": "mandate.mayor_cctv",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "video",
+			"label": "Installer la vidéoprotection place du marché",
+			"description": "Six caméras, un panneau « commune sous protection » et un débat houleux au conseil. Les commerçants applaudissent, les jeunes changent de banc.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [{ "resource": "politicalBudgetCents", "amount": 100000 }],
+			"requires": { "op": "holdsMandate", "mandate": "mandate.mayor" },
+			"unavailableReason": "Il faut être maire.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.wealthy", "value": 1 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 },
+				{ "op": "addSupport", "group": "support.activists", "value": -1 }
+			]
+		},
+		{
+			"id": "mandate.mayor_market",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "shopping-basket",
+			"label": "Faire le marché avec l’écharpe",
+			"description": "Un tour des étals, une pomme offerte, trois doléances sur le stationnement. Le fromager vous tutoie depuis le dernier mandat.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsMandate", "mandate": "mandate.mayor" },
+			"unavailableReason": "Il faut être maire.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.working_class", "value": 1 },
+				{ "op": "addStat", "stat": "player.exposure", "value": 1 }
+			]
+		},
+		{
+			"id": "mandate.region_high_school",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "scissors",
+			"label": "Inaugurer un lycée rénové",
+			"description": "Un préau neuf, un tableau numérique déjà en panne et le proviseur qui vous remercie trois fois au nom de « la Région ».",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsMandate", "mandate": "mandate.regional_councillor" },
+			"unavailableReason": "Il faut siéger au conseil régional.",
+			"effects": [
+				{ "op": "addResource", "resource": "influence", "value": 1 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 }
+			]
+		},
+		{
+			"id": "mandate.region_grant",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "hand-coins",
+			"label": "Défendre une subvention en commission permanente",
+			"description": "Quatre-vingts dossiers votés en quarante minutes ; le vôtre passe au trente-septième, grâce à une suspension de séance bien placée.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsMandate", "mandate": "mandate.regional_councillor" },
+			"unavailableReason": "Il faut siéger au conseil régional.",
+			"effects": [
+				{ "op": "addResource", "resource": "influence", "value": 2 },
+				{ "op": "addSupport", "group": "support.business", "value": 1 }
+			]
+		},
+		{
+			"id": "mandate.region_tour",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "footprints",
+			"label": "Suivre le président de région en déplacement",
+			"description": "Deux pas derrière lui sur toutes les photos, une main serrée au passage. Il finit par retenir votre prénom.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsMandate", "mandate": "mandate.regional_councillor" },
+			"unavailableReason": "Il faut siéger au conseil régional.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.apparatus", "value": 1 },
+				{ "op": "addStat", "stat": "player.exposure", "value": 1 },
+				{ "op": "addStat", "stat": "player.stress", "value": 1 }
+			]
+		},
+		{
+			"id": "mandate.deputy_hearing",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "mic",
+			"label": "Auditionner un ministre en commission",
+			"description": "Quatre minutes de temps de parole, une question piégeuse et une réponse lue sur une fiche. L’extrait tourne en boucle sur la chaîne parlementaire.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsMandate", "mandate": "mandate.deputy" },
+			"unavailableReason": "Il faut siéger à l’Assemblée.",
+			"effects": [
+				{ "op": "addResource", "resource": "influence", "value": 2 },
+				{ "op": "addStat", "stat": "player.exposure", "value": 1 }
+			]
+		},
+		{
+			"id": "mandate.deputy_night_sitting",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "clock",
+			"label": "Siéger en séance de nuit",
+			"description": "Trois heures du matin, article 4 bis, onze députés dans l’hémicycle. Le rapporteur salue votre « assiduité » ; votre groupe aussi.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsMandate", "mandate": "mandate.deputy" },
+			"unavailableReason": "Il faut siéger à l’Assemblée.",
+			"effects": [
+				{ "op": "addResource", "resource": "influence", "value": 2 },
+				{ "op": "addSupport", "group": "support.apparatus", "value": 1 },
+				{ "op": "addStat", "stat": "player.stress", "value": 2 }
+			]
+		},
+		{
+			"id": "mandate.senator_lunch",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "utensils",
+			"label": "Déjeuner à la buvette du Sénat",
+			"description": "Une sole meunière, deux anciens ministres et un président de commission qui « ne dit pas non ». Le café dure une heure.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsMandate", "mandate": "mandate.senator" },
+			"unavailableReason": "Il faut siéger au Sénat.",
+			"effects": [
+				{ "op": "addResource", "resource": "influence", "value": 1 },
+				{ "op": "addSupport", "group": "support.apparatus", "value": 1 }
+			]
+		},
+		{
+			"id": "mandate.senator_amendment",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "file-pen-line",
+			"label": "Défendre l’amendement des élus locaux",
+			"description": "Une disposition sur les cantines rurales, signée par cent sénateurs et rédigée par l’association des maires. Elle passe à l’unanimité, à minuit.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsMandate", "mandate": "mandate.senator" },
+			"unavailableReason": "Il faut siéger au Sénat.",
+			"effects": [
+				{ "op": "addResource", "resource": "influence", "value": 2 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 }
+			]
+		},
+		{
+			"id": "mandate.senator_school_visit",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "graduation-cap",
+			"label": "Faire visiter le Sénat à une classe",
+			"description": "Le jardin, l’hémicycle et la question d’un élève de CM2 sur votre salaire. Vous répondez par une anecdote sur Victor Hugo.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsMandate", "mandate": "mandate.senator" },
+			"unavailableReason": "Il faut siéger au Sénat.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 },
+				{ "op": "addStat", "stat": "player.exposure", "value": 1 },
+				{ "op": "addStat", "stat": "player.stress", "value": -1 }
+			]
+		},
+		{
+			"id": "government.secretary_trip",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "train-front",
+			"label": "Partir en déplacement en province",
+			"description": "Un TER, un préfet, une usine et trois micros. Votre ministre de tutelle apprend votre venue par la presse.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsMandate", "mandate": "mandate.secretary_of_state" },
+			"unavailableReason": "Il faut être secrétaire d’État.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.working_class", "value": 1 },
+				{ "op": "addStat", "stat": "player.exposure", "value": 2 }
+			]
+		},
+		{
+			"id": "government.secretary_council",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "armchair",
+			"label": "Siéger au Conseil des ministres",
+			"description": "Convoqué pour votre seul sujet, assis au bout de la table, vous parlez quatre minutes. Quelqu’un vous a chronométré.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsMandate", "mandate": "mandate.secretary_of_state" },
+			"unavailableReason": "Il faut être secrétaire d’État.",
+			"effects": [
+				{ "op": "addResource", "resource": "influence", "value": 1 },
+				{ "op": "addSupport", "group": "support.apparatus", "value": 1 }
+			]
+		},
+		{
+			"id": "government.secretary_report",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "file-text",
+			"label": "Remettre un rapport au Premier ministre",
+			"description": "Cent quarante pages, vingt-huit propositions et une photo sur le perron. Le rapport rejoint une étagère où il retrouve ses prédécesseurs.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsMandate", "mandate": "mandate.secretary_of_state" },
+			"unavailableReason": "Il faut être secrétaire d’État.",
+			"effects": [
+				{ "op": "addResource", "resource": "influence", "value": 2 },
+				{ "op": "addStat", "stat": "player.stress", "value": 1 }
+			]
+		},
+		{
+			"id": "matignon.majority_lunch",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "utensils",
+			"label": "Recevoir la majorité à déjeuner",
+			"description": "Les présidents de groupe, un rôti et la liste des textes du trimestre. Tout le monde promet de voter ; personne ne promet de se taire.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsMandate", "mandate": "mandate.prime_minister" },
+			"unavailableReason": "Il faut être à Matignon.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.apparatus", "value": 2 },
+				{ "op": "addResource", "resource": "influence", "value": 1 },
+				{ "op": "addStat", "stat": "player.stress", "value": 1 }
+			]
+		},
+		{
+			"id": "government.interior_prefects",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "users",
+			"label": "Réunir les préfets place Beauvau",
+			"description": "Cent uniformes bleu marine, une circulaire et une photo de groupe. Les consignes partiront ce soir ; leur lecture prendra plus longtemps.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsPortfolio", "portfolio": "portfolio.interior" },
+			"unavailableReason": "Il faut tenir ce portefeuille.",
+			"effects": [
+				{ "op": "addResource", "resource": "influence", "value": 2 },
+				{ "op": "addIndicator", "indicator": "stability", "value": 1 }
+			]
+		},
+		{
+			"id": "government.interior_night_patrol",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "siren",
+			"label": "Accompagner une patrouille de nuit",
+			"description": "Gilet pare-balles flambant neuf, caméras dans la voiture suiveuse. La nuit est calme ; le reportage, lui, est très réussi.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsPortfolio", "portfolio": "portfolio.interior" },
+			"unavailableReason": "Il faut tenir ce portefeuille.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.wealthy", "value": 1 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 },
+				{ "op": "addStat", "stat": "player.exposure", "value": 1 },
+				{ "op": "addStat", "stat": "player.stress", "value": 1 }
+			]
+		},
+		{
+			"id": "government.interior_crime_figures",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "file-search",
+			"label": "Présenter les chiffres de la délinquance",
+			"description": "Des courbes qui baissent, d’autres qu’on ne montre pas, et une conférence de presse où chaque journaliste a son propre chiffre.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsPortfolio", "portfolio": "portfolio.interior" },
+			"unavailableReason": "Il faut tenir ce portefeuille.",
+			"effects": [
+				{ "op": "addResourceRandom", "resource": "influence", "min": -2, "max": 3 },
+				{ "op": "addStat", "stat": "player.exposure", "value": 2 }
+			]
+		},
+		{
+			"id": "government.justice_courthouse",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "gavel",
+			"label": "Inaugurer un palais de justice",
+			"description": "Du verre, de l’acier et une salle des pas perdus où l’on se perd vraiment. Les greffiers demandent surtout des imprimantes.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsPortfolio", "portfolio": "portfolio.justice" },
+			"unavailableReason": "Il faut tenir ce portefeuille.",
+			"effects": [
+				{ "op": "addResource", "resource": "influence", "value": 1 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 }
+			]
+		},
+		{
+			"id": "government.justice_magistrates",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "scale",
+			"label": "Recevoir les syndicats de magistrats",
+			"description": "Une heure sur les moyens, une autre sur l’indépendance, et un communiqué commun qui ne dit rien d’autre que « dialogue ».",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsPortfolio", "portfolio": "portfolio.justice" },
+			"unavailableReason": "Il faut tenir ce portefeuille.",
+			"effects": [
+				{ "op": "addResource", "resource": "influence", "value": 1 },
+				{ "op": "addIndicator", "indicator": "stability", "value": 1 },
+				{ "op": "addStat", "stat": "player.stress", "value": 1 }
+			]
+		},
+		{
+			"id": "government.justice_bill",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "scroll-text",
+			"label": "Défendre un projet de loi au Sénat",
+			"description": "Trois jours au banc du gouvernement, quatre cents amendements et un président de séance qui consulte sa montre. Le texte passe, un peu plus court.",
+			"timeCost": 20,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsPortfolio", "portfolio": "portfolio.justice" },
+			"unavailableReason": "Il faut tenir ce portefeuille.",
+			"effects": [
+				{ "op": "addResource", "resource": "influence", "value": 3 },
+				{ "op": "addStat", "stat": "player.stress", "value": 2 }
+			]
+		},
+		{
+			"id": "government.economy_bercy_night",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "clock",
+			"label": "Négocier à Bercy jusqu’à l’aube",
+			"description": "Des pizzas froides, trois banquiers et un accord trouvé à 5 h 40. Le communiqué parle d’un « compromis équilibré ».",
+			"timeCost": 20,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsPortfolio", "portfolio": "portfolio.economy" },
+			"unavailableReason": "Il faut tenir ce portefeuille.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.business", "value": 2 },
+				{ "op": "addResource", "resource": "influence", "value": 1 },
+				{ "op": "addStat", "stat": "player.stress", "value": 2 }
+			]
+		},
+		{
+			"id": "government.economy_g7",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "globe",
+			"label": "Représenter la France au G7 Finances",
+			"description": "Une photo de famille, un communiqué négocié la veille et une conversation de couloir avec l’Américain. Vous la racontez pendant des années.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsPortfolio", "portfolio": "portfolio.economy" },
+			"unavailableReason": "Il faut tenir ce portefeuille.",
+			"effects": [
+				{ "op": "addResource", "resource": "influence", "value": 2 },
+				{ "op": "addStat", "stat": "player.exposure", "value": 2 }
+			]
+		},
+		{
+			"id": "government.economy_startup",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "laptop",
+			"label": "Visiter une jeune pousse",
+			"description": "Un plateau ouvert, des poufs, un baby-foot et un fondateur qui vous explique son « écosystème ». Vous hochez la tête au bon moment.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsPortfolio", "portfolio": "portfolio.economy" },
+			"unavailableReason": "Il faut tenir ce portefeuille.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.business", "value": 1 },
+				{ "op": "addStat", "stat": "player.exposure", "value": 1 }
+			]
+		},
+		{
+			"id": "government.labour_apprentices",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "graduation-cap",
+			"label": "Signer un accord sur l’apprentissage",
+			"description": "Un CFA, des apprentis en bleu de travail et un stylo prêté par un chef d’entreprise. Tout le monde est pour, c’est assez rare pour être signalé.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsPortfolio", "portfolio": "portfolio.labour" },
+			"unavailableReason": "Il faut tenir ce portefeuille.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.business", "value": 1 },
+				{ "op": "addSupport", "group": "support.working_class", "value": 1 }
+			]
+		},
+		{
+			"id": "government.labour_figures",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "newspaper",
+			"label": "Commenter les chiffres du chômage",
+			"description": "Les chiffres tombent à 18 h. Selon le mois, vous parlez d’« inversion de la courbe » ou de « contexte international ».",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsPortfolio", "portfolio": "portfolio.labour" },
+			"unavailableReason": "Il faut tenir ce portefeuille.",
+			"effects": [
+				{ "op": "addResourceRandom", "resource": "influence", "min": -2, "max": 3 },
+				{ "op": "addStat", "stat": "player.exposure", "value": 2 }
+			]
+		},
+		{
+			"id": "government.labour_strikers",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "hard-hat",
+			"label": "Recevoir des grévistes",
+			"description": "Une délégation en chasubles, une table trop longue et des croissants que personne ne touche. Vous promettez une « méthode ».",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsPortfolio", "portfolio": "portfolio.labour" },
+			"unavailableReason": "Il faut tenir ce portefeuille.",
+			"effects": [
+				{ "op": "addIndicator", "indicator": "socialClimate", "value": 1 },
+				{ "op": "addSupport", "group": "support.working_class", "value": 1 },
+				{ "op": "addStat", "stat": "player.stress", "value": 2 }
+			]
+		},
+		{
+			"id": "government.education_rural_school",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "footprints",
+			"label": "Faire la rentrée dans une école de village",
+			"description": "Une classe unique, une maîtresse qui fait tout et une photo avec des cartables neufs. Le car scolaire, lui, est en retard.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsPortfolio", "portfolio": "portfolio.education" },
+			"unavailableReason": "Il faut tenir ce portefeuille.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 },
+				{ "op": "addSupport", "group": "support.working_class", "value": 1 },
+				{ "op": "addStat", "stat": "player.exposure", "value": 1 }
+			]
+		},
+		{
+			"id": "government.education_results",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "trophy",
+			"label": "Annoncer les résultats du baccalauréat",
+			"description": "Un taux de réussite « historique », comme l’an dernier. Les syndicats parlent de bac au rabais ; les parents, eux, sont ravis.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsPortfolio", "portfolio": "portfolio.education" },
+			"unavailableReason": "Il faut tenir ce portefeuille.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 },
+				{ "op": "addStat", "stat": "player.exposure", "value": 2 }
+			]
+		},
+		{
+			"id": "government.education_curriculum",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "book-open",
+			"label": "Réécrire les programmes d’histoire",
+			"description": "Une commission, trois tribunes d’historiens indignés et un chapitre sur les rois de France qui revient par la fenêtre.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsPortfolio", "portfolio": "portfolio.education" },
+			"unavailableReason": "Il faut tenir ce portefeuille.",
+			"effects": [
+				{ "op": "addResource", "resource": "influence", "value": 2 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": -1 },
+				{ "op": "addStat", "stat": "player.exposure", "value": 2 }
+			]
+		},
+		{
+			"id": "government.health_emergency_room",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "heart-pulse",
+			"label": "Visiter des urgences saturées",
+			"description": "Des brancards dans le couloir, une infirmière qui vous dit ses quatre vérités en direct. Vous annoncez « des moyens ».",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsPortfolio", "portfolio": "portfolio.health" },
+			"unavailableReason": "Il faut tenir ce portefeuille.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.working_class", "value": 1 },
+				{ "op": "addStat", "stat": "player.exposure", "value": 2 },
+				{ "op": "addStat", "stat": "player.stress", "value": 2 }
+			]
+		},
+		{
+			"id": "government.health_doctors",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "briefcase",
+			"label": "Négocier avec les médecins libéraux",
+			"description": "Une revalorisation d’un euro et demi, trois syndicats et une grève des gardes évitée de justesse. Personne n’est content, c’est bon signe.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsPortfolio", "portfolio": "portfolio.health" },
+			"unavailableReason": "Il faut tenir ce portefeuille.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.wealthy", "value": 1 },
+				{ "op": "addResource", "resource": "influence", "value": 1 }
+			]
+		},
+		{
+			"id": "government.health_vaccine",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "camera",
+			"label": "Se faire vacciner devant les caméras",
+			"description": "Manche relevée, sourire figé, aiguille hors champ. L’image fait le tour des journaux télévisés.",
+			"timeCost": 5,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsPortfolio", "portfolio": "portfolio.health" },
+			"unavailableReason": "Il faut tenir ce portefeuille.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 },
+				{ "op": "addStat", "stat": "player.exposure", "value": 1 }
+			]
+		},
+		{
+			"id": "government.ecology_bike",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "bike",
+			"label": "Venir au ministère à vélo",
+			"description": "Un casque, un gilet fluo et une voiture de fonction qui suit à distance avec vos dossiers. Les photographes, eux, sont à l’heure.",
+			"timeCost": 5,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsPortfolio", "portfolio": "portfolio.ecology" },
+			"unavailableReason": "Il faut tenir ce portefeuille.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 },
+				{ "op": "addStat", "stat": "player.exposure", "value": 1 }
+			]
+		},
+		{
+			"id": "government.ecology_coastline",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "cloud-rain",
+			"label": "Constater l’érosion du littoral",
+			"description": "Des bottes, une falaise qui recule et une maison qui ne tiendra plus longtemps. Vous parlez d’« urgence » face à la mer.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsPortfolio", "portfolio": "portfolio.ecology" },
+			"unavailableReason": "Il faut tenir ce portefeuille.",
+			"effects": [
+				{ "op": "addResource", "resource": "influence", "value": 1 },
+				{ "op": "addStat", "stat": "player.exposure", "value": 2 }
+			]
+		},
+		{
+			"id": "government.ecology_hunters",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "crosshair",
+			"label": "Recevoir la fédération des chasseurs",
+			"description": "Une heure sur les dates d’ouverture, un pâté en cadeau et des associations de protection de la nature qui l’apprennent le soir même.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsPortfolio", "portfolio": "portfolio.ecology" },
+			"unavailableReason": "Il faut tenir ce portefeuille.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.working_class", "value": 1 },
+				{ "op": "addSupport", "group": "support.activists", "value": -1 },
+				{ "op": "addResource", "resource": "influence", "value": 1 }
+			]
+		},
+		{
+			"id": "government.agriculture_farm",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "tractor",
+			"label": "Passer une matinée dans une ferme",
+			"description": "Une traite à 6 h, des bottes prêtées et un éleveur qui vous montre ses factures. Vous repartez avec des œufs et des chiffres.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsPortfolio", "portfolio": "portfolio.agriculture" },
+			"unavailableReason": "Il faut tenir ce portefeuille.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.working_class", "value": 2 },
+				{ "op": "addStat", "stat": "player.stress", "value": -1 }
+			]
+		},
+		{
+			"id": "government.agriculture_brussels",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "plane",
+			"label": "Négocier la politique agricole à Bruxelles",
+			"description": "Un conseil des ministres européen qui finit à l’aube et une enveloppe « préservée ». Chacun des vingt-sept rentre en vainqueur.",
+			"timeCost": 20,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsPortfolio", "portfolio": "portfolio.agriculture" },
+			"unavailableReason": "Il faut tenir ce portefeuille.",
+			"effects": [
+				{ "op": "addResource", "resource": "influence", "value": 2 },
+				{ "op": "addSupport", "group": "support.working_class", "value": 1 },
+				{ "op": "addStat", "stat": "player.stress", "value": 2 }
+			]
+		},
+		{
+			"id": "government.agriculture_wine",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "wine",
+			"label": "Goûter le vin nouveau",
+			"description": "Un verre, deux verres, un discours sur le terroir. Les vignerons applaudissent ; le service de presse surveille le troisième verre.",
+			"timeCost": 5,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsPortfolio", "portfolio": "portfolio.agriculture" },
+			"unavailableReason": "Il faut tenir ce portefeuille.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.working_class", "value": 1 },
+				{ "op": "addStat", "stat": "player.exposure", "value": 1 }
+			]
+		},
+		{
+			"id": "government.agriculture_drought",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "sun",
+			"label": "Annoncer un plan sécheresse",
+			"description": "Des cartes en rouge, des retenues d’eau promises et des agriculteurs qui attendent de voir. La pluie, elle, ne signe rien.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsPortfolio", "portfolio": "portfolio.agriculture" },
+			"unavailableReason": "Il faut tenir ce portefeuille.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.working_class", "value": 1 },
+				{ "op": "addIndicator", "indicator": "socialClimate", "value": 1 },
+				{ "op": "addResource", "resource": "influence", "value": 1 }
+			]
+		},
+		{
 			"id": "activism.home_estate",
 			"category": "activism",
 			"card": "rotation",
