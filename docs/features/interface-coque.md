@@ -33,7 +33,8 @@ Ce qui est commun à tous les écrans : en-tête, onglets, alertes, carnet du pl
 
 ## Règles en vigueur
 
-- **Coque** (`shell/GameLayout.svelte`) : hauteur de la fenêtre, seules les colonnes défilent. En-tête sur deux bandes : marque, fonction, étiquette, territoire, fil de presse tournant (son clic ouvre La France, section Presse dépliée) ; puis date et âge (lien « Note du … »), six indicateurs. Au-delà de 100 000 €, l’en-tête abrège les montants et leur prévision (« 153 k€ », « 1,34 M€ », `formatMoneyShort`, B-08) ; le montant exact reste en infobulle et pour le lecteur d’écran. Bandeau d’alertes sous l’en-tête (`AlertBar`).
+- **Coque** (`shell/GameLayout.svelte`, gabarit du redesign B-21) : hauteur de la fenêtre, seules les colonnes défilent. En-tête sur deux bandes : marque, médaillon à initiales, nom, « fonction · étiquette », territoire ; puis date et âge (lien « Note du … »), six indicateurs (médaillon de la ressource, valeur, prévision ou palier et jauge ; libellé en infobulle et pour le lecteur d’écran ; cellule au rouge si la santé ou le stress l’est). Au-delà de 100 000 €, l’en-tête abrège les montants et leur prévision (« 153 k€ », « 1,34 M€ », `formatMoneyShort`, B-08) ; le montant exact reste en infobulle et pour le lecteur d’écran. Chaque onglet s’ouvre sur un en-tête d’écran (titre, « À faire ici »). Les alertes sont dans la barre du bas (`AlertBar`) : première urgence écrite, « à traiter » et informations en compteurs qui ouvrent la liste vers le haut. Sous 1 300 px, la coque passe en compact (indicateurs et thèmes resserrés).
+- **Trimestre** (B-21) : Premiers pas en une ligne à segments, sélecteur de thèmes (nombre de cartes ou « n au plan », pastille dorée du nombre de cartes tirées), « Main du trimestre » puis « Habituelles » en cartes `rc-card` (tampon « +n » au plan), « Fixe ce trimestre » en petites fiches. Carnet : sablier des points libres, mini-cartes (épingle et retrait au survol), temps réservé en mini-cartes hachurées, place libre (ouvre la recherche), démarches tamponnées « Signé », fin de trimestre prévue (stress, santé) en jauges à prévision hachurée.
 - **Six onglets** (D-02, `tabs.ts`), dans une colonne gauche de 200 px ; Trimestre par défaut et après chaque tour :
   - **Trimestre** : agenda, puis sections « Fixe ce trimestre », « Situation » (ressources, dernier trimestre, profil, organisation), « Soutiens et tendances » ;
   - **Politique** : « Élections et campagnes » (calendrier, candidatures, campagnes, résultats, promesses), « Mandats », « Parti » (étiquette, adhésion ou départ, carrière dans le parti), « Médias » ;
@@ -70,6 +71,7 @@ Ce qui est commun à tous les écrans : en-tête, onglets, alertes, carnet du pl
 - Pastilles d’onglet (B-19, décision déléguée, provisoire) : Politique « Campagne » (candidature en cours) ; Vie privée « Justice » (dossier ouvert), « Inéligible », « Santé » (santé au rouge) ou « Stress » (stress au rouge), la plus grave seule ; Mon réseau « N CV » (candidats à examiner) ; La France « Presse » (article critique vous concernant au dernier trimestre). Trimestre et Journal n’en portent pas.
 - Sondage de la carte de campagne (B-19, décision déléguée, provisoire) : la maquette montre toutes les listes ; le jeu ne publie que la fourchette du joueur face à l’adversaire principal, seule donnée de sondage de la projection. Un sondage par liste demanderait une règle nouvelle, hors B-19.
 - Ajustements de lisibilité de la coque (B-20, décision déléguée, provisoire, 30 novembre 2026) : choix des faits ajoutés à la note (activité la plus rentable : influence, soutiens et argent par tranche de 100 €) ; durée des variations de l’en-tête ; priorité du motif de blocage sur les autres statuts de la barre du bas ; « en nette hausse » / « incertain » comme mots courts de prévision non chiffrée ; libellé « Conséquences : » ; Premiers pas repliés par défaut.
+- Redesign B-21 (décision déléguée, provisoire, 30 novembre 2026) : « À faire ici » = plan à corriger (Trimestre) ou pastille de l’onglet ; alertes déplacées dans la barre du bas ; fil de presse retiré de l’en-tête (la presse est dans La France et la note de cabinet) ; rappel des épinglages réservé au lecteur d’écran (l’épingle est sur la mini-carte) ; « Situation » et « Soutiens et tendances » gardés repliés sous Trimestre, absents de la maquette.
 - Contenu des cartes résumées (B-19, délégué, provisoire) : quatre relations, quatre médias, trois scrutins, trois coupures de presse au plus ; la carte Relations ne montre que les personnes actives, les autres restent dans le détail.
 
 ## Limites connues
@@ -95,7 +97,7 @@ Ce qui est commun à tous les écrans : en-tête, onglets, alertes, carnet du pl
 - [x] Onglets en tableau de bord au gabarit de la maquette, pastilles d’onglet (B-19)
 - [ ] Redesign Claude Design (B-21, [DESIGN.md §11](../DESIGN.md#11-redesign-claude-design-b-21-30-novembre-2026)) :
   - [x] Design system : tokens, classes `rc-*`, maquettes archivées
-  - [ ] Coque et Trimestre
+  - [x] Coque et Trimestre
   - [ ] Fenêtres : fiche de carte, Modifier le plan, note de cabinet, décision, retraite
   - [ ] Politique, Vie privée, Mon réseau, La France, Journal
   - [ ] Accueil, création, fin de carrière

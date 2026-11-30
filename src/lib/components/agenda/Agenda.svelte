@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { CalendarDays, CircleCheck, Hourglass, Lock, Minus, Plus, X } from '@lucide/svelte';
+	import { CircleCheck, Hourglass, Lock, Minus, Plus, X } from '@lucide/svelte';
 	import AgendaCard from './AgendaCard.svelte';
 	import EffectChip from '#lib/components/common/EffectChip.svelte';
 	import { actionIcon } from '#lib/components/common/action-icons.ts';
@@ -58,7 +58,7 @@
 	}
 
 	/**
-	 * Ordre de la grille : la main d'abord (ordre du tirage), puis les habituelles,
+	 * Ordre des cartes : la main d'abord (ordre du tirage), puis les habituelles,
 	 * rangées par rattachement du local au national (Mandat), sinon dans l'ordre du
 	 * catalogue.
 	 */
@@ -115,50 +115,38 @@
 </script>
 
 {#if view}
-	<section aria-labelledby="agenda-title" class="@container flex min-w-0 flex-col gap-3">
-		<div class="flex flex-wrap items-baseline justify-between gap-2">
-			<h2 id="agenda-title" class="section-title flex items-center gap-2">
-				<CalendarDays class="size-5" aria-hidden="true" /> Agenda
-			</h2>
-			<span class="text-xs text-muted">
-				Habituelles toujours là · 3 cartes tirées chaque trimestre
-			</span>
-		</div>
-
+	<section aria-label="Agenda" class="@container flex min-w-0 flex-col gap-5">
 		{#if themes.length === 0}
 			<p class="rounded-md border border-line bg-surface px-3 py-2 text-sm text-muted">
 				Aucune action à l’agenda ce trimestre.
 			</p>
 		{:else}
-			<div
-				class="grid grid-cols-4 gap-2 @2xl:grid-cols-7"
-				role="group"
-				aria-label="Thèmes de l’agenda"
-			>
+			<!-- Sélecteur de thèmes (B-21, `rc-tabs`) : jusqu'à sept sur une rangée. -->
+			<div class="rc-tabs pb-2" role="group" aria-label="Thèmes de l’agenda">
 				{#each themes as entry (entry.id)}
 					{@const identity = themeIdentity(entry.id)}
 					{@const pressed = theme?.id === entry.id}
+					{@const drawn = entry.cards.filter((item) => isHand(item)).length}
 					<button
 						type="button"
-						class="flex flex-col items-center gap-1.5 rounded-lg bg-surface px-1 py-2 text-center text-xs leading-tight text-ink {pressed
-							? 'border-2 border-primary bg-sidebar'
-							: 'border border-line hover:border-muted'}"
+						class="rc-tab"
+						style:--theme={identity.color}
 						aria-pressed={pressed}
 						data-testid="theme-{entry.id}"
 						onclick={() => selectTheme(entry.id)}
 					>
-						<span
-							class="grid size-8 place-items-center rounded-md text-surface"
-							style:background={identity.color}
-							aria-hidden="true"
-						>
-							<identity.icon class="size-4.5" />
+						<span class="rc-tab__ico" aria-hidden="true"><identity.icon class="size-5" /></span>
+						<span class="rc-tab__name">{entry.label}</span>
+						<span class="rc-tab__count" aria-hidden="true">
+							{entry.planned > 0
+								? `${entry.planned} au plan`
+								: `${entry.cards.length} carte${entry.cards.length > 1 ? 's' : ''}`}
 						</span>
-						{entry.label}
-						<!-- Ligne réservée même vide : ajouter au plan ne décale pas la page (ancrage du défilement). -->
-						<span class="min-h-[1lh] text-[11px] text-muted">
-							{entry.planned > 0 ? `${entry.planned} au plan` : ''}
-						</span>
+						{#if drawn > 0}
+							<span class="rc-tab__new" title="Cartes tirées ce trimestre" aria-hidden="true">
+								{drawn}
+							</span>
+						{/if}
 					</button>
 				{/each}
 			</div>
@@ -186,16 +174,41 @@
 
 		{#if theme}
 			{@const identity = themeIdentity(theme.id)}
-			<!-- Une seule grille de cartes : la main du trimestre en tête, puis les habituelles. -->
-			<ul
-				class="grid grid-cols-[repeat(auto-fill,11rem)] gap-3 pt-1"
-				aria-label="Cartes du thème {theme.label}"
-				data-testid="cards-{theme.id}"
-			>
-				{#each orderedCards(theme.cards) as entry (entry.id)}
-					{@render agendaItem(entry, identity)}
-				{/each}
-			</ul>
+			{@const ordered = orderedCards(theme.cards)}
+			{@const hand = ordered.filter((entry) => isHand(entry))}
+			{@const classics = ordered.filter((entry) => !isHand(entry))}
+			<!-- La main du trimestre (cartes tirées), puis les habituelles. -->
+			<div class="flex flex-col gap-5" data-testid="cards-{theme.id}">
+				{#if hand.length > 0}
+					<section aria-labelledby="hand-title">
+						<div class="rc-section">
+							<h2 id="hand-title" class="rc-section__title">Main du trimestre</h2>
+							<span class="rc-section__meta">
+								{hand.length} carte{hand.length > 1 ? 's' : ''} tirée{hand.length > 1 ? 's' : ''},
+								repartent à la fin du trimestre
+							</span>
+						</div>
+						<ul class="rc-hand pt-1" aria-label="Main du trimestre : {theme.label}">
+							{#each hand as entry (entry.id)}
+								{@render agendaItem(entry, identity)}
+							{/each}
+						</ul>
+					</section>
+				{/if}
+				{#if classics.length > 0}
+					<section aria-labelledby="always-title">
+						<div class="rc-section">
+							<h2 id="always-title" class="rc-section__title">Habituelles</h2>
+							<span class="rc-section__meta">Toujours là</span>
+						</div>
+						<ul class="rc-hand pt-1" aria-label="Habituelles : {theme.label}">
+							{#each classics as entry (entry.id)}
+								{@render agendaItem(entry, identity)}
+							{/each}
+						</ul>
+					</section>
+				{/if}
+			</div>
 		{/if}
 
 		{#if themes.length > 0}

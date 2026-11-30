@@ -24,9 +24,10 @@
 
 <section class="flex flex-col gap-3" aria-labelledby="section-{id}" data-testid="section-{id}">
 	<h2 id="section-{id}" class="m-0" aria-label={title}>
+		<!-- En-tête de section (B-21, `rc-section`) : titre et résumé, dépliable. -->
 		<button
 			type="button"
-			class="flex w-full items-center gap-3 rounded-lg border border-line bg-surface px-4 py-3 text-left hover:border-primary"
+			class="group flex w-full items-center gap-3 rounded-md py-1 text-left"
 			aria-expanded={open}
 			aria-controls="section-{id}-body"
 			onclick={() => setOpen(id, !open)}
@@ -36,9 +37,12 @@
 			{:else}
 				<ChevronRight class="size-4 shrink-0 text-muted" aria-hidden="true" />
 			{/if}
-			<Icon class="size-4 shrink-0 text-primary" aria-hidden="true" />
-			<span class="font-display text-base font-bold text-primary">{title}</span>
-			<span class="min-w-0 flex-1 truncate text-sm text-muted" data-testid="section-summary-{id}">
+			<Icon class="size-[18px] shrink-0 text-muted" aria-hidden="true" />
+			<span class="rc-section__title shrink-0 group-hover:underline">{title}</span>
+			<span
+				class="rc-section__meta min-w-0 flex-1 truncate font-sans font-normal"
+				data-testid="section-summary-{id}"
+			>
 				{summary}
 			</span>
 		</button>
