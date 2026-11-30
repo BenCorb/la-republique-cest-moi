@@ -19,7 +19,7 @@ Ce que devient l’argent personnel : emploi et salaire, actifs, revenus passifs
 - Moteur (`src/lib/game/engine/`) : `wealth.ts`, `employment.ts` (B-10)
 - Contenu (`src/lib/game/content/data/`) : `wealth.json` (trains de vie, offres d’emploi et `employment`), `upgrades.json`, démarches `job.*` d’`actions.json`
 - Projection (`src/lib/game/app/`, modules `view/wealth.ts`, `view/employment.ts`) : `WealthView`, `AssetView`, `EmploymentView`
-- Interface (`src/lib/components/`) : `wealth/Wealth.svelte` (dont « Emprunts »), `wealth/Employment.svelte` (section « Emploi » de Vie privée)
+- Interface (`src/lib/components/`) : `wealth/WealthBoard.svelte` (dont « Emprunts »), `wealth/Employment.svelte` (section « Emploi » de Vie privée)
 - Tests (`tests/`) : `unit/wealth.test.ts`, `unit/employment.test.ts`, e2e « prend un emploi… (B-10) »
 
 ## État V1
