@@ -126,7 +126,6 @@
 				{#each themes as entry (entry.id)}
 					{@const identity = themeIdentity(entry.id)}
 					{@const pressed = theme?.id === entry.id}
-					{@const drawn = entry.cards.filter((item) => isHand(item)).length}
 					<button
 						type="button"
 						class="rc-tab"
@@ -142,11 +141,6 @@
 								? `${entry.planned} au plan`
 								: `${entry.cards.length} carte${entry.cards.length > 1 ? 's' : ''}`}
 						</span>
-						{#if drawn > 0}
-							<span class="rc-tab__new" title="Cartes tirées ce trimestre" aria-hidden="true">
-								{drawn}
-							</span>
-						{/if}
 					</button>
 				{/each}
 			</div>
