@@ -17,6 +17,8 @@
 	--color-danger: #a32938;
 	--color-positive: #286044;
 	--color-warning: #80520d;
+	/* Carte tirée de la main du trimestre (agenda) : liseré et mention dorés. */
+	--color-drawn: #e0b23a;
 
 	/* Fonds teintés des pastilles (P3-26) : texte de sens ≥ 5,8:1 dessus. */
 	--color-gain-soft: #ecf3ee;
@@ -49,7 +51,7 @@
 	--color-cat-media: #0b6a85;
 	--color-cat-money: #7a5b00;
 	--color-cat-personal: #0f6e66;
-	--color-cat-institution: #203957;
+	--color-cat-institution: #6a2c55;
 	--color-cat-justice: #6b4a33;
 	--color-cat-other: #565e68;
 

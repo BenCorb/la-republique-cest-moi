@@ -172,16 +172,47 @@ export interface AgendaCardView {
 	 * `holdsPortfolio`), pour regrouper les classiques du thème Mandat ; `null` sinon.
 	 */
 	readonly group: string | null;
+	/** Ordre d'affichage du rattachement : du local au national, mandats liés rapprochés ; `null` sinon. */
+	readonly groupRank: number | null;
 	readonly item: CatalogItemView;
 }
 
-/** Libellé du mandat ou du portefeuille exigé par une condition, s'il y en a un. */
-function mandateGroup(condition: Condition | undefined, content: Content): string | null {
+/**
+ * Rattachement des cartes de mandat (retour du créateur, 30 novembre 2026) :
+ * mention courte affichée sur la carte et ordre du local au national, la commune
+ * d'abord (conseil municipal puis mairie), puis la région, le Parlement et le
+ * gouvernement.
+ */
+const MANDATE_GROUPS: Readonly<Record<string, { readonly label: string; readonly order: number }>> =
+	{
+		'mandate.municipal_councillor': { label: 'Conseil municipal', order: 10 },
+		'mandate.mayor': { label: 'Mairie', order: 20 },
+		'mandate.regional_councillor': { label: 'Région', order: 30 },
+		'mandate.deputy': { label: 'Assemblée', order: 40 },
+		'mandate.senator': { label: 'Sénat', order: 50 },
+		'mandate.secretary_of_state': { label: 'Secrétariat d’État', order: 60 },
+		'mandate.minister': { label: 'Ministère', order: 70 },
+		'mandate.prime_minister': { label: 'Matignon', order: 80 }
+	};
+
+/** Mandat ou portefeuille exigé par une condition (mention et ordre), s'il y en a un. */
+function mandateGroup(
+	condition: Condition | undefined,
+	content: Content
+): { label: string; rank: number } | null {
 	if (!condition) return null;
-	if (condition.op === 'holdsMandate')
-		return content.mandates[condition.mandate]?.label ?? condition.mandate;
+	if (condition.op === 'holdsMandate') {
+		const known = MANDATE_GROUPS[condition.mandate];
+		return {
+			label: known?.label ?? content.mandates[condition.mandate]?.label ?? condition.mandate,
+			rank: known?.order ?? 90
+		};
+	}
 	if (condition.op === 'holdsPortfolio')
-		return content.portfolios[condition.portfolio]?.title ?? condition.portfolio;
+		return {
+			label: content.portfolios[condition.portfolio]?.label ?? condition.portfolio,
+			rank: MANDATE_GROUPS['mandate.minister']!.order
+		};
 	if (condition.op === 'all' || condition.op === 'any') {
 		for (const inner of condition.conditions) {
 			const found = mandateGroup(inner, content);
@@ -383,7 +414,8 @@ export function buildAgenda(
 					lifespan: LIFESPAN[definition.card],
 					formatCount: item.formats?.length ?? 1,
 					pinnable: !isDrawnCard(definition.card),
-					group: mandateGroup(definition.requires, content),
+					group: mandateGroup(definition.requires, content)?.label ?? null,
+					groupRank: mandateGroup(definition.requires, content)?.rank ?? null,
 					item
 				}
 			];

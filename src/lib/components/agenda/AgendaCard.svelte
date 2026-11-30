@@ -23,8 +23,6 @@
 	 * sur la carte ouvre la vue agrandie.
 	 */
 	interface Props {
-		/** Carte (main du trimestre) ou ligne compacte (classiques, « Habituelles »). */
-		layout?: 'card' | 'row';
 		entry: AgendaCardView;
 		theme: Identity;
 		timeCost: number;
@@ -41,7 +39,6 @@
 	}
 
 	let {
-		layout = 'card',
 		entry,
 		theme,
 		timeCost,
@@ -60,7 +57,7 @@
 	/** Icônes d'effet : celles qui ont une identité visuelle, trois au plus. */
 	const iconEffects = $derived(effects.filter((chip) => identityOf(chip.identity)));
 	/** Place réservée au bouton de jeu : trois effets à côté du « + », deux à côté de « n formats ». */
-	const effectRoom = $derived(layout === 'row' ? 3 : direct ? 3 : 2);
+	const effectRoom = $derived(direct ? 3 : 2);
 	const shownEffects = $derived(
 		iconEffects.length > effectRoom ? iconEffects.slice(0, effectRoom - 1) : iconEffects
 	);
@@ -97,6 +94,8 @@
 		opportunity: Clock
 	} as const;
 	const Mark = $derived(entry.kind === 'always' ? null : KIND_MARK[entry.kind]);
+	/** Carte tirée (main du trimestre) : liseré doré et mention « Ce trimestre ». */
+	const drawn = $derived(entry.kind === 'rotation' || entry.kind === 'opportunity');
 	const ariaLabel = $derived(
 		`${entry.item.label} — ${entry.kindLabel}${planned > 0 ? `, au plan ×${planned}` : ''}`
 	);
@@ -105,43 +104,85 @@
 	);
 </script>
 
-{#if layout === 'row'}
-	<!-- Ligne compacte (classiques) : même grammaire que la carte, sur une ligne. -->
-	<div
-		class="group relative flex h-12 items-center gap-2 rounded-lg border bg-surface pr-2 transition-shadow hover:shadow-md {locked
-			? 'opacity-60'
-			: ''} {planned > 0 ? 'border-l-4' : ''}"
+<div class="group relative h-60 w-44 {locked ? 'opacity-60' : ''}">
+	<button
+		type="button"
+		class="flex h-full w-full flex-col overflow-hidden rounded-xl border-2 bg-surface p-0 text-left text-ink shadow-sm transition-[translate,box-shadow] duration-150 group-hover:-translate-y-1 group-hover:shadow-lg motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 {drawn
+			? 'drawn'
+			: ''}"
 		style:border-color={planned > 0 ? theme.color : 'var(--color-line)'}
+		aria-label={ariaLabel}
+		aria-haspopup="dialog"
+		title={locked && reason ? reason : undefined}
+		data-testid="card-{entry.id}"
+		onclick={onOpen}
 	>
-		<button
-			type="button"
-			class="flex h-full min-w-0 flex-1 items-center gap-2.5 rounded-l-lg pl-1.5 text-left text-ink"
-			aria-label={ariaLabel}
-			aria-haspopup="dialog"
-			title={locked && reason ? reason : entry.item.label}
-			data-testid="card-{entry.id}"
-			onclick={onOpen}
+		<!-- Illustration : aplat du thème, temps, coût, marque de rotation, tampon « ×N ». -->
+		<span
+			class="relative grid h-[6.5rem] w-full shrink-0 place-items-center text-surface"
+			style:background={theme.color}
 		>
+			<Icon class="size-11 opacity-95" strokeWidth={1.6} aria-hidden="true" />
 			<span
-				class="grid size-8 shrink-0 place-items-center rounded-md text-surface"
-				style:background={theme.color}
-				aria-hidden="true"
+				class="absolute top-1.5 left-1.5 flex items-center gap-1 rounded-full bg-surface py-0.5 pr-2 pl-1.5 text-res-time shadow"
+				title="{timeCost} points de temps sur le trimestre"
 			>
-				<Icon class="size-4.5" />
+				<Hourglass class="size-4" strokeWidth={2.25} aria-hidden="true" />
+				<span class="font-display text-base leading-none font-bold tabular-nums">{timeCost}</span>
+				<span class="sr-only">points de temps</span>
 			</span>
-			<span class="min-w-0 flex-1 truncate text-sm font-semibold">{entry.item.label}</span>
+			{#if money}
+				<span
+					class="absolute top-1.5 right-1.5 flex max-w-[45%] items-center gap-0.5 overflow-hidden rounded-full bg-surface px-1.5 py-0.5 text-[11px] font-bold whitespace-nowrap text-danger tabular-nums shadow"
+					title={money.text}
+				>
+					<ResourceIcon identity={money.identity} size="xs" />
+					<span class="truncate">{compactMoney(money.value)}</span>
+					<span class="sr-only">({money.text})</span>
+				</span>
+			{/if}
 			{#if planned > 0}
 				<span
-					class="shrink-0 font-display text-sm font-bold"
-					style:color={theme.color}
+					class="stamp absolute bottom-1.5 left-1.5 rounded px-1.5 font-display text-sm font-bold text-surface"
 					aria-hidden="true"
 				>
 					×{planned}
 				</span>
 			{/if}
-			<span class="flex shrink-0 items-center gap-2">
+			{#if Mark}
+				<!-- Carte tirée : mention « Ce trimestre » bien visible (même gabarit). -->
+				<span
+					class="absolute right-1.5 bottom-1.5 flex items-center gap-1 rounded-full bg-drawn px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-ink uppercase shadow"
+					title={entry.kindLabel}
+				>
+					<Mark class="size-3" aria-hidden="true" />
+					{drawn ? 'Ce trimestre' : entry.kindLabel}
+				</span>
+			{/if}
+		</span>
+		<span class="flex min-h-0 flex-1 flex-col justify-between px-2.5 pt-2 pb-2.5">
+			<span class="flex min-w-0 flex-col gap-0.5">
+				{#if entry.group}
+					<!-- Rattachement (Mandat) : mention discrète, même style pour toutes les cartes. -->
+					<span
+						class="truncate text-[10px] font-bold tracking-wider uppercase"
+						style:color={theme.color}
+					>
+						{entry.group}
+					</span>
+				{/if}
+				<span
+					class="line-clamp-2 font-display text-[15px] leading-tight font-bold break-words hyphens-auto text-primary"
+					lang="fr"
+					title={entry.item.label}
+				>
+					{entry.item.label}
+				</span>
+			</span>
+			<!-- Effets : à gauche ; la place du « + » est réservée à droite. -->
+			<span class="flex h-6 items-center gap-2 overflow-hidden {direct ? 'pr-10' : 'pr-[5.5rem]'}">
 				{#each shownEffects as chip, index (index)}
-					<span class="flex items-center {SENSE_TONE[chip.sense]}" title={chip.text}>
+					<span class="flex shrink-0 items-center {SENSE_TONE[chip.sense]}" title={chip.text}>
 						<ResourceIcon identity={chip.identity} size="sm" />
 						{#if goesDown(chip)}
 							<ArrowDown class="size-3.5" strokeWidth={2.5} aria-hidden="true" />
@@ -152,174 +193,54 @@
 					</span>
 				{/each}
 				{#if extraEffects > 0}
-					<span class="text-xs font-semibold text-muted">+{extraEffects}</span>
-				{/if}
-				{#if money}
 					<span
-						class="flex items-center gap-0.5 text-xs font-bold whitespace-nowrap text-danger tabular-nums"
-						title={money.text}
+						class="text-xs font-semibold text-muted"
+						title={iconEffects
+							.slice(shownEffects.length)
+							.map((chip) => chip.text)
+							.join(' · ')}
 					>
-						<ResourceIcon identity={money.identity} size="xs" />
-						{compactMoney(money.value)}
-						<span class="sr-only">({money.text})</span>
+						+{extraEffects}
 					</span>
 				{/if}
-				<span
-					class="flex w-12 items-center justify-center gap-0.5 rounded-full bg-canvas py-0.5 text-res-time"
-					title="{timeCost} points de temps sur le trimestre"
-				>
-					<Hourglass class="size-3.5" strokeWidth={2.25} aria-hidden="true" />
-					<span class="font-display text-sm leading-none font-bold tabular-nums">{timeCost}</span>
-					<span class="sr-only">points de temps</span>
-				</span>
 			</span>
-		</button>
-		{#if direct}
-			<button
-				type="button"
-				class="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-surface shadow transition-transform hover:scale-110 disabled:bg-line disabled:text-muted motion-reduce:transition-none"
-				aria-label={playLabel}
-				title={locked && reason ? reason : 'Ajouter au trimestre'}
-				disabled={locked}
-				data-testid="play-{entry.id}"
-				onclick={addable ? onAdd : onOpen}
-			>
-				<Plus class="size-4.5" strokeWidth={2.5} aria-hidden="true" />
-			</button>
-		{:else}
-			<button
-				type="button"
-				class="flex h-7 shrink-0 items-center gap-0.5 rounded-md border border-line bg-canvas px-1.5 text-[11px] font-semibold whitespace-nowrap text-ink hover:border-muted"
-				aria-label={playLabel}
-				data-testid="play-{entry.id}"
-				onclick={onOpen}
-			>
-				{entry.item.targets ? 'Choisir' : `${entry.formatCount} formats`}
-				<ChevronRight class="size-3" aria-hidden="true" />
-			</button>
-		{/if}
-	</div>
-{:else}
-	<div class="group relative h-60 w-44 {locked ? 'opacity-60' : ''}">
+		</span>
+	</button>
+	<!-- Jouer la carte, dans le cadre. Contextuel : « + » ajoute d'un clic ; s'il faut
+	     choisir un format ou une cible, un bouton « choix » au contour ouvre la fiche. -->
+	{#if direct}
 		<button
 			type="button"
-			class="flex h-full w-full flex-col overflow-hidden rounded-xl border-2 bg-surface p-0 text-left text-ink shadow-sm transition-[translate,box-shadow] duration-150 group-hover:-translate-y-1 group-hover:shadow-lg motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
-			style:border-color={planned > 0 ? theme.color : 'var(--color-line)'}
-			aria-label={ariaLabel}
-			aria-haspopup="dialog"
-			title={locked && reason ? reason : undefined}
-			data-testid="card-{entry.id}"
+			class="absolute right-2 bottom-2 grid size-8 place-items-center rounded-full bg-primary text-surface shadow transition-[translate,scale] group-hover:-translate-y-1 hover:scale-110 disabled:bg-line disabled:text-muted motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
+			aria-label={playLabel}
+			title={locked && reason ? reason : 'Ajouter au trimestre'}
+			disabled={locked}
+			data-testid="play-{entry.id}"
+			onclick={addable ? onAdd : onOpen}
+		>
+			<Plus class="size-4.5" strokeWidth={2.5} aria-hidden="true" />
+		</button>
+	{:else}
+		<button
+			type="button"
+			class="absolute right-2 bottom-2.5 flex h-6 items-center gap-0.5 rounded-md border border-line bg-canvas px-1.5 text-[11px] font-semibold whitespace-nowrap text-ink transition-[translate] group-hover:-translate-y-1 hover:border-muted motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
+			aria-label={playLabel}
+			data-testid="play-{entry.id}"
 			onclick={onOpen}
 		>
-			<!-- Illustration : aplat du thème, temps, coût, marque de rotation, tampon « ×N ». -->
-			<span
-				class="relative grid h-[6.5rem] w-full shrink-0 place-items-center text-surface"
-				style:background={theme.color}
-			>
-				<Icon class="size-11 opacity-95" strokeWidth={1.6} aria-hidden="true" />
-				<span
-					class="absolute top-1.5 left-1.5 flex items-center gap-1 rounded-full bg-surface py-0.5 pr-2 pl-1.5 text-res-time shadow"
-					title="{timeCost} points de temps sur le trimestre"
-				>
-					<Hourglass class="size-4" strokeWidth={2.25} aria-hidden="true" />
-					<span class="font-display text-base leading-none font-bold tabular-nums">{timeCost}</span>
-					<span class="sr-only">points de temps</span>
-				</span>
-				{#if money}
-					<span
-						class="absolute top-1.5 right-1.5 flex max-w-[45%] items-center gap-0.5 overflow-hidden rounded-full bg-surface px-1.5 py-0.5 text-[11px] font-bold whitespace-nowrap text-danger tabular-nums shadow"
-						title={money.text}
-					>
-						<ResourceIcon identity={money.identity} size="xs" />
-						<span class="truncate">{compactMoney(money.value)}</span>
-						<span class="sr-only">({money.text})</span>
-					</span>
-				{/if}
-				{#if planned > 0}
-					<span
-						class="stamp absolute bottom-1.5 left-1.5 rounded px-1.5 font-display text-sm font-bold text-surface"
-						aria-hidden="true"
-					>
-						×{planned}
-					</span>
-				{/if}
-				{#if Mark}
-					<span
-						class="absolute right-1.5 bottom-1.5 opacity-80"
-						title={entry.kindLabel}
-						aria-hidden="true"
-					>
-						<Mark class="size-3.5" />
-					</span>
-				{/if}
-			</span>
-			<span class="flex min-h-0 flex-1 flex-col justify-between px-2.5 pt-2 pb-2.5">
-				<span
-					class="line-clamp-2 font-display text-[15px] leading-tight font-bold break-words hyphens-auto text-primary"
-					lang="fr"
-					title={entry.item.label}
-				>
-					{entry.item.label}
-				</span>
-				<!-- Effets : à gauche ; la place du « + » est réservée à droite. -->
-				<span
-					class="flex h-6 items-center gap-2 overflow-hidden {direct ? 'pr-10' : 'pr-[5.5rem]'}"
-				>
-					{#each shownEffects as chip, index (index)}
-						<span class="flex shrink-0 items-center {SENSE_TONE[chip.sense]}" title={chip.text}>
-							<ResourceIcon identity={chip.identity} size="sm" />
-							{#if goesDown(chip)}
-								<ArrowDown class="size-3.5" strokeWidth={2.5} aria-hidden="true" />
-							{:else}
-								<ArrowUp class="size-3.5" strokeWidth={2.5} aria-hidden="true" />
-							{/if}
-							<span class="sr-only">{chip.text}</span>
-						</span>
-					{/each}
-					{#if extraEffects > 0}
-						<span
-							class="text-xs font-semibold text-muted"
-							title={iconEffects
-								.slice(shownEffects.length)
-								.map((chip) => chip.text)
-								.join(' · ')}
-						>
-							+{extraEffects}
-						</span>
-					{/if}
-				</span>
-			</span>
+			{entry.item.targets ? 'Choisir' : `${entry.formatCount} formats`}
+			<ChevronRight class="size-3" aria-hidden="true" />
 		</button>
-		<!-- Jouer la carte, dans le cadre. Contextuel : « + » ajoute d'un clic ; s'il faut
-	     choisir un format ou une cible, un bouton « choix » au contour ouvre la fiche. -->
-		{#if direct}
-			<button
-				type="button"
-				class="absolute right-2 bottom-2 grid size-8 place-items-center rounded-full bg-primary text-surface shadow transition-[translate,scale] group-hover:-translate-y-1 hover:scale-110 disabled:bg-line disabled:text-muted motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
-				aria-label={playLabel}
-				title={locked && reason ? reason : 'Ajouter au trimestre'}
-				disabled={locked}
-				data-testid="play-{entry.id}"
-				onclick={addable ? onAdd : onOpen}
-			>
-				<Plus class="size-4.5" strokeWidth={2.5} aria-hidden="true" />
-			</button>
-		{:else}
-			<button
-				type="button"
-				class="absolute right-2 bottom-2.5 flex h-6 items-center gap-0.5 rounded-md border border-line bg-canvas px-1.5 text-[11px] font-semibold whitespace-nowrap text-ink transition-[translate] group-hover:-translate-y-1 hover:border-muted motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
-				aria-label={playLabel}
-				data-testid="play-{entry.id}"
-				onclick={onOpen}
-			>
-				{entry.item.targets ? 'Choisir' : `${entry.formatCount} formats`}
-				<ChevronRight class="size-3" aria-hidden="true" />
-			</button>
-		{/if}
-	</div>
-{/if}
+	{/if}
+</div>
 
 <style>
+	.drawn {
+		box-shadow:
+			0 0 0 2px var(--color-drawn),
+			0 4px 14px -4px var(--color-drawn);
+	}
+
 	.stamp {
 		background: rgb(0 0 0 / 0.4);
 	}

@@ -1,18 +1,7 @@
 <script lang="ts">
-	import {
-		CalendarDays,
-		ChevronDown,
-		ChevronRight,
-		CircleCheck,
-		Hourglass,
-		Lock,
-		Minus,
-		Plus,
-		X
-	} from '@lucide/svelte';
+	import { CalendarDays, CircleCheck, Hourglass, Lock, Minus, Plus, X } from '@lucide/svelte';
 	import AgendaCard from './AgendaCard.svelte';
 	import EffectChip from '#lib/components/common/EffectChip.svelte';
-	import TimeChip from '#lib/components/common/TimeChip.svelte';
 	import { actionIcon } from '#lib/components/common/action-icons.ts';
 	import { themeIdentity, type Identity } from '#lib/components/common/identity.ts';
 	import { SvelteMap } from 'svelte/reactivity';
@@ -42,7 +31,6 @@
 
 	let chosenTheme = $state<string | null>(null);
 	let chosenCard = $state<string | null>(null);
-	let showOutOfReach = $state(false);
 	/** Format choisi par carte (famille à l'échelle) ; modeste par défaut. */
 	const formatChoice = new SvelteMap<string, number>();
 
@@ -53,10 +41,6 @@
 	);
 	const card = $derived(cardTheme?.cards.find((entry) => entry.id === chosenCard) ?? null);
 	const sheetIdentity = $derived(themeIdentity(cardTheme?.id));
-
-	const hiddenCount = $derived(
-		view?.agenda.outOfReach.reduce((total, group) => total + group.outOfReach.length, 0) ?? 0
-	);
 
 	let sheet: HTMLDialogElement | undefined = $state();
 	/** Format survolé dans la fiche : la grande carte en reflète le temps et le coût. */
@@ -74,22 +58,21 @@
 	}
 
 	/**
-	 * Classiques par groupe : au thème Mandat, un groupe par mandat ou portefeuille
-	 * détenu (dans l'ordre d'apparition) ; ailleurs, un seul groupe sans titre.
+	 * Ordre de la grille : la main d'abord (ordre du tirage), puis les habituelles,
+	 * rangées par rattachement du local au national (Mandat), sinon dans l'ordre du
+	 * catalogue.
 	 */
-	function classicGroups(
-		themeId: string,
-		entries: readonly AgendaCardView[]
-	): { label: string | null; entries: AgendaCardView[] }[] {
-		if (themeId !== 'mandate') return [{ label: null, entries: [...entries] }];
-		const groups: { label: string | null; entries: AgendaCardView[] }[] = [];
-		for (const entry of entries) {
-			const label = entry.group ?? 'Autres actions';
-			const found = groups.find((group) => group.label === label);
-			if (found) found.entries.push(entry);
-			else groups.push({ label, entries: [entry] });
-		}
-		return groups;
+	function orderedCards(cards: readonly AgendaCardView[]): AgendaCardView[] {
+		const hand = cards.filter((entry) => isHand(entry));
+		const classics = cards
+			.filter((entry) => !isHand(entry))
+			.map((entry, index) => ({ entry, index }))
+			.sort(
+				(left, right) =>
+					(left.entry.groupRank ?? 999) - (right.entry.groupRank ?? 999) || left.index - right.index
+			)
+			.map(({ entry }) => entry);
+		return [...hand, ...classics];
 	}
 
 	function selectTheme(id: string): void {
@@ -125,27 +108,6 @@
 		if (index >= 0) session.controller.removeStep(index);
 	}
 </script>
-
-{#snippet outRow(action: CatalogItemView)}
-	<li
-		class="flex flex-col gap-0.5 border-t border-line px-3 py-2 first:border-t-0"
-		data-testid="action-{action.id}"
-	>
-		<span class="flex flex-wrap items-center gap-x-2 gap-y-1">
-			<span class="text-sm font-semibold text-muted">{action.label}</span>
-			<TimeChip points={action.timeCost} />
-			{#each action.costChips as chip, index (index)}
-				<EffectChip {chip} />
-			{/each}
-		</span>
-		{#if action.reason}
-			<span class="flex items-center gap-1 text-xs text-warning">
-				<Lock class="size-3 shrink-0" aria-hidden="true" />
-				{action.reason}
-			</span>
-		{/if}
-	</li>
-{/snippet}
 
 {#if view}
 	<section aria-labelledby="agenda-title" class="@container flex min-w-0 flex-col gap-3">
@@ -197,12 +159,11 @@
 			</div>
 		{/if}
 
-		{#snippet agendaItem(entry: AgendaCardView, identity: Identity, layout: 'card' | 'row')}
+		{#snippet agendaItem(entry: AgendaCardView, identity: Identity)}
 			{@const shown = face(entry)}
 			{@const format = formatOf(entry)}
 			<li>
 				<AgendaCard
-					{layout}
 					{entry}
 					theme={identity}
 					timeCost={shown.timeCost}
@@ -220,70 +181,16 @@
 
 		{#if theme}
 			{@const identity = themeIdentity(theme.id)}
-			{@const hand = theme.cards.filter((entry) => isHand(entry))}
-			{@const classics = theme.cards.filter((entry) => !isHand(entry))}
-			{@const groups = classicGroups(theme.id, classics)}
-			<div class="flex flex-col gap-4" data-testid="cards-{theme.id}">
-				{#if hand.length > 0}
-					<section aria-labelledby="agenda-hand-title" class="flex flex-col gap-2">
-						<h3 id="agenda-hand-title" class="agenda-subtitle">
-							Ce trimestre
-							<span class="font-normal tracking-normal normal-case">
-								· cartes tirées, renouvelées au prochain trimestre
-							</span>
-						</h3>
-						<ul
-							class="grid grid-cols-[repeat(auto-fill,11rem)] gap-3 pt-1"
-							aria-label="Cartes du trimestre, thème {theme.label}"
-						>
-							{#each hand as entry (entry.id)}
-								{@render agendaItem(entry, identity, 'card')}
-							{/each}
-						</ul>
-					</section>
-				{/if}
-				{#if classics.length > 0}
-					<section aria-labelledby="agenda-classics-title" class="flex flex-col gap-2">
-						<h3 id="agenda-classics-title" class="agenda-subtitle">Habituelles</h3>
-						{#each groups as group, index (group.label ?? '')}
-							{#if group.label}
-								<details
-									class="group/details flex flex-col"
-									open={groups.length === 1 || index === 0}
-								>
-									<summary
-										class="flex cursor-pointer list-none items-center gap-1.5 py-1 text-sm font-semibold text-primary"
-									>
-										<ChevronRight
-											class="size-4 transition-transform group-open/details:rotate-90"
-											aria-hidden="true"
-										/>
-										{group.label}
-										<span class="text-xs font-normal text-muted">· {group.entries.length}</span>
-									</summary>
-									<ul
-										class="mt-1 grid grid-cols-[repeat(auto-fill,minmax(24rem,1fr))] gap-1.5"
-										aria-label={group.label}
-									>
-										{#each group.entries as entry (entry.id)}
-											{@render agendaItem(entry, identity, 'row')}
-										{/each}
-									</ul>
-								</details>
-							{:else}
-								<ul
-									class="grid grid-cols-[repeat(auto-fill,minmax(24rem,1fr))] gap-1.5"
-									aria-label="Actions habituelles, thème {theme.label}"
-								>
-									{#each group.entries as entry (entry.id)}
-										{@render agendaItem(entry, identity, 'row')}
-									{/each}
-								</ul>
-							{/if}
-						{/each}
-					</section>
-				{/if}
-			</div>
+			<!-- Une seule grille de cartes : la main du trimestre en tête, puis les habituelles. -->
+			<ul
+				class="grid grid-cols-[repeat(auto-fill,11rem)] gap-3 pt-1"
+				aria-label="Cartes du thème {theme.label}"
+				data-testid="cards-{theme.id}"
+			>
+				{#each orderedCards(theme.cards) as entry (entry.id)}
+					{@render agendaItem(entry, identity)}
+				{/each}
+			</ul>
 		{/if}
 
 		{#if themes.length > 0}
@@ -628,38 +535,6 @@
 				{/if}
 			</dialog>
 		{/if}
-
-		{#if hiddenCount > 0}
-			<button
-				type="button"
-				class="flex items-center gap-1 self-start text-sm text-primary underline"
-				aria-expanded={showOutOfReach}
-				onclick={() => (showOutOfReach = !showOutOfReach)}
-			>
-				{#if showOutOfReach}
-					<ChevronDown class="size-4" aria-hidden="true" />
-				{:else}
-					<ChevronRight class="size-4" aria-hidden="true" />
-				{/if}
-				{showOutOfReach ? 'Masquer' : 'Afficher'} les actions hors de portée ({hiddenCount})
-			</button>
-			{#if showOutOfReach}
-				<section
-					class="rounded-md border border-line bg-surface py-2"
-					aria-label="Actions hors de portée"
-					data-testid="out-of-reach"
-				>
-					{#each view.agenda.outOfReach as group (group.id)}
-						<h3 class="mt-2 px-3 text-xs font-semibold text-muted uppercase">{group.label}</h3>
-						<ul>
-							{#each group.outOfReach as action (action.id)}
-								{@render outRow(action)}
-							{/each}
-						</ul>
-					{/each}
-				</section>
-			{/if}
-		{/if}
 	</section>
 {/if}
 
@@ -668,14 +543,6 @@
 		.card-sheet[open] {
 			animation: card-flip-in 180ms ease-out;
 		}
-	}
-
-	.agenda-subtitle {
-		font-size: 0.72rem;
-		font-weight: 700;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-		color: var(--color-muted);
 	}
 
 	.sheet-title {
