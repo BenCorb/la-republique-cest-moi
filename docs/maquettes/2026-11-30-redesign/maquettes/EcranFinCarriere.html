@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/components.css"><script src="../js/rcm.js"></script><title>EcranFinCarriere</title>
+<style>
+body{margin:0;background:var(--canvas)}
+.shell{display:grid;grid-template-rows:auto 1fr auto;width:1440px;height:900px;overflow:hidden;background:var(--canvas);position:relative}
+.cols{display:grid;min-height:0}
+.center{overflow:hidden;padding:24px 32px;display:grid;gap:20px;align-content:start}
+.center>*{max-width:var(--content-max);width:100%;margin-left:auto;margin-right:auto}
+.aside{background:var(--sidebar);border-left:1px solid var(--line);padding:16px;display:grid;gap:16px;align-content:start;overflow:hidden}
+.fixed{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.fixed>div{display:flex;justify-content:space-between;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px}
+.steps{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.steps i{width:22px;height:6px;border-radius:3px;background:var(--gauge-track);display:inline-block}.steps i.on{background:var(--ink)}
+.overlay{position:absolute;inset:0;background:var(--scrim);display:grid;place-items:center;padding:24px;z-index:5}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.kv{display:grid;grid-template-columns:auto 1fr auto;gap:8px 12px;align-items:center;font-size:14px}
+
+</style>
+</head>
+<body>
+<div class="rc-root">
+<div class="shell" style="grid-template-rows:auto 1fr"><div class="rc-tricolor"></div>
+  <div style="overflow:hidden;padding:32px 0;display:grid;justify-items:center;align-content:start;gap:20px;background:var(--canvas)">
+  <article class="rc-une" style="width:1040px">
+    <div class="rc-une__mast"><span>Édition spéciale</span><span>Jeudi 3 avril 2042</span><span>1,50 €</span></div>
+    <h1 class="rc-une__title">L'ÉCHO NATIONAL</h1>
+    <div style="display:grid;grid-template-columns:1fr 220px;gap:28px;align-items:end">
+      <div><div class="rc-label" style="color:var(--danger);margin-top:16px">Retraite</div><h2 class="rc-une__head">Marc Rémy quitte la scène, le rond-point de Crèvecourt porte son nom</h2><p class="flavor" style="margin:0;color:var(--muted)">Quarante-deux ans de vie publique, trois mandats de maire, un portefeuille ministériel et une seule fois battu à la pétanque.</p></div>
+      <div style="display:grid;justify-items:center;gap:12px"><span class="rc-medal rc-medal--lg" style="--theme:var(--ink);width:120px;height:120px;font-size:44px">MR</span><span class="rc-stamp rc-stamp--danger rc-stamp--lg" id="st">Retraite</span></div>
+    </div>
+    <div class="rc-une__cols">
+      <section><h3>Parcours</h3><div class="rc-minis" id="path" style="grid-template-columns:repeat(4,var(--mini-w))"></div></section>
+      <section><h3>Distinctions</h3><div style="display:grid;gap:10px;justify-items:start"><span class="rc-award" style="--tone:var(--positive)"><span class="rc-award__medal"><span class="rc-ico" data-icon="award"></span></span>Ministre</span><span class="rc-award" style="--tone:var(--primary)"><span class="rc-award__medal"><span class="rc-ico" data-icon="trophy"></span></span>Maire bâtisseur</span><span class="rc-award" style="--tone:var(--warning)"><span class="rc-award__medal"><span class="rc-ico" data-icon="gavel"></span></span>Jamais condamné</span></div></section>
+      <section><h3>Fortune</h3><div class="kv"><span class="rc-ico" data-icon="wallet" style="color:var(--res-cash)"></span><span>Patrimoine</span><b>1,2 M€</b><span class="rc-ico" data-icon="megaphone" style="color:var(--res-influence)"></span><span>Influence finale</span><b>74</b><span class="rc-ico" data-icon="thumbs-up" style="color:var(--res-popularity)"></span><span>Popularité</span><b>Notoire</b><span class="rc-ico" data-icon="hourglass" style="color:var(--res-time)"></span><span>Trimestres joués</span><b>168</b></div></section>
+    </div>
+  </article>
+  <div style="display:flex;gap:10px"><button class="rc-btn rc-btn--secondary"><span class="rc-ico" data-icon="download"></span>Exporter le bilan</button><button class="rc-btn rc-btn--secondary"><span class="rc-ico" data-icon="house"></span>Accueil</button><button class="rc-btn rc-btn--primary rc-btn--lg"><span class="rc-ico" data-icon="sparkles"></span>Nouvelle carrière</button></div>
+  </div></div>
+</div>
+<script>
+function put(id, html){ var el=document.getElementById(id); if(el) el.innerHTML=html; }
+put('path',[{theme:'institution',icon:'landmark',time:20,title:'Conseiller municipal 2001'},{theme:'institution',icon:'building',time:40,title:'Maire 2008'},{theme:'institution',icon:'vote',time:40,title:'Député 2017'},{theme:'institution',icon:'briefcase-business',time:60,title:'Ministre 2024'}].map(RCM.mini).join(''));setTimeout(function(){RCM.stamp(document.getElementById('st'));},400);
+RCM.hydrate();
+</script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/components.css"><script src="../js/rcm.js"></script><title>EcranCreation</title>
+<style>
+body{margin:0;background:var(--canvas)}
+.shell{display:grid;grid-template-rows:auto 1fr auto;width:1440px;height:900px;overflow:hidden;background:var(--canvas);position:relative}
+.cols{display:grid;min-height:0}
+.center{overflow:hidden;padding:24px 32px;display:grid;gap:20px;align-content:start}
+.center>*{max-width:var(--content-max);width:100%;margin-left:auto;margin-right:auto}
+.aside{background:var(--sidebar);border-left:1px solid var(--line);padding:16px;display:grid;gap:16px;align-content:start;overflow:hidden}
+.fixed{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.fixed>div{display:flex;justify-content:space-between;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px}
+.steps{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.steps i{width:22px;height:6px;border-radius:3px;background:var(--gauge-track);display:inline-block}.steps i.on{background:var(--ink)}
+.overlay{position:absolute;inset:0;background:var(--scrim);display:grid;place-items:center;padding:24px;z-index:5}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.kv{display:grid;grid-template-columns:auto 1fr auto;gap:8px 12px;align-items:center;font-size:14px}
+
+</style>
+</head>
+<body>
+<div class="rc-root">
+<div class="shell" style="grid-template-rows:auto 1fr auto">
+  <div><div class="rc-tricolor"></div><div style="display:flex;align-items:center;gap:16px;height:52px;padding:0 24px;background:var(--surface);border-bottom:1px solid var(--line)"><span class="rc-display" style="color:var(--ink);font-size:13px">LA RÉPUBLIQUE, C'EST MOI !</span><span style="color:var(--muted);font-size:14px">Nouvelle carrière</span></div></div>
+  <div style="display:grid;grid-template-columns:1fr 340px;min-height:0">
+    <main style="overflow:hidden;padding:24px 40px;display:grid;gap:22px;align-content:start">
+      <header class="rc-screenhead"><h1 class="rc-screenhead__title"><span class="rc-ico" data-icon="user-round"></span>Qui êtes-vous ?</h1><span class="body-sm" style="color:var(--muted)">Les textes du jeu s'accordent au féminin ou au masculin. Un champ laissé vide est tiré au hasard.</span></header>
+      <div style="display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap">
+        <label class="rc-field">Prénom<input class="rc-input" value="Marc" style="width:200px"></label>
+        <label class="rc-field">Nom<input class="rc-input" value="Rémy" style="width:200px"></label>
+        <button class="rc-btn rc-btn--secondary" style="height:44px;width:44px;padding:0" aria-label="Tirer un autre nom" title="Tirer un autre nom"><span class="rc-ico" data-icon="dices" style="font-size:20px"></span></button>
+        <div class="rc-field">Accord<span class="rc-seg"><button aria-pressed="false">Féminin</button><button aria-pressed="true">Masculin</button></span></div>
+        <div class="rc-field">Région<span style="display:flex;gap:6px"><button class="rc-pickchip" aria-pressed="true"><span class="rc-ico" data-icon="map-pin"></span>Normandie</button><button class="rc-pickchip">Bretagne</button><button class="rc-pickchip">Occitanie</button><button class="rc-pickchip">Grand Est</button><button class="rc-pickchip">Autre ›</button></span></div>
+      </div>
+      <section><div class="rc-section"><h2 class="rc-section__title">Origine sociale</h2><span class="rc-section__meta">Ce que vous apportez, et ce qui vous manque</span></div><div class="rc-hand" id="origin"></div></section>
+      <section><div class="rc-section"><h2 class="rc-section__title">Terrain d'engagement</h2><span class="rc-section__meta">Votre première cause donne vos premières cartes</span></div><div class="rc-hand" id="cause"></div></section>
+    </main>
+    <aside class="aside" style="background:var(--paper-note)">
+      <div class="rc-section" style="margin:0"><h2 class="rc-section__title">Votre point de départ</h2></div>
+      <div style="display:flex;align-items:center;gap:12px"><span class="rc-medal rc-medal--lg" style="--theme:var(--ink)">MR</span><div><b style="font-size:17px">Marc Rémy</b><br><span class="body-sm" style="color:var(--muted)">25 ans · Crèvecourt (Orne)</span></div></div>
+      <div><div class="rc-rubric" style="margin-top:0">Ressources de départ</div><div style="display:flex;gap:6px;flex-wrap:wrap" id="start"></div></div>
+      <div><div class="rc-rubric" style="margin-top:0">Atouts</div><div style="display:flex;gap:6px;flex-wrap:wrap" id="perks"></div></div>
+      <div><div class="rc-rubric" style="margin-top:0">Premières cartes</div><div class="rc-minis" id="first"></div></div>
+    </aside>
+  </div>
+  <div class="rc-footbar"><button class="rc-btn rc-btn--ghost rc-btn--sm"><span class="rc-ico" data-icon="chevron-left"></span>Accueil</button><span class="rc-spacer"></span><span class="rc-footbar__status">Tout est modifiable jusqu'ici</span><button class="rc-btn rc-btn--primary rc-btn--lg"><span class="rc-ico" data-icon="play"></span>Entrer en politique</button></div>
+</div>
+</div>
+<script>
+function put(id, html){ var el=document.getElementById(id); if(el) el.innerHTML=html; }
+put('origin', [
+ {theme:'personal',icon:'tractor',kicker:'Origine',title:'Enfant d\u2019agriculteurs',noplay:true,selectable:true,selected:true,effects:[{res:'popular',sense:'gain'},{res:'cash',sense:'cost'}]},
+ {theme:'personal',icon:'hard-hat',kicker:'Origine',title:'Famille ouvrière',noplay:true,selectable:true,effects:[{res:'popular',sense:'gain'},{res:'activists',sense:'gain'}]},
+ {theme:'personal',icon:'graduation-cap',kicker:'Origine',title:'Enfant d\u2019enseignants',noplay:true,selectable:true,effects:[{res:'middle',sense:'gain'},{res:'exposure',sense:'gain'}]},
+ {theme:'personal',icon:'store',kicker:'Origine',title:'Commerçants du centre-ville',noplay:true,selectable:true,effects:[{res:'middle',sense:'gain'},{res:'cash',sense:'gain'}]},
+ {theme:'personal',icon:'gem',kicker:'Origine',title:'Bonne famille versaillaise',noplay:true,selectable:true,effects:[{res:'wealthy',sense:'gain'},{res:'popular',sense:'cost'}]}].map(RCM.card).join(''));
+put('cause', [
+ {theme:'field',icon:'footprints',kicker:'Terrain',title:'Militantisme de quartier',noplay:true,selectable:true,selected:true,effects:[{res:'activists',sense:'gain'},{res:'stress',sense:'risk'}]},
+ {theme:'party',icon:'handshake',kicker:'Terrain',title:'Jeunesse d\u2019un parti',noplay:true,selectable:true,effects:[{res:'apparatus',sense:'gain'}]},
+ {theme:'media',icon:'newspaper',kicker:'Terrain',title:'Tribunes et radio locale',noplay:true,selectable:true,effects:[{res:'exposure',sense:'gain'}]},
+ {theme:'money',icon:'briefcase-business',kicker:'Terrain',title:'Réseau d\u2019entrepreneurs',noplay:true,selectable:true,effects:[{res:'business',sense:'gain'},{res:'budget',sense:'gain'}]}].map(RCM.card).join(''));
+put('start', [{res:'influence',value:'1',sense:'neutral'},{res:'budget',value:'1 000 €',sense:'neutral'},{res:'cash',value:'3 000 €',sense:'neutral'},{res:'health',value:'85',sense:'neutral'},{res:'stress',value:'10',sense:'neutral'}].map(RCM.chip).join(''));
+put('perks', [{res:'popular',value:'+2',sense:'gain'},{res:'activists',value:'+1',sense:'gain'},{res:'cash',value:'−500 €',sense:'cost'}].map(RCM.chip).join(''));
+put('first', [{theme:'field',icon:'store',time:15,title:'Faire le marché'},{theme:'field',icon:'tractor',time:15,title:'Comice agricole'},{theme:'field',icon:'file-text',time:15,title:'Distribuer des tracts'}].map(RCM.mini).join(''));
+RCM.hydrate();
+</script>
+</body>
+</html>

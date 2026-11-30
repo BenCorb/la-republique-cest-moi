@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/components.css"><script src="../js/rcm.js"></script><title>Button</title>
+<style>body{margin:0;background:var(--canvas)}.pad{padding:24px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.col{display:grid;gap:16px}.cap{font-size:12px;color:var(--muted);margin:0 0 6px}</style>
+</head>
+<body>
+<div class="rc-root pad">
+<div class="col">
+  <div class="row">
+    <button class="rc-btn rc-btn--primary rc-btn--lg"><span class="rc-ico" data-icon="play"></span>Trimestre suivant <span class="rc-btn__key">Entrée</span></button>
+    <button class="rc-btn rc-btn--primary"><span class="rc-ico" data-icon="plus"></span>Ajouter au trimestre</button>
+    <button class="rc-btn rc-btn--secondary"><span class="rc-ico" data-icon="square-pen"></span>Modifier le plan</button>
+    <button class="rc-btn rc-btn--ghost"><span class="rc-ico" data-icon="house"></span>Accueil</button>
+    <button class="rc-btn rc-btn--danger"><span class="rc-ico" data-icon="log-out"></span>Prendre sa retraite</button>
+  </div>
+  <div class="row">
+    <button class="rc-btn rc-btn--primary rc-btn--lg" disabled><span class="rc-ico" data-icon="play"></span>Trimestre suivant</button>
+    <button class="rc-btn rc-btn--secondary rc-btn--sm"><span class="rc-ico" data-icon="download"></span>Exporter</button>
+    <button class="rc-btn rc-btn--ghost rc-btn--sm"><span class="rc-ico" data-icon="book-open"></span>Ouvrir le journal</button>
+    <button class="rc-play" aria-label="Ajouter au plan"><span class="rc-ico" data-icon="plus" data-stroke="2.5"></span></button>
+    <button class="rc-play" disabled aria-label="Hors de portée"><span class="rc-ico" data-icon="plus" data-stroke="2.5"></span></button>
+    <button class="rc-formats">3 formats<span class="rc-ico" data-icon="chevron-right"></span></button>
+    <button class="rc-formats">Choisir<span class="rc-ico" data-icon="chevron-right"></span></button>
+  </div>
+</div>
+</div>
+<script>
+
+RCM.hydrate();
+</script>
+</body>
+</html>

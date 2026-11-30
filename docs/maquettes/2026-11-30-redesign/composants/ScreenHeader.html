@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/components.css"><script src="../js/rcm.js"></script><title>ScreenHeader</title>
+<style>body{margin:0;background:var(--canvas)}.pad{padding:24px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.col{display:grid;gap:16px}.cap{font-size:12px;color:var(--muted);margin:0 0 6px}</style>
+</head>
+<body>
+<div class="rc-root pad">
+<div class="col">
+<header class="rc-screenhead">
+  <h1 class="rc-screenhead__title"><span class="rc-ico" data-icon="calendar-days"></span>Trimestre</h1>
+  <span class="rc-todo"><span class="rc-ico" data-icon="triangle-alert"></span>À faire ici : <b>il reste 35 points de temps</b><button class="rc-todo__go">Voir la main<span class="rc-ico" data-icon="chevron-right" style="color:inherit;font-size:13px"></span></button></span>
+</header>
+<header class="rc-screenhead">
+  <h1 class="rc-screenhead__title"><span class="rc-ico" data-icon="users"></span>Mon réseau</h1>
+  <span class="rc-todo"><span class="rc-ico" data-icon="user-round"></span>À faire ici : <b>un poste de conseil est vacant</b><button class="rc-todo__go">Recruter<span class="rc-ico" data-icon="chevron-right" style="color:inherit;font-size:13px"></span></button></span>
+</header>
+<div class="rc-section"><h2 class="rc-section__title">Fixe ce trimestre</h2><span class="rc-section__meta">Revenus et charges certains</span></div>
+</div>
+</div>
+<script>
+
+RCM.hydrate();
+</script>
+</body>
+</html>

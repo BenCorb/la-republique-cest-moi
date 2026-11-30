@@ -1,0 +1,13 @@
+La République, c'est moi ! — export du redesign
+
+css/tokens.css          Tokens en variables CSS (noms courts : --canvas, --res-time, --card-w…) + mouvement.
+css/theme-tailwind.css  Les mêmes valeurs au format du dépôt (Tailwind 4, @theme static, --color-*).
+css/components.css      Composants (classes rc-*) : carte, mini-carte, choix, pastilles, onglets, carnet, fenêtres…
+js/rcm.js               Icônes Lucide embarquées et constructeurs de balisage (RCM.card, RCM.mini, RCM.choice…).
+                        Référence de balisage seulement : le jeu garde ses composants Svelte et @lucide/svelte.
+fonts/                  Zilla Slab 700 (OFL), sous-ensemble latin, celui du paquet @fontsource/zilla-slab.
+maquettes/              Les 18 écrans en pages HTML autonomes (ouvrir dans un navigateur, à 100 %).
+composants/             Une page par composant, avec ses états.
+
+Les maquettes s'ouvrent directement depuis le disque (file://). Les dimensions de référence
+sont dans le titre de chaque carte du dossier : 1440 × 900, Trimestre aussi en 1100 × 800 et 1920 × 1080.

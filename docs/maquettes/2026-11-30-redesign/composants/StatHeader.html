@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/components.css"><script src="../js/rcm.js"></script><title>StatHeader</title>
+<style>body{margin:0;background:var(--canvas)}.pad{padding:24px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.col{display:grid;gap:16px}.cap{font-size:12px;color:var(--muted);margin:0 0 6px}</style>
+</head>
+<body>
+<div class="rc-root pad">
+<div style="margin:-24px;background:var(--surface)">
+<div class="rc-tricolor"></div>
+<div style="display:flex;align-items:center;gap:16px;height:36px;padding:0 16px;font-size:13px;color:var(--muted)">
+  <span class="rc-display" style="color:var(--ink);font-size:12px;letter-spacing:.03em;width:168px;white-space:nowrap">LA RÉPUBLIQUE, C'EST MOI !</span>
+  <span class="rc-medal rc-medal--sm" style="--theme:var(--ink)">MR</span><b style="color:var(--ink)">Marc Rémy</b>
+  <span>Conseiller municipal · sans étiquette</span>
+  <span style="display:inline-flex;align-items:center;gap:4px"><span class="rc-ico" data-icon="map-pin"></span>Crèvecourt (Orne)</span>
+</div>
+<div class="rc-stats" style="grid-template-columns:200px repeat(6,minmax(0,1fr))">
+  <div class="rc-stat" style="border-left:0;background:var(--sidebar);grid-template-columns:1fr"><span class="rc-label" style="color:var(--muted)">T1 2003</span><span class="rc-display" style="font-size:24px;line-height:28px">28 ans</span></div>
+  <div class="rc-stat" style="--res:var(--res-influence)" title="Influence"><span class="rc-stat__ico"><span class="rc-ico" data-icon="megaphone"></span></span><span class="rc-stat__value">6</span><span class="rc-stat__sub"><span class="up">↑ +2</span><span class="rc-stat__hint"> prévu</span></span></div>
+  <div class="rc-stat rc-flashhost" id="budget" style="--res:var(--res-budget)"><span class="rc-stat__ico"><span class="rc-ico" data-icon="piggy-bank"></span></span><span class="rc-stat__value">1 405 €</span><span class="rc-stat__sub"><span class="up">↑ +40 €</span><span class="rc-stat__hint"> prévu</span></span></div>
+  <div class="rc-stat rc-flashhost" id="cash" style="--res:var(--res-cash)"><span class="rc-stat__ico"><span class="rc-ico" data-icon="wallet"></span></span><span class="rc-stat__value">15 682 €</span><span class="rc-stat__sub"><span class="up">↑ +1 066 €</span><span class="rc-stat__hint"> prévu</span></span></div>
+  <div class="rc-stat" style="--res:var(--res-popularity)"><span class="rc-stat__ico"><span class="rc-ico" data-icon="thumbs-up"></span></span><span class="rc-stat__value">13</span><span class="rc-stat__sub" style="display:grid;gap:4px">Confidentielle<span class="rc-gauge" style="--v:13;width:96px"><span class="rc-gauge__fill"></span></span></span></div>
+  <div class="rc-stat" style="--res:var(--res-health)"><span class="rc-stat__ico"><span class="rc-ico" data-icon="heart-pulse"></span></span><span class="rc-stat__value">95</span><span class="rc-stat__sub" style="display:grid;gap:4px">Bonne<span class="rc-gauge" style="--v:95;width:96px"><span class="rc-gauge__fill"></span></span></span></div>
+  <div class="rc-stat rc-flashhost" id="stress" style="--res:var(--res-stress)"><span class="rc-stat__ico"><span class="rc-ico" data-icon="zap"></span></span><span class="rc-stat__value">32</span><span class="rc-stat__sub" style="display:grid;gap:4px">Tendu<span class="rc-gauge" style="--v:32;width:96px"><span class="rc-gauge__fill"></span></span></span></div>
+</div>
+</div>
+</div>
+<script>
+setTimeout(function(){RCM.flash(document.getElementById('budget'),'+40 €','gain');RCM.flash(document.getElementById('cash'),'+1 067 €','gain');RCM.flash(document.getElementById('stress'),'+7','cost');},300);
+RCM.hydrate();
+</script>
+</body>
+</html>

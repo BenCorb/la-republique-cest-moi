@@ -93,3 +93,9 @@ Ce qui est commun à tous les écrans : en-tête, onglets, alertes, carnet du pl
   - chaque section s’ouvre sur une ligne de résumé calculée par la projection, le détail à la demande ; carnet inchangé à droite.
 - [x] Mise en œuvre, tests et fiche à jour (B-04)
 - [x] Onglets en tableau de bord au gabarit de la maquette, pastilles d’onglet (B-19)
+- [ ] Redesign Claude Design (B-21, [DESIGN.md §11](../DESIGN.md#11-redesign-claude-design-b-21-30-novembre-2026)) :
+  - [x] Design system : tokens, classes `rc-*`, maquettes archivées
+  - [ ] Coque et Trimestre
+  - [ ] Fenêtres : fiche de carte, Modifier le plan, note de cabinet, décision, retraite
+  - [ ] Politique, Vie privée, Mon réseau, La France, Journal
+  - [ ] Accueil, création, fin de carrière

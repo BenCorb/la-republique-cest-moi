@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/components.css"><script src="../js/rcm.js"></script><title>EcranNoteCabinet</title>
+<style>
+body{margin:0;background:var(--canvas)}
+.shell{display:grid;grid-template-rows:auto 1fr auto;width:1440px;height:900px;overflow:hidden;background:var(--canvas);position:relative}
+.cols{display:grid;min-height:0}
+.center{overflow:hidden;padding:24px 32px;display:grid;gap:20px;align-content:start}
+.center>*{max-width:var(--content-max);width:100%;margin-left:auto;margin-right:auto}
+.aside{background:var(--sidebar);border-left:1px solid var(--line);padding:16px;display:grid;gap:16px;align-content:start;overflow:hidden}
+.fixed{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.fixed>div{display:flex;justify-content:space-between;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px}
+.steps{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.steps i{width:22px;height:6px;border-radius:3px;background:var(--gauge-track);display:inline-block}.steps i.on{background:var(--ink)}
+.overlay{position:absolute;inset:0;background:var(--scrim);display:grid;place-items:center;padding:24px;z-index:5}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.kv{display:grid;grid-template-columns:auto 1fr auto;gap:8px 12px;align-items:center;font-size:14px}
+
+</style>
+</head>
+<body>
+<div class="rc-root">
+<div class="shell">
+<div style="background:var(--surface);border-bottom:1px solid var(--line)">
+<div class="rc-tricolor"></div>
+<div style="display:flex;align-items:center;gap:16px;height:36px;padding:0 16px;font-size:13px;color:var(--muted)">
+  <span class="rc-display" style="color:var(--ink);font-size:12px;letter-spacing:.03em;width:168px;white-space:nowrap">LA RÉPUBLIQUE, C'EST MOI !</span>
+  <span class="rc-medal rc-medal--sm" style="--theme:var(--ink)">MR</span><b style="color:var(--ink);white-space:nowrap">Marc Rémy</b><span>Conseiller municipal · sans étiquette</span>
+  <span style="display:inline-flex;align-items:center;gap:4px;white-space:nowrap"><span class="rc-ico" data-icon="map-pin"></span>Crèvecourt (Orne)</span>
+</div>
+<div class="rc-stats" style="grid-template-columns:200px repeat(6,minmax(0,1fr))">
+  <div class="rc-stat" style="border-left:0;background:var(--sidebar);grid-template-columns:1fr"><span class="rc-label" style="color:var(--muted)">T2 2000</span><span class="rc-display" style="font-size:24px;line-height:28px">25 ans</span></div>
+  <div class="rc-stat rc-flashhost" id="stat-influence" style="--res:var(--res-influence)"><span class="rc-stat__ico"><span class="rc-ico" data-icon="megaphone"></span></span><span class="rc-stat__value">6</span><span class="rc-stat__sub"><span class="up">↑ +2</span><span class="rc-stat__hint"> prévu</span></span></div><div class="rc-stat rc-flashhost" id="stat-budget" style="--res:var(--res-budget)"><span class="rc-stat__ico"><span class="rc-ico" data-icon="piggy-bank"></span></span><span class="rc-stat__value">1 405 €</span><span class="rc-stat__sub"><span class="up">↑ +40 €</span><span class="rc-stat__hint"> prévu</span></span></div><div class="rc-stat rc-flashhost" id="stat-cash" style="--res:var(--res-cash)"><span class="rc-stat__ico"><span class="rc-ico" data-icon="wallet"></span></span><span class="rc-stat__value">15 682 €</span><span class="rc-stat__sub"><span class="up">↑ +1 066 €</span><span class="rc-stat__hint"> prévu</span></span></div><div class="rc-stat rc-flashhost" id="stat-popularity" style="--res:var(--res-popularity)"><span class="rc-stat__ico"><span class="rc-ico" data-icon="thumbs-up"></span></span><span class="rc-stat__value">13</span><span class="rc-stat__sub" style="display:grid;gap:4px">Confidentielle<span class="rc-gauge" style="--v:13;width:96px"><span class="rc-gauge__fill"></span></span></span></div><div class="rc-stat rc-flashhost" id="stat-health" style="--res:var(--res-health)"><span class="rc-stat__ico"><span class="rc-ico" data-icon="heart-pulse"></span></span><span class="rc-stat__value">95</span><span class="rc-stat__sub" style="display:grid;gap:4px">Bonne<span class="rc-gauge" style="--v:95;width:96px"><span class="rc-gauge__fill"></span></span></span></div><div class="rc-stat rc-flashhost" id="stat-stress" style="--res:var(--res-stress)"><span class="rc-stat__ico"><span class="rc-ico" data-icon="zap"></span></span><span class="rc-stat__value">32</span><span class="rc-stat__sub" style="display:grid;gap:4px">Tendu<span class="rc-gauge" style="--v:32;width:96px"><span class="rc-gauge__fill"></span></span></span></div>
+</div></div>
+<div class="cols" style="grid-template-columns:200px 1fr 300px">
+<nav class="rc-nav" aria-label="Écrans" style="width:auto;align-content:start"><a class="rc-nav__item" aria-current="page" href="#"><span class="rc-ico" data-icon="calendar-days"></span>Trimestre</a><a class="rc-nav__item" href="#"><span class="rc-ico" data-icon="vote"></span>Politique<span class="rc-nav__badge">1</span></a><a class="rc-nav__item" href="#"><span class="rc-ico" data-icon="heart-pulse"></span>Vie privée</a><a class="rc-nav__item" href="#"><span class="rc-ico" data-icon="users"></span>Mon réseau</a><a class="rc-nav__item" href="#"><span class="rc-ico" data-icon="flag"></span>La France</a><a class="rc-nav__item" href="#"><span class="rc-ico" data-icon="book-open"></span>Journal</a></nav>
+<main class="center"><header class="rc-screenhead">
+  <h1 class="rc-screenhead__title"><span class="rc-ico" data-icon="calendar-days"></span>Trimestre</h1>
+  <span class="rc-todo"><span class="rc-ico" data-icon="triangle-alert"></span>À faire ici : <b>décision attendue</b><button class="rc-todo__go">Trancher<span class="rc-ico" data-icon="chevron-right" style="color:inherit;font-size:13px"></span></button></span>
+</header>
+  <div class="steps"><span class="rc-label" style="color:var(--ink);white-space:nowrap">Premiers pas 3/6</span><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><span style="color:var(--ink)">Réunir un noyau militant : posez une carte <b>Terrain</b></span></div>
+  <div class="rc-tabs" role="tablist" id="tabs"></div>
+  <section><div class="rc-section"><h2 class="rc-section__title">Main du trimestre</h2><span class="rc-section__meta">3 cartes tirées, repartent à la fin du trimestre</span></div><div class="rc-hand" id="drawn"></div></section>
+  <section><div class="rc-section"><h2 class="rc-section__title">Habituelles</h2><span class="rc-section__meta">Toujours là</span></div><div class="rc-hand" id="always"></div></section>
+  <section><div class="rc-section"><h2 class="rc-section__title">Fixe ce trimestre</h2><span class="rc-section__meta">Revenus et charges certains</span></div><div class="fixed"><div>Portefeuille boursier<span id="f1"></span></div><div>Cotisations militantes<span id="f2"></span></div><div>Revenu de famille<span id="f3"></span></div><div>Loyer de la permanence<span id="f4"></span></div></div></section></main>
+<aside class="aside">
+  <div class="rc-section" style="margin:0"><h2 class="rc-section__title">Plan du trimestre</h2></div>
+  <div class="rc-timeplan">
+    <div class="rc-timeplan__head"><span class="rc-timeplan__glass"><span class="rc-ico" data-icon="hourglass"></span></span><span class="rc-timeplan__left">35<small>points libres sur 100</small></span></div>
+    <div class="rc-timeplan__bar" role="img" aria-label="65 points engagés"><span class="rc-timeplan__seg" style="flex-basis:30%;--theme:var(--cat-field)"></span><span class="rc-timeplan__seg rc-timeplan__seg--reserved" style="flex-basis:20%"></span><span class="rc-timeplan__seg" style="flex-basis:15%;--theme:var(--cat-media)"></span></div>
+  </div>
+  <div class="rc-minis" id="minis"></div>
+  <div><div class="rc-rubric" style="margin-top:0">Démarches signées</div>
+    <div style="position:relative;background:var(--paper-note);border:1px solid var(--line);border-radius:8px;padding:10px 76px 10px 12px;font-size:13px;line-height:18px">Déclarer son patrimoine en avance<span class="rc-stamp rc-stamp--institution" style="position:absolute;right:8px;top:50%;translate:0 -50%;font-size:12px">Signé</span></div></div>
+  <div><div class="rc-rubric" style="margin-top:4px">Fin de trimestre prévue</div>
+  <div style="display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;font-size:13px">
+    <span class="rc-ico" data-res="stress"></span><span class="rc-gauge" style="--res:var(--res-stress);--v:32;--g:48"><span class="rc-gauge__ghost"></span><span class="rc-gauge__fill"></span></span><b style="color:var(--danger)">32 → 48</b>
+    <span class="rc-ico" data-res="health"></span><span class="rc-gauge" style="--res:var(--res-health);--v:88;--g:95"><span class="rc-gauge__fill"></span><span class="rc-gauge__ghost"></span></span><b style="color:var(--danger)">95 → 88</b>
+  </div></div>
+  <button class="rc-btn rc-btn--secondary"><span class="rc-ico" data-icon="square-pen"></span>Modifier le plan</button>
+</aside>
+</div>
+<div class="rc-footbar">
+  <button class="rc-btn rc-btn--ghost rc-btn--sm"><span class="rc-ico" data-icon="log-out"></span>Retraite</button>
+  
+  
+  <span class="rc-footbar__status"><span class="rc-ico" data-icon="check" style="color:var(--positive)"></span>Sauvegardé</span>
+  <span class="rc-spacer"></span>
+  <button class="rc-btn rc-btn--ghost rc-btn--sm"><span class="rc-ico" data-icon="house"></span>Accueil</button>
+  <button class="rc-btn rc-btn--secondary rc-btn--sm"><span class="rc-ico" data-icon="download"></span>Exporter</button>
+  <button class="rc-btn rc-btn--primary rc-btn--lg"><span class="rc-ico" data-icon="play"></span>Trimestre suivant<span class="rc-btn__key">Entrée</span></button>
+</div>
+<div class="overlay"><div class="rc-window rc-window--note" role="dialog" style="width:860px">
+  <div class="rc-tricolor rc-window__rule"></div>
+  <div class="rc-window__head" style="align-items:center"><div class="rc-cal"><div class="rc-cal__q">T2</div><div class="rc-cal__y">2000</div></div><div class="rc-window__titles"><div class="rc-label" style="color:var(--muted)">Cabinet · bilan du T1 2000</div><h2 class="rc-window__title">Note de cabinet</h2></div><span class="rc-stamp" id="stc">Confidentiel</span></div>
+  <div class="rc-window__body"><div style="display:grid;grid-template-columns:1fr 280px;gap:24px;align-items:start"><div>
+    <div class="rc-rubric" style="margin-top:4px">Le coup du trimestre</div>
+    <div style="display:flex;gap:14px;align-items:flex-start"><div id="hero"></div><div><p class="body" style="margin:0 0 8px">Rencontrer des élus locaux vous a le plus rapporté : on vous salue désormais à la sortie de la messe.</p><div style="display:flex;gap:6px;flex-wrap:wrap" id="hc"></div></div></div>
+    <div class="rc-rubric">Variations</div><div style="display:flex;gap:6px;flex-wrap:wrap" id="vv"></div>
+  </div><article class="rc-press"><div class="rc-press__paper"><span>Le Courrier du Bocage</span><span>Avril 2000</span></div><h3 class="rc-press__head">Un jeune conseiller fait le marché « par conviction »</h3><p class="rc-press__lede">« Il connaît le prix du poireau », assure un maraîcher.</p></article></div></div>
+  <div class="rc-window__foot"><a href="#" class="body-sm" style="color:var(--primary)">+ 4 lignes au journal (revenus, charges…)</a><span class="rc-spacer"></span><button class="rc-btn rc-btn--secondary"><span class="rc-ico" data-icon="book-open"></span>Ouvrir le journal</button><button class="rc-btn rc-btn--primary rc-btn--lg"><span class="rc-ico" data-icon="square-pen"></span>Préparer ce trimestre</button></div>
+</div></div>
+</div>
+</div>
+<script>
+function put(id, html){ var el=document.getElementById(id); if(el) el.innerHTML=html; }
+put('tabs', [['field','Terrain',7,true,3],['party','Parti',4],['media','Médias',4],['institution','Mandat',3,false,1],['money','Réseau et argent',5],['personal','Vie perso',3],['team','Équipe',2]].map(function(x){var th=RCM.THEMES[x[0]];return '<button class="rc-tab" role="tab" aria-selected="'+(x[3]?'true':'false')+'" style="--theme:'+th.color+'"><span class="rc-tab__ico"><span class="rc-ico" data-theme-icon="'+x[0]+'"></span></span><span class="rc-tab__name">'+x[1]+'</span><span class="rc-tab__count">'+x[2]+' cartes</span>'+(x[4]?'<span class="rc-tab__new" title="Cartes tirées ce trimestre">'+x[4]+'</span>':'')+'</button>';}).join(''));put('drawn', [{"theme":"field","icon":"store","time":15,"title":"Faire le marché du dimanche","drawn":true,"planned":1,"effects":[{"res":"popular","sense":"gain"},{"res":"stress","sense":"gain","dir":"down"}]},{"theme":"field","icon":"tractor","time":15,"title":"Présider le comice agricole","drawn":true,"effects":[{"res":"popular","sense":"gain"},{"res":"influence","sense":"gain"}]},{"theme":"field","icon":"archive","time":15,"title":"Tenir un stand au vide-grenier","drawn":true,"effects":[{"res":"middle","sense":"gain"},{"res":"influence","sense":"gain"}]}].map(RCM.card).join(''));put('always', [{"theme":"field","icon":"file-text","time":15,"title":"Distribuer des tracts","effects":[{"res":"influence","sense":"gain"},{"res":"popular","sense":"gain"}]},{"theme":"field","icon":"map-pin","time":15,"title":"Arpenter un quartier avec ses habitants","planned":1,"effects":[{"res":"popular","sense":"gain"},{"res":"influence","sense":"gain"},{"res":"stress","sense":"risk"}]},{"theme":"field","icon":"door-open","time":25,"title":"Faire du porte-à-porte","effects":[{"res":"middle","sense":"gain"},{"res":"stress","sense":"risk"}]},{"theme":"field","icon":"megaphone","time":35,"price":"4 000 €","title":"Tenir un meeting de campagne","formats":3,"effects":[{"res":"exposure","sense":"gain"},{"res":"preparation","sense":"gain"}]},{"theme":"field","icon":"mic","time":30,"price":"1 000 €","title":"Réunion publique","locked":true,"effects":[{"res":"exposure","sense":"gain"}]},{"theme":"field","icon":"users","time":20,"title":"Réunir un noyau militant","effects":[{"res":"activists","sense":"gain"},{"res":"stress","sense":"risk"}]},{"theme":"field","icon":"clipboard-check","time":10,"title":"Recenser les doléances du quartier","effects":[{"res":"preparation","sense":"gain"}]}].map(RCM.card).join(''));put('minis', [{theme:'field',icon:'store',time:15,title:'Faire le marché',drawn:true},{theme:'field',icon:'map-pin',time:15,title:'Arpenter un quartier',pinned:true},{theme:'institution',icon:'landmark',time:20,title:'Conseil municipal',reserved:true},{theme:'media',icon:'mic',time:15,title:'Entretien au Courrier'}].map(RCM.mini).join('')+'<div class="rc-mini rc-mini--empty"><span class="rc-ico" data-icon="plus"></span>35 pts libres</div>');put('f1',RCM.chip({res:'cash',value:'+55 €',sense:'gain'}));put('f2',RCM.chip({res:'budget',value:'+20 €',sense:'gain'}));put('f3',RCM.chip({res:'cash',value:'+1 000 €',sense:'gain'}));put('f4',RCM.chip({res:'budget',value:'−150 €',sense:'cost'}));put('hero', RCM.card({theme:'party',icon:'handshake',time:20,title:'Rencontrer des élus locaux',noplay:true,effects:[{res:'influence',sense:'gain'},{res:'apparatus',sense:'gain'}]}));
+put('hc',[{res:'influence',value:'+4',sense:'gain'},{res:'apparatus',value:'+1',sense:'gain'}].map(RCM.chip).join(''));
+put('vv',[{res:'influence',value:'+5',sense:'gain'},{res:'budget',value:'+15 €',sense:'gain'},{res:'cash',value:'+1 050 €',sense:'gain'},{res:'health',value:'+1',sense:'gain'},{res:'stress',value:'−5',sense:'gain'}].map(RCM.chip).join(''));
+setTimeout(function(){RCM.stamp(document.getElementById('stc'));},300);
+RCM.hydrate();
+</script>
+</body>
+</html>

@@ -1,0 +1,454 @@
+/* La République, c'est moi ! — composants (classes rc-*). Valeurs : tokens.css. */
+
+.rc-root, .rc-root * { box-sizing: border-box; }
+.rc-root {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--ink);
+  background: var(--canvas);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+.rc-root :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+:where(.rc-root) :where(button) { font: inherit; color: inherit; cursor: pointer; }
+.rc-ico { display: inline-grid; place-items: center; line-height: 0; flex: none; }
+.rc-ico svg { width: 1em; height: 1em; }
+.rc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.rc-display { font-family: var(--font-display); font-weight: 700; }
+.rc-label { font-size: 11px; line-height: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+
+/* Filet tricolore : seul accent de marque. */
+.rc-tricolor { height: 4px; background: linear-gradient(90deg, var(--tricolor-blue) 0 33.3%, var(--surface) 33.3% 66.6%, var(--tricolor-red) 66.6%); }
+
+/* ---------- Boutons ---------- */
+.rc-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 40px; padding: 0 16px; border-radius: var(--radius-md);
+  border: 1px solid transparent; font-size: 14px; font-weight: 600; white-space: nowrap;
+  transition: background-color .12s, border-color .12s, translate .12s;
+}
+.rc-btn .rc-ico { font-size: 18px; }
+.rc-btn--primary { background: var(--primary); color: var(--on-primary); }
+.rc-btn--primary:hover { background: var(--primary-hover); }
+.rc-btn--secondary { background: var(--surface); border-color: var(--line-strong); color: var(--ink); }
+.rc-btn--secondary:hover { background: var(--sidebar); }
+.rc-btn--ghost { background: transparent; color: var(--ink); }
+.rc-btn--ghost:hover { background: var(--sidebar); }
+.rc-btn--danger { background: var(--danger); color: var(--on-primary); }
+.rc-btn--lg { height: 48px; padding: 0 22px; font-size: 16px; }
+.rc-btn--sm { height: 32px; padding: 0 10px; font-size: 13px; gap: 6px; }
+.rc-btn--sm .rc-ico { font-size: 15px; }
+.rc-btn:disabled, .rc-btn[aria-disabled="true"] { background: var(--gauge-track); border-color: var(--line); color: var(--muted); cursor: not-allowed; }
+.rc-btn__key { font-size: 11px; font-weight: 700; padding: 1px 5px; border-radius: var(--radius-sm); background: rgba(255, 253, 250, .16); }
+
+/* Bouton rond « + » : jouer la carte. */
+.rc-play {
+  display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-pill);
+  background: var(--primary); color: var(--on-primary); border: 0; box-shadow: var(--shadow-chip);
+  transition: scale .12s, background-color .12s;
+}
+.rc-play .rc-ico { font-size: 18px; }
+.rc-play:hover { scale: 1.1; background: var(--primary-hover); }
+.rc-play:disabled { background: var(--gauge-track); color: var(--muted); box-shadow: none; }
+/* « n formats › » / « Choisir › » : même place que le « + ». */
+.rc-formats {
+  display: inline-flex; align-items: center; gap: 2px; height: 26px; padding: 0 8px;
+  border-radius: var(--radius-pill); border: 1px solid var(--line-strong); background: var(--surface);
+  font-size: 12px; font-weight: 600; color: var(--ink); white-space: nowrap;
+}
+.rc-formats .rc-ico { font-size: 13px; }
+
+/* ---------- Pastilles ---------- */
+.rc-chip {
+  display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px 0 6px;
+  border-radius: var(--radius-pill); border: 1px solid var(--line); background: var(--surface);
+  font-size: 12px; line-height: 16px; font-weight: 600; white-space: nowrap; color: var(--ink);
+}
+.rc-chip .rc-ico { font-size: 14px; }
+.rc-chip--gain { background: var(--gain-soft); border-color: var(--gain-line); color: var(--positive); }
+.rc-chip--cost { background: var(--cost-soft); border-color: var(--cost-line); color: var(--danger); }
+.rc-chip--risk { background: var(--risk-soft); border-color: var(--risk-line); color: var(--warning); }
+.rc-chip__die { color: var(--muted); }
+/* Sablier : temps, sans jugement de sens. */
+.rc-time {
+  display: inline-flex; align-items: center; gap: 3px; height: 26px; padding: 0 9px 0 6px;
+  border-radius: var(--radius-pill); background: var(--surface); color: var(--res-time);
+  box-shadow: var(--shadow-chip);
+}
+.rc-time .rc-ico { font-size: 16px; }
+.rc-time b { font-family: var(--font-display); font-size: 17px; line-height: 1; }
+.rc-time--flat { box-shadow: none; border: 1px solid var(--line); background: var(--canvas); }
+/* Coût en budget, coin opposé du bandeau. */
+.rc-price {
+  display: inline-flex; align-items: center; gap: 3px; height: 22px; padding: 0 7px 0 5px;
+  border-radius: var(--radius-pill); background: var(--surface); color: var(--danger);
+  font-size: 11px; font-weight: 700; box-shadow: var(--shadow-chip); white-space: nowrap;
+}
+.rc-price .rc-ico { font-size: 13px; }
+/* Ressource touchée, sans montant ni sens (information cachée). */
+.rc-touch {
+  position: relative; display: inline-grid; place-items: center; width: 34px; height: 34px;
+  border-radius: var(--radius-pill); background: var(--surface); border: 1px solid var(--line);
+}
+.rc-touch .rc-ico { font-size: 18px; }
+.rc-touch::after {
+  content: ""; position: absolute; bottom: -7px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px;
+  border-radius: var(--radius-pill); background: var(--ink);
+}
+/* Effet compact sur carte : icône + flèche de sens. */
+.rc-eff { display: inline-flex; align-items: center; gap: 0; }
+.rc-eff .rc-ico { font-size: 16px; }
+.rc-eff__arrow { font-size: 13px; }
+.rc-eff--gain .rc-eff__arrow { color: var(--positive); }
+.rc-eff--cost .rc-eff__arrow { color: var(--danger); }
+.rc-eff--risk .rc-eff__arrow { color: var(--warning); }
+
+/* ---------- Carte (gabarit unique) ---------- */
+.rc-hand { display: grid; grid-template-columns: repeat(auto-fill, var(--card-w)); gap: 16px 12px; justify-content: start; }
+.rc-card {
+  position: relative; display: flex; flex-direction: column; width: var(--card-w); height: var(--card-h);
+  border-radius: var(--radius-lg); border: 2px solid var(--line); background: var(--surface);
+  box-shadow: var(--shadow-card); overflow: hidden; text-align: left; padding: 0;
+  transition: translate .15s, box-shadow .15s;
+  --theme: var(--cat-other);
+}
+.rc-card:hover, .rc-card:focus-within { translate: 0 -4px; box-shadow: var(--shadow-card-lift); }
+.rc-card__band {
+  position: relative; display: grid; place-items: center; height: var(--card-band-h); flex: none;
+  background: var(--theme); color: var(--on-primary);
+}
+.rc-card__band > .rc-ico { font-size: 44px; }
+.rc-card__band > .rc-ico svg { stroke-width: 1.6; }
+.rc-card__time { position: absolute; top: 6px; left: 6px; }
+.rc-card__price { position: absolute; top: 8px; right: 6px; }
+.rc-card__mark {
+  position: absolute; right: 6px; bottom: 6px; display: inline-flex; align-items: center; gap: 4px;
+  height: 20px; padding: 0 7px; border-radius: var(--radius-pill); background: var(--drawn); color: var(--ink);
+  font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+}
+.rc-card__mark .rc-ico { font-size: 12px; }
+.rc-card__count {
+  position: absolute; left: 6px; bottom: 6px; padding: 0 6px; border-radius: var(--radius-sm);
+  border: 2px solid var(--on-primary); color: var(--on-primary); font-family: var(--font-display);
+  font-size: 14px; line-height: 18px; rotate: -4deg;
+}
+.rc-card__body { display: flex; flex: 1; flex-direction: column; justify-content: space-between; min-height: 0; padding: 8px 10px 10px; }
+.rc-card__kicker { font-size: 10px; line-height: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--theme); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rc-card__title {
+  font-family: var(--font-display); font-size: 15px; line-height: 18px; font-weight: 700; color: var(--ink);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; hyphens: auto;
+}
+.rc-card__foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 32px; }
+.rc-card__effects { display: flex; align-items: center; gap: 8px; }
+.rc-card--drawn { border-color: var(--drawn); box-shadow: var(--shadow-drawn); }
+.rc-card--drawn:hover, .rc-card--drawn:focus-within { box-shadow: var(--shadow-drawn), var(--shadow-card-lift); }
+.rc-card--planned { border-color: var(--theme); }
+.rc-card--locked { opacity: .55; }
+.rc-card--locked:hover { translate: none; box-shadow: var(--shadow-card); }
+/* Carte personne (recrue, relation) : médaillon à la place de l'icône. */
+.rc-card--person .rc-card__band { background: color-mix(in srgb, var(--theme) 14%, var(--surface)); }
+/* Emplacement vide (poste à pourvoir, place libre) : même gabarit en pointillé. */
+.rc-card--slot {
+  border: 2px dashed var(--line-strong); background: transparent; box-shadow: none;
+  display: grid; place-items: center; align-content: center; gap: 8px; color: var(--muted); text-align: center; padding: 16px;
+}
+.rc-card--slot:hover { translate: none; box-shadow: none; background: var(--surface); }
+.rc-card--slot .rc-ico { font-size: 28px; }
+/* Pile : plusieurs cartes repliées (« 4 postes fermés »). */
+.rc-stack { position: relative; width: var(--card-w); height: var(--card-h); }
+.rc-stack::before, .rc-stack::after {
+  content: ""; position: absolute; inset: 0; border-radius: var(--radius-lg); border: 2px solid var(--line); background: var(--sidebar);
+}
+.rc-stack::before { translate: 8px 8px; }
+.rc-stack::after { translate: 4px 4px; background: var(--surface); }
+.rc-stack > .rc-card { position: relative; z-index: 1; }
+
+/* ---------- Mini-carte (carnet du plan) ---------- */
+.rc-minis { display: grid; grid-template-columns: repeat(3, var(--mini-w)); gap: 10px; }
+.rc-mini {
+  position: relative; display: flex; flex-direction: column; width: var(--mini-w); height: var(--mini-h);
+  border-radius: var(--radius-md); border: 1px solid var(--line); background: var(--surface); overflow: hidden;
+  box-shadow: var(--shadow-card); --theme: var(--cat-other); text-align: left; padding: 0;
+}
+.rc-mini__band { position: relative; display: grid; place-items: center; height: 44px; background: var(--theme); color: var(--on-primary); }
+.rc-mini__band > .rc-ico { font-size: 20px; translate: 14px 6px; }
+.rc-mini__time {
+  position: absolute; top: 3px; left: 3px; display: inline-flex; align-items: center; gap: 1px; height: 18px; padding: 0 5px 0 3px;
+  border-radius: var(--radius-pill); background: var(--surface); color: var(--res-time); font-family: var(--font-display); font-size: 12px; line-height: 1;
+}
+.rc-mini__time .rc-ico { font-size: 11px; }
+.rc-mini__title {
+  padding: 5px 6px 0; font-family: var(--font-display); font-size: 12px; line-height: 14px; font-weight: 700; color: var(--ink);
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; hyphens: auto;
+}
+.rc-mini__pin { position: absolute; right: 4px; bottom: 4px; color: var(--muted); font-size: 12px; }
+.rc-mini--pinned .rc-mini__pin { color: var(--primary); }
+.rc-mini--drawn { border-color: var(--drawn); box-shadow: 0 0 0 1px var(--drawn); }
+.rc-mini--reserved .rc-mini__band { background: repeating-linear-gradient(135deg, var(--cat-institution) 0 4px, #57234a 4px 8px); }
+.rc-mini--empty { border: 1.5px dashed var(--line-strong); background: transparent; box-shadow: none; display: grid; place-items: center; color: var(--muted); font-size: 12px; font-weight: 600; text-align: center; padding: 6px; gap: 2px; }
+.rc-mini--empty .rc-ico { font-size: 18px; }
+/* Mini-carte éditable (Modifier le plan) : poignée et retrait au survol. */
+.rc-mini__tools { position: absolute; inset: 0 0 auto auto; display: flex; gap: 2px; padding: 3px; }
+.rc-mini__tool { display: grid; place-items: center; width: 20px; height: 20px; border-radius: var(--radius-pill); background: var(--surface); border: 1px solid var(--line); color: var(--ink); font-size: 12px; padding: 0; }
+
+/* ---------- Carte de choix (décision) ---------- */
+.rc-choices { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+.rc-choice {
+  position: relative; display: flex; flex-direction: column; width: var(--choice-w); min-height: var(--choice-h);
+  border-radius: var(--radius-lg); border: 2px solid var(--line-strong); background: var(--surface);
+  box-shadow: var(--shadow-card); text-align: left; padding: 0; overflow: hidden; transition: translate .15s, box-shadow .15s, border-color .15s;
+}
+.rc-choice:hover, .rc-choice:focus-visible { translate: 0 -4px; box-shadow: var(--shadow-card-lift); border-color: var(--primary); }
+.rc-choice__key { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: var(--radius-sm); border: 1px solid var(--line-strong); background: var(--canvas); font-size: 12px; font-weight: 700; color: var(--muted); }
+.rc-choice__body { flex: 1; padding: 14px 14px 12px; display: flex; flex-direction: column; gap: 8px; }
+.rc-choice__title { font-family: var(--font-display); font-size: 18px; line-height: 22px; color: var(--ink); padding-right: 28px; }
+.rc-choice__hint { font-size: 13px; line-height: 18px; color: var(--muted); font-style: italic; }
+.rc-choice__touch { display: flex; gap: 10px; padding: 12px 14px 20px; border-top: 1px dashed var(--line); }
+.rc-choice--picked { border-color: var(--primary); }
+
+/* ---------- Sélecteur de thèmes (jusqu'à 7 onglets sur une rangée) ---------- */
+.rc-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 132px); gap: 8px; }
+.rc-tab {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 5px;
+  height: 108px; padding: 10px 6px 8px; min-width: 0;
+  border-radius: var(--radius-md); border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+  font-size: 13px; line-height: 15px; font-weight: 600; text-align: center; --theme: var(--cat-other);
+}
+.rc-tab__ico { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--radius-md); background: var(--theme); color: var(--on-primary); }
+.rc-tab__ico .rc-ico { font-size: 20px; }
+.rc-tab__name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 100%; hyphens: auto; }
+.rc-tab__count { font-size: 11px; line-height: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.rc-tab[aria-selected="true"] { border: 2px solid var(--theme); padding: 9px 5px 7px; background: color-mix(in srgb, var(--theme) 8%, var(--surface)); }
+.rc-tab[aria-selected="true"]::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: -8px; height: 3px; border-radius: 2px; background: var(--theme); }
+.rc-tab__new { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--radius-pill); background: var(--drawn); color: var(--ink); font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
+
+/* ---------- Indicateur de l'en-tête ---------- */
+.rc-stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-top: 1px solid var(--line); background: var(--surface); }
+.rc-stat { position: relative; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; padding: 12px 16px; border-left: 1px solid var(--line); --res: var(--ink); }
+.rc-stat__ico { grid-row: 1 / 3; display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--res) 12%, var(--surface)); color: var(--res); }
+.rc-stat__ico .rc-ico { font-size: 20px; }
+.rc-stat__value { font-size: 24px; line-height: 28px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.rc-stat__sub { display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; color: var(--muted); white-space: nowrap; }
+.rc-stat__sub .up { color: var(--positive); font-weight: 600; }
+.rc-stat__sub .down { color: var(--danger); font-weight: 600; }
+.rc-stat--alert { background: var(--cost-soft); }
+.rc-stat--alert .rc-stat__value { color: var(--danger); }
+
+/* ---------- Jauges ---------- */
+.rc-gauge { position: relative; height: 8px; border-radius: var(--radius-pill); background: var(--gauge-track); overflow: hidden; --v: 50; --g: 0; }
+.rc-gauge__fill { position: absolute; inset: 0 auto 0 0; width: calc(var(--v) * 1%); background: var(--res, var(--ink)); border-radius: inherit; transition: width .6s cubic-bezier(.2, .8, .2, 1); }
+/* Barre fantôme : prévision de fin de trimestre, hachurée. */
+.rc-gauge__ghost { position: absolute; inset: 0 auto 0 0; width: calc(var(--g) * 1%); background: repeating-linear-gradient(135deg, var(--res, var(--ink)) 0 2px, transparent 2px 5px); opacity: .9; border-radius: inherit; }
+.rc-gauge--ticks { background-image: repeating-linear-gradient(90deg, transparent 0 calc(20% - 2px), var(--surface) calc(20% - 2px) 20%); }
+.rc-gauge--ticks::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(20% - 2px), var(--surface) calc(20% - 2px) 20%); }
+
+/* ---------- Sablier du plan (100 points) ---------- */
+.rc-timeplan { display: grid; gap: 10px; }
+.rc-timeplan__head { display: flex; align-items: center; gap: 10px; }
+.rc-timeplan__glass { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--radius-pill); background: var(--res-time); color: var(--on-primary); }
+.rc-timeplan__glass .rc-ico { font-size: 24px; }
+.rc-timeplan__left { font-family: var(--font-display); font-size: 32px; line-height: 32px; color: var(--ink); }
+.rc-timeplan__left small { font-family: var(--font-sans); font-size: 13px; font-weight: 600; color: var(--muted); margin-left: 4px; }
+.rc-timeplan__bar { display: flex; height: 14px; border-radius: var(--radius-pill); background: var(--gauge-track); overflow: hidden; gap: 2px; }
+.rc-timeplan__seg { height: 100%; background: var(--theme, var(--cat-other)); transition: flex-basis .35s cubic-bezier(.2, .8, .2, 1); }
+.rc-timeplan__seg--reserved { background: repeating-linear-gradient(135deg, var(--cat-institution) 0 3px, var(--sidebar) 3px 6px); }
+.rc-timeplan__legend { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+.rc-timeplan--over .rc-timeplan__left { color: var(--danger); }
+
+/* ---------- Tampon ---------- */
+.rc-stamp {
+  display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border: 2.5px solid currentColor; border-radius: var(--radius-sm);
+  font-family: var(--font-display); font-size: 14px; letter-spacing: .14em; text-transform: uppercase; rotate: -4deg; color: var(--ink);
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
+.rc-stamp .rc-ico { font-size: 14px; }
+.rc-stamp--danger { color: var(--danger); }
+.rc-stamp--warning { color: var(--warning); }
+.rc-stamp--positive { color: var(--positive); }
+.rc-stamp--institution { color: var(--cat-institution); }
+.rc-stamp--lg { font-size: 22px; padding: 4px 16px; border-width: 3px; }
+.rc-stamp--land { animation: rc-stamp .32s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes rc-stamp { from { scale: 1.8; opacity: 0; rotate: -12deg; } to { scale: 1; opacity: 1; rotate: -4deg; } }
+
+/* ---------- Fenêtres ---------- */
+.rc-scrim { position: fixed; inset: 0; background: var(--scrim); display: grid; place-items: center; padding: 24px; }
+.rc-scrim--inline { position: relative; inset: auto; min-height: 100%; }
+.rc-window {
+  position: relative; width: min(760px, 100%); max-height: calc(100vh - 48px); display: flex; flex-direction: column;
+  border-radius: var(--radius-xl); background: var(--surface); box-shadow: var(--shadow-window); overflow: hidden;
+  animation: rc-rise .22s cubic-bezier(.2, .8, .2, 1) both;
+}
+.rc-window__rule { flex: none; }
+.rc-window__head { display: flex; align-items: flex-start; gap: 16px; padding: 20px 24px 12px; }
+.rc-window__titles { flex: 1; min-width: 0; }
+.rc-window__title { margin: 0; font-family: var(--font-display); font-size: 28px; line-height: 32px; color: var(--ink); }
+.rc-window__sub { margin: 2px 0 0; font-size: 13px; line-height: 18px; color: var(--muted); }
+.rc-window__close { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--radius-pill); border: 0; background: transparent; color: var(--ink); font-size: 20px; }
+.rc-window__close:hover { background: var(--sidebar); }
+.rc-window__body { padding: 4px 24px 24px; overflow: auto; }
+.rc-window__foot { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 14px 24px; background: var(--sidebar); border-top: 1px solid var(--line); }
+.rc-window__foot .rc-spacer { flex: 1; }
+/* Variante pièce de dossier : papier de note de service. */
+.rc-window--note { background: var(--paper-note); }
+.rc-window--note .rc-window__foot { background: var(--canvas); }
+@keyframes rc-rise { from { opacity: 0; translate: 0 16px; scale: .98; } to { opacity: 1; translate: 0 0; scale: 1; } }
+
+/* En-tête de dossier : date en calendrier, filet, tampon. */
+.rc-file { display: flex; align-items: center; gap: 14px; }
+.rc-cal { width: 64px; flex: none; border-radius: var(--radius-md); border: 1px solid var(--line-strong); background: var(--surface); overflow: hidden; text-align: center; }
+.rc-cal__q { background: var(--ink); color: var(--on-primary); font-family: var(--font-display); font-size: 14px; line-height: 22px; }
+.rc-cal__y { font-family: var(--font-display); font-size: 20px; line-height: 30px; color: var(--ink); }
+.rc-memo { display: grid; grid-template-columns: 96px 1fr; gap: 2px 12px; font-size: 13px; line-height: 18px; padding: 10px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.rc-memo dt { color: var(--muted); font-weight: 700; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; line-height: 18px; }
+.rc-memo dd { margin: 0; }
+.rc-rubric { display: flex; align-items: center; gap: 10px; margin: 20px 0 10px; font-size: 11px; line-height: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.rc-rubric::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+/* Fiche de carte en surimpression. */
+.rc-sheet { width: min(880px, 100%); flex-direction: row; }
+.rc-sheet__art { position: relative; flex: none; width: var(--sheet-art-w); display: grid; place-items: center; background: var(--theme, var(--cat-other)); color: var(--on-primary); }
+.rc-sheet__art > .rc-ico { font-size: 96px; }
+.rc-sheet__art > .rc-ico svg { stroke-width: 1.4; }
+.rc-sheet__art .rc-time { position: absolute; top: 14px; left: 14px; height: 36px; padding: 0 14px 0 10px; }
+.rc-sheet__art .rc-time .rc-ico { font-size: 22px; }
+.rc-sheet__art .rc-time b { font-size: 26px; }
+.rc-sheet__art .rc-price { position: absolute; top: 20px; right: 14px; height: 26px; font-size: 13px; }
+.rc-sheet__art .rc-card__mark { bottom: 16px; right: auto; left: 50%; translate: -50% 0; height: 24px; font-size: 11px; }
+.rc-sheet__main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.rc-formatpick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.rc-format { display: grid; gap: 6px; padding: 10px; border-radius: var(--radius-md); border: 1.5px solid var(--line-strong); background: var(--surface); text-align: left; }
+.rc-format[aria-pressed="true"] { border: 2px solid var(--primary); padding: 9.5px; background: color-mix(in srgb, var(--primary) 5%, var(--surface)); }
+.rc-format__name { font-weight: 700; font-size: 14px; line-height: 18px; }
+.rc-format__line { display: flex; flex-wrap: wrap; gap: 4px; }
+
+/* ---------- En-tête d'écran ---------- */
+.rc-screenhead { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.rc-screenhead__title { margin: 0; display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-size: 28px; line-height: 32px; color: var(--ink); }
+.rc-screenhead__title .rc-ico { font-size: 26px; }
+.rc-todo { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 6px 0 12px; border-radius: var(--radius-pill); background: var(--drawn-soft); border: 1px solid var(--drawn); font-size: 14px; color: var(--ink); }
+.rc-todo b { font-weight: 700; }
+.rc-todo .rc-ico { font-size: 16px; color: var(--warning); }
+.rc-todo__go { display: inline-flex; align-items: center; gap: 2px; height: 26px; padding: 0 10px; border-radius: var(--radius-pill); background: var(--primary); color: var(--on-primary); font-size: 12px; font-weight: 600; border: 0; }
+.rc-section { display: flex; align-items: baseline; gap: 12px; margin: 0 0 12px; }
+.rc-section__title { margin: 0; font-family: var(--font-display); font-size: 20px; line-height: 24px; color: var(--ink); }
+.rc-section__meta { font-size: 13px; color: var(--muted); }
+
+/* ---------- Médaillon à initiales ---------- */
+.rc-medal { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-pill); background: var(--theme, var(--res-electoral)); color: var(--on-primary); font-family: var(--font-display); font-size: 16px; line-height: 1; box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--theme, var(--res-electoral)); }
+.rc-medal--lg { width: 64px; height: 64px; font-size: 24px; }
+.rc-medal--sm { width: 28px; height: 28px; font-size: 12px; box-shadow: none; }
+
+/* ---------- Alertes ---------- */
+.rc-alert { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 12px; border-radius: var(--radius-md); font-size: 13px; font-weight: 600; border: 1px solid transparent; }
+.rc-alert .rc-ico { font-size: 16px; }
+.rc-alert__kind { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; font-weight: 800; }
+.rc-alert--urgent { background: var(--danger); color: var(--on-primary); }
+.rc-alert--todo { background: var(--risk-soft); border-color: var(--warning); color: var(--warning); }
+.rc-alert--info { background: transparent; border-color: var(--line-strong); color: var(--muted); font-weight: 500; }
+
+/* ---------- Navigation ---------- */
+.rc-nav { display: grid; gap: 2px; width: var(--nav-w); padding: 12px; background: var(--sidebar); }
+.rc-nav__item { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px; border-radius: var(--radius-md); color: var(--ink); font-size: 14px; font-weight: 500; text-decoration: none; border: 0; background: transparent; text-align: left; }
+.rc-nav__item .rc-ico { font-size: 18px; color: var(--muted); }
+.rc-nav__item:hover { background: var(--surface); }
+.rc-nav__item[aria-current="page"] { background: var(--ink); color: var(--on-primary); font-weight: 600; }
+.rc-nav__item[aria-current="page"] .rc-ico { color: var(--on-primary); }
+.rc-nav__badge { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: var(--radius-pill); background: var(--danger); color: var(--on-primary); font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; }
+
+/* ---------- Coupure de presse ---------- */
+.rc-press { position: relative; padding: 14px 16px 16px; background: var(--paper-note); border: 1px solid var(--line); rotate: -.6deg; box-shadow: var(--shadow-card); clip-path: polygon(0 2%, 4% 0, 12% 1.5%, 22% 0, 35% 1%, 48% 0, 62% 1.5%, 75% 0, 88% 1%, 100% 0, 99% 50%, 100% 100%, 85% 98.5%, 70% 100%, 55% 98.5%, 40% 100%, 25% 98.5%, 10% 100%, 0 99%, 1% 50%); }
+.rc-press__paper { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; font-weight: 800; color: var(--muted); border-bottom: 2px solid var(--ink); padding-bottom: 4px; margin-bottom: 8px; display: flex; justify-content: space-between; }
+.rc-press__head { margin: 0; font-family: var(--font-display); font-size: 20px; line-height: 23px; color: var(--ink); }
+.rc-press__lede { margin: 6px 0 0; font-size: 13px; line-height: 18px; color: var(--muted); }
+
+/* ---------- Barre du bas ---------- */
+.rc-footbar { display: flex; align-items: center; gap: 12px; height: var(--footer-h); padding: 0 16px; background: var(--sidebar); border-top: 1px solid var(--line); }
+.rc-footbar__status { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.rc-footbar__status .rc-ico { font-size: 15px; }
+.rc-footbar .rc-spacer { flex: 1; }
+
+/* ---------- Variation qui monte puis se fixe ---------- */
+.rc-flashhost { position: relative; }
+.rc-flash { position: absolute; right: 8px; top: 6px; padding: 0 7px; border-radius: var(--radius-pill); font-size: 13px; font-weight: 700; line-height: 20px; animation: rc-up .9s cubic-bezier(.2, .8, .2, 1) both; pointer-events: none; }
+.rc-flash--gain { background: var(--gain-soft); color: var(--positive); border: 1px solid var(--gain-line); }
+.rc-flash--cost { background: var(--cost-soft); color: var(--danger); border: 1px solid var(--cost-line); }
+.rc-flash--risk { background: var(--risk-soft); color: var(--warning); border: 1px solid var(--risk-line); }
+.rc-flash--settled { animation: none; translate: 0 0; opacity: 1; }
+@keyframes rc-up { 0% { opacity: 0; translate: 0 14px; } 35% { opacity: 1; translate: 0 -6px; } 100% { opacity: 1; translate: 0 0; } }
+
+/* ---------- Réduction des animations ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .rc-root *, .rc-root *::before, .rc-root *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .rc-card:hover, .rc-card:focus-within, .rc-choice:hover { translate: none; }
+}
+
+/* ---------- Carte choisie (création, cible) ---------- */
+.rc-card--selected { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary), var(--shadow-card-lift); }
+.rc-card__check { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: var(--radius-pill); background: var(--primary); color: var(--on-primary); box-shadow: 0 0 0 2px var(--surface); }
+.rc-card__check .rc-ico { font-size: 15px; }
+
+/* ---------- Course aux intentions de vote ---------- */
+.rc-race { display: grid; gap: 10px; }
+.rc-race__row { display: grid; grid-template-columns: 28px 140px 1fr 56px; align-items: center; gap: 10px; font-size: 14px; }
+.rc-race__track { position: relative; height: 14px; border-radius: var(--radius-pill); background: var(--gauge-track); }
+.rc-race__bar { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--muted); transition: width .6s cubic-bezier(.2, .8, .2, 1); }
+.rc-race__row--you .rc-race__bar { background: var(--ink); box-shadow: 0 0 0 2px var(--drawn); }
+.rc-race__row--you .rc-race__name { font-weight: 700; }
+.rc-race__pct { text-align: right; font-weight: 700; }
+.rc-race__delta { display: block; font-size: 11px; font-weight: 600; line-height: 12px; }
+.rc-race__delta.up { color: var(--positive); } .rc-race__delta.down { color: var(--danger); }
+.rc-race__threshold { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); }
+.rc-race__threshold span { position: absolute; top: -16px; left: -20px; width: 44px; text-align: center; font-size: 10px; font-weight: 700; color: var(--muted); }
+
+/* ---------- Champs et bascule ---------- */
+.rc-field { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.rc-input { height: 44px; padding: 0 12px; border-radius: var(--radius-md); border: 1px solid var(--line-strong); background: var(--surface); font: inherit; font-size: 16px; font-weight: 500; color: var(--ink); }
+.rc-seg { display: inline-flex; padding: 3px; gap: 3px; border-radius: var(--radius-md); border: 1px solid var(--line-strong); background: var(--surface); }
+.rc-seg button { height: 36px; padding: 0 14px; border: 0; border-radius: 6px; background: transparent; font-size: 14px; font-weight: 600; }
+.rc-seg button[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); }
+.rc-pickchip { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: var(--radius-pill); border: 1px solid var(--line-strong); background: var(--surface); font-size: 13px; font-weight: 600; }
+.rc-pickchip[aria-pressed="true"] { border: 2px solid var(--primary); padding: 0 11px; background: color-mix(in srgb, var(--primary) 6%, var(--surface)); }
+
+/* ---------- Une de journal (fin de carrière) ---------- */
+.rc-une { background: var(--paper-note); border: 1px solid var(--line); box-shadow: var(--shadow-window); padding: 28px 36px 32px; }
+.rc-une__mast { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 3px double var(--ink); padding-bottom: 6px; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.rc-une__title { margin: 6px 0 0; text-align: center; font-family: var(--font-display); font-size: 40px; line-height: 44px; letter-spacing: .02em; color: var(--ink); }
+.rc-une__head { margin: 18px 0 8px; font-family: var(--font-display); font-size: 56px; line-height: .95; color: var(--ink); }
+.rc-une__cols { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 28px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--ink); }
+.rc-une__cols > section { display: grid; gap: 10px; align-content: start; }
+.rc-une__cols h3 { margin: 0; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+
+/* ---------- Entrée de journal ---------- */
+.rc-entry { display: grid; grid-template-columns: 64px 1fr; gap: 16px; padding: 16px; background: var(--paper-note); border: 1px solid var(--line); border-radius: var(--radius-md); }
+.rc-entry__lines { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+.rc-entry__lines li { display: flex; justify-content: space-between; gap: 12px; border-top: 1px dashed var(--line); padding-top: 4px; }
+
+/* ---------- Choix fané (résultat de décision) ---------- */
+.rc-choice--faded { opacity: .35; filter: grayscale(1); }
+.rc-result { margin-top: 18px; padding: 14px 16px; border-left: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); }
+.rc-card--slot .rc-formats .rc-ico { font-size: 13px; }
+.rc-minis--lg .rc-mini { zoom: 1.25; }
+
+/* ---------- Coque compacte (moins de 1300 px de large) ---------- */
+.rc-compact .rc-stat { padding: 10px; column-gap: 8px; }
+.rc-compact .rc-stat__ico { width: 28px; height: 28px; }
+.rc-compact .rc-stat__ico .rc-ico { font-size: 16px; }
+.rc-compact .rc-stat__value { font-size: 19px; line-height: 24px; }
+.rc-compact .rc-gauge { width: 72px !important; }
+.rc-compact .rc-tabs { gap: 6px; }
+.rc-compact .rc-tab { height: 92px; font-size: 12px; line-height: 14px; padding: 8px 3px 6px; }
+.rc-compact .rc-tab[aria-selected="true"] { padding: 7px 2px 5px; }
+.rc-compact .rc-tab__ico { width: 32px; height: 32px; }
+.rc-compact .rc-tab__count { display: none; }
+
+/* ---------- Distinction (carnet des carrières, fin de carrière) ---------- */
+.rc-awards { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.rc-award { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 10px 0 4px; border-radius: var(--radius-pill); border: 1px solid var(--line-strong); background: var(--surface); font-size: 13px; font-weight: 600; color: var(--ink); white-space: nowrap; --tone: var(--primary); }
+.rc-award__medal { display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--radius-pill); background: var(--tone); color: var(--on-primary); box-shadow: 0 0 0 2px var(--drawn); }
+.rc-award__medal .rc-ico { font-size: 13px; }
+.rc-award__count { margin-left: 2px; padding: 0 6px; border-radius: var(--radius-pill); background: var(--sidebar); font-size: 11px; line-height: 18px; font-weight: 700; color: var(--muted); }
+.rc-award--sm { height: 26px; padding: 0 8px 0 3px; gap: 5px; font-size: 12px; }
+.rc-award--sm .rc-award__medal { width: 20px; height: 20px; box-shadow: 0 0 0 1.5px var(--drawn); }
+.rc-award--sm .rc-award__medal .rc-ico { font-size: 11px; }
+.rc-compact .rc-stat__hint { display: none; }
