@@ -95,7 +95,7 @@
 	select: () => void
 )}
 	<label
-		class="rc-card relative cursor-pointer {checked
+		class="rc-card relative {checked
 			? '!border-ink shadow-[0_0_0_2px_var(--color-ink)]'
 			: ''} has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary"
 		style:--theme={theme}

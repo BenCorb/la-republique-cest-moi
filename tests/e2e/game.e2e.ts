@@ -329,7 +329,7 @@ test.describe('parcours de jeu', () => {
 		const bocage = page.getByTestId('media-media.bocage');
 		await expect(bocage).toContainText('Le Courrier du Bocage');
 		await expect(bocage).toContainText('Presse régionale');
-		await expect(page.getByTestId('media-media.horizon')).toContainText('Ne vous suit pas encore');
+		await expect(page.getByTestId('media-media.horizon')).toContainText(/ne vous suit pas encore/i);
 		// Interviews et déjeuners dans la fiche du média (refonte B-21).
 		const mediaSheet = page.getByTestId('media-sheet');
 		await page.getByTestId('open-media-media.horizon').click();
@@ -373,7 +373,7 @@ test.describe('parcours de jeu', () => {
 		await expect(page.getByTestId('era')).toContainText('Années 2000');
 		await expect(page.getByRole('heading', { name: 'Institutions' }).first()).toBeVisible();
 		await expect(page.getByText('Réservé aux parlementaires et aux ministres.')).toBeVisible();
-		// Institutions en cartes (refonte B-21) : réforme dans la fiche de chacune.
+		// Institutions en tableau (audit B-21) : réforme dans la fiche de chacune.
 		const cumul = page.getByTestId('institution-card-institution.cumul');
 		await expect(cumul).toContainText('Cumul des mandats');
 		await expect(cumul).toContainText('Cumul limité');
@@ -437,16 +437,25 @@ test.describe('parcours de jeu', () => {
 		await expect(page.getByText('Gouvernement conduit par Parti des Synthèses.')).toBeVisible();
 		await expect(page.getByTestId('party-party.fn')).toContainText('Front du Non');
 
-		// Démarche (B-05) : signée, annulable avant le tour, puis signée de nouveau.
-		await page.getByRole('button', { name: 'Adhérer au Parti des Synthèses' }).click();
-		await expect(page.getByTestId('party-party.ps')).toContainText('Signé');
-		await expect(page.getByRole('button', { name: 'Adhérer au Front du Non' })).toBeDisabled();
-		await page
-			.getByTestId('party-party.ps')
+		// Démarche (B-05) : signée, annulable avant le tour, puis signée de nouveau. Les
+		// partis sont en course aux intentions de vote ; l'adhésion est dans la fiche (audit B-21).
+		const franceSheet = page.getByTestId('france-sheet');
+		await page.getByTestId('open-party-party.ps').click();
+		await franceSheet.getByRole('button', { name: 'Adhérer au Parti des Synthèses' }).click();
+		await franceSheet.getByRole('button', { name: 'Fermer', exact: true }).last().click();
+		await expect(page.getByTestId('party-party.ps')).toContainText('Adhésion signée');
+		await page.getByTestId('open-party-party.fn').click();
+		await expect(
+			franceSheet.getByRole('button', { name: 'Adhérer au Front du Non' })
+		).toBeDisabled();
+		await franceSheet.getByRole('button', { name: 'Fermer', exact: true }).last().click();
+		await page.getByTestId('open-party-party.ps').click();
+		await franceSheet
 			.getByRole('button', { name: 'Annuler : adhésion au Parti des Synthèses' })
 			.click();
 		await expect(page.getByTestId('plan-procedures')).toContainText('Démarches signées · 0');
-		await page.getByRole('button', { name: 'Adhérer au Parti des Synthèses' }).click();
+		await franceSheet.getByRole('button', { name: 'Adhérer au Parti des Synthèses' }).click();
+		await franceSheet.getByRole('button', { name: 'Fermer', exact: true }).last().click();
 		await expect(page.getByTestId('plan-procedures')).toContainText('Adhérer à un parti');
 		await nextQuarter(page);
 		// Un événement peut survenir : il ne fait pas partie de ce parcours.
