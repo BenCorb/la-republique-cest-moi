@@ -42,7 +42,7 @@
 	);
 </script>
 
-<div class="flex flex-col items-center gap-5">
+<div class="@container flex flex-col items-center gap-5">
 	<article class="rc-une w-full max-w-[1040px]" aria-labelledby="end-title">
 		<div class="rc-une__mast">
 			<span>Édition spéciale</span><span>{rubric}</span><span>1,50 €</span>
@@ -69,8 +69,8 @@
 			</div>
 		</div>
 
-		<div class="rc-une__cols !grid-cols-1 md:!grid-cols-[1.3fr_1fr_1fr]">
-			<section aria-labelledby="moments-title">
+		<div class="rc-une__cols !grid-cols-1 @2xl:!grid-cols-2 @5xl:!grid-cols-[1.3fr_1fr_1fr]">
+			<section aria-labelledby="moments-title" class="@2xl:col-span-2 @5xl:col-span-1">
 				<h3 id="moments-title">Moments marquants</h3>
 				{#if summary.moments.length === 0}
 					<p class="text-sm text-muted">Une carrière discrète, sans fait saillant.</p>
