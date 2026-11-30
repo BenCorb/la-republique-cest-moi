@@ -59,21 +59,20 @@
 						theme={campaign ? 'var(--color-cat-field)' : 'var(--color-cat-institution)'}
 						icon={campaign ? ClipboardCheck : Vote}
 						mark={when(entry.turnsLeft)}
+						price={campaign?.poll ? `${campaign.poll.min}–${campaign.poll.max} %` : null}
 						kicker="{short(entry.label)}{entry.early ? ' anticipées' : ''} · {entry.dateLabel}"
 						title={capital(entry.stake)}
-						hint="{entry.label} du {entry.dateLabel}"
 						testid={campaign
 							? `campaign-summary-${campaign.campaignId}`
 							: `ballot-card-${entry.ballotId}`}
 					>
-						{#if campaign}
-							Préparation {campaign.preparation}{campaign.poll
-								? ` · sondage ${campaign.poll.min}–${campaign.poll.max} %`
-								: ''}
-						{:else}
+						{#if !campaign}
 							{entry.filing.replace(/^Candidatures closes au /u, 'Dépôt avant le ')}
 						{/if}
 						{#snippet foot()}
+							{#if campaign}
+								<span class="text-xs text-muted tabular-nums">Prép. {campaign.preparation}</span>
+							{/if}
 							{#if !campaign && entry.candidacyPlanned}
 								<Stamp label="Signé" tone="institution" />
 							{/if}

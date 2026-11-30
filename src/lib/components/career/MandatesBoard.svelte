@@ -28,6 +28,11 @@
 	}
 
 	const THEME = 'var(--color-cat-institution)';
+	/** Échéance courte pour la marque de la carte (« Terme T1 2010 ») ; la fiche garde le texte complet. */
+	const term = (ends: string): string | null => {
+		const date = /T\d \d{4}/u.exec(ends)?.[0];
+		return date ? `Terme ${date}` : null;
+	};
 	const rules = $derived(
 		career
 			? [
@@ -51,13 +56,11 @@
 						theme={THEME}
 						icon={Landmark}
 						time={entry.timePerTurn}
-						mark={entry.resignPlanned ? 'Démission signée' : null}
+						mark={entry.resignPlanned ? 'Démission signée' : term(entry.ends)}
 						kicker="{entry.within ? 'Fonction' : 'Mandat'} · {entry.since}"
 						title={entry.label}
-						hint="{entry.label} · {entry.ends}"
 						testid="mandate-card-{entry.instanceId}"
 					>
-						{entry.ends}
 						{#snippet foot()}
 							<button
 								type="button"

@@ -430,7 +430,12 @@
 	-webkit-line-clamp: 2;
 	-webkit-box-orient: vertical;
 	overflow: hidden;
-	hyphens: auto;
+	hyphens: manual;
+	overflow-wrap: break-word;
+}
+/* Carte d'onglet : titre sur trois lignes, jamais coupé en « … » d'ordinaire. */
+.rc-card__title--long {
+	-webkit-line-clamp: 3;
 }
 .rc-card__foot {
 	display: flex;

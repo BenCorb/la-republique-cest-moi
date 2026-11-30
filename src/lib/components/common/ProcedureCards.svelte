@@ -55,7 +55,6 @@
 					mark={signedCount(entry) > 0 ? 'Signée' : null}
 					kicker="Démarche · sans temps"
 					title={entry.label}
-					hint={entry.description}
 					testid="procedure-{entry.id}"
 				>
 					<span class="line-clamp-2">{entry.description}</span>

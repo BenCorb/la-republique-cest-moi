@@ -60,7 +60,6 @@
 					mark={planned(entry) ? 'Prévu' : entry.follows ? entry.relationLabel : null}
 					kicker={shortKind(entry.kindLabel)}
 					title={entry.name}
-					hint={entry.line}
 					dim={!entry.follows}
 					testid="media-{entry.mediaId}"
 				>

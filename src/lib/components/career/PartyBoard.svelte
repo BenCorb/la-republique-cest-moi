@@ -36,7 +36,6 @@
 						mark={party.bid ? 'Candidat' : null}
 						kicker="Votre parti"
 						title={party.party}
-						hint={party.party}
 						testid="party-career"
 					>
 						<b class="text-ink">{party.rank}</b>, {party.since}

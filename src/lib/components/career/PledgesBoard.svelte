@@ -96,32 +96,28 @@
 						theme={THEME}
 						icon={iconOf(entry)}
 						mark={entry.due ? `Échéance ${entry.due}` : 'Annoncée'}
+						price="{entry.progress} / 100"
 						kicker={entry.theme}
 						title={entry.label}
-						hint={entry.label}
 						testid="pledge-card-{entry.pledgeId}"
 					>
-						{#if entry.inProgress}
-							Avancement {entry.progress} / 100{entry.amended || entry.limited
-								? ' · au mieux partielle'
-								: ''}
-						{:else}
-							À réaliser en cas de victoire
-						{/if}
 						{#snippet foot()}
 							{#if entry.inProgress && promises.prepareActionId && entry.prepareAddable && !entry.preparePlanned}
 								{@render prepareButton(entry, true)}
 							{:else if entry.preparePlanned}
 								<span class="text-xs font-semibold text-positive">Préparée</span>
 							{/if}
+							{@const compact = entry.prepareAddable && !entry.preparePlanned}
 							<button
 								type="button"
-								class="rc-btn rc-btn--secondary rc-btn--sm ml-auto"
+								class="rc-btn rc-btn--secondary rc-btn--sm ml-auto shrink-0 {compact
+									? '!px-2'
+									: ''}"
 								aria-label="Voir la promesse : {entry.label}"
 								data-testid="open-pledge-{entry.pledgeId}"
 								onclick={() => show(entry.pledgeId)}
 							>
-								Voir<ChevronRight class="size-3.5" aria-hidden="true" />
+								{#if !compact}Voir{/if}<ChevronRight class="size-3.5" aria-hidden="true" />
 							</button>
 						{/snippet}
 					</InfoCard>

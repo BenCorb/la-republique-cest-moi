@@ -2,6 +2,7 @@
 	import { Hourglass } from '@lucide/svelte';
 	import type { Snippet } from 'svelte';
 	import Tip from '#lib/components/common/Tip.svelte';
+	import { tip } from '#lib/components/common/tip.ts';
 
 	/**
 	 * Carte d'un onglet (B-21, gabarit `rc-card`) : scrutin, mandat, emploi, proche,
@@ -26,7 +27,7 @@
 		/** Carte grisée (hors de portée). */
 		dim?: boolean;
 		testid?: string;
-		/** Texte complet en infobulle. */
+		/** Complément en infobulle du design (curseur « ? »), jamais l'infobulle native. */
 		hint?: string;
 		foot?: Snippet;
 		children?: Snippet;
@@ -55,7 +56,7 @@
 		class="rc-card rc-card--slot shrink-0 bg-canvas"
 		style:--theme={theme}
 		data-testid={testid}
-		title={hint}
+		use:tip={hint}
 	>
 		{#if Icon}<span class="rc-ico">
 				<Icon class="size-7" strokeWidth={1.6} aria-hidden="true" />
@@ -71,7 +72,7 @@
 			: ''}"
 		style:--theme={theme}
 		data-testid={testid}
-		title={hint}
+		use:tip={hint}
 	>
 		<span class="rc-card__band">
 			{#if initials}
@@ -98,7 +99,7 @@
 		<span class="rc-card__body">
 			<span class="flex min-w-0 flex-col gap-0.5">
 				{#if kicker}<span class="rc-card__kicker">{kicker}</span>{/if}
-				<span class="rc-card__title" lang="fr">{title}</span>
+				<span class="rc-card__title rc-card__title--long" lang="fr">{title}</span>
 				{#if children}<span class="text-xs text-muted">{@render children()}</span>{/if}
 			</span>
 			{#if foot}<span class="rc-card__foot">{@render foot()}</span>{/if}
