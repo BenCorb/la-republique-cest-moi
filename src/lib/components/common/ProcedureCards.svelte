@@ -4,7 +4,7 @@
 	import EffectChip from './EffectChip.svelte';
 	import ProcedureButton from './ProcedureButton.svelte';
 	import Sheet from './Sheet.svelte';
-	import { themeIdentity } from './identity.ts';
+	import { themeIdentity, type Identity } from './identity.ts';
 	import InfoCard from '#lib/components/tabs/InfoCard.svelte';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
 
@@ -21,16 +21,23 @@
 		groupId: string;
 		/** Nom accessible de la rangée. */
 		label?: string;
+		/** Couleur et icône imposées (sinon celles du thème du catalogue). */
+		theme?: string | null;
+		icon?: Identity['icon'] | null;
 		lead?: Snippet;
 	}
 
-	let { session, groupId, label = 'Démarches', lead }: Props = $props();
+	let { session, groupId, label = 'Démarches', theme = null, icon = null, lead }: Props = $props();
+	const lookOf = (category: string | null): { color: string; icon: Identity['icon'] } => {
+		const base = themeIdentity(category ?? groupId);
+		return { color: theme ?? base.color, icon: icon ?? base.icon };
+	};
 	const items = $derived(
 		session.snapshot.view?.procedureGroups.find((group) => group.id === groupId)?.actions ?? []
 	);
 	let chosen = $state<string | null>(null);
 	const item = $derived(items.find((entry) => entry.id === chosen) ?? null);
-	const identity = $derived(themeIdentity(item?.category ?? groupId));
+	const identity = $derived(lookOf(item?.category ?? null));
 	let sheet: { show: () => void; close: () => void } | undefined = $state();
 
 	function open(id: string): void {
@@ -46,7 +53,7 @@
 	<ul class="rc-hand" aria-label={label} data-testid="procedures-{groupId}">
 		{#if lead}{@render lead()}{/if}
 		{#each items as entry (entry.id)}
-			{@const look = themeIdentity(entry.category ?? groupId)}
+			{@const look = lookOf(entry.category)}
 			{@const step = { kind: 'action', id: entry.id } as const}
 			<li>
 				<InfoCard
