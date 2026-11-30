@@ -52,25 +52,17 @@
 						icon={BriefcaseBusiness}
 						time={job.time}
 						price={job.salary}
-						mark={job.sinecure ? 'Complaisance' : job.scheduleLabel}
+						mark={employment.leave?.planned
+							? 'Démission signée'
+							: job.sinecure
+								? 'Complaisance'
+								: job.scheduleLabel}
 						kicker="Emploi actuel"
 						title={job.label}
 					>
 						<span class="sr-only">{job.time} points réservés par trimestre.</span>
 						{job.status}
 						{#snippet foot()}
-							{#if employment.leave}
-								{@const leave = employment.leave}
-								<ProcedureButton
-									label={leave.label}
-									icon={LogOut}
-									subject="démission"
-									signed={leave.planned}
-									addable={leave.addable}
-									onsign={() => session.controller.addStep(leave.step)}
-									oncancel={() => session.controller.cancelStep(leave.step)}
-								/>
-							{/if}
 							<button
 								type="button"
 								class="rc-btn rc-btn--secondary rc-btn--sm ml-auto shrink-0"

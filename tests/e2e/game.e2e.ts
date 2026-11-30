@@ -691,7 +691,12 @@ test.describe('parcours de jeu', () => {
 
 		// Démission : on travaille encore ce trimestre.
 		await openTab(page, 'Vie privée', 'employment');
-		await page.getByRole('button', { name: 'Donner sa démission' }).click();
+		// Démission dans la fiche de l'emploi actuel (la carte n'a plus la place du bouton).
+		await page.getByTestId('open-current-job').click();
+
+		await jobSheet.getByRole('button', { name: 'Donner sa démission' }).click();
+		await jobSheet.getByRole('button', { name: 'Fermer', exact: true }).last().click();
+		await expect(page.getByTestId('current-job')).toContainText('Démission signée');
 		await expect(page.getByTestId('section-employment')).toContainText(
 			'Vous travaillez encore ce trimestre, libre au suivant.'
 		);
