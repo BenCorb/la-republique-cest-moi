@@ -143,9 +143,18 @@
 								onclick={() => open({ kind: 'party', id: party.id })}
 							>
 								<span class="rc-row__swatch">{party.acronym.slice(0, 3)}</span>
-								<span class="rc-row__main sm:max-w-[16rem]">
+								<span class="rc-row__main sm:w-[18rem] sm:flex-none">
 									<span class="rc-row__title">{party.name}</span>
-									<span class="rc-row__sub">{party.family}</span>
+									<span class="rc-row__sub flex flex-wrap items-center gap-x-2 gap-y-1">
+										{party.family}
+										{#if party.member}
+											<span class="rc-row__tag">Votre parti</span>
+										{:else if party.joinPlanned}
+											<span class="rc-row__tag">Adhésion signée</span>
+										{:else if party.governing}
+											<span class="rc-row__tag">Au gouvernement</span>
+										{/if}
+									</span>
 								</span>
 								<span class="rc-race__track hidden flex-1 sm:block" aria-hidden="true">
 									<span
@@ -154,13 +163,6 @@
 										style:background={partyTheme(party)}
 									></span>
 								</span>
-								{#if party.member}
-									<span class="rc-row__tag">Votre parti</span>
-								{:else if party.joinPlanned}
-									<span class="rc-row__tag">Adhésion signée</span>
-								{:else if party.governing}
-									<span class="rc-row__tag">Au gouvernement</span>
-								{/if}
 								<span class="rc-row__value w-14">{party.share} %</span>
 								<ChevronRight class="rc-row__chev size-4" aria-hidden="true" />
 							</button>

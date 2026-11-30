@@ -2189,6 +2189,7 @@ button.rc-row:focus-visible {
 }
 .rc-row__tag {
 	flex: none;
+	color: var(--color-ink);
 	border-radius: var(--radius-pill);
 	background: var(--color-drawn);
 	padding: 2px 8px;
