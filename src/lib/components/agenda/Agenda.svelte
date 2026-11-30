@@ -226,7 +226,7 @@
 							{/if}
 							{#if cardMark(card)}
 								{@const mark = cardMark(card)!}
-								<span class="rc-card__mark" title={card.kindLabel}>
+								<span class="rc-card__mark">
 									<mark.icon class="size-3.5" />
 									{mark.label}
 								</span>

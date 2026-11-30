@@ -121,10 +121,8 @@
 			{/if}
 			{#if mark}
 				<span class="rc-card__mark">
-					<Tip text={entry.kindLabel} mark="none" passive>
-						<mark.icon class="size-3" aria-hidden="true" />
-						{mark.label}
-					</Tip>
+					<mark.icon class="size-3" aria-hidden="true" />
+					{mark.label}
 				</span>
 			{/if}
 		</span>
