@@ -342,6 +342,15 @@
 	translate: 0 -4px;
 	box-shadow: var(--shadow-card-lift);
 }
+/* Carte d'onglet (InfoCard, B-21) : cliquable et soulevée si elle porte un bouton
+   d'ouverture « open-… », sinon flèche et carte immobile ; partout la même règle. */
+.rc-card--info:has(button[data-testid^='open-']:not(:disabled)) {
+	cursor: pointer;
+}
+.rc-card--info:not(:has(button[data-testid^='open-']:not(:disabled))):hover,
+.rc-card--info:not(:has(button[data-testid^='open-']:not(:disabled))):focus-within {
+	translate: none;
+}
 .rc-card__band {
 	position: relative;
 	display: grid;

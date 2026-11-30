@@ -52,18 +52,16 @@
 
 	/**
 	 * Carte entière cliquable, comme à l'agenda : un clic hors des boutons de la
-	 * carte déclenche son bouton d'ouverture (`data-testid="open-…"`), qui reste
-	 * le chemin du clavier et du lecteur d'écran.
+	 * carte déclenche son bouton d'ouverture (`data-testid="open-…"`), cherché au
+	 * moment du clic ; ce bouton reste le chemin du clavier et du lecteur d'écran.
+	 * Curseur et soulèvement suivent la présence de ce bouton (`rc-card--info`, CSS).
 	 */
-	let card: HTMLDivElement | undefined = $state();
-	let opener = $state<HTMLButtonElement | null>(null);
-	$effect(() => {
-		void foot;
-		opener = card?.querySelector<HTMLButtonElement>('button[data-testid^="open-"]') ?? null;
-	});
 	function openFromCard(event: MouseEvent): void {
 		const target = event.target as Element | null;
 		if (target?.closest('button, a, input, select, textarea, label, [role="button"]')) return;
+		const opener = (event.currentTarget as HTMLElement).querySelector<HTMLButtonElement>(
+			'button[data-testid^="open-"]'
+		);
 		if (opener && !opener.disabled) opener.click();
 	}
 </script>
@@ -71,8 +69,7 @@
 {#if slot}
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (clavier : bouton d'ouverture) -->
 	<div
-		bind:this={card}
-		class="rc-card rc-card--slot shrink-0 bg-canvas {opener ? 'cursor-pointer' : ''}"
+		class="rc-card rc-card--info rc-card--slot shrink-0 bg-canvas"
 		style:--theme={theme}
 		onclick={openFromCard}
 		data-testid={testid}
@@ -88,10 +85,9 @@
 {:else}
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (clavier : bouton d'ouverture) -->
 	<div
-		bind:this={card}
-		class="rc-card shrink-0 {opener ? 'cursor-pointer' : 'hover:!translate-y-0'} {initials
-			? 'rc-card--person'
-			: ''} {dim ? 'rc-card--locked' : ''}"
+		class="rc-card rc-card--info shrink-0 {initials ? 'rc-card--person' : ''} {dim
+			? 'rc-card--locked'
+			: ''}"
 		style:--theme={theme}
 		onclick={openFromCard}
 		data-testid={testid}

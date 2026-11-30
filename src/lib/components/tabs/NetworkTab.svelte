@@ -64,6 +64,7 @@
 	type Chosen =
 		| { kind: 'team' }
 		| { kind: 'activists' }
+		| { kind: 'budget' }
 		| { kind: 'post' | 'group' | 'upgrade' | 'person'; id: string }
 		| null;
 	let chosen = $state<Chosen>(null);
@@ -89,6 +90,15 @@
 		if (!view || !chosen) return base;
 		if (chosen.kind === 'team')
 			return { ...base, kicker: 'Votre équipe', title: 'Recrutement et anciens collaborateurs' };
+		if (chosen.kind === 'budget')
+			return {
+				...base,
+				theme: 'var(--color-res-budget)',
+				icon: PiggyBank,
+				kicker: 'Budget politique',
+				title: budget?.value ?? '',
+				sub: `${budget?.forecast ?? ''} prévu ce trimestre`
+			};
 		if (chosen.kind === 'activists')
 			return {
 				...base,
@@ -296,6 +306,17 @@
 									title={budget.value}
 								>
 									{budget.forecast} prévu
+									{#snippet foot()}
+										<button
+											type="button"
+											class="rc-btn rc-btn--secondary rc-btn--sm ml-auto"
+											aria-label="Voir le budget politique"
+											data-testid="open-budget"
+											onclick={() => open({ kind: 'budget' })}
+										>
+											Voir<ChevronRight class="size-3.5" aria-hidden="true" />
+										</button>
+									{/snippet}
 								</InfoCard>
 							</li>
 						{/if}
@@ -417,7 +438,18 @@
 		testid="network-sheet"
 		onclose={() => (chosen = null)}
 	>
-		{#if chosen?.kind === 'team'}
+		{#if chosen?.kind === 'budget'}
+			<div class="flex flex-col gap-2 text-sm" data-testid="budget-sheet">
+				<p>
+					Caisse de votre organisation, distincte de votre argent personnel : elle reçoit les
+					cotisations des militants et ce que produit l’organisation, et paie ses charges, vos
+					achats d’amélioration et les salaires que le crédit collaborateurs ne couvre pas.
+				</p>
+				<p class="text-xs text-muted">
+					Les démarches de financement (dons, rallonges) sont dans la même rangée.
+				</p>
+			</div>
+		{:else if chosen?.kind === 'team'}
 			<EntouragePanel {session} overview />
 		{:else if chosen?.kind === 'post'}
 			<EntouragePanel {session} postId={chosen.id} />

@@ -30,6 +30,9 @@
 	);
 	let chosen = $state<string | null>(null);
 	const offer = $derived(employment?.offers.find((entry) => entry.jobId === chosen) ?? null);
+	/** Fiche de l'emploi actuel (refonte B-21) plutôt qu'une offre. */
+	const CURRENT = 'current';
+	const current = $derived(chosen === CURRENT ? (employment?.current ?? null) : null);
 	let sheet: { show: () => void; close: () => void } | undefined = $state();
 
 	function open(id: string): void {
@@ -52,7 +55,6 @@
 						mark={job.sinecure ? 'Complaisance' : job.scheduleLabel}
 						kicker="Emploi actuel"
 						title={job.label}
-						hint="{job.label} · {job.scheduleLabel} · {job.time} points réservés par trimestre · {job.salary} net par trimestre · {job.status}."
 					>
 						<span class="sr-only">{job.time} points réservés par trimestre.</span>
 						{job.status}
@@ -69,6 +71,15 @@
 									oncancel={() => session.controller.cancelStep(leave.step)}
 								/>
 							{/if}
+							<button
+								type="button"
+								class="rc-btn rc-btn--secondary rc-btn--sm ml-auto shrink-0"
+								aria-label="Voir l’emploi : {job.label}"
+								data-testid="open-current-job"
+								onclick={() => open(CURRENT)}
+							>
+								{#if !employment.leave}Voir{/if}<ChevronRight class="size-3.5" aria-hidden="true" />
+							</button>
 						{/snippet}
 					</InfoCard>
 				</li>
@@ -147,11 +158,13 @@
 	</div>
 	<Sheet
 		bind:this={sheet}
-		theme={offer?.sinecure ? 'var(--color-warning)' : 'var(--color-cat-money)'}
-		icon={offer?.sinecure ? Gavel : BriefcaseBusiness}
-		mark={offer?.sinecure ? 'Complaisance' : null}
-		kicker={offer ? `Offre d’emploi · ${offer.offeredTo}` : null}
-		title={offer?.label ?? ''}
+		theme={(offer ?? current)?.sinecure ? 'var(--color-warning)' : 'var(--color-cat-money)'}
+		icon={(offer ?? current)?.sinecure ? Gavel : BriefcaseBusiness}
+		time={current?.time ?? null}
+		price={current?.salary ?? null}
+		mark={(offer ?? current)?.sinecure ? 'Complaisance' : null}
+		kicker={offer ? `Offre d’emploi · ${offer.offeredTo}` : current ? 'Emploi actuel' : null}
+		title={offer?.label ?? current?.label ?? ''}
 		sub={offer?.description ?? null}
 		testid="job-sheet"
 		onclose={() => (chosen = null)}
@@ -190,7 +203,39 @@
 				</p>
 			</div>
 		{/if}
+		{#if current}
+			<div class="flex flex-col gap-2 text-sm" data-testid="current-job-sheet">
+				<p>
+					<b>{current.scheduleLabel}</b> · {current.time} points réservés par trimestre ·
+					<span class="font-semibold text-positive">{current.salary}</span> net par trimestre
+				</p>
+				<p>{current.status}</p>
+				{#if current.sinecure}
+					<p class="text-warning">
+						Un salaire sans travail visible : chaque année passée à ce poste laisse une trace que la
+						justice pourrait qualifier d’emploi fictif.
+					</p>
+				{/if}
+				{#if employment.leave?.planned}
+					<p class="text-xs text-muted">Vous travaillez encore ce trimestre, libre au suivant.</p>
+				{/if}
+			</div>
+		{/if}
 		{#snippet foot()}
+			{#if current && employment.leave}
+				{@const leave = employment.leave}
+				<span class="mr-auto">
+					<ProcedureButton
+						label={leave.label}
+						icon={LogOut}
+						subject="démission"
+						signed={leave.planned}
+						addable={leave.addable}
+						onsign={() => session.controller.addStep(leave.step)}
+						oncancel={() => session.controller.cancelStep(leave.step)}
+					/>
+				</span>
+			{/if}
 			<button type="button" class="rc-btn rc-btn--secondary ml-auto" onclick={() => sheet?.close()}>
 				Fermer
 			</button>

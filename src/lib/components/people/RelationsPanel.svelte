@@ -70,7 +70,9 @@
 						{/each}
 						{#each Array.from({ length: person.unknownTraits }, (_, index) => index) as index (index)}
 							<li class="rounded-full border border-dashed border-line px-2 py-0.5 text-muted">
-								<Tip text="Trait encore à découvrir">?</Tip>
+								<Tip text="Trait encore à découvrir">
+									?<span class="sr-only"> trait encore à découvrir</span>
+								</Tip>
 							</li>
 						{/each}
 						{#if person.knownTraits.length === 0 && person.unknownTraits === 0}
