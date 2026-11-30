@@ -18,8 +18,11 @@
 	import HeaderStat from './HeaderStat.svelte';
 	import PlanNotebook from './PlanNotebook.svelte';
 	import PlanSheet from './PlanSheet.svelte';
+	import PressTicker from './PressTicker.svelte';
+	import { quarterHeadlines } from './press-rotation.ts';
 	import { TAB_LABELS, type GameTab } from './tabs.ts';
 	import TurnControls from './TurnControls.svelte';
+	import { setOpen } from '#lib/components/tabs/sections.svelte.ts';
 
 	/**
 	 * Coque de partie (DESIGN.md §3 et §11) : en-tête avec date, âge, ressources et
@@ -82,6 +85,9 @@
 	});
 	const heldGauge = <T extends { value: number }>(gauge: T, value: number | undefined): T =>
 		value === undefined ? gauge : { ...gauge, value };
+
+	/** Fil tournant de l'en-tête : titres du dernier trimestre publié (P3-13). */
+	const headlines = $derived(quarterHeadlines(view?.press ?? []));
 
 	/** Coque compacte sous 1 300 px (maquette `EcranTrimestre1100`). */
 	let width = $state(1440);
@@ -174,6 +180,13 @@
 					{`${view.territory.town} (${view.territory.department})`}
 					<span class="sr-only">{view.territory.region}</span>
 				</span>
+				<PressTicker
+					items={headlines}
+					onOpen={() => {
+						setOpen('press', true);
+						onTab('france');
+					}}
+				/>
 			</div>
 			<!-- Bande des indicateurs : date dans la colonne de la navigation, puis six cellules égales. -->
 			<div class="grid grid-cols-[var(--size-nav-w)_minmax(0,1fr)] border-t border-line">
