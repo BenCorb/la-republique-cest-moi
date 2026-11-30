@@ -8,7 +8,7 @@ import type { Content } from '../../content/types.ts';
 import { RESOURCE_IDS } from '../../content/types.ts';
 import type { ChoiceRecord, GameState, HistoryEntry, QuarterSnapshot } from '../../engine/index.ts';
 import { caseStepMessage, displayName, formatTurn, renderTemplate } from '../../engine/index.ts';
-import { formatCompactRange, formatResource } from '../format.ts';
+import { formatCompactRange, formatResource, quoteLabel } from '../format.ts';
 import type { BallotReportView } from './career.ts';
 import { ballotReportView, runoffReport } from './career.ts';
 import { mergeRefusalText } from './merges.ts';
@@ -133,7 +133,7 @@ export interface QuarterNoteView {
 
 /** Phrase de repli (choix sans récit au catalogue) : sobre, tirée de l'effet le plus visible. */
 function fallbackOutcome(entry: ChoiceRecord, label: string): string {
-	const opening = `Vous tranchez : « ${label} ».`;
+	const opening = `Vous tranchez : ${quoteLabel(label)}.`;
 	const money = entry.changes.find((change) => change.resource !== 'influence');
 	const influence = entry.changes.find((change) => change.resource === 'influence');
 	const stress = entry.gauges.find((change) => change.gauge === 'player.stress');

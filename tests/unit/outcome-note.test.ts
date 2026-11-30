@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { GameController } from '../../src/lib/game/app/controller.ts';
 import type { Content, EventChoice } from '../../src/lib/game/content/types.ts';
 import type { KeyValueStorage } from '../../src/lib/game/persistence/index.ts';
+import { quoteLabel } from '../../src/lib/game/app/format.ts';
 import { projectView, type NoteHighlightView } from '../../src/lib/game/app/view-model.ts';
 import {
 	commitTurn,
@@ -101,6 +102,11 @@ describe('résultat d’une décision', () => {
 		expect(outcome?.text).toContain('Vous tranchez : « Accepter »');
 		expect(outcome?.chips).toEqual([]);
 		expect(JSON.stringify(outcome)).not.toMatch(/article|Visibilité à venir|followUp/i);
+	});
+
+	it('n’imbrique pas de guillemets autour d’un libellé qui en contient déjà', () => {
+		expect(quoteLabel('Accepter')).toBe('« Accepter »');
+		expect(quoteLabel('Nier : « Ce fax est un faux »')).toBe('Nier : « Ce fax est un faux »');
 	});
 });
 

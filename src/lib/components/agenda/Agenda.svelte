@@ -176,9 +176,10 @@
 							<identity.icon class="size-4.5" />
 						</span>
 						{entry.label}
-						{#if entry.planned > 0}
-							<span class="text-[11px] text-muted">{entry.planned} au plan</span>
-						{/if}
+						<!-- Ligne réservée même vide : ajouter au plan ne décale pas la page (ancrage du défilement). -->
+						<span class="min-h-[1lh] text-[11px] text-muted">
+							{entry.planned > 0 ? `${entry.planned} au plan` : ''}
+						</span>
 					</button>
 				{/each}
 			</div>

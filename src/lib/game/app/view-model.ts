@@ -404,7 +404,7 @@ export function projectView(
 	const totalText = (id: (typeof RESOURCE_IDS)[number], short = false): string => {
 		const { min, max } = preview.resourceChanges[id];
 		return unread.has(id)
-			? unreadTotalText(id, min, max, content)
+			? unreadTotalText(id, min, max, content, short)
 			: formatRange(id, min, max, short);
 	};
 
@@ -702,6 +702,7 @@ export function projectView(
 			shortValue: formatResourceShort(id, state.resources[id]),
 			forecast: totalText(id),
 			shortForecast: totalText(id, true),
+			forecastUnread: unread.has(id),
 			trend: Math.sign(preview.resourceChanges[id].min + preview.resourceChanges[id].max) as
 				-1 | 0 | 1
 		})),

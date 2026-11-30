@@ -128,11 +128,31 @@ export function unreadTotalChip(
 	};
 }
 
-/** Texte d'un total non chiffré. */
-export function unreadTotalText(resource: ResourceId, min: number, max: number, content: Content) {
+/** Mot court d'une direction, pour une cellule d'en-tête (la flèche y est déjà une icône). */
+const SHORT_ARROW_WORDS: Readonly<Record<string, string>> = {
+	'↑': 'en hausse',
+	'↑↑': 'en nette hausse',
+	'↓': 'en baisse',
+	'↓↓': 'en nette baisse',
+	'↕': 'incertain'
+};
+
+/**
+ * Texte d'un total non chiffré, sans flèche : les tuiles affichent déjà le sens
+ * par une icône. `short` donne le seul mot de direction (en-tête), la forme longue
+ * le détail (infobulle, lecteur d'écran).
+ */
+export function unreadTotalText(
+	resource: ResourceId,
+	min: number,
+	max: number,
+	content: Content,
+	short = false
+): string {
 	const quantity = resource === 'influence' ? 'influence' : 'money';
 	const arrow = directionArrow(min, max, content.balance.forecast.quantities[quantity].strong);
-	return `${arrow} ${ARROW_WORDS[arrow] ?? ''}, non chiffré`;
+	if (short) return SHORT_ARROW_WORDS[arrow] ?? 'non chiffré';
+	return `${ARROW_WORDS[arrow] ?? 'variation'}, non chiffré (poste à pourvoir)`;
 }
 
 /** « La dernière fois » (D-03) : résultat réel de la dernière exécution d'une action. */

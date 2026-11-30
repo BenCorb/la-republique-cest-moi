@@ -72,7 +72,9 @@
 		défilantes sont « relative » pour contenir les éléments absolus (textes « sr-only »
 		des pastilles), qui sinon allongent le document et font défiler toute la page.
 	-->
-	<div class="relative grid h-dvh grid-rows-[auto_auto_1fr_auto] overflow-hidden">
+	<div
+		class="relative grid h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[auto_auto_1fr_auto] overflow-hidden"
+	>
 		<header class="border-b border-line bg-surface">
 			<div class="tricolor-rule h-1" aria-hidden="true"></div>
 			<!-- Bande d'identité : marque alignée sur la navigation, puis le personnage. -->
@@ -160,7 +162,8 @@
 							forecast={{
 								text: resource.shortForecast,
 								fullText: resource.forecast,
-								trend: resource.trend
+								trend: resource.trend,
+								unread: resource.forecastUnread
 							}}
 							testId="resource-{resource.id}"
 						/>

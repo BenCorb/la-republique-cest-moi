@@ -4,6 +4,7 @@
 	import Stamp from '#lib/components/common/Stamp.svelte';
 	import TierBadge from '#lib/components/common/TierBadge.svelte';
 	import BallotReport from '#lib/components/career/BallotReport.svelte';
+	import { quoteLabel } from '#lib/game/app/format.ts';
 	import type { DecisionView, OutcomeView } from '#lib/game/app/view-model.ts';
 
 	/**
@@ -92,9 +93,9 @@
 		<div class="p-6" data-testid="decision-outcome">
 			<p class="text-xs tracking-wide text-muted uppercase">{outcome.title}</p>
 			<h2 id="decision-title" class="mt-1 font-display text-xl font-bold text-primary">
-				« {outcome.choice} »
+				{quoteLabel(outcome.choice)}
 			</h2>
-			<p id="decision-text" class="mt-3 font-serif text-lg leading-relaxed">{outcome.text}</p>
+			<p id="decision-text" class="mt-3 leading-relaxed">{outcome.text}</p>
 			{#if outcome.report}
 				<div class="mt-4 rounded-md border border-line p-3">
 					<p class="mb-1 text-sm font-semibold">{outcome.report.title}</p>
@@ -102,7 +103,13 @@
 				</div>
 			{/if}
 			{#if outcome.chips.length > 0}
-				<div class="mt-4 flex flex-wrap gap-1.5" aria-label="Conséquences constatées">
+				<!-- Libellé visible : une pastille seule (« +1 ») reste compréhensible (pistes UI 3). -->
+				<div
+					class="mt-4 flex flex-wrap items-center gap-1.5"
+					role="group"
+					aria-labelledby="decision-consequences"
+				>
+					<span id="decision-consequences" class="text-xs text-muted">Conséquences :</span>
 					{#each shownChips as chip, index (index)}
 						<EffectChip {chip} />
 					{/each}
@@ -143,7 +150,9 @@
 			Décision attendue{decision.remaining > 0 ? ` · encore ${decision.remaining} ensuite` : ''}
 		</div>
 		<div class="p-6">
-			<h2 id="decision-title" class="font-serif text-2xl text-primary">{decision.title}</h2>
+			<h2 id="decision-title" class="font-display text-2xl font-bold text-primary">
+				{decision.title}
+			</h2>
 			<p id="decision-text" class="mt-3 leading-relaxed">{decision.text}</p>
 			{#if decision.appointment}
 				<p class="mt-3 font-semibold" data-testid="appointment-offer">{decision.appointment}</p>

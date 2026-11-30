@@ -21,6 +21,8 @@
 			readonly text: string;
 			readonly fullText?: string;
 			readonly trend: -1 | 0 | 1;
+			/** Direction seulement (non chiffrée) : pas de suffixe « prévu ». */
+			readonly unread?: boolean;
 		} | null;
 		/** Jauge 0–100 : palier, repères et prévision éventuelle. */
 		gauge?: GaugeDescription | null;
@@ -114,16 +116,19 @@
 				{/each}
 			</div>
 		{:else if forecast}
+			{@const detail =
+				forecast.fullText && forecast.fullText !== forecast.text ? forecast.fullText : null}
+			<!-- Une ligne, jamais de débordement (pistes UI 2) : le détail passe en infobulle. -->
 			<span
-				class="flex items-center gap-0.5 text-xs whitespace-nowrap tabular-nums {arrow.tone}"
-				title={forecast.fullText && forecast.fullText !== forecast.text
-					? forecast.fullText
-					: undefined}
+				class="flex min-w-0 items-center gap-0.5 text-xs whitespace-nowrap tabular-nums {arrow.tone}"
+				title={detail ?? undefined}
 			>
-				<arrow.icon class="size-3" aria-hidden="true" />
-				<span class="sr-only">Prévu ce trimestre :</span>
-				<DeltaFlash text={forecast.text} tone={arrow.flash} />
-				<span class="text-muted">prévu</span>
+				<arrow.icon class="size-3 shrink-0" aria-hidden="true" />
+				<span class="sr-only">Prévu ce trimestre : {detail ?? forecast.text}</span>
+				<span class="min-w-0 truncate" aria-hidden="true">
+					<DeltaFlash text={forecast.text} tone={arrow.flash} />
+					{#if !forecast.unread}<span class="text-muted">prévu</span>{/if}
+				</span>
 			</span>
 		{/if}
 	</dd>

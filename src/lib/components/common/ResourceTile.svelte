@@ -54,7 +54,10 @@
 				<p class="text-2xl leading-none font-bold tabular-nums">{resource.value}</p>
 				<p class="mt-0.5 flex items-center gap-0.5 text-sm tabular-nums {arrow.tone}">
 					<arrow.icon class="size-3.5" aria-hidden="true" />
-					<span>{resource.forecast} <span class="text-muted">prévu</span></span>
+					<span>
+						{resource.forecast}
+						{#if !resource.forecastUnread}<span class="text-muted">prévu</span>{/if}
+					</span>
 				</p>
 			</div>
 		</div>

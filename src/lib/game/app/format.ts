@@ -260,3 +260,11 @@ export function formatSavedAt(iso: string): string {
 	if (Number.isNaN(date.getTime())) return 'date inconnue';
 	return new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeStyle: 'short' }).format(date);
 }
+
+/**
+ * Cite un libellé entre guillemets français, sauf s'il en contient déjà
+ * (« Nier : « Ce fax est un faux » ») : on évite les guillemets imbriqués.
+ */
+export function quoteLabel(label: string): string {
+	return /[«»]/u.test(label) ? label : `« ${label} »`;
+}
