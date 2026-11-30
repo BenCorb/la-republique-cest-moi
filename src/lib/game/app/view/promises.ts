@@ -57,9 +57,15 @@ export interface PromiseOfferView {
 /** Promesse du registre, en clair. */
 export interface PledgeView {
 	readonly pledgeId: string;
+	/** Campagne de l'annonce. */
+	readonly campaignId: string;
 	readonly label: string;
 	readonly theme: string;
+	/** Icône Lucide du thème (catalogue), ou null. */
+	readonly icon: ActionIcon | null;
 	readonly status: string;
+	/** Échéance courte (« T3 2005 ») d'une promesse en cours, sinon null. */
+	readonly due: string | null;
 	/** Campagne et date de l'annonce. */
 	readonly origin: string;
 	readonly progress: number;
@@ -205,11 +211,14 @@ export function buildPromises(
 					: `${PROMISE_STATUS_LABELS[pledge.status]} au ${formatTurn(pledge.closedTurn ?? state.turn)}${recalls}`;
 			return {
 				pledgeId: pledge.pledgeId,
+				campaignId: pledge.campaignId,
 				label: definition?.label ?? pledge.promiseId,
 				theme: definition
 					? (content.promiseThemes[definition.theme]?.label ?? definition.theme)
 					: '',
+				icon: definition ? (content.promiseThemes[definition.theme]?.icon ?? null) : null,
 				status: lapsed ? 'Sans lendemain' : PROMISE_STATUS_LABELS[pledge.status],
+				due: inProgress ? formatTurn(pledge.dueTurn ?? state.turn) : null,
 				origin: `${election ?? 'Campagne'} — annoncée au ${formatTurn(pledge.announcedTurn)}`,
 				progress: pledge.progress,
 				inProgress,

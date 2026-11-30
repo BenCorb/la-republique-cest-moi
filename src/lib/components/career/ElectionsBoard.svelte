@@ -119,6 +119,9 @@
 				{#if ballot.refund}<p class="text-sm text-muted">{ballot.refund}</p>{/if}
 
 				{#if campaign}
+					{@const announced = career.promises.pledges.filter(
+						(pledge) => pledge.campaignId === campaign.campaignId && pledge.status === 'Annoncée'
+					)}
 					<section class="flex flex-col gap-3" aria-label="Campagne">
 						<h4 class="rc-rubric !my-0">Campagne</h4>
 						<p class="text-sm">
@@ -243,6 +246,17 @@
 					</section>
 
 					<section class="flex flex-col gap-2" aria-label="Engagements">
+						{#if announced.length > 0}
+							<h4 class="rc-rubric !my-0">Promesses annoncées</h4>
+							<ul class="flex flex-col gap-1 text-sm" data-testid="announced-{campaign.campaignId}">
+								{#each announced as pledge (pledge.pledgeId)}
+									<li class="flex items-baseline gap-2">
+										<span class="rc-label shrink-0 !text-[10px]">{pledge.theme}</span>
+										<span>{pledge.label}</span>
+									</li>
+								{/each}
+							</ul>
+						{/if}
 						<PromisesCard
 							{session}
 							promises={career.promises}

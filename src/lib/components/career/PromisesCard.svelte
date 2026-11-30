@@ -69,7 +69,9 @@
 				{campaign.detail}. Jusqu’à {promises.maxPerCampaign} annonces ; après la victoire, chaque promesse
 				devra être réalisée avant son échéance.
 			</p>
-			{#if campaign.offers.length === 0}
+			{#if campaign.made >= promises.maxPerCampaign}
+				<p class="text-xs text-muted">Engagements au complet pour cette campagne.</p>
+			{:else if campaign.offers.length === 0}
 				<p class="text-xs text-muted">Aucun engagement possible pour ce scrutin.</p>
 			{:else}
 				<ul class="grid gap-2 sm:grid-cols-2 2xl:grid-cols-4">

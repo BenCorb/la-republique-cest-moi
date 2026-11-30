@@ -1,7 +1,16 @@
 <script lang="ts">
-	import { ClipboardCheck, Flag, Landmark, Lock, Newspaper, Vote } from '@lucide/svelte';
+	import {
+		ClipboardCheck,
+		Flag,
+		Landmark,
+		Lock,
+		Newspaper,
+		ScrollText,
+		Vote
+	} from '@lucide/svelte';
 	import CareerPanel from '#lib/components/career/CareerPanel.svelte';
 	import ElectionsBoard from '#lib/components/career/ElectionsBoard.svelte';
+	import PledgesBoard from '#lib/components/career/PledgesBoard.svelte';
 	import WorldPanel from '#lib/components/world/WorldPanel.svelte';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
 	import InfoCard from './InfoCard.svelte';
@@ -19,6 +28,9 @@
 	const view = $derived(session.snapshot.view);
 	const campaigns = $derived(
 		view?.career.calendar.filter((ballot) => ballot.campaign !== null) ?? []
+	);
+	const openPledges = $derived(
+		view?.career.promises.pledges.filter((pledge) => pledge.inProgress).length ?? 0
 	);
 </script>
 
@@ -40,6 +52,19 @@
 					<CareerPanel {session} part="elections" />
 				{/snippet}
 			</Tile>
+
+			{#if openPledges > 0}
+				<Tile
+					id="promises"
+					title={openPledges > 1 ? 'Promesses en cours' : 'Promesse en cours'}
+					icon={ScrollText}
+					summary={view.sections.promises}
+					wide
+					bare
+				>
+					<PledgesBoard {session} />
+				</Tile>
+			{/if}
 
 			<Tile
 				id="mandates"

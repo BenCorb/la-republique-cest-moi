@@ -254,6 +254,7 @@ export type SectionId =
 	| 'situation'
 	| 'supports'
 	| 'elections'
+	| 'promises'
 	| 'mandates'
 	| 'party'
 	| 'media'
@@ -271,6 +272,26 @@ export type SectionId =
 
 const plural = (count: number, word: string, plural = `${word}s`): string =>
 	`${count} ${count > 1 ? plural : word}`;
+
+function promisesSummary(
+	pledges: readonly {
+		readonly inProgress: boolean;
+		readonly status: string;
+		readonly due: string | null;
+	}[]
+): string {
+	const running = pledges.filter((pledge) => pledge.inProgress);
+	const announced = pledges.filter((pledge) => pledge.status === 'Annoncée').length;
+	const parts: string[] = [];
+	if (running.length > 0) {
+		const next = running.map((pledge) => pledge.due).find((due) => due !== null);
+		parts.push(
+			`${plural(running.length, 'en cours', 'en cours')}${next ? `, prochaine échéance ${next}` : ''}`
+		);
+	}
+	if (announced > 0) parts.push(`${plural(announced, 'annoncée')} en campagne`);
+	return parts.length > 0 ? `${parts.join(' · ')}.` : 'Aucune promesse ouverte.';
+}
 
 /** Ligne de résumé de chaque section, lue à partir de la vue déjà projetée. */
 export function buildSectionSummaries(
@@ -301,6 +322,7 @@ export function buildSectionSummaries(
 				: nextBallot
 					? `Prochain scrutin : ${nextBallot.label}, ${nextBallot.dateLabel}.`
 					: 'Aucun scrutin annoncé.',
+		promises: promisesSummary(career.promises.pledges),
 		mandates:
 			career.mandates.length === 0
 				? 'Aucun mandat en cours.'
