@@ -1440,7 +1440,7 @@
 .rc-nav__item {
 	display: flex;
 	align-items: center;
-	gap: 10px;
+	gap: 9px;
 	min-width: 0;
 	height: 40px;
 	padding: 0 8px 0 12px;
@@ -1469,9 +1469,11 @@
 	color: var(--color-on-primary);
 }
 .rc-nav__badge {
-	flex-shrink: 0;
+	min-width: 0;
 	margin-left: auto;
-	min-width: 20px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 	height: 20px;
 	padding: 0 6px;
 	border-radius: var(--radius-pill);
@@ -1662,7 +1664,7 @@
 }
 .rc-race__row {
 	display: grid;
-	grid-template-columns: 28px 140px 1fr 56px;
+	grid-template-columns: 28px minmax(0, 1.2fr) minmax(64px, 1fr) 56px;
 	align-items: center;
 	gap: 10px;
 	font-size: 14px;
@@ -1683,6 +1685,9 @@
 .rc-race__row--you .rc-race__bar {
 	background: var(--color-ink);
 	box-shadow: 0 0 0 2px var(--color-drawn);
+}
+.rc-race__name {
+	line-height: 18px;
 }
 .rc-race__row--you .rc-race__name {
 	font-weight: 700;

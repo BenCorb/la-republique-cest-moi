@@ -161,7 +161,7 @@
 				<b class="shrink-0 whitespace-nowrap text-ink" data-testid="header-name">
 					{view.profile.name}
 				</b>
-				<span class="min-w-0 truncate">
+				<span class="shrink-0 whitespace-nowrap">
 					<span data-testid="header-function">
 						<span class="sr-only">Fonction : </span>{view.career.mainFunction}
 					</span>
@@ -274,7 +274,7 @@
 						onclick={() => onTab(item.id)}
 					>
 						<span class="rc-ico"><item.icon class="size-[18px]" aria-hidden="true" /></span>
-						<span class="min-w-0 truncate">{TAB_LABELS[item.id]}</span>
+						<span class="shrink-0 whitespace-nowrap">{TAB_LABELS[item.id]}</span>
 						{#if badge}
 							<span
 								class="rc-nav__badge"

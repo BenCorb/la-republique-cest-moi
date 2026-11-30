@@ -57,7 +57,7 @@
 							>
 								{party.acronym.slice(0, 3)}
 							</span>
-							<span class="rc-race__name min-w-0 truncate" title={party.name}>
+							<span class="rc-race__name min-w-0">
 								<span class="sr-only">{party.acronym} · </span>{party.name}
 							</span>
 							<span
