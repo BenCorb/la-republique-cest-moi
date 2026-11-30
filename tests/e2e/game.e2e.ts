@@ -57,6 +57,12 @@ async function openTab(page: Page, tab: string, ...sections: string[]): Promise<
 	}
 }
 
+/** Journal : toutes les années plutôt que la plus récente seule (B-21). */
+async function showAllYears(page: Page): Promise<void> {
+	const select = page.getByTestId('journal-year');
+	if ((await select.count()) > 0) await select.selectOption('all');
+}
+
 /** Annonce la retraite depuis la barre du bas, avec confirmation (D-08). */
 async function retire(page: Page): Promise<void> {
 	await page.getByRole('button', { name: 'Se retirer de la vie politique' }).click();
@@ -728,6 +734,7 @@ test.describe('parcours de jeu', () => {
 		await expect(page.getByRole('dialog')).toBeHidden();
 
 		await openTab(page, 'Journal');
+		await showAllYears(page);
 		await expect(page.getByText(/^Décision — /)).toHaveCount(1);
 	});
 
@@ -1223,6 +1230,7 @@ test.describe('résultats et note de cabinet (P3-14)', () => {
 		await page.getByRole('button', { name: 'Reprendre la carrière' }).click();
 		await expect(page.getByTestId('decision-dialog')).toBeHidden();
 		await openTab(page, 'Journal');
+		await showAllYears(page);
 		await expect(page.getByText(/^Décision — /)).toHaveCount(1);
 	});
 
