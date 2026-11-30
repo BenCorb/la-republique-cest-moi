@@ -368,6 +368,7 @@
 	right: 6px;
 }
 .rc-card__mark {
+	white-space: nowrap;
 	position: absolute;
 	right: 6px;
 	bottom: 6px;
@@ -1238,6 +1239,7 @@
 	font-size: 13px;
 }
 .rc-sheet__art .rc-card__mark {
+	white-space: nowrap;
 	bottom: 16px;
 	right: auto;
 	left: 50%;

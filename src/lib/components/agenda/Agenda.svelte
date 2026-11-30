@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { CircleCheck, Hourglass, Lock, Minus, Plus, X } from '@lucide/svelte';
 	import AgendaCard from './AgendaCard.svelte';
+	import { cardMark } from './card-mark.ts';
 	import EffectChip from '#lib/components/common/EffectChip.svelte';
 	import { actionIcon } from '#lib/components/common/action-icons.ts';
 	import { themeIdentity, type Identity } from '#lib/components/common/identity.ts';
@@ -222,9 +223,13 @@
 							{#if money}
 								<span class="rc-price tabular-nums">{money.value.replace(/^[−-]\s?/u, '')}</span>
 							{/if}
-							<span class="rc-card__mark">
-								{card.kindLabel}{lit && formats ? ` · ${lit.format}` : ''}
-							</span>
+							{#if cardMark(card)}
+								{@const mark = cardMark(card)!}
+								<span class="rc-card__mark" title={card.kindLabel}>
+									<mark.icon class="size-3.5" />
+									{mark.label}
+								</span>
+							{/if}
 						</div>
 
 						<div class="rc-sheet__main">

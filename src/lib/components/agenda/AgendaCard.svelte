@@ -1,18 +1,10 @@
 <script lang="ts">
-	import {
-		ArrowDown,
-		ArrowUp,
-		Clock,
-		ChevronRight,
-		Hourglass,
-		Plus,
-		RefreshCw,
-		TriangleExclamationPoint
-	} from '@lucide/svelte';
+	import { ArrowDown, ArrowUp, ChevronRight, Hourglass, Plus } from '@lucide/svelte';
 	import ResourceIcon from '#lib/components/common/ResourceIcon.svelte';
 	import { actionIcon } from '#lib/components/common/action-icons.ts';
 	import { identityOf, type Identity } from '#lib/components/common/identity.ts';
 	import type { AgendaCardView, ChipView } from '#lib/game/app/view-model.ts';
+	import { cardMark } from './card-mark.ts';
 
 	/**
 	 * Carte d'agenda repliée (pistes UI 5 et 6, gabarit `rc-card` de B-21) : taille fixe quelle que soit la
@@ -81,12 +73,7 @@
 		return /^[−-]|↓/u.test(chip.value);
 	}
 
-	const KIND_MARK = {
-		rotation: RefreshCw,
-		context: TriangleExclamationPoint,
-		opportunity: Clock
-	} as const;
-	const Mark = $derived(entry.kind === 'always' ? null : KIND_MARK[entry.kind]);
+	const mark = $derived(cardMark(entry));
 	/** Carte tirée (main du trimestre) : liseré doré et mention « Ce trimestre ». */
 	const drawn = $derived(entry.kind === 'rotation' || entry.kind === 'opportunity');
 	const ariaLabel = $derived(
@@ -131,10 +118,10 @@
 			{#if planned > 0}
 				<span class="rc-card__count" aria-hidden="true">+{planned}</span>
 			{/if}
-			{#if Mark}
+			{#if mark}
 				<span class="rc-card__mark" title={entry.kindLabel}>
-					<Mark class="size-3" aria-hidden="true" />
-					{drawn ? 'Ce trimestre' : entry.kindLabel}
+					<mark.icon class="size-3" aria-hidden="true" />
+					{mark.label}
 				</span>
 			{/if}
 		</span>
