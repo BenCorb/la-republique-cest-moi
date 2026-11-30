@@ -1,15 +1,19 @@
 <script lang="ts">
-	import { ChartBar, Flag, Gavel, Newspaper } from '@lucide/svelte';
-	import TierBadge from '#lib/components/common/TierBadge.svelte';
+	import { ChevronRight, Crown, Flag, Gavel, Newspaper, Plus, Vote } from '@lucide/svelte';
+	import ProcedureButton from '#lib/components/common/ProcedureButton.svelte';
+	import Sheet from '#lib/components/common/Sheet.svelte';
+	import StatBar from '#lib/components/common/StatBar.svelte';
 	import NewsPanel from '#lib/components/news/NewsPanel.svelte';
-	import WorldPanel from '#lib/components/world/WorldPanel.svelte';
+	import InstitutionsCard from '#lib/components/world/InstitutionsCard.svelte';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
+	import InfoCard from './InfoCard.svelte';
+	import { isOpen, setOpen } from './sections.svelte.ts';
 	import Tile from './Tile.svelte';
 
 	/**
-	 * Onglet La France en tableau de bord (D-02, B-19) : intentions de vote et
-	 * contexte national côte à côte, la presse du trimestre en coupures, puis les
-	 * institutions. Programmes, adhésion, réformes et archives de presse en détail.
+	 * Onglet La France (D-02, B-19, refonte B-21) : partis en cartes, contexte national
+	 * à plat, presse du trimestre en coupures, institutions en cartes. Sans dépliant :
+	 * programme et adhésion, archives de presse et réformes s'ouvrent dans une fiche.
 	 */
 	interface Props {
 		session: GameSession;
@@ -17,16 +21,98 @@
 
 	let { session }: Props = $props();
 	const view = $derived(session.snapshot.view);
-	const TONE_COLOR = {
-		good: 'var(--color-positive)',
-		neutral: 'var(--color-res-electoral)',
-		warning: 'var(--color-warning)',
-		danger: 'var(--color-danger)'
-	} as const;
-	/** Échelle des barres d'intentions : le premier parti remplit la barre. */
-	const top = $derived(Math.max(1, ...(view?.world.parties.map((party) => party.share) ?? [1])));
 	const latest = $derived(view?.news[0] ?? null);
+
+	type Chosen =
+		{ kind: 'party'; id: string } | { kind: 'institution'; id: string } | { kind: 'news' } | null;
+	let chosen = $state<Chosen>(null);
+	let sheet: { show: () => void; close: () => void } | undefined = $state();
+
+	function open(next: NonNullable<Chosen>): void {
+		chosen = next;
+		sheet?.show();
+	}
+
+	// La coupure de l'en-tête ouvre les actualités (P3-13) : demande posée par la coque.
+	$effect(() => {
+		if (sheet && isOpen('press', false)) {
+			setOpen('press', false);
+			open({ kind: 'news' });
+		}
+	});
+
+	const partyTheme = (party: { member: boolean; governing: boolean }): string =>
+		party.member
+			? 'var(--color-cat-party)'
+			: party.governing
+				? 'var(--color-primary)'
+				: 'var(--color-muted)';
+
+	const chosenId = $derived(chosen && 'id' in chosen ? chosen.id : null);
+	const chosenParty = $derived(
+		chosen?.kind === 'party'
+			? (view?.world.parties.find((party) => party.id === chosenId) ?? null)
+			: null
+	);
+	const chosenInstitution = $derived(
+		chosen?.kind === 'institution'
+			? (view?.world.institutions.parameters.find((entry) => entry.parameterId === chosenId) ??
+					null)
+			: null
+	);
+	const sheetLook = $derived.by(() => {
+		if (chosenParty)
+			return {
+				theme: partyTheme(chosenParty),
+				icon: null,
+				initials: chosenParty.acronym.slice(0, 3),
+				price: `${chosenParty.share} %`,
+				mark: chosenParty.member ? 'Votre parti' : chosenParty.governing ? 'Au gouvernement' : null,
+				kicker: chosenParty.family,
+				title: `${chosenParty.name} (${chosenParty.acronym})`,
+				sub: chosenParty.description
+			};
+		if (chosenInstitution)
+			return {
+				theme: 'var(--color-cat-institution)',
+				icon: Gavel,
+				initials: null,
+				price: null,
+				mark: chosenInstitution.pending ? 'Réforme en cours' : null,
+				kicker: 'Institution',
+				title: chosenInstitution.label,
+				sub: chosenInstitution.currentDescription
+			};
+		return {
+			theme: 'var(--color-cat-media)',
+			icon: Newspaper,
+			initials: null,
+			price: null,
+			mark: null,
+			kicker: 'La presse',
+			title: 'Actualités',
+			sub: 'Les vingt derniers trimestres de presse ; les plus anciens restent au journal.'
+		};
+	});
 </script>
+
+{#snippet join(party: NonNullable<typeof chosenParty>, ariaOnly = false)}
+	{@const world = view!.world}
+	{#if !party.member && world.joinActionId && (party.joinPlanned || !world.leave)}
+		{@const step = { kind: 'action', id: world.joinActionId, target: party.id } as const}
+		<ProcedureButton
+			label={ariaOnly ? 'Adhérer' : 'Adhérer au parti'}
+			icon={Plus}
+			ariaLabel="Adhérer au {party.name}"
+			subject="adhésion au {party.name}"
+			signed={party.joinPlanned}
+			addable={party.joinable}
+			reason={party.joinReason}
+			onsign={() => session.controller.addStep(step)}
+			oncancel={() => session.controller.cancelStep(step)}
+		/>
+	{/if}
+{/snippet}
 
 {#if view}
 	{@const world = view.world}
@@ -34,83 +120,70 @@
 		<div class="tiles">
 			<Tile
 				id="parties"
-				title="Intentions de vote"
-				icon={ChartBar}
+				title="Partis et intentions de vote"
+				icon={Vote}
 				summary={view.sections.parties}
-				detailLabel="Programmes, dirigeants et adhésion"
+				wide
+				bare
 			>
-				<div class="rc-race">
+				<ul class="rc-hand">
 					{#each world.parties as party (party.id)}
-						<div
-							class="rc-race__row !grid-cols-[28px_minmax(0,11rem)_minmax(0,1fr)_3rem] {party.member
-								? 'rc-race__row--you'
-								: ''}"
-						>
-							<span
-								class="rc-medal rc-medal--sm {party.acronym.length > 2 ? '!text-[9px]' : ''}"
-								style:--theme={party.member
-									? 'var(--color-cat-party)'
-									: party.governing
-										? 'var(--color-primary)'
-										: 'var(--color-muted)'}
-								aria-hidden="true"
+						<li>
+							<InfoCard
+								theme={partyTheme(party)}
+								initials={party.acronym.slice(0, 3)}
+								price="{party.share} %"
+								mark={party.member ? 'Votre parti' : party.governing ? 'Au gouvernement' : null}
+								kicker={party.family}
+								title={party.name}
+								testid="party-{party.id}"
 							>
-								{party.acronym.slice(0, 3)}
-							</span>
-							<span class="rc-race__name min-w-0">
-								<span class="sr-only">{party.acronym} · </span>{party.name}
-							</span>
-							<span
-								class="rc-race__track"
-								role="img"
-								aria-label="Intentions de vote : {party.name}, {party.share} %"
-							>
-								<span class="rc-race__bar" style:width="{Math.round((party.share / top) * 100)}%"
-								></span>
-							</span>
-							<span class="rc-race__pct tabular-nums">{party.share} %</span>
-						</div>
+								{#snippet foot()}
+									{@render join(party, true)}
+									<button
+										type="button"
+										class="rc-btn rc-btn--secondary rc-btn--sm ml-auto shrink-0"
+										aria-label="Voir le parti : {party.name}"
+										data-testid="open-party-{party.id}"
+										onclick={() => open({ kind: 'party', id: party.id })}
+									>
+										{#if party.member || !world.joinActionId || (world.leave && !party.joinPlanned)}Voir{/if}<ChevronRight
+											class="size-3.5"
+											aria-hidden="true"
+										/>
+									</button>
+								{/snippet}
+							</InfoCard>
+						</li>
 					{/each}
-				</div>
-				<p class="text-xs text-muted">
-					Part de chaque parti dans les intentions de vote · gouvernement : {world.governingParty}.
-				</p>
-				{#snippet detail()}
-					<WorldPanel {session} part="parties" />
-				{/snippet}
+				</ul>
 			</Tile>
 
-			<Tile
-				id="context"
-				title="Contexte national"
-				icon={Flag}
-				summary={view.sections.context}
-				detailLabel="Exécutif, époque et indicateurs en détail"
-			>
-				<dl class="flex flex-col gap-2 text-sm">
-					<div class="flex items-baseline justify-between gap-2">
-						<dt>Gouvernement</dt>
-						<dd class="text-right font-semibold">{world.governingParty}</dd>
-					</div>
-					<div class="flex items-baseline justify-between gap-2">
-						<dt>Époque</dt>
-						<dd class="text-right font-semibold">{world.era.label}</dd>
-					</div>
+			<Tile id="context" title="Contexte national" icon={Flag} summary={view.sections.context} wide>
+				<div class="flex flex-col gap-1 text-sm">
+					<p>
+						Gouvernement conduit par <span class="font-semibold">{world.governingParty}</span>.
+					</p>
+					<p data-testid="executive">
+						Président de la République : <span class="font-semibold">
+							{world.executive.president}
+						</span>
+						· Premier ministre : <span class="font-semibold">{world.executive.primeMinister}</span>
+						{#if world.executive.cohabitation}
+							<span class="font-semibold text-warning"> · cohabitation</span>
+						{/if}
+						<span class="text-muted"> · {world.executive.nextPresidential}</span>
+					</p>
+					<p data-testid="era">
+						Époque : <span class="font-semibold">{world.era.label}</span>
+						<span class="text-muted">— {world.era.description}</span>
+					</p>
+				</div>
+				<div class="grid gap-4 md:grid-cols-3">
 					{#each world.indicators as indicator (indicator.id)}
-						<div class="flex items-center justify-between gap-2">
-							<dt>{indicator.name}</dt>
-							<dd>
-								<TierBadge label={indicator.gauge.label} color={TONE_COLOR[indicator.gauge.tone]} />
-							</dd>
-						</div>
+						<StatBar name={indicator.name} gauge={indicator.gauge} />
 					{/each}
-				</dl>
-				{#if world.executive.cohabitation}
-					<p class="text-xs text-warning">Cohabitation au sommet de l’État.</p>
-				{/if}
-				{#snippet detail()}
-					<WorldPanel {session} part="context" />
-				{/snippet}
+				</div>
 			</Tile>
 
 			<Tile
@@ -118,10 +191,19 @@
 				title="La presse du trimestre"
 				icon={Newspaper}
 				summary={view.sections.press}
-				detailLabel="Toutes les actualités"
 				wide
 				bare
 			>
+				{#snippet aside()}
+					<button
+						type="button"
+						class="rc-btn rc-btn--ghost rc-btn--sm"
+						data-testid="open-news"
+						onclick={() => open({ kind: 'news' })}
+					>
+						Toutes les actualités<ChevronRight class="size-3.5" aria-hidden="true" />
+					</button>
+				{/snippet}
 				{#if !latest}
 					<p class="text-sm text-muted">Pas encore de nouvelles.</p>
 				{:else}
@@ -131,8 +213,8 @@
 								class="rc-press w-[17rem] max-w-full"
 								style:rotate={['-0.6deg', '0.8deg', '-1deg'][index]}
 							>
-								<div class="rc-press__paper">
-									<span class="min-w-0 truncate">{item.media}</span><span>{item.dateLabel}</span>
+								<div class="rc-press__paper flex-wrap">
+									<span class="min-w-0">{item.media}</span><span>{item.dateLabel}</span>
 								</div>
 								<h3 class="rc-press__head !text-lg !leading-[22px]">{item.title}</h3>
 								<p
@@ -148,9 +230,6 @@
 						{/each}
 					</ul>
 				{/if}
-				{#snippet detail()}
-					<NewsPanel {session} />
-				{/snippet}
 			</Tile>
 
 			<Tile
@@ -158,25 +237,87 @@
 				title="Institutions"
 				icon={Gavel}
 				summary={view.sections.institutions}
-				detailLabel="Niveaux, réformes possibles et historique"
+				wide
+				bare
 			>
-				<dl class="flex flex-col gap-1.5 text-sm">
+				<ul class="rc-hand">
 					{#each world.institutions.parameters as parameter (parameter.parameterId)}
-						<div class="flex items-baseline justify-between gap-2">
-							<dt class="min-w-0 truncate">{parameter.label}</dt>
-							<dd class="shrink-0 text-right font-semibold">{parameter.currentLabel}</dd>
-						</div>
+						<li data-testid="institution-card-{parameter.parameterId}">
+							<InfoCard
+								theme="var(--color-cat-institution)"
+								icon={Gavel}
+								mark={parameter.pending ? 'Réforme en cours' : null}
+								kicker="Institution"
+								title={parameter.label}
+							>
+								<b class="text-ink">{parameter.currentLabel}</b>
+								{#snippet foot()}
+									<button
+										type="button"
+										class="rc-btn rc-btn--secondary rc-btn--sm ml-auto"
+										aria-label="Voir l’institution : {parameter.label}"
+										data-testid="open-institution-{parameter.parameterId}"
+										onclick={() => open({ kind: 'institution', id: parameter.parameterId })}
+									>
+										{world.institutions.adoptionPercent !== null && !parameter.pending
+											? 'Réformer'
+											: 'Voir'}<ChevronRight class="size-3.5" aria-hidden="true" />
+									</button>
+								{/snippet}
+							</InfoCard>
+						</li>
 					{/each}
-				</dl>
-				{#if world.institutions.adoptionPercent !== null}
-					<p class="text-xs text-muted">
-						Vos propositions de réforme : {world.institutions.adoptionPercent} % de chances d’adoption.
-					</p>
-				{/if}
-				{#snippet detail()}
-					<WorldPanel {session} part="institutions" />
-				{/snippet}
+				</ul>
+				<p class="text-xs text-muted">
+					{world.institutions.adoptionPercent !== null
+						? `Vos propositions de réforme : ${world.institutions.adoptionPercent} % de chances d’adoption.`
+						: (world.institutions.lockedReason ?? '')}
+				</p>
 			</Tile>
 		</div>
 	</div>
+
+	<Sheet
+		bind:this={sheet}
+		theme={sheetLook.theme}
+		icon={sheetLook.icon}
+		initials={sheetLook.initials}
+		price={sheetLook.price}
+		mark={sheetLook.mark}
+		kicker={sheetLook.kicker}
+		title={sheetLook.title}
+		sub={sheetLook.sub}
+		testid="france-sheet"
+		onclose={() => (chosen = null)}
+	>
+		{#if chosenParty}
+			<div class="flex flex-col gap-2 text-sm" data-testid="party-sheet-{chosenParty.id}">
+				<p>Intentions de vote : <b class="tabular-nums">environ {chosenParty.share} %</b></p>
+				<p>Direction : <b>{chosenParty.leader}</b></p>
+				{#if chosenParty.governing}
+					<p class="inline-flex items-center gap-1 font-semibold text-primary">
+						<Crown class="size-3.5" aria-hidden="true" /> Au gouvernement
+					</p>
+				{/if}
+				<h4 class="rc-rubric !mb-0">Positions</h4>
+				<ul class="list-disc pl-5">
+					{#each chosenParty.positions as position (position)}<li>{position}</li>{/each}
+				</ul>
+			</div>
+		{:else if chosenInstitution}
+			<InstitutionsCard
+				{session}
+				institutions={world.institutions}
+				parameterId={chosenInstitution.parameterId}
+			/>
+		{:else if chosen?.kind === 'news'}
+			<NewsPanel {session} />
+		{/if}
+		{#snippet foot()}
+			{#if chosenParty}<span class="mr-auto">{@render join(chosenParty)}</span>{/if}
+			<button type="button" class="rc-btn rc-btn--secondary" onclick={() => sheet?.close()}>
+				Fermer
+			</button>
+		{/snippet}
+	</Sheet>
 {/if}

@@ -98,7 +98,7 @@
 		</span>
 		<span class="rc-card__body">
 			<span class="flex min-w-0 flex-col gap-0.5">
-				{#if kicker}<span class="rc-card__kicker">{kicker}</span>{/if}
+				{#if kicker}<span class="rc-card__kicker !whitespace-normal">{kicker}</span>{/if}
 				<span class="rc-card__title rc-card__title--long" lang="fr">{title}</span>
 				{#if children}<span class="text-xs text-muted">{@render children()}</span>{/if}
 			</span>

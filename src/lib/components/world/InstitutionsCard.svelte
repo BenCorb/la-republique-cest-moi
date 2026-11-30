@@ -10,12 +10,20 @@
 	interface Props {
 		session: GameSession;
 		institutions: InstitutionsView;
+		/** Un seul paramètre (fiche de l'onglet La France, B-21). */
+		parameterId?: string | null;
 	}
 
-	let { session, institutions }: Props = $props();
+	let { session, institutions, parameterId = null }: Props = $props();
+	const shown = $derived(
+		institutions.parameters.filter((entry) => !parameterId || entry.parameterId === parameterId)
+	);
 </script>
 
-<section class="card flex flex-col gap-3" aria-labelledby="institutions-title">
+<section
+	class="{parameterId ? '' : 'card'} flex flex-col gap-3"
+	aria-labelledby="institutions-title"
+>
 	<h2 id="institutions-title" class="sr-only">Institutions</h2>
 	<p class="text-xs text-muted">
 		Les règles valent pour tout le monde, vos adversaires compris, et survivent aux changements de
@@ -29,18 +37,18 @@
 		<p class="text-sm text-muted">{institutions.lockedReason}</p>
 	{/if}
 	<ul class="flex flex-col gap-2">
-		{#each institutions.parameters as parameter (parameter.parameterId)}
+		{#each shown as parameter (parameter.parameterId)}
 			<li
 				class="rounded border border-line p-3 text-sm"
 				data-testid="institution-{parameter.parameterId}"
 			>
 				<div class="flex items-baseline justify-between gap-3">
-					<span class="font-medium">{parameter.label}</span>
+					<span class="font-medium">{parameterId ? 'En vigueur' : parameter.label}</span>
 					<span class="shrink-0 rounded bg-sidebar px-2 py-0.5 text-xs">
 						{parameter.currentLabel}
 					</span>
 				</div>
-				<p class="text-xs text-muted">{parameter.currentDescription}</p>
+				{#if !parameterId}<p class="text-xs text-muted">{parameter.currentDescription}</p>{/if}
 				<p class="text-xs" aria-label="Échelle : {parameter.label}">
 					{#each parameter.levels as level, index (level.levelId)}
 						{#if index > 0}<span aria-hidden="true"> · </span>{/if}

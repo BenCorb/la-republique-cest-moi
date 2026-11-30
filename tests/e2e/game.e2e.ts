@@ -367,10 +367,11 @@ test.describe('parcours de jeu', () => {
 		await expect(page.getByTestId('era')).toContainText('Années 2000');
 		await expect(page.getByRole('heading', { name: 'Institutions' }).first()).toBeVisible();
 		await expect(page.getByText('Réservé aux parlementaires et aux ministres.')).toBeVisible();
-		const cumul = page.getByTestId('institution-institution.cumul');
+		// Institutions en cartes (refonte B-21) : réforme dans la fiche de chacune.
+		const cumul = page.getByTestId('institution-card-institution.cumul');
 		await expect(cumul).toContainText('Cumul des mandats');
 		await expect(cumul).toContainText('Cumul limité');
-		await expect(page.getByTestId('institution-institution.press')).toContainText(
+		await expect(page.getByTestId('institution-card-institution.press')).toContainText(
 			'Liberté encadrée'
 		);
 		await expect(page.getByRole('button', { name: /^Proposer :/ })).toHaveCount(0);
@@ -416,7 +417,8 @@ test.describe('parcours de jeu', () => {
 		await expect(page.getByRole('heading', { name: 'Tendances', exact: true })).toBeVisible();
 		await expect(page.getByTestId('trend-influence')).toBeVisible();
 
-		await openTab(page, 'La France', 'press');
+		await openTab(page, 'La France');
+		await page.getByTestId('open-news').click();
 		await expect(page.getByRole('heading', { name: 'Actualités', exact: true })).toBeVisible();
 		await expect(page.getByText('Seulement les articles vous concernant')).toBeVisible();
 	});
@@ -927,10 +929,7 @@ test.describe('parcours de jeu', () => {
 			await startCareer(page);
 			const top = async (id: string): Promise<number> =>
 				(await page.getByTestId(`section-${id}`).boundingBox())?.y ?? -1;
-			for (const [tab, left, right] of [
-				['Vie privée', 'health', 'justice'],
-				['La France', 'parties', 'context']
-			] as const) {
+			for (const [tab, left, right] of [['Vie privée', 'health', 'justice']] as const) {
 				await openTab(page, tab);
 				// Deux cartes côte à côte, un seul titre par carte, détail replié par défaut.
 				expect(await top(left), tab).toBe(await top(right));
