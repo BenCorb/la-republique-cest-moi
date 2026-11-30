@@ -84,16 +84,16 @@
 			</p>
 		{/if}
 		{#if shownPosts.length > 0}
-			<ul class="grid gap-4 {postId ? '' : 'xl:grid-cols-2'}">
+			<ul class="grid gap-4 {postId || overview ? '' : 'xl:grid-cols-2'}">
 				{#each shownPosts as post (post.id)}
 					<li class="{postId ? '' : 'card'} flex flex-col gap-3" data-testid="post-{post.id}">
 						{#if !postId}
-							<div class="flex items-start justify-between gap-3">
-								<div>
+							<div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+								<div class="min-w-0 flex-1 basis-48">
 									<h2 class="font-serif text-lg">{post.label}</h2>
 									<p class="text-xs text-muted">{post.description}</p>
 								</div>
-								<span class="shrink-0 rounded bg-sidebar px-2 py-0.5 text-xs">{post.salary}</span>
+								<span class="rounded bg-sidebar px-2 py-0.5 text-xs">{post.salary}</span>
 							</div>
 						{/if}
 
