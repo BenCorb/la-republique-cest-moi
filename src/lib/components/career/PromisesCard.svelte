@@ -83,13 +83,13 @@
 						>
 							<div class="flex flex-wrap items-center justify-between gap-1">
 								<span
-									class="inline-flex items-center gap-1 rounded-sm bg-sidebar px-1.5 text-[10px] leading-4 font-bold tracking-wider text-muted uppercase"
+									class="inline-flex items-center gap-1 rounded-sm bg-sidebar px-1.5 text-[11px] leading-4 font-bold tracking-wider text-muted uppercase"
 								>
 									{#if Icon}<Icon class="size-3" aria-hidden="true" />{/if}
 									{offer.theme}
 								</span>
 								<span
-									class="inline-flex items-center gap-0.5 rounded-sm px-1.5 text-[10px] leading-4 font-bold tracking-wider whitespace-nowrap uppercase {offer.origin ===
+									class="inline-flex items-center gap-0.5 rounded-sm px-1.5 text-[11px] leading-4 font-bold tracking-wider whitespace-nowrap uppercase {offer.origin ===
 									'topical'
 										? 'bg-risk-soft text-warning'
 										: 'bg-[#e6ebf1] text-primary'}"

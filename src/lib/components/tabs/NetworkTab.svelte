@@ -194,7 +194,7 @@
 											data-testid="open-post-{post.id}"
 											onclick={() => open({ kind: 'post', id: post.id })}
 										>
-											Voir<ChevronRight class="size-3.5" aria-hidden="true" />
+											<ChevronRight class="size-3.5" aria-hidden="true" />
 										</button>
 									{/snippet}
 								</InfoCard>
@@ -235,11 +235,9 @@
 									: closedPosts[0]!.label}
 								slot
 							>
-								<span class="line-clamp-4">
-									{closedPosts.length > 1
-										? `${closedPosts.map((post) => post.label).join(', ')} : s’ouvrent avec l’influence et les mandats.`
-										: `Poste fermé : ${closedPosts[0]!.lockedReason}`}
-								</span>
+								{closedPosts.length > 1
+									? 'S’ouvrent avec l’influence et les mandats.'
+									: `Poste fermé : ${closedPosts[0]!.lockedReason}`}
 								{#snippet foot()}
 									<button
 										type="button"
@@ -292,7 +290,7 @@
 										data-testid="open-activists"
 										onclick={() => open({ kind: 'activists' })}
 									>
-										Voir<ChevronRight class="size-3.5" aria-hidden="true" />
+										<ChevronRight class="size-3.5" aria-hidden="true" />
 									</button>
 								{/snippet}
 							</InfoCard>
@@ -314,7 +312,7 @@
 											data-testid="open-budget"
 											onclick={() => open({ kind: 'budget' })}
 										>
-											Voir<ChevronRight class="size-3.5" aria-hidden="true" />
+											<ChevronRight class="size-3.5" aria-hidden="true" />
 										</button>
 									{/snippet}
 								</InfoCard>
@@ -343,7 +341,7 @@
 											data-testid="open-group-{group.upgradeId}"
 											onclick={() => open({ kind: 'group', id: group.upgradeId })}
 										>
-											Voir<ChevronRight class="size-3.5" aria-hidden="true" />
+											<ChevronRight class="size-3.5" aria-hidden="true" />
 										</button>
 									{/snippet}
 								</InfoCard>
@@ -374,7 +372,7 @@
 										data-testid="open-upgrade-{upgrade.id}"
 										onclick={() => open({ kind: 'upgrade', id: upgrade.id })}
 									>
-										Voir<ChevronRight class="size-3.5" aria-hidden="true" />
+										<ChevronRight class="size-3.5" aria-hidden="true" />
 									</button>
 								{/snippet}
 							</InfoCard>
@@ -415,7 +413,7 @@
 											data-testid="open-person-{person.id}"
 											onclick={() => open({ kind: 'person', id: person.id })}
 										>
-											Voir<ChevronRight class="size-3.5" aria-hidden="true" />
+											<ChevronRight class="size-3.5" aria-hidden="true" />
 										</button>
 									{/snippet}
 								</InfoCard>

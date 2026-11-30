@@ -94,7 +94,7 @@
 						: ''} {error ? '!border-danger !shadow-[0_0_0_1px_var(--color-danger)]' : ''}"
 					style:--theme={identity.color}
 					data-testid="notebook-step"
-					title={error ? `${step.label} — ${error}` : step.label}
+					use:tip={error ? `${step.label} — ${error}` : step.label}
 				>
 					<span class="rc-mini__band" aria-hidden="true">
 						<span class="rc-mini__time">
@@ -218,7 +218,7 @@
 								: 'border-line'}"
 							data-testid="notebook-procedure"
 						>
-							<span class="min-w-0" title={step.label}>{step.label}</span>
+							<span class="min-w-0">{step.label}</span>
 							{#if error}
 								<span class="flex items-start gap-1 text-xs text-danger">
 									<OctagonExclamationPoint class="mt-0.5 size-3 shrink-0" aria-hidden="true" />

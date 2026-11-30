@@ -107,17 +107,14 @@
 							{:else if entry.preparePlanned}
 								<span class="text-xs font-semibold text-positive">Préparée</span>
 							{/if}
-							{@const compact = entry.prepareAddable && !entry.preparePlanned}
 							<button
 								type="button"
-								class="rc-btn rc-btn--secondary rc-btn--sm ml-auto shrink-0 {compact
-									? '!px-2'
-									: ''}"
+								class="rc-btn rc-btn--secondary rc-btn--sm ml-auto shrink-0"
 								aria-label="Voir la promesse : {entry.label}"
 								data-testid="open-pledge-{entry.pledgeId}"
 								onclick={() => show(entry.pledgeId)}
 							>
-								{#if !compact}Voir{/if}<ChevronRight class="size-3.5" aria-hidden="true" />
+								<ChevronRight class="size-3.5" aria-hidden="true" />
 							</button>
 						{/snippet}
 					</InfoCard>

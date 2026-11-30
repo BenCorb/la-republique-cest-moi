@@ -102,7 +102,7 @@
 					class="flex min-w-0 shrink items-center gap-2 text-sm text-danger"
 					data-testid="retirement-announced"
 				>
-					<span class="truncate" title="Retraite annoncée : effet à la fin du trimestre.">
+					<span use:tip={'Retraite annoncée : effet à la fin du trimestre.'}>
 						Retraite annoncée
 					</span>
 					<button
@@ -139,9 +139,8 @@
 			</p>
 			{#if blockedReason}
 				<p
-					class="max-w-[50%] min-w-0 shrink-0 truncate text-[13px] text-warning"
+					class="max-w-[50%] min-w-0 shrink-0 text-[13px] leading-4 text-warning"
 					id="advance-blocked"
-					title={blockedReason}
 				>
 					{blockedReason}
 				</p>

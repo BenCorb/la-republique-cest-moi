@@ -40,7 +40,7 @@
 			<Icon class="size-[18px] shrink-0 text-muted" aria-hidden="true" />
 			<span class="rc-section__title shrink-0 group-hover:underline">{title}</span>
 			<span
-				class="rc-section__meta min-w-0 flex-1 truncate font-sans font-normal"
+				class="rc-section__meta min-w-0 flex-1 font-sans font-normal"
 				data-testid="section-summary-{id}"
 			>
 				{summary}

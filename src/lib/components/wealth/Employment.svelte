@@ -78,7 +78,7 @@
 								data-testid="open-current-job"
 								onclick={() => open(CURRENT)}
 							>
-								{#if !employment.leave}Voir{/if}<ChevronRight class="size-3.5" aria-hidden="true" />
+								<ChevronRight class="size-3.5" aria-hidden="true" />
 							</button>
 						{/snippet}
 					</InfoCard>
@@ -122,7 +122,7 @@
 								data-testid="open-job-{offer.jobId}"
 								onclick={() => open(offer.jobId)}
 							>
-								Voir<ChevronRight class="size-3.5" aria-hidden="true" />
+								<ChevronRight class="size-3.5" aria-hidden="true" />
 							</button>
 						{/snippet}
 					</InfoCard>

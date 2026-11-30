@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { ChevronDown, ChevronUp, Compass, X } from '@lucide/svelte';
+	import { tip } from '#lib/components/common/tip.ts';
 	import type { FirstStepsView } from '#lib/game/app/view-model.ts';
 	import { TAB_LABELS, type GameTab } from './tabs.ts';
 
@@ -38,7 +39,7 @@
 					></i>
 				{/each}
 			</span>
-			<p class="min-w-0 flex-1 truncate text-ink" title={current.hint}>
+			<p class="min-w-0 flex-1 text-ink" use:tip={current.hint}>
 				{current.label}
 			</p>
 			<button

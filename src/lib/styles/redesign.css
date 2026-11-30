@@ -121,6 +121,10 @@
 	font-size: 13px;
 	gap: 6px;
 }
+/* Bouton d'ouverture réduit au chevron (audit B-21) : carré. */
+.rc-btn--sm:has(> svg:only-child) {
+	padding: 0 8px;
+}
 .rc-btn--sm .rc-ico {
 	font-size: 15px;
 }
@@ -400,7 +404,7 @@ button.rc-card:not(:disabled) .rc-tip,
 	border-radius: var(--radius-pill);
 	background: var(--color-drawn);
 	color: var(--color-ink);
-	font-size: 10px;
+	font-size: 11px;
 	font-weight: 700;
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
@@ -430,8 +434,8 @@ button.rc-card:not(:disabled) .rc-tip,
 	padding: 8px 10px 10px;
 }
 .rc-card__kicker {
-	font-size: 10px;
-	line-height: 13px;
+	font-size: 11px;
+	line-height: 14px;
 	font-weight: 700;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
@@ -1438,7 +1442,7 @@ button.rc-card:not(:disabled) .rc-tip,
 	font-size: 16px;
 }
 .rc-alert__kind {
-	font-size: 10px;
+	font-size: 11px;
 	letter-spacing: 0.1em;
 	text-transform: uppercase;
 	font-weight: 800;
@@ -1548,7 +1552,7 @@ button.rc-card:not(:disabled) .rc-tip,
 	);
 }
 .rc-press__paper {
-	font-size: 10px;
+	font-size: 11px;
 	letter-spacing: 0.14em;
 	text-transform: uppercase;
 	font-weight: 800;

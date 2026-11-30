@@ -64,7 +64,6 @@
 					title={entry.label}
 					testid="procedure-{entry.id}"
 				>
-					<span class="line-clamp-2">{entry.description}</span>
 					{#snippet foot()}
 						{#if !entry.formats}
 							<ProcedureButton
@@ -87,10 +86,7 @@
 							data-testid="open-procedure-{entry.id}"
 							onclick={() => open(entry.id)}
 						>
-							{entry.formats ? 'Choisir' : 'Voir'}<ChevronRight
-								class="size-3.5"
-								aria-hidden="true"
-							/>
+							{entry.formats ? 'Choisir' : ''}<ChevronRight class="size-3.5" aria-hidden="true" />
 						</button>
 					{/snippet}
 				</InfoCard>

@@ -111,7 +111,7 @@
 							<li data-testid="pledge-{pledge.pledgeId}">
 								<span class="flex items-baseline justify-between gap-3">
 									<b>{pledge.label}</b>
-									<span class="rc-label shrink-0 !text-[10px]">{pledge.status}</span>
+									<span class="rc-label shrink-0 !text-[11px]">{pledge.status}</span>
 								</span>
 								<span class="block text-xs text-muted">{pledge.origin} · {pledge.detail}</span>
 							</li>

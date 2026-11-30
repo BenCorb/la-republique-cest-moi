@@ -3,6 +3,7 @@
 	import { untrack } from 'svelte';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { fly } from 'svelte/transition';
+	import { tip } from '#lib/components/common/tip.ts';
 	import type { PressItemView } from '#lib/game/app/view-model.ts';
 
 	/**
@@ -103,7 +104,7 @@
 		<button
 			type="button"
 			class="flex min-w-0 flex-1 items-center gap-2 rounded-sm py-0.5 text-left"
-			title="{item.media} : {item.title}"
+			use:tip={`${item.media} : ${item.title}`}
 			onclick={onOpen}
 		>
 			<Newspaper class="size-3.5 shrink-0 text-ink" aria-hidden="true" />
@@ -113,7 +114,7 @@
 					in:fly={{ y: 8, duration: still ? 0 : 250 }}
 				>
 					<span
-						class="rc-label shrink-0 border-r border-line pr-2 !text-[10px] !tracking-[0.14em] {item.critical
+						class="rc-label shrink-0 border-r border-line pr-2 !text-[11px] !tracking-[0.14em] {item.critical
 							? 'text-danger'
 							: 'text-muted'}"
 					>
