@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Crown, LogOut, Plus } from '@lucide/svelte';
+	import { Crown, Plus } from '@lucide/svelte';
 	import ProcedureButton from '../common/ProcedureButton.svelte';
 	import StatBar from '#lib/components/common/StatBar.svelte';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
@@ -12,7 +12,7 @@
 	 */
 	interface Props {
 		session: GameSession;
-		part: 'context' | 'affiliation' | 'parties' | 'institutions';
+		part: 'context' | 'parties' | 'institutions';
 	}
 
 	let { session, part }: Props = $props();
@@ -47,35 +47,6 @@
 						<StatBar name={indicator.name} gauge={indicator.gauge} />
 					{/each}
 				</div>
-			</section>
-		{/if}
-
-		{#if part === 'affiliation'}
-			<section class="card" aria-labelledby="situation-politique-title">
-				<h2 id="situation-politique-title" class="section-title">Votre étiquette</h2>
-				<p class="mt-2 text-sm" data-testid="affiliation">{world.affiliation}</p>
-				{#if world.leave}
-					{@const leave = world.leave}
-					<div class="mt-2">
-						<ProcedureButton
-							label="Rendre sa carte"
-							icon={LogOut}
-							signed={leave.planned}
-							addable={leave.addable}
-							reason={leave.reason}
-							note="Départ à la fin du trimestre."
-							onsign={() => session.controller.addStep({ kind: 'action', id: leave.actionId })}
-							oncancel={() => session.controller.cancelStep({ kind: 'action', id: leave.actionId })}
-						/>
-					</div>
-				{:else if world.joinActionId}
-					<p class="mt-1 text-xs text-muted">
-						Adhérer : démarche sans temps{world.joinCosts.length > 0
-							? `, ${world.joinCosts.join(', ')}`
-							: ''}, signée depuis La France › Partis ; elle s’applique à la résolution du
-						trimestre.
-					</p>
-				{/if}
 			</section>
 		{/if}
 

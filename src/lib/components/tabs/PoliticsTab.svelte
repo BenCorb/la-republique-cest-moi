@@ -2,9 +2,9 @@
 	import { ClipboardCheck, Flag, Landmark, Newspaper, ScrollText, Vote } from '@lucide/svelte';
 	import CareerPanel from '#lib/components/career/CareerPanel.svelte';
 	import MandatesBoard from '#lib/components/career/MandatesBoard.svelte';
+	import PartyBoard from '#lib/components/career/PartyBoard.svelte';
 	import ElectionsBoard from '#lib/components/career/ElectionsBoard.svelte';
 	import PledgesBoard from '#lib/components/career/PledgesBoard.svelte';
-	import WorldPanel from '#lib/components/world/WorldPanel.svelte';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
 	import Tile from './Tile.svelte';
 
@@ -74,29 +74,10 @@
 				title={career.partyCareer?.party ?? 'Parti'}
 				icon={Flag}
 				summary={view.sections.party}
-				detailLabel={career.partyCareer
-					? 'Congrès, démarches au parti, quitter le parti'
-					: 'Votre étiquette et les partis'}
-				accent="var(--color-cat-party)"
-				accentSide="left"
+				wide
+				bare
 			>
-				{#if career.partyCareer}
-					{@const party = career.partyCareer}
-					<p class="text-sm">
-						<b>{party.rank}</b>, {party.since}
-						<span class="block text-xs text-muted">{party.congress}</span>
-					</p>
-					{#if party.bid}<p class="text-xs">{party.bid}</p>{/if}
-				{:else}
-					<p class="text-sm">{view.world.affiliation}</p>
-					<p class="text-xs text-muted">
-						Adhérer est une démarche sans temps, signée depuis La France, carte des partis.
-					</p>
-				{/if}
-				{#snippet detail()}
-					<WorldPanel {session} part="affiliation" />
-					<CareerPanel {session} part="party" />
-				{/snippet}
+				<PartyBoard {session} />
 			</Tile>
 
 			<Tile

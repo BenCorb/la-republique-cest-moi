@@ -65,7 +65,7 @@
 		{/if}
 		<button
 			type="button"
-			class="btn-secondary btn-small"
+			class="rc-btn rc-btn--secondary rc-btn--sm"
 			disabled={!addable}
 			aria-label={ariaLabel}
 			aria-describedby={reason ? reasonId : undefined}

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { ChevronRight, Landmark, Lock, LogOut } from '@lucide/svelte';
 	import ProcedureButton from '#lib/components/common/ProcedureButton.svelte';
-	import ProcedureList from '#lib/components/common/ProcedureList.svelte';
+	import ProcedureCards from '#lib/components/common/ProcedureCards.svelte';
 	import Sheet from '#lib/components/common/Sheet.svelte';
 	import Tip from '#lib/components/common/Tip.svelte';
 	import InfoCard from '#lib/components/tabs/InfoCard.svelte';
@@ -43,41 +43,43 @@
 </script>
 
 {#if career}
-	<ul class="rc-hand" aria-label="Mandats">
-		{#each career.mandates as entry (entry.instanceId)}
-			<li>
-				<InfoCard
-					theme={THEME}
-					icon={Landmark}
-					time={entry.timePerTurn}
-					mark={entry.resignPlanned ? 'Démission signée' : null}
-					kicker="{entry.within ? 'Fonction' : 'Mandat'} · {entry.since}"
-					title={entry.label}
-					hint="{entry.label} · {entry.ends}"
-					testid="mandate-card-{entry.instanceId}"
-				>
-					{entry.ends}
-					{#snippet foot()}
-						<button
-							type="button"
-							class="rc-btn rc-btn--secondary rc-btn--sm ml-auto shrink-0"
-							aria-label="Voir le mandat : {entry.label}"
-							data-testid="open-mandate-{entry.instanceId}"
-							onclick={() => open(entry.instanceId)}
-						>
-							Voir<ChevronRight class="size-3.5" aria-hidden="true" />
-						</button>
-					{/snippet}
-				</InfoCard>
-			</li>
-		{:else}
-			<li>
-				<InfoCard theme={THEME} icon={Lock} title="Sans mandat" slot>
-					Les candidatures se déposent depuis les scrutins.
-				</InfoCard>
-			</li>
-		{/each}
-	</ul>
+	<ProcedureCards {session} groupId="mandate" label="Mandats">
+		{#snippet lead()}
+			{#each career.mandates as entry (entry.instanceId)}
+				<li>
+					<InfoCard
+						theme={THEME}
+						icon={Landmark}
+						time={entry.timePerTurn}
+						mark={entry.resignPlanned ? 'Démission signée' : null}
+						kicker="{entry.within ? 'Fonction' : 'Mandat'} · {entry.since}"
+						title={entry.label}
+						hint="{entry.label} · {entry.ends}"
+						testid="mandate-card-{entry.instanceId}"
+					>
+						{entry.ends}
+						{#snippet foot()}
+							<button
+								type="button"
+								class="rc-btn rc-btn--secondary rc-btn--sm ml-auto shrink-0"
+								aria-label="Voir le mandat : {entry.label}"
+								data-testid="open-mandate-{entry.instanceId}"
+								onclick={() => open(entry.instanceId)}
+							>
+								Voir<ChevronRight class="size-3.5" aria-hidden="true" />
+							</button>
+						{/snippet}
+					</InfoCard>
+				</li>
+			{:else}
+				<li>
+					<InfoCard theme={THEME} icon={Lock} title="Sans mandat" slot>
+						Les candidatures se déposent depuis les scrutins.
+					</InfoCard>
+				</li>
+			{/each}
+		{/snippet}
+	</ProcedureCards>
 
 	<p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted" data-testid="cumul">
 		<span>
@@ -93,8 +95,6 @@
 		<span aria-hidden="true">·</span>
 		<span data-testid="main-function">Fonction principale : {career.mainFunction}</span>
 	</p>
-
-	<ProcedureList {session} groupId="mandate" />
 
 	<Sheet
 		bind:this={sheet}

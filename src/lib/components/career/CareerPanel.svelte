@@ -4,16 +4,15 @@
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
 	import PromisesCard from './PromisesCard.svelte';
 	import MediaCard from './MediaCard.svelte';
-	import ProcedureList from '../common/ProcedureList.svelte';
 
 	/**
 	 * Carrière politique (P2-02), découpée en parties pour l'onglet Politique (D-02) :
-	 * historique électoral (campagnes, mandats passés, résultats, promesses),
-	 * parti, médias. Démissions, candidatures et motions sont des démarches (B-05).
+	 * historique électoral (campagnes, mandats passés, résultats, promesses) et
+	 * médias. Démissions, candidatures et motions sont des démarches (B-05).
 	 */
 	interface Props {
 		session: GameSession;
-		part: 'elections' | 'party' | 'media';
+		part: 'elections' | 'media';
 	}
 
 	let { session, part }: Props = $props();
@@ -22,40 +21,6 @@
 
 {#if career}
 	<div class="grid gap-5 xl:grid-cols-2">
-		{#if part === 'party' && career.partyCareer}
-			{@const party = career.partyCareer}
-			<section
-				class="card flex flex-col gap-2"
-				aria-labelledby="parti-title"
-				data-testid="party-career"
-			>
-				<h2 id="parti-title" class="section-title">Votre parti</h2>
-				<p class="text-sm">
-					<span class="font-semibold">{party.rank}</span> du {party.party}, {party.since}
-				</p>
-				<p class="text-xs text-muted">{party.congress}</p>
-				{#if party.bid}
-					<p class="text-sm">{party.bid}</p>
-				{/if}
-				{#if party.appraisal}
-					<p class="text-xs">
-						<span class="font-semibold">{party.appraisal}</span>
-						<span class="text-muted">
-							— {party.factors
-								.map((factor) => `${factor.favorable ? '+' : '−'} ${factor.label}`)
-								.join(' · ')}
-						</span>
-					</p>
-				{/if}
-				{#if party.retry}
-					<p class="text-xs text-warning">{party.retry}</p>
-				{/if}
-				<ProcedureList {session} groupId="party" title="Démarches au parti" />
-				<p class="text-xs text-muted">
-					Candidature à la direction et ralliements s’ajoutent depuis l’agenda (thème Parti).
-				</p>
-			</section>
-		{/if}
 		{#if part === 'media'}
 			<div class="xl:col-span-2"><MediaCard {session} media={career.media} /></div>
 		{/if}
