@@ -139,6 +139,11 @@
 		outline: 2px solid var(--color-primary);
 		outline-offset: 2px;
 	}
+
+	/* Une fenêtre ouverte reçoit le focus sans anneau ; ses boutons gardent le leur. */
+	dialog:focus-visible {
+		outline: none;
+	}
 }
 
 /* Composants partagés (DESIGN.md §2, §7) : bordures plutôt qu'ombres, états visibles. */
