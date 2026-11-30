@@ -18,8 +18,12 @@
 	import HeaderStat from './HeaderStat.svelte';
 	import PlanNotebook from './PlanNotebook.svelte';
 	import PlanSheet from './PlanSheet.svelte';
+	import Tip from '#lib/components/common/Tip.svelte';
+	import PressTicker from './PressTicker.svelte';
+	import { quarterHeadlines } from './press-rotation.ts';
 	import { TAB_LABELS, type GameTab } from './tabs.ts';
 	import TurnControls from './TurnControls.svelte';
+	import { setOpen } from '#lib/components/tabs/sections.svelte.ts';
 
 	/**
 	 * Coque de partie (DESIGN.md §3 et §11) : en-tête avec date, âge, ressources et
@@ -82,6 +86,9 @@
 	});
 	const heldGauge = <T extends { value: number }>(gauge: T, value: number | undefined): T =>
 		value === undefined ? gauge : { ...gauge, value };
+
+	/** Fil tournant de l'en-tête : titres du dernier trimestre publié (P3-13). */
+	const headlines = $derived(quarterHeadlines(view?.press ?? []));
 
 	/** Coque compacte sous 1 300 px (maquette `EcranTrimestre1100`). */
 	let width = $state(1440);
@@ -154,7 +161,7 @@
 				<b class="shrink-0 whitespace-nowrap text-ink" data-testid="header-name">
 					{view.profile.name}
 				</b>
-				<span class="min-w-0 truncate">
+				<span class="shrink-0 whitespace-nowrap">
 					<span data-testid="header-function">
 						<span class="sr-only">Fonction : </span>{view.career.mainFunction}
 					</span>
@@ -163,17 +170,24 @@
 						{view.world.partyAcronym ? `étiquette ${view.world.partyAcronym}` : 'sans étiquette'}
 					</span>
 				</span>
-				<span
-					class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap"
-					data-testid="header-territory"
-					title="{view.territory.town} ({view.territory.department}, {view.territory
-						.region}) · {view.territory.description}"
+				<Tip
+					text="{view.territory.town} ({view.territory.department}, {view.territory.region}) · {view
+						.territory.description}"
+					class="shrink-0 gap-1 whitespace-nowrap"
+					testid="header-territory"
 				>
 					<MapPin class="size-3.5" aria-hidden="true" />
 					<span class="sr-only">Origine</span>
 					{`${view.territory.town} (${view.territory.department})`}
 					<span class="sr-only">{view.territory.region}</span>
-				</span>
+				</Tip>
+				<PressTicker
+					items={headlines}
+					onOpen={() => {
+						setOpen('press', true);
+						onTab('france');
+					}}
+				/>
 			</div>
 			<!-- Bande des indicateurs : date dans la colonne de la navigation, puis six cellules égales. -->
 			<div class="grid grid-cols-[var(--size-nav-w)_minmax(0,1fr)] border-t border-line">
@@ -260,7 +274,7 @@
 						onclick={() => onTab(item.id)}
 					>
 						<span class="rc-ico"><item.icon class="size-[18px]" aria-hidden="true" /></span>
-						{TAB_LABELS[item.id]}
+						<span class="shrink-0 whitespace-nowrap">{TAB_LABELS[item.id]}</span>
 						{#if badge}
 							<span
 								class="rc-nav__badge"

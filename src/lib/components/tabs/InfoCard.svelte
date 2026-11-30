@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { Hourglass } from '@lucide/svelte';
 	import type { Snippet } from 'svelte';
+	import Tip from '#lib/components/common/Tip.svelte';
+	import { tip } from '#lib/components/common/tip.ts';
 
 	/**
 	 * Carte d'un onglet (B-21, gabarit `rc-card`) : scrutin, mandat, emploi, proche,
@@ -25,7 +27,7 @@
 		/** Carte grisée (hors de portée). */
 		dim?: boolean;
 		testid?: string;
-		/** Texte complet en infobulle. */
+		/** Complément en infobulle du design (curseur « ? »), jamais l'infobulle native. */
 		hint?: string;
 		foot?: Snippet;
 		children?: Snippet;
@@ -47,14 +49,31 @@
 		foot,
 		children
 	}: Props = $props();
+
+	/**
+	 * Carte entière cliquable, comme à l'agenda : un clic hors des boutons de la
+	 * carte déclenche son bouton d'ouverture (`data-testid="open-…"`), cherché au
+	 * moment du clic ; ce bouton reste le chemin du clavier et du lecteur d'écran.
+	 * Curseur et soulèvement suivent la présence de ce bouton (`rc-card--info`, CSS).
+	 */
+	function openFromCard(event: MouseEvent): void {
+		const target = event.target as Element | null;
+		if (target?.closest('button, a, input, select, textarea, label, [role="button"]')) return;
+		const opener = (event.currentTarget as HTMLElement).querySelector<HTMLButtonElement>(
+			'button[data-testid^="open-"]'
+		);
+		if (opener && !opener.disabled) opener.click();
+	}
 </script>
 
 {#if slot}
+	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (clavier : bouton d'ouverture) -->
 	<div
-		class="rc-card rc-card--slot shrink-0 bg-canvas"
+		class="rc-card rc-card--info rc-card--slot shrink-0 bg-canvas"
 		style:--theme={theme}
+		onclick={openFromCard}
 		data-testid={testid}
-		title={hint}
+		use:tip={hint}
 	>
 		{#if Icon}<span class="rc-ico">
 				<Icon class="size-7" strokeWidth={1.6} aria-hidden="true" />
@@ -64,13 +83,15 @@
 		{#if foot}{@render foot()}{/if}
 	</div>
 {:else}
+	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (clavier : bouton d'ouverture) -->
 	<div
-		class="rc-card shrink-0 hover:!translate-y-0 {initials ? 'rc-card--person' : ''} {dim
+		class="rc-card rc-card--info shrink-0 {initials ? 'rc-card--person' : ''} {dim
 			? 'rc-card--locked'
 			: ''}"
 		style:--theme={theme}
+		onclick={openFromCard}
 		data-testid={testid}
-		title={hint}
+		use:tip={hint}
 	>
 		<span class="rc-card__band">
 			{#if initials}
@@ -79,10 +100,14 @@
 				<span class="rc-ico"><Icon class="size-11" strokeWidth={1.6} aria-hidden="true" /></span>
 			{/if}
 			{#if time !== null}
-				<span class="rc-time rc-card__time" title="{time} points de temps par trimestre">
-					<Hourglass class="size-4" strokeWidth={2.25} aria-hidden="true" /><b class="tabular-nums">
-						{time}
-					</b><span class="sr-only"> points de temps par trimestre</span>
+				<span class="rc-time rc-card__time">
+					<Tip text="{time} points de temps par trimestre" mark="none" passive>
+						<Hourglass class="size-4" strokeWidth={2.25} aria-hidden="true" /><b
+							class="tabular-nums"
+						>
+							{time}
+						</b><span class="sr-only"> points de temps par trimestre</span>
+					</Tip>
 				</span>
 			{/if}
 			{#if price}
@@ -92,8 +117,8 @@
 		</span>
 		<span class="rc-card__body">
 			<span class="flex min-w-0 flex-col gap-0.5">
-				{#if kicker}<span class="rc-card__kicker">{kicker}</span>{/if}
-				<span class="rc-card__title" lang="fr">{title}</span>
+				{#if kicker}<span class="rc-card__kicker !whitespace-normal">{kicker}</span>{/if}
+				<span class="rc-card__title rc-card__title--long" lang="fr">{title}</span>
 				{#if children}<span class="text-xs text-muted">{@render children()}</span>{/if}
 			</span>
 			{#if foot}<span class="rc-card__foot">{@render foot()}</span>{/if}

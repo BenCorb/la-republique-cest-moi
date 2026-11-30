@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { tip } from '#lib/components/common/tip.ts';
+	import Tip from '#lib/components/common/Tip.svelte';
 	import { ringOf } from '#lib/components/common/avatar-ring.ts';
 	import Avatar from '#lib/components/common/Avatar.svelte';
 	import TierBadge from '#lib/components/common/TierBadge.svelte';
@@ -11,10 +13,14 @@
 	 */
 	interface Props {
 		session: GameSession;
+		/** Une seule personne (fiche de la carte, refonte B-21), sans cadre ni en-tête. */
+		personId?: string | null;
 	}
 
-	let { session }: Props = $props();
-	const people = $derived(session.snapshot.view?.people ?? []);
+	let { session, personId = null }: Props = $props();
+	const people = $derived(
+		(session.snapshot.view?.people ?? []).filter((person) => !personId || person.id === personId)
+	);
 
 	/** Palier d'attitude (P3-27) : le mot est écrit, la couleur le souligne. */
 	const toneColor = {
@@ -33,13 +39,15 @@
 			journalistes, des donateurs, des militants… qui se souviendront de vous.
 		</p>
 	{:else}
-		<ul class="mt-3 grid gap-3 xl:grid-cols-2">
+		<ul class="grid gap-3 {personId ? '' : 'mt-3 xl:grid-cols-2'}">
 			{#each people as person (person.id)}
 				<li
-					class="card flex flex-col gap-2 {person.active ? '' : 'opacity-75'}"
+					class="{personId ? '' : 'card'} flex flex-col gap-2 {person.active || personId
+						? ''
+						: 'opacity-75'}"
 					data-testid="person-{person.id}"
 				>
-					<div class="flex items-start gap-3">
+					<div class="flex items-start gap-3 {personId ? 'hidden' : ''}">
 						<Avatar id={person.id} name={person.name} role={ringOf(person.role)} />
 						<div class="flex-1">
 							<h3 class="font-serif text-base">{person.name}</h3>
@@ -47,7 +55,7 @@
 								{person.role} · {person.age} ans · {person.status}
 							</p>
 						</div>
-						<span class="shrink-0" title="Attitude envers vous">
+						<span class="shrink-0" use:tip={`Attitude envers vous`}>
 							<TierBadge
 								label={`Attitude : ${person.attitude.toLowerCase()}`}
 								color={toneColor[person.attitudeTone]}
@@ -56,19 +64,15 @@
 					</div>
 					<ul class="flex flex-wrap gap-1.5 text-xs" aria-label="Traits">
 						{#each person.knownTraits as trait (trait.label)}
-							<li
-								class="rounded-full border border-line bg-surface px-2 py-0.5 font-medium"
-								title={trait.description}
-							>
-								{trait.label}
+							<li class="rounded-full border border-line bg-surface px-2 py-0.5 font-medium">
+								<Tip text={trait.description}>{trait.label}</Tip>
 							</li>
 						{/each}
 						{#each Array.from({ length: person.unknownTraits }, (_, index) => index) as index (index)}
-							<li
-								class="rounded-full border border-dashed border-line px-2 py-0.5 text-muted"
-								title="Trait encore à découvrir"
-							>
-								?<span class="sr-only"> trait encore à découvrir</span>
+							<li class="rounded-full border border-dashed border-line px-2 py-0.5 text-muted">
+								<Tip text="Trait encore à découvrir">
+									?<span class="sr-only"> trait encore à découvrir</span>
+								</Tip>
 							</li>
 						{/each}
 						{#if person.knownTraits.length === 0 && person.unknownTraits === 0}

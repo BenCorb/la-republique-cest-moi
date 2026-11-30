@@ -3,7 +3,7 @@
  * « Fixe ce trimestre » et ligne de résumé de chaque section, le détail restant
  * à la demande. Aucune donnée cachée : seulement ce que les écrans montrent déjà.
  */
-import type { Content, ResourceAmount } from '../../content/types.ts';
+import { RESOURCE_IDS, type Content, type ResourceAmount } from '../../content/types.ts';
 import {
 	activeJob,
 	activeLoans,
@@ -28,6 +28,28 @@ import {
 import { formatMoney } from '../format.ts';
 import type { PlayerView } from '../view-model.ts';
 import { amountChips, upgradeLabel, type ChipView } from './shared.ts';
+
+/**
+ * Solde du « Fixe ce trimestre » (B-21) : somme par ressource des montants certains,
+ * dans l'ordre des ressources ; une ressource à solde nul reste affichée (0).
+ */
+export function fixedBalance(lines: readonly FixedLineView[]): ChipView[] {
+	const totals = new Map<ResourceAmount['resource'], number>();
+	for (const line of lines) {
+		for (const chip of line.chips) {
+			const resource = RESOURCE_IDS.find((id) => id === chip.identity);
+			if (resource === undefined || chip.delta === undefined) continue;
+			totals.set(resource, (totals.get(resource) ?? 0) + chip.delta);
+		}
+	}
+	return RESOURCE_IDS.flatMap((resource) => {
+		const total = totals.get(resource);
+		if (total === undefined) return [];
+		return total >= 0
+			? amountChips([{ resource, amount: total }], 1)
+			: amountChips([{ resource, amount: -total }], -1);
+	});
+}
 
 /** Revenu ou charge certain du trimestre, hors actions du plan. */
 export interface FixedLineView {
@@ -232,6 +254,7 @@ export type SectionId =
 	| 'situation'
 	| 'supports'
 	| 'elections'
+	| 'promises'
 	| 'mandates'
 	| 'party'
 	| 'media'
@@ -249,6 +272,26 @@ export type SectionId =
 
 const plural = (count: number, word: string, plural = `${word}s`): string =>
 	`${count} ${count > 1 ? plural : word}`;
+
+function promisesSummary(
+	pledges: readonly {
+		readonly inProgress: boolean;
+		readonly status: string;
+		readonly due: string | null;
+	}[]
+): string {
+	const running = pledges.filter((pledge) => pledge.inProgress);
+	const announced = pledges.filter((pledge) => pledge.status === 'Annoncée').length;
+	const parts: string[] = [];
+	if (running.length > 0) {
+		const next = running.map((pledge) => pledge.due).find((due) => due !== null);
+		parts.push(
+			`${plural(running.length, 'en cours', 'en cours')}${next ? `, prochaine échéance ${next}` : ''}`
+		);
+	}
+	if (announced > 0) parts.push(`${plural(announced, 'annoncée')} en campagne`);
+	return parts.length > 0 ? `${parts.join(' · ')}.` : 'Aucune promesse ouverte.';
+}
 
 /** Ligne de résumé de chaque section, lue à partir de la vue déjà projetée. */
 export function buildSectionSummaries(
@@ -279,6 +322,7 @@ export function buildSectionSummaries(
 				: nextBallot
 					? `Prochain scrutin : ${nextBallot.label}, ${nextBallot.dateLabel}.`
 					: 'Aucun scrutin annoncé.',
+		promises: promisesSummary(career.promises.pledges),
 		mandates:
 			career.mandates.length === 0
 				? 'Aucun mandat en cours.'

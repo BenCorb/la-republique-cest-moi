@@ -21,9 +21,16 @@
 		 * campagne, sans cadre), registre des promesses (détail), ou les deux.
 		 */
 		mode?: 'offers' | 'pledges' | 'all';
+		/** Engagements d'une seule campagne (fiche du scrutin). */
+		campaignId?: string | null;
 	}
 
-	let { session, promises, mode = 'all' }: Props = $props();
+	let { session, promises, mode = 'all', campaignId = null }: Props = $props();
+	const shownCampaigns = $derived(
+		campaignId
+			? promises.campaigns.filter((campaign) => campaign.campaignId === campaignId)
+			: promises.campaigns
+	);
 </script>
 
 {#if mode === 'offers'}
@@ -39,7 +46,7 @@
 {/if}
 
 {#snippet offers()}
-	{#each promises.campaigns as campaign (campaign.campaignId)}
+	{#each shownCampaigns as campaign (campaign.campaignId)}
 		{@const topical = campaign.offers.filter((offer) => offer.origin === 'topical').length}
 		<section
 			class="flex flex-col gap-2"
@@ -62,7 +69,9 @@
 				{campaign.detail}. Jusqu’à {promises.maxPerCampaign} annonces ; après la victoire, chaque promesse
 				devra être réalisée avant son échéance.
 			</p>
-			{#if campaign.offers.length === 0}
+			{#if campaign.made >= promises.maxPerCampaign}
+				<p class="text-xs text-muted">Engagements au complet pour cette campagne.</p>
+			{:else if campaign.offers.length === 0}
 				<p class="text-xs text-muted">Aucun engagement possible pour ce scrutin.</p>
 			{:else}
 				<ul class="grid gap-2 sm:grid-cols-2 2xl:grid-cols-4">

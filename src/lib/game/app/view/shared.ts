@@ -96,6 +96,8 @@ export interface ChipView {
 	readonly variable: boolean;
 	/** Phrase complète (« Budget politique − 20 € »). */
 	readonly text: string;
+	/** Montant exact signé (montants certains seulement), pour les soldes. */
+	readonly delta?: number;
 }
 
 export interface Alert {
@@ -146,7 +148,8 @@ export function amountChips(list: readonly ResourceAmount[], sign: 1 | -1): Chip
 			value: formatCompactRange(amount.resource, delta, delta),
 			sense: senseOf(delta),
 			variable: false,
-			text: `${RESOURCE_NAMES[amount.resource]} ${formatDelta(amount.resource, delta)}`
+			text: `${RESOURCE_NAMES[amount.resource]} ${formatDelta(amount.resource, delta)}`,
+			delta
 		};
 	});
 }

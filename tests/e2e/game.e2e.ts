@@ -46,13 +46,21 @@ async function openTab(page: Page, tab: string, ...sections: string[]): Promise<
 	for (const id of sections) {
 		// Onglets en tableau de bord (B-19) : le détail d'une carte se déplie sous son
 		// bouton « fold » ; les sections de l'onglet Trimestre gardent leur en-tête repliable.
+		// Sections en cartes sans dépliant (refonte B-21) : rien à déplier.
 		const fold = page.getByTestId(`section-${id}-toggle`);
 		const toggle =
 			(await fold.count()) > 0
 				? fold
-				: page.getByTestId(`section-${id}`).getByRole('button').first();
+				: page.getByTestId(`section-${id}`).locator('button[aria-expanded]').first();
+		if ((await toggle.count()) === 0) continue;
 		if ((await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click();
 	}
+}
+
+/** Journal : toutes les années plutôt que la plus récente seule (B-21). */
+async function showAllYears(page: Page): Promise<void> {
+	const select = page.getByTestId('journal-year');
+	if ((await select.count()) > 0) await select.selectOption('all');
 }
 
 /** Annonce la retraite depuis la barre du bas, avec confirmation (D-08). */
@@ -220,11 +228,12 @@ test.describe('parcours de jeu', () => {
 		await expect(page.getByTestId('header-function')).toHaveText(/^Fonction\s*:\s*Sans mandat$/u);
 		await openTab(page, 'Politique', 'elections', 'mandates');
 		await expect(page.getByTestId('main-function')).toHaveText('Fonction principale : Sans mandat');
-		const municipal = page.getByTestId('ballot-ballot.1');
-		await expect(municipal).toContainText('Élections municipales');
+		// Scrutins en cartes, fiche au clic (refonte B-21).
+		const municipal = page.getByTestId('ballot-card-ballot.1');
+		await expect(municipal).toContainText(/municipales/i);
 		await expect(municipal).toContainText('T1 2001');
-		await expect(municipal).toContainText('Candidatures closes au T3 2000');
-		await expect(page.getByTestId('cumul')).toHaveText('Cumul : 0 mandat sur 3 au plus.');
+		await expect(municipal).toContainText('Dépôt avant le T3 2000');
+		await expect(page.getByTestId('cumul')).toContainText('Cumul 0/3');
 		// Soutiens : section de l'onglet Trimestre (D-02).
 		await openTab(page, 'Trimestre', 'supports');
 		await expect(page.getByTestId('support-support.working_class')).toContainText(
@@ -237,9 +246,13 @@ test.describe('parcours de jeu', () => {
 		// Candidature aux municipales, puis sondage de la campagne en cours.
 		// Démarche sans temps (B-05) : « Signé · Annuler », listée à part au carnet.
 		const remaining = await page.getByTestId('time-remaining').textContent();
-		await page
+		await page.getByTestId('open-ballot-ballot.1').click();
+		const ballotSheet = page.getByTestId('ballot-sheet');
+		await expect(ballotSheet).toContainText('Candidatures closes au T3 2000');
+		await ballotSheet
 			.getByRole('button', { name: 'Se présenter : Élections municipales du T1 2001' })
 			.click();
+		await ballotSheet.getByRole('button', { name: 'Fermer', exact: true }).last().click();
 		await expect(municipal).toContainText('Signé');
 		await expect(page.getByTestId('plan-procedures')).toContainText('Démarches signées · 1');
 		await expect(page.getByTestId('time-remaining')).toHaveText(remaining ?? '');
@@ -251,10 +264,10 @@ test.describe('parcours de jeu', () => {
 		await expect(page.getByTestId('tab-badge-politics')).toHaveText('Campagne');
 		await expect(tabButton(page, 'Politique')).toHaveAccessibleDescription('Campagne');
 		await openTab(page, 'Politique');
-		await expect(page.getByTestId('campaign-summary-campaign.1')).toContainText('Préparation');
-		await openTab(page, 'Politique', 'elections');
-		await expect(page.getByTestId('campaign-campaign.1')).toContainText('Candidature déposée');
-		await expect(page.getByTestId('poll-campaign.1')).toContainText('Sondage : entre');
+		await expect(page.getByTestId('campaign-summary-campaign.1')).toContainText('Prép.');
+		await page.getByTestId('open-ballot-ballot.1').click();
+		await expect(ballotSheet).toContainText('Candidature déclarée');
+		await expect(page.getByTestId('poll-campaign.1')).toContainText(/Sondage\s*\d+ à \d+ %/u);
 		await expect(page.getByTestId('opponent-campaign.1')).toContainText('Adversaire : ');
 		await expect(page.getByTestId('opponent-campaign.1')).not.toContainText('prochain trimestre');
 
@@ -273,26 +286,28 @@ test.describe('parcours de jeu', () => {
 		const label = (await offer.getByRole('heading').textContent())?.trim() ?? '';
 		await offer.getByRole('button', { name: `Annoncer : ${label} (Élections` }).click();
 		await expect(offer).toContainText('Signé');
+		await ballotSheet.getByRole('button', { name: 'Fermer', exact: true }).last().click();
 		await nextQuarter(page);
 		await settleDecisions(page);
-		await openTab(page, 'Politique', 'elections');
-		await expect(page.getByTestId('pledge-pledge.1')).toContainText(label);
-		await expect(page.getByTestId('pledge-pledge.1')).toContainText('Élections municipales (');
-		await expect(page.getByTestId('pledge-pledge.1')).toContainText('Annoncée');
-		await expect(page.getByTestId('pledge-pledge.1')).toContainText(
-			/À réaliser si vous êtes élue?/u
-		);
+		// Promesse annoncée : listée dans la fiche de son scrutin (refonte B-21).
+		await openTab(page, 'Politique');
+		await page.getByTestId('open-ballot-ballot.1').click();
+		await expect(page.getByTestId('announced-campaign.1')).toContainText(label);
+		await ballotSheet.getByRole('button', { name: 'Fermer', exact: true }).last().click();
 
-		// Entourage : postes verrouillés tant que l'influence manque.
-		await openTab(page, 'Mon réseau', 'team');
-		await expect(page.getByTestId('post-post.chief_of_staff')).toContainText(
+		// Entourage : postes verrouillés tant que l'influence manque (fiche « Conditions »).
+		await openTab(page, 'Mon réseau');
+		await page.getByTestId('open-closed-posts').click();
+		const networkSheet = page.getByTestId('network-sheet');
+		await expect(networkSheet.getByTestId('post-post.chief_of_staff')).toContainText(
 			'Il faut au moins 15 points d’influence'
 		);
 		// Recrutement (P3-20) : attractivité en mots et masse salariale convenue.
-		await expect(page.getByTestId('attractiveness')).toHaveText('Structure émergente');
-		await expect(page.getByTestId('recruitment-summary')).toContainText('Influence');
-		await expect(page.getByTestId('payroll')).toContainText('par trimestre');
-		await expect(page.getByTestId('post-post.chief_of_staff')).toContainText('Référence :');
+		await expect(networkSheet.getByTestId('attractiveness')).toHaveText('Structure émergente');
+		await expect(networkSheet.getByTestId('recruitment-summary')).toContainText('Influence');
+		await expect(networkSheet.getByTestId('payroll')).toContainText('par trimestre');
+		await expect(networkSheet.getByTestId('post-post.chief_of_staff')).toContainText('Référence :');
+		await networkSheet.getByRole('button', { name: 'Fermer', exact: true }).last().click();
 	});
 
 	test('présente le quotidien de la région d’origine et lui seul (P3-18)', async ({ page }) => {
@@ -315,19 +330,38 @@ test.describe('parcours de jeu', () => {
 		await expect(bocage).toContainText('Le Courrier du Bocage');
 		await expect(bocage).toContainText('Presse régionale');
 		await expect(page.getByTestId('media-media.horizon')).toContainText('Ne vous suit pas encore');
+		// Interviews et déjeuners dans la fiche du média (refonte B-21).
+		const mediaSheet = page.getByTestId('media-sheet');
+		await page.getByTestId('open-media-media.horizon').click();
 		await expect(
-			page.getByRole('button', { name: 'Accorder une interview : L’Horizon' })
+			mediaSheet.getByRole('button', { name: 'Accorder une interview : L’Horizon' })
 		).toBeDisabled();
+		await mediaSheet.getByRole('button', { name: 'Fermer', exact: true }).last().click();
 
 		// Interview au média régional : prévue au plan, publiée à la fin du trimestre.
-		await page
+		await page.getByTestId('open-media-media.bocage').click();
+		await mediaSheet
 			.getByRole('button', { name: 'Accorder une interview : Le Courrier du Bocage' })
 			.click();
-		await expect(bocage).toContainText('Accorder une interview : prévu ce trimestre.');
+		await expect(mediaSheet).toContainText('Accorder une interview : prévu ce trimestre');
+		await mediaSheet.getByRole('button', { name: 'Fermer', exact: true }).last().click();
+		await expect(bocage).toContainText('Prévu');
 		await nextQuarter(page);
 		await settleDecisions(page);
-		// La presse du trimestre est dans La France (B-21 : plus de fil dans l'en-tête).
-		await openTab(page, 'La France', 'press');
+		// Fil de presse de l'en-tête : un article vous concernant passe en premier (P3-13).
+		const feed = page.getByRole('banner').getByTestId('press-item');
+		await expect(feed).toContainText('Le Courrier du Bocage');
+		// Fil tournant : le compteur fait passer d'un titre du trimestre au suivant.
+		const next = feed.getByTestId('press-next');
+		if (await next.isVisible()) {
+			const first = await feed.getByTestId('press-title').textContent();
+			await expect(next).toHaveText(/^1\/\d+$/);
+			await next.click();
+			await expect(next).toHaveText(/^2\/\d+$/);
+			await expect(feed.getByTestId('press-title')).not.toHaveText(first ?? '');
+		}
+		// Un clic sur la coupure ouvre la presse du trimestre dans La France.
+		await feed.getByRole('button', { name: /lire les actualités/ }).click();
 		await expect(tabButton(page, 'La France')).toHaveAttribute('aria-current', 'page');
 		await expect(page.locator('#contenu')).toContainText('Le Courrier du Bocage');
 		await expect(page.getByRole('heading', { name: 'Actualités', exact: true })).toBeVisible();
@@ -339,10 +373,11 @@ test.describe('parcours de jeu', () => {
 		await expect(page.getByTestId('era')).toContainText('Années 2000');
 		await expect(page.getByRole('heading', { name: 'Institutions' }).first()).toBeVisible();
 		await expect(page.getByText('Réservé aux parlementaires et aux ministres.')).toBeVisible();
-		const cumul = page.getByTestId('institution-institution.cumul');
+		// Institutions en cartes (refonte B-21) : réforme dans la fiche de chacune.
+		const cumul = page.getByTestId('institution-card-institution.cumul');
 		await expect(cumul).toContainText('Cumul des mandats');
 		await expect(cumul).toContainText('Cumul limité');
-		await expect(page.getByTestId('institution-institution.press')).toContainText(
+		await expect(page.getByTestId('institution-card-institution.press')).toContainText(
 			'Liberté encadrée'
 		);
 		await expect(page.getByRole('button', { name: /^Proposer :/ })).toHaveCount(0);
@@ -388,7 +423,8 @@ test.describe('parcours de jeu', () => {
 		await expect(page.getByRole('heading', { name: 'Tendances', exact: true })).toBeVisible();
 		await expect(page.getByTestId('trend-influence')).toBeVisible();
 
-		await openTab(page, 'La France', 'press');
+		await openTab(page, 'La France');
+		await page.getByTestId('open-news').click();
 		await expect(page.getByRole('heading', { name: 'Actualités', exact: true })).toBeVisible();
 		await expect(page.getByText('Seulement les articles vous concernant')).toBeVisible();
 	});
@@ -420,43 +456,47 @@ test.describe('parcours de jeu', () => {
 		await expect(page.getByTestId('header-party')).toHaveText('étiquette PS');
 		// Étiquette du joueur : section Parti de l'onglet Politique (D-02).
 		await openTab(page, 'Politique', 'party');
-		await expect(page.getByTestId('affiliation')).toHaveText(
-			'Membre du Parti des Synthèses depuis le T1 2000'
-		);
+		await expect(page.getByTestId('party-career')).toContainText('Parti des Synthèses');
+		await expect(page.getByTestId('party-career')).toContainText('depuis le T1 2000');
 		await openTab(page, 'La France', 'parties');
 		await expect(page.getByTestId('party-party.ps')).toContainText('Votre parti');
 	});
 
 	test('planifie un achat qui ne produit qu’au trimestre suivant', async ({ page }) => {
 		await startCareer(page, 'e2e-achat');
-		await openTab(page, 'Mon réseau', 'organisation');
-		// Base militante organique (P3-19) : plus de militant acheté.
-		await expect(page.getByTestId('activists')).toContainText('Base militante');
-		await expect(page.getByTestId('activists-count')).toHaveText('3 militants');
-		await expect(
-			page.getByRole('button', { name: 'Planifier l’achat « Recruter un militant bénévole »' })
-		).toHaveCount(0);
-		await page
+		await openTab(page, 'Mon réseau');
+		// Base militante organique (P3-19) : plus de militant acheté (fiche, refonte B-21).
+		const sheet = page.getByTestId('network-sheet');
+		const close = sheet.getByRole('button', { name: 'Fermer', exact: true }).last();
+		await page.getByTestId('open-activists').click();
+		await expect(sheet.getByTestId('activists')).toContainText('Base militante');
+		await expect(sheet.getByTestId('activists-count')).toHaveText('3 militants');
+		await close.click();
+		await expect(page.getByText('Recruter un militant bénévole')).toHaveCount(0);
+		await page.getByTestId('open-upgrade-network.think_tank').click();
+		await sheet
 			.getByRole('button', { name: 'Planifier l’achat « Adhérer à un cercle de réflexion »' })
 			.click();
-		await expect(page.getByTestId('group-network.think_tank')).toContainText(
-			'Actif à partir du trimestre prochain'
-		);
+		await close.click();
+		await page.getByTestId('open-group-network.think_tank').click();
+		const group = sheet.getByTestId('group-network.think_tank');
+		await expect(group).toContainText('Actif à partir du trimestre prochain');
+		await close.click();
 		await nextQuarter(page);
-		await openTab(page, 'Mon réseau', 'organisation');
-		const group = page.getByTestId('group-network.think_tank');
+		await openTab(page, 'Mon réseau');
+		await page.getByTestId('open-group-network.think_tank').click();
 		await expect(group).toContainText('Cercle de réflexion');
 		await expect(group).toContainText('Actif ce trimestre');
 
 		// Départ gratuit, effectif dès ce trimestre : démarche annulable (B-05).
-		await page
+		await sheet
 			.getByRole('button', { name: 'Se séparer d’un exemplaire : Cercle de réflexion' })
 			.click();
 		await expect(group).toContainText('Signé');
+		await close.click();
 		await nextQuarter(page);
-		await openTab(page, 'Mon réseau', 'organisation');
-		await expect(group).toHaveCount(0);
-		await expect(page.getByText('Personne ne travaille encore pour vous.')).toBeVisible();
+		await openTab(page, 'Mon réseau');
+		await expect(page.getByTestId('group-card-network.think_tank')).toHaveCount(0);
 	});
 
 	test('annonce le bonus de la base militante sur les actions de terrain (P3-19)', async ({
@@ -477,9 +517,18 @@ test.describe('parcours de jeu', () => {
 		// L'agenda ne liste plus de démarche : le don se signe depuis l'organisation.
 		await openTab(page, 'Trimestre');
 		await expect(page.getByTestId('action-personal.donate')).toHaveCount(0);
-		await openTab(page, 'Mon réseau', 'organisation');
-		const row = page.getByTestId('procedure-personal.donate');
-		await expect(row).toContainText('Verser un don à son organisation');
+		await openTab(page, 'Mon réseau');
+		await expect(page.getByTestId('procedure-personal.donate')).toContainText(
+			'Verser un don à son organisation'
+		);
+		// Formats dans la fiche de la démarche (refonte B-21).
+		const opener = page.getByTestId('open-procedure-personal.donate');
+		const row = page.getByTestId('procedure-sheet-personal.donate');
+		const closeSheet = page
+			.getByTestId('procedure-sheet')
+			.getByRole('button', { name: 'Fermer', exact: true })
+			.last();
+		await opener.click();
 		await expect(row).toContainText('Plafond annuel');
 		await expect(
 			row.getByRole('button', { name: 'Verser un don majeur à son organisation' })
@@ -496,27 +545,34 @@ test.describe('parcours de jeu', () => {
 			row.getByRole('button', { name: 'Verser un don soutenu à son organisation' })
 		).toBeDisabled();
 		// Annulée depuis le carnet, puis signée de nouveau et appliquée une seule fois.
+		await closeSheet.click();
 		await signed
 			.getByRole('button', { name: 'Annuler « Verser un don modeste à son organisation »' })
 			.click();
 		await expect(signed).toContainText('Aucune ce trimestre.');
+		await opener.click();
 		await row.getByRole('button', { name: 'Verser un don modeste à son organisation' }).click();
+		await closeSheet.click();
 		await nextQuarter(page);
 		await settleDecisions(page);
 		await expect(page.getByTestId('plan-procedures')).toContainText('Aucune ce trimestre.');
-		await openTab(page, 'Mon réseau', 'organisation');
+		await openTab(page, 'Mon réseau');
+		await opener.click();
 		await expect(row).toContainText('500 € déjà versés cette année');
 	});
 
 	test('explique comment faire grandir la base militante (PT-B1-006)', async ({ page }) => {
 		await startCareer(page, 'e2e-leviers');
-		await openTab(page, 'Mon réseau', 'organisation');
+		await openTab(page, 'Mon réseau');
+		await page.getByTestId('open-activists').click();
 		const levers = page.getByTestId('activist-levers');
-		await levers.getByText('Faire grandir la base militante').click();
 		await expect(levers).toContainText('Ce qui fait venir des militants');
 		await expect(levers).toContainText('Ce qui les fait partir');
 		await expect(levers).toContainText('Adhérer à un parti');
-		await expect(page.getByTestId('upgrade-activists-organization.local_office')).toContainText(
+		const sheet = page.getByTestId('network-sheet');
+		await sheet.getByRole('button', { name: 'Fermer', exact: true }).last().click();
+		await page.getByTestId('open-upgrade-organization.local_office').click();
+		await expect(sheet.getByTestId('upgrade-activists-organization.local_office')).toContainText(
 			'+ 120 places d’accueil'
 		);
 	});
@@ -599,11 +655,16 @@ test.describe('parcours de jeu', () => {
 		await openTab(page, 'Vie privée', 'employment');
 		const offer = page.getByTestId('job-job.temp_agency');
 		await expect(offer).toContainText(/Employée? de bureau en intérim/);
-		await expect(offer).toContainText('Plein temps');
-		await offer
+		// Horaires dans la fiche de l'offre (refonte B-21).
+		await page.getByTestId('open-job-job.temp_agency').click();
+		const jobSheet = page.getByTestId('job-sheet');
+		await expect(jobSheet).toContainText('Plein temps');
+		await jobSheet
 			.getByRole('button', { name: /Accepter à plein temps : Employée? de bureau en intérim/ })
 			.click();
-		await expect(offer).toContainText('Signé');
+		await expect(jobSheet).toContainText('Signé');
+		await jobSheet.getByRole('button', { name: 'Fermer', exact: true }).last().click();
+		await expect(offer).toContainText('Signée');
 		await expect(page.getByTestId('section-summary-employment')).toContainText('Sans emploi');
 
 		await nextQuarter(page);
@@ -674,6 +735,7 @@ test.describe('parcours de jeu', () => {
 		await expect(page.getByRole('dialog')).toBeHidden();
 
 		await openTab(page, 'Journal');
+		await showAllYears(page);
 		await expect(page.getByText(/^Décision — /)).toHaveCount(1);
 	});
 
@@ -773,7 +835,8 @@ test.describe('parcours de jeu', () => {
 
 		await page.goto('./');
 		await page.getByTestId('import-input').setInputFiles(file);
-		await openTab(page, 'Mon réseau', 'relations');
+		await openTab(page, 'Mon réseau');
+		await page.getByTestId('open-person-cast.sophie_roux').click();
 		const card = page.getByTestId('person-cast.sophie_roux');
 		await expect(card).toContainText('Sophie Roux, du quotidien régional');
 		await expect(card).toContainText('Attitude : favorable');
@@ -868,34 +931,26 @@ test.describe('parcours de jeu', () => {
 	);
 
 	test(
-		'range les onglets en cartes résumées sur deux colonnes, détail replié (B-19)',
+		'range les onglets en cartes résumées sur deux colonnes (B-19)',
 		{ tag: '@layout' },
 		async ({ page }) => {
 			await startCareer(page);
 			const top = async (id: string): Promise<number> =>
 				(await page.getByTestId(`section-${id}`).boundingBox())?.y ?? -1;
-			for (const [tab, left, right] of [
-				['Politique', 'mandates', 'party'],
-				['Vie privée', 'health', 'wealth'],
-				['Mon réseau', 'organisation', 'relations'],
-				['La France', 'parties', 'context']
-			] as const) {
+			for (const [tab, left, right] of [['Vie privée', 'health', 'justice']] as const) {
 				await openTab(page, tab);
-				// Deux cartes côte à côte, un seul titre par carte, détail replié par défaut.
+				// Deux cartes côte à côte, un seul titre par carte.
 				expect(await top(left), tab).toBe(await top(right));
 				await expect(page.getByTestId(`section-${left}`).locator('.rc-section__title')).toHaveCount(
 					1
 				);
-				const fold = page.getByTestId(`section-${right}-toggle`);
-				await expect(fold, tab).toHaveAttribute('aria-expanded', 'false');
-				await expect(page.locator(`#section-${right}-body`)).toHaveCount(0);
 			}
 			// L'équipe en cinq postes, résumée sans ouvrir le détail.
 			await openTab(page, 'Mon réseau');
 			// Postes ouverts en cartes, postes fermés en pile (B-21).
 			await expect(page.getByTestId('posts-closed')).toContainText('postes fermés');
 			await expect(page.getByTestId('recruitment-summary')).toHaveCount(0);
-			await openTab(page, 'Mon réseau', 'team');
+			await page.getByTestId('open-team-overview').click();
 			await expect(page.getByTestId('recruitment-summary')).toBeVisible();
 		}
 	);
@@ -1029,6 +1084,78 @@ test.describe('plan permanent (P3-13)', () => {
 		}
 	);
 
+	test(
+		'fait tourner les titres du trimestre dans l’en-tête',
+		{ tag: '@layout' },
+		async ({ page }, testInfo) => {
+			test.setTimeout(60_000);
+			// Dernier trimestre à trois articles d'ambiance, dans trois médias différents.
+			const content = loadContentFromFiles();
+			const base = createGame({ seed: 'e2e-fil' }, content);
+			const played = transition(base, commitTurn(), content);
+			if (!played.ok) throw new Error(played.error.message);
+			const ambient = (mediaId: string, headlineId: string) => ({
+				mediaId,
+				topic: 'ambient' as const,
+				tone: 'neutral' as const,
+				headlineId,
+				subjectId: null,
+				detail: null,
+				supports: [],
+				exposure: 0
+			});
+			const history = played.state.history.map((entry) =>
+				entry.type === 'turn.resolved' && entry.turn === base.turn
+					? {
+							...entry,
+							press: {
+								relations: [],
+								articles: [
+									ambient('media.horizon', 'headline.ambient_pothole'),
+									ambient('media.gazette', 'headline.ambient_pool'),
+									ambient('media.bocage', 'headline.ambient_poll')
+								]
+							}
+						}
+					: entry
+			);
+			const state = { ...played.state, history };
+			const exported = exportSave(createEnvelope(state, content, '2026-11-26T10:00:00.000Z'));
+			const file = testInfo.outputPath(exported.fileName);
+			writeFileSync(file, exported.text);
+
+			await page.goto('./');
+			await page.getByTestId('import-input').setInputFiles(file);
+			await settleDecisions(page);
+			const feed = page.getByRole('banner').getByTestId('press-item');
+			const next = feed.getByTestId('press-next');
+			await expect(next).toHaveText('1/3');
+			const first = await feed.innerText();
+			// Rotation automatique, sans clic : environ 6 s pour un titre court, plus s’il défile.
+			await page.mouse.move(5, 600);
+			await expect(next).toHaveText('2/3', { timeout: 25_000 });
+			expect(await feed.innerText()).not.toBe(first);
+			// Survol : pause sur place, sans retour au début ; le compteur fait avancer à la main.
+			const title = feed.getByTestId('press-title');
+			const progress = (): Promise<number> =>
+				title.evaluate((element) => Number(element.getAnimations()[0]?.currentTime ?? 0));
+			await page.waitForTimeout(1500);
+			const before = await progress();
+			expect(before).toBeGreaterThan(0);
+			await feed.hover();
+			const paused = await progress();
+			expect(paused).toBeGreaterThanOrEqual(before);
+			await page.waitForTimeout(1000);
+			expect(await progress()).toBe(paused);
+			await next.click();
+			await expect(next).toHaveText('3/3');
+			await next.click();
+			await expect(next).toHaveText('1/3');
+			await page.waitForTimeout(7000);
+			await expect(next).toHaveText('1/3');
+		}
+	);
+
 	test('garde le plan à un clic sous 1 100 px', async ({ page }) => {
 		await page.setViewportSize({ width: 1024, height: 768 });
 		await startCareer(page, 'e2e-etroit');
@@ -1098,6 +1225,7 @@ test.describe('résultats et note de cabinet (P3-14)', () => {
 		await page.getByRole('button', { name: 'Reprendre la carrière' }).click();
 		await expect(page.getByTestId('decision-dialog')).toBeHidden();
 		await openTab(page, 'Journal');
+		await showAllYears(page);
 		await expect(page.getByText(/^Décision — /)).toHaveCount(1);
 	});
 
@@ -1106,9 +1234,16 @@ test.describe('résultats et note de cabinet (P3-14)', () => {
 		// Seed choisie pour un scrutin tranché au premier tour (changée en B-13, puis en B-16c :
 		// les nouveaux événements d’origine menaient l’ancienne à un second tour).
 		await startCareer(page, 'e2e-scrutin-6');
-		await openTab(page, 'Politique', 'elections');
+		await openTab(page, 'Politique');
+		await page.getByTestId('open-ballot-ballot.1').click();
 		await page
+			.getByTestId('ballot-sheet')
 			.getByRole('button', { name: 'Se présenter : Élections municipales du T1 2001' })
+			.click();
+		await page
+			.getByTestId('ballot-sheet')
+			.getByRole('button', { name: 'Fermer', exact: true })
+			.last()
 			.click();
 		for (let quarter = 0; quarter < 5; quarter += 1) {
 			await nextQuarter(page);

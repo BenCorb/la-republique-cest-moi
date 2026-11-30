@@ -104,7 +104,7 @@
 	--size-mini-w: 84px;
 	--size-mini-h: 112px;
 	--size-sheet-art-w: 312px;
-	--size-nav-w: 200px;
+	--size-nav-w: 224px;
 	--size-notebook-w: 300px;
 	--size-header-h: 116px;
 	--size-footer-h: 60px;
@@ -138,6 +138,11 @@
 	:focus-visible {
 		outline: 2px solid var(--color-primary);
 		outline-offset: 2px;
+	}
+
+	/* Une fenêtre ouverte reçoit le focus sans anneau ; ses boutons gardent le leur. */
+	dialog:focus-visible {
+		outline: none;
 	}
 }
 
@@ -173,17 +178,9 @@
 		@apply font-display text-lg font-bold text-primary;
 	}
 
-	/* Onglets en tableau de bord (B-19) : cartes résumées sur deux colonnes, détail en tiroir. */
+	/* Onglets en tableau de bord (B-19) : cartes résumées sur deux colonnes, détail en fiche. */
 	.tiles {
 		@apply grid grid-cols-1 items-start gap-x-6 gap-y-7 @2xl:grid-cols-2;
-	}
-
-	.tile-detail {
-		@apply -mx-4 -mb-4 flex flex-col gap-4 rounded-b-lg border-t border-line bg-canvas p-4;
-	}
-
-	.tile-detail--bare {
-		@apply mx-0 mb-0 rounded-lg border;
 	}
 
 	/* Filet tricolore discret, seul accent de marque (DESIGN.md §10.7). */

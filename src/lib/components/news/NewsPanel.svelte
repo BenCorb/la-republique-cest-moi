@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { Newspaper } from '@lucide/svelte';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
 
 	/**
@@ -26,19 +25,11 @@
 </script>
 
 {#if view}
-	<section class="card" aria-labelledby="actualites-title">
-		<div class="flex flex-wrap items-center justify-between gap-3">
-			<h2 id="actualites-title" class="section-title flex items-center gap-2">
-				<Newspaper class="size-4" aria-hidden="true" /> Actualités
-			</h2>
-			<label class="flex items-center gap-2 text-sm">
-				<input type="checkbox" bind:checked={onlyMine} />
-				Seulement les articles vous concernant
-			</label>
-		</div>
-		<p class="mt-1 text-xs text-muted">
-			Les vingt derniers trimestres de presse ; les plus anciens restent consultables au journal.
-		</p>
+	<section class="flex flex-col" aria-label="Actualités">
+		<label class="flex items-center gap-2 text-sm">
+			<input type="checkbox" bind:checked={onlyMine} />
+			Seulement les articles vous concernant
+		</label>
 		{#if quarters.length === 0}
 			<p class="mt-4 text-sm text-muted">Pas encore de nouvelles.</p>
 		{:else}

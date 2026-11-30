@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tip } from '#lib/components/common/tip.ts';
 	import { ArrowDown, ArrowRight, ArrowUp } from '@lucide/svelte';
 	import { identityOf } from '#lib/components/common/identity.ts';
 	import type { GaugeDescription } from '#lib/game/app/format.ts';
@@ -65,12 +66,9 @@
 
 <!-- Cellule de l'indicateur (B-21, `rc-stat`) : médaillon teinté, valeur forte, puis
      variation prévue (ressource) ou mot du palier et jauge (0–100). Le libellé reste
-     pour le lecteur d'écran et en infobulle ; la couleur et l'icône portent l'identité. -->
-<div
-	class="rc-stat rc-flashhost min-w-0 {alert ? 'rc-stat--alert' : ''}"
-	style:--res={color}
-	title={label}
->
+     pour le lecteur d'écran ; la couleur et l'icône portent l'identité. Infobulle seulement
+     sur un montant ou une prévision arrondis (valeur exacte). -->
+<div class="rc-stat rc-flashhost min-w-0 {alert ? 'rc-stat--alert' : ''}" style:--res={color}>
 	<span class="rc-stat__ico" aria-hidden="true">
 		{#if resolved}<resolved.icon class="size-5" />{/if}
 	</span>
@@ -79,7 +77,7 @@
 		<span
 			class="rc-stat__value tabular-nums"
 			data-testid={testId}
-			title={fullValue && fullValue !== value ? fullValue : undefined}
+			use:tip={fullValue && fullValue !== value ? fullValue : undefined}
 		>
 			{#if fullValue && fullValue !== value}<span aria-hidden="true">{value}</span><span
 					class="sr-only"
@@ -132,7 +130,7 @@
 			<!-- Une ligne, jamais de débordement : le détail passe en infobulle. -->
 			<span
 				class="flex min-w-0 items-center gap-1 whitespace-nowrap tabular-nums"
-				title={detail ?? undefined}
+				use:tip={detail ?? undefined}
 			>
 				<span class="sr-only">Prévu ce trimestre : {detail ?? forecast.text}</span>
 				<span

@@ -195,7 +195,7 @@
 		{:else if tab === 'quarter'}
 			<QuarterTab {session} />
 		{:else if tab === 'politics'}
-			<PoliticsTab {session} />
+			<PoliticsTab {session} onJournal={() => (tab = 'journal')} />
 		{:else if tab === 'private'}
 			<PrivateTab {session} />
 		{:else if tab === 'network'}

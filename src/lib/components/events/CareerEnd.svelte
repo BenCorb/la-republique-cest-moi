@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Tip from '#lib/components/common/Tip.svelte';
 	import { Award, BookOpen, Download, MessageSquare, Repeat, Sparkles } from '@lucide/svelte';
 	import { initialsOf } from '#lib/components/common/avatar-ring.ts';
 	import Stamp from '#lib/components/common/Stamp.svelte';
@@ -96,14 +97,9 @@
 				{:else}
 					<ul class="flex flex-col items-start gap-2.5">
 						{#each summary.distinctions as distinction (distinction.id)}
-							<li
-								class="rc-award"
-								title={distinction.description}
-								data-testid="distinction-{distinction.id}"
-							>
+							<li class="rc-award" data-testid="distinction-{distinction.id}">
 								<span class="rc-award__medal"><Award class="size-3.5" aria-hidden="true" /></span>
-								{distinction.label}
-								<span class="sr-only"> — {distinction.description}</span>
+								<Tip text={distinction.description}>{distinction.label}</Tip>
 							</li>
 						{/each}
 					</ul>

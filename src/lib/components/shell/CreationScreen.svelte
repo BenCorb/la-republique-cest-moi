@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Tip from '#lib/components/common/Tip.svelte';
 	import { ChevronLeft, Dices, Footprints, House, MapPin, Play, UserRound } from '@lucide/svelte';
 	import { initialsOf } from '#lib/components/common/avatar-ring.ts';
 	import type {
@@ -160,7 +161,6 @@
 						type="button"
 						class="rc-btn rc-btn--secondary h-10"
 						data-testid="redraw-name"
-						title="Tirer un autre nom"
 						onclick={redraw}
 					>
 						<Dices class="size-4" aria-hidden="true" /> Tirer un autre nom
@@ -293,7 +293,6 @@
 						{#each ambitions as option (option.id)}
 							<label
 								class="rc-pickchip relative cursor-pointer has-[:checked]:border-2 has-[:checked]:border-primary"
-								title={option.description}
 							>
 								<input
 									type="radio"
@@ -303,6 +302,9 @@
 									bind:group={ambition}
 								/>
 								{option.label}
+								<Tip text={option.description} mark="icon" class="relative z-10">
+									<span class="sr-only">En savoir plus</span>
+								</Tip>
 							</label>
 						{/each}
 					</div>

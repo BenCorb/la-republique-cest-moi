@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tip } from '#lib/components/common/tip.ts';
 	import {
 		Briefcase,
 		Hourglass,
@@ -130,7 +131,7 @@
 								class="rc-mini__tool {step.pinned ? '!text-primary' : ''}"
 								aria-label={pinLabel(step).aria}
 								aria-pressed={step.pinned}
-								title={pinLabel(step).title}
+								use:tip={pinLabel(step).title}
 								disabled={locked}
 								onclick={() => session.controller.togglePin(step.index)}
 							>
@@ -139,7 +140,7 @@
 						{:else if step.kind === 'action'}
 							<span
 								class="rc-mini__tool opacity-50"
-								title={pinLabel(step).title}
+								use:tip={pinLabel(step).title}
 								data-testid="pin-off-{step.index}"
 							>
 								<PinOff class="size-3" aria-hidden="true" />
@@ -150,7 +151,7 @@
 							type="button"
 							class="rc-mini__tool hover:!text-danger"
 							aria-label="Retirer « {step.label} »"
-							title="Retirer"
+							use:tip={`Retirer`}
 							disabled={locked}
 							onclick={() => session.controller.removeStep(step.index)}
 						>
@@ -163,7 +164,7 @@
 				<li
 					class="rc-mini rc-mini--reserved"
 					style:--theme="var(--color-cat-institution)"
-					title="{segment.label} : {segment.points} points"
+					use:tip={`${segment.label} : ${segment.points} points`}
 				>
 					<span class="rc-mini__band" aria-hidden="true">
 						<span class="rc-mini__time">
@@ -230,7 +231,7 @@
 									type="button"
 									class="grid size-6 place-items-center rounded-full text-muted hover:bg-sidebar hover:text-danger disabled:opacity-50"
 									aria-label="Annuler « {step.label} »"
-									title="Annuler"
+									use:tip={`Annuler`}
 									disabled={locked}
 									onclick={() => session.controller.removeStep(step.index)}
 								>

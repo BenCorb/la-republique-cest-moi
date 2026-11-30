@@ -1,6 +1,8 @@
 <script lang="ts">
+	import Tip from '#lib/components/common/Tip.svelte';
 	import { CircleCheck, Hourglass, Lock, Minus, Plus, X } from '@lucide/svelte';
 	import AgendaCard from './AgendaCard.svelte';
+	import { cardMark } from './card-mark.ts';
 	import EffectChip from '#lib/components/common/EffectChip.svelte';
 	import { actionIcon } from '#lib/components/common/action-icons.ts';
 	import { themeIdentity, type Identity } from '#lib/components/common/identity.ts';
@@ -126,7 +128,6 @@
 				{#each themes as entry (entry.id)}
 					{@const identity = themeIdentity(entry.id)}
 					{@const pressed = theme?.id === entry.id}
-					{@const drawn = entry.cards.filter((item) => isHand(item)).length}
 					<button
 						type="button"
 						class="rc-tab"
@@ -142,11 +143,6 @@
 								? `${entry.planned} au plan`
 								: `${entry.cards.length} carte${entry.cards.length > 1 ? 's' : ''}`}
 						</span>
-						{#if drawn > 0}
-							<span class="rc-tab__new" title="Cartes tirées ce trimestre" aria-hidden="true">
-								{drawn}
-							</span>
-						{/if}
 					</button>
 				{/each}
 			</div>
@@ -175,39 +171,13 @@
 		{#if theme}
 			{@const identity = themeIdentity(theme.id)}
 			{@const ordered = orderedCards(theme.cards)}
-			{@const hand = ordered.filter((entry) => isHand(entry))}
-			{@const classics = ordered.filter((entry) => !isHand(entry))}
-			<!-- La main du trimestre (cartes tirées), puis les habituelles. -->
-			<div class="flex flex-col gap-5" data-testid="cards-{theme.id}">
-				{#if hand.length > 0}
-					<section aria-labelledby="hand-title">
-						<div class="rc-section">
-							<h2 id="hand-title" class="rc-section__title">Main du trimestre</h2>
-							<span class="rc-section__meta">
-								{hand.length} carte{hand.length > 1 ? 's' : ''} tirée{hand.length > 1 ? 's' : ''},
-								repartent à la fin du trimestre
-							</span>
-						</div>
-						<ul class="rc-hand pt-1" aria-label="Main du trimestre : {theme.label}">
-							{#each hand as entry (entry.id)}
-								{@render agendaItem(entry, identity)}
-							{/each}
-						</ul>
-					</section>
-				{/if}
-				{#if classics.length > 0}
-					<section aria-labelledby="always-title">
-						<div class="rc-section">
-							<h2 id="always-title" class="rc-section__title">Habituelles</h2>
-							<span class="rc-section__meta">Toujours là</span>
-						</div>
-						<ul class="rc-hand pt-1" aria-label="Habituelles : {theme.label}">
-							{#each classics as entry (entry.id)}
-								{@render agendaItem(entry, identity)}
-							{/each}
-						</ul>
-					</section>
-				{/if}
+			<!-- Une seule main : cartes tirées d'abord (étiquette sur la carte), puis les habituelles. -->
+			<div data-testid="cards-{theme.id}">
+				<ul class="rc-hand pt-1" aria-label="Cartes : {theme.label}">
+					{#each ordered as entry (entry.id)}
+						{@render agendaItem(entry, identity)}
+					{/each}
+				</ul>
 			</div>
 		{/if}
 
@@ -254,9 +224,13 @@
 							{#if money}
 								<span class="rc-price tabular-nums">{money.value.replace(/^[−-]\s?/u, '')}</span>
 							{/if}
-							<span class="rc-card__mark">
-								{card.kindLabel}{lit && formats ? ` · ${lit.format}` : ''}
-							</span>
+							{#if cardMark(card)}
+								{@const mark = cardMark(card)!}
+								<span class="rc-card__mark">
+									<mark.icon class="size-3.5" />
+									{mark.label}
+								</span>
+							{/if}
 						</div>
 
 						<div class="rc-sheet__main">
@@ -345,11 +319,13 @@
 																<button
 																	type="button"
 																	class="btn-secondary btn-small ml-2"
-																	title={pocket.warning}
 																	onclick={() => addFromSheet(pocket.step)}
 																>
 																	{pocket.label}
 																</button>
+																{#if pocket.warning}<Tip text={pocket.warning} mark="icon">
+																		<span class="sr-only">Attention</span>
+																	</Tip>{/if}
 															{/if}
 														</span>
 													{/if}

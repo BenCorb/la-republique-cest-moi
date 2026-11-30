@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tip } from '#lib/components/common/tip.ts';
 	import BallotReport from '#lib/components/career/BallotReport.svelte';
 	import {
 		BookOpen,
@@ -315,7 +316,7 @@
 								class="rc-chip {tile.change !== null && tile.change !== '0'
 									? `rc-chip--${tile.sense === 'neutral' ? 'risk' : tile.sense}`
 									: ''}"
-								title="{tile.label} : {tile.value}"
+								use:tip={`${tile.label} : ${tile.value}`}
 								data-testid="note-stat"
 							>
 								<dt class="flex">

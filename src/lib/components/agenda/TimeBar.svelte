@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tip } from '#lib/components/common/tip.ts';
 	import type { PlanView } from '#lib/game/app/view-model.ts';
 	import { planSegments } from './plan-segments.ts';
 
@@ -31,7 +32,7 @@
 			class="rc-timeplan__seg {segment.reserved ? 'rc-timeplan__seg--reserved' : ''}"
 			style:flex-basis="{segment.width}%"
 			style:--theme={segment.color}
-			title="{segment.label} : {segment.points}"
+			use:tip={`${segment.label} : ${segment.points}`}
 		></span>
 	{/each}
 </div>
