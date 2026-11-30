@@ -23,7 +23,7 @@ Le calendrier électoral, les candidatures libres, l’investiture, la campagne,
 - Moteur (`src/lib/game/engine/`) : `career.ts`, `ballots.ts`, `merges.ts` (`mergeOffers`, `mergeProximity`, `drawMerge`)
 - Contenu (`src/lib/game/content/data/`) : `career.json`
 - Projection (`src/lib/game/app/`, modules `view/career.ts`, `view/merges.ts`) : `CareerView`, `BallotView`, `CampaignView`, `MandateView`, `BallotReportView`, `ballotReportView`, `MergeChoiceView`, `MergePartnerView`
-- Interface (`src/lib/components/`) : `career/CareerPanel.svelte`, `career/BallotReport.svelte`, `events/DecisionDialog.svelte` (choix de la liste partenaire)
+- Interface (`src/lib/components/`) : `career/ElectionsBoard.svelte`, `career/MandatesBoard.svelte`, `career/BallotReport.svelte`, `events/DecisionDialog.svelte` (choix de la liste partenaire)
 - Tests (`tests/`) : `unit/career.test.ts`, `unit/campaigns.test.ts`, `unit/ballots.test.ts`, `unit/merges.test.ts`, `unit/investiture.test.ts`, `scenarios/alpha.test.ts`
 
 ## État V1

@@ -1,242 +1,149 @@
 # La République, c’est moi !
 
 [![CI et GitHub Pages](https://github.com/BenCorb/la-republique-cest-moi/actions/workflows/ci-pages.yml/badge.svg)](https://github.com/BenCorb/la-republique-cest-moi/actions/workflows/ci-pages.yml)
+[![Licence MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
-Jeu web solo de gestion narrative de carrière politique, satirique et au tour par tour. Le joueur
-incarne un personnage qui tente de se faire une place dans une France alternative fictive à partir
-de 2000 : briguer des mandats, servir ses convictions, s’enrichir, déléguer… jusqu’au bilan d’une vie
-entière. Un tour représente un trimestre ; le temps n’avance que sur commande.
+**Un jeu de carrière politique satirique, au tour par tour, dans une France alternative.** Vous avez
+25 ans, quelques économies et beaucoup d’ambition. Premier trimestre 2000 : un trimestre à la fois,
+le temps n’avance que lorsque vous le décidez, jusqu’à la retraite… ou la chute.
 
-Le jeu se joue dans un navigateur desktop. C’est un site entièrement statique : aucun backend, aucun
-compte, aucune IA au runtime ; les sauvegardes restent dans le navigateur.
+### [▶ Jouer dans le navigateur](https://bencorb.github.io/la-republique-cest-moi/)
 
-- **Jouer :** <https://bencorb.github.io/la-republique-cest-moi/>
-- **Code source :** <https://github.com/BenCorb/la-republique-cest-moi>
+![Le trimestre : l’agenda en cartes, le plan du trimestre et les ressources](docs/captures/03-trimestre.png)
 
-> **État actuel : beta v2, version 0.2.1** ([notes de version](CHANGELOG.md)). La V1 est livrée
-> (beta 1, tag `v0.1.0`) ; la beta consolide les fonctionnalités une par une et retravaille
-> l’interface. Pendant la beta, les sauvegardes ne sont pas conservées d’une version à l’autre
-> ([décision 0002](docs/decisions/0002-sauvegardes-beta.md)). Le site publié n’est redéployé que
-> sur demande. L’avancement fait foi dans [docs/ROADMAP.md](docs/ROADMAP.md).
+> **Beta v2, version 0.2.1** ([notes de version](CHANGELOG.md)). Le jeu est jouable de bout en
+> bout ; la beta consolide les règles et l’interface au fil des playtests. Pendant la beta, une
+> mise à jour du jeu peut empêcher de reprendre une partie en cours
+> ([décision 0002](docs/decisions/0002-sauvegardes-beta.md)).
 
-## Jouer
+## Le jeu
 
-Une carrière commence à 25 ans, au premier trimestre 2000, et dure jusqu’au bilan : mort naturelle,
-mort d’épuisement, condamnation à la prison ferme ou retraite choisie (« Se retirer de la vie
-politique »). À chaque trimestre, on compose un plan avec le temps
-disponible, on vérifie la prévision, puis on avance.
+Vous incarnez un personnage qui tente de se faire une place dans la vie politique d’une France
+fictive : briguer des mandats, servir ses convictions, s’enrichir, s’entourer, tenir ses
+promesses… ou pas. Une carrière vise 60 à 90 minutes de jeu et se termine par un bilan : retraite
+choisie, mort naturelle, épuisement ou condamnation.
 
-- **Tableau de bord** : ressources, santé, stress, exposition médiatique et risque judiciaire,
-  tendances des douze derniers trimestres.
-- **Agenda** : actions du trimestre, regroupées par thème ; une action reste épinglée d’un
-  trimestre à l’autre, sauf si on la marque ponctuelle.
-- **Carrière** : mandats, calendrier électoral, candidatures, promesses de campagne et dossiers
-  judiciaires.
-- **Monde politique** : partis, gouvernement, indicateurs nationaux et réformes institutionnelles.
-- **Actualités** : fil de presse des médias fictifs.
-- **Entourage**, **Relations**, **Organisation** et **Patrimoine** : collaborateurs et missions,
-  personnages rencontrés, moyens de l’organisation, actifs personnels et train de vie.
-- **Journal** : historique détaillé de chaque trimestre et de chaque décision.
+- **Un trimestre par tour.** Vous composez votre plan avec 100 points de temps, en piochant dans
+  un agenda de cartes par thème (terrain, parti, médias, mandat, réseau et argent, vie perso,
+  équipe). Les effets sont incertains : votre équipe les lit en fourchettes, plus ou moins
+  précises selon sa compétence.
+- **Des décisions qui coûtent.** Événements, dilemmes et affaires judiciaires s’invitent entre
+  deux trimestres ; chaque choix a un prix, aucune jauge ne vous dit ce qui est « bien ».
+- **Six onglets.** Trimestre (agenda et plan), Politique (scrutins, promesses, mandats, parti,
+  médias), Vie privée (emploi, patrimoine, santé, justice), Mon réseau (équipe, organisation,
+  relations), La France (partis, contexte national, institutions, presse) et Journal.
+- **Rejouable.** Origine sociale, région et terrain d’engagement changent la partie. Chaque
+  carrière est déterminée par sa _seed_ et vos choix : ajoutez `?seed=texte` à l’adresse pour
+  rejouer ou partager la même partie.
 
-Trois façons d’avancer : « Trimestre suivant », « Année suivante » (quatre trimestres au plus) et
-« Jusqu’à une alerte », qui s’arrête à la première décision, alerte (échéance électorale, santé,
-entourage, budget, justice), fin de carrière ou plan devenu invalide. Les décisions bloquantes
-s’affichent dans une fenêtre et doivent être tranchées. La partie est sauvegardée automatiquement
-dans le navigateur ; « Exporter » produit un fichier JSON réimportable depuis l’accueil. En fin de
-carrière, le bilan présente la nécrologie, les distinctions et les moments marquants ; il s’inscrit
-au carnet des carrières de l’accueil (affichage seul, dans ce navigateur).
+Tout se passe dans le navigateur : pas de compte, pas de serveur, pas d’IA en cours de partie. La
+partie est sauvegardée automatiquement et s’exporte en fichier JSON. Le jeu est conçu pour un écran
+d’ordinateur.
 
-**Seed et partage.** Chaque carrière est entièrement déterminée par sa seed (une chaîne de
-caractères) et par les choix du joueur : même seed, même profil et mêmes décisions donnent la même
-partie. La seed s’affiche au bilan ; « Rejouer cette partie » relance la même seed avec le même
-profil, et « Exporter un retour » télécharge la sauvegarde avec une note libre, à envoyer à qui
-l’on veut. Pour imposer une seed dès la création, ajouter `?seed=texte` à l’adresse (par exemple
-`https://bencorb.github.io/la-republique-cest-moi/?seed=entre-amis`). Aucun serveur n’intervient :
-tout reste dans le navigateur.
+## Captures
 
-## Documents de référence
+|                                                     |                                                                    |
+| --------------------------------------------------- | ------------------------------------------------------------------ |
+| ![Accueil](docs/captures/01-accueil.png)            | ![Fiche d’une carte de l’agenda](docs/captures/04-fiche-carte.png) |
+| Accueil                                             | Fiche d’une carte : effets en fourchettes, lecture de l’entourage  |
+| ![Une décision](docs/captures/05-decision.png)      | ![Note de cabinet](docs/captures/12-note-de-cabinet.png)           |
+| Une décision à trancher                             | La note de cabinet qui raconte le trimestre écoulé                 |
+| ![Onglet Politique](docs/captures/06-politique.png) | ![Onglet Vie privée](docs/captures/07-vie-privee.png)              |
+| Politique : scrutins, mandats, parti                | Vie privée : emploi, patrimoine, santé                             |
+| ![Onglet Mon réseau](docs/captures/08-reseau.png)   | ![Onglet La France](docs/captures/09-france.png)                   |
+| Mon réseau : équipe et organisation                 | La France : partis, contexte national, presse                      |
+| ![Journal](docs/captures/10-journal.png)            | ![Bilan de carrière](docs/captures/11-bilan.png)                   |
+| Journal, trimestre par trimestre                    | Le bilan de fin de carrière                                        |
 
-| Document                                      | Rôle                                                         |
-| --------------------------------------------- | ------------------------------------------------------------ |
-| [AGENTS.md](AGENTS.md)                        | Règles communes de développement (Codex, Claude Code)        |
-| [docs/ROADMAP.md](docs/ROADMAP.md)            | Feuille de route beta et état d’avancement                   |
-| [docs/features/](docs/features/README.md)     | Une fiche par fonctionnalité : règles, code, tests, chantier |
-| [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md)    | Référence fonctionnelle                                      |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)  | Contrats techniques en vigueur                               |
-| [docs/DESIGN.md](docs/DESIGN.md)              | Direction artistique et interface                            |
-| [docs/decisions/](docs/decisions/README.md)   | Décisions transversales                                      |
-| [docs/playtests/](docs/playtests/README.md)   | Playtests de la beta                                         |
-| [docs/archive/v1/](docs/archive/v1/README.md) | Historique des phases 0 à 3 (lecture seule)                  |
+Captures de la version 0.2.1 à 1 440 × 900 ; la création du personnage est dans
+[docs/captures/02-creation.png](docs/captures/02-creation.png).
 
-## Prérequis
+## Développer
 
-- **Node.js 26.13.1** (LTS), version fixée dans [`.nvmrc`](.nvmrc). Avec nvm : `nvm use`. Le champ
-  `engines` de `package.json` et `engine-strict=true` refusent une version majeure différente.
-- **npm 11** (fourni avec Node 26). Les dépendances sont épinglées à des versions exactes et
-  verrouillées par `package-lock.json`.
+### Prérequis
 
-## Installation
+- **Node.js 26** (version exacte dans [`.nvmrc`](.nvmrc) ; avec nvm : `nvm use`) et **npm 11**.
+  `engine-strict` refuse une autre version majeure.
+
+### Installer et lancer
 
 ```bash
 npm ci
+npm run dev            # http://localhost:5173
 ```
 
-Pour les tests navigateur, installer une fois le navigateur Chromium de Playwright :
+### Commandes
 
-```bash
-npm run test:e2e:install
-```
-
-## Commandes
-
-| Commande                   | Fonction                                                           |
-| -------------------------- | ------------------------------------------------------------------ |
-| `npm run dev`              | Serveur de développement (http://localhost:5173)                   |
-| `npm run verify`           | Enchaîne check, lint, content:validate, test et build              |
-| `npm run check`            | Diagnostics TypeScript et Svelte (avertissements bloquants)        |
-| `npm run lint`             | Formatage Prettier vérifié puis ESLint                             |
-| `npm run format`           | Reformate les fichiers (hors documents de conception)              |
-| `npm run content:validate` | Valide les catalogues JSON de `src/lib/game/content/data/`         |
-| `npm run simulate`         | Simule des lots seedés et produit un rapport JSON ou CSV           |
-| `npm run benchmark`        | Mesure projection et sauvegarde sur une carrière longue            |
-| `npm run test`             | Tests unitaires et de scénarios (Vitest, environnement Node)       |
-| `npm run test:e2e`         | Construit le site puis lance Playwright sur le build statique      |
-| `npm run build`            | Build statique prérendu dans `build/`                              |
-| `npm run preview`          | Aperçu du build via Vite                                           |
-| `npm run serve:static`     | Sert `build/` comme un hébergement statique (port 4174 par défaut) |
-
-Toutes les commandes de build, d’aperçu et de test respectent la variable `BASE_PATH` (voir
-« Hébergement GitHub Pages »).
+| Commande                   | Rôle                                                                                              |
+| -------------------------- | ------------------------------------------------------------------------------------------------- |
+| `npm run verify`           | Tout ce que la CI vérifie : check, lint, content:validate, test, build                            |
+| `npm run test:e2e`         | Tests navigateur (Playwright) sur le build statique ; une fois avant : `npm run test:e2e:install` |
+| `npm run check`            | Diagnostics TypeScript et Svelte (avertissements bloquants)                                       |
+| `npm run lint`             | Prettier puis ESLint ; `npm run format` reformate                                                 |
+| `npm run test`             | Tests unitaires et de scénarios (Vitest)                                                          |
+| `npm run content:validate` | Valide les catalogues JSON du jeu                                                                 |
+| `npm run content:report`   | Rapport de contenu (rendement par point de temps, volumes)                                        |
+| `npm run simulate`         | Simule des carrières par lots (rapport JSON ou CSV)                                               |
+| `npm run benchmark`        | Mesure projection et sauvegarde sur une carrière longue                                           |
+| `npm run build`            | Site statique prérendu dans `build/`                                                              |
+| `npm run serve:static`     | Sert `build/` comme un hébergement statique (port 4174)                                           |
 
 Exemple de simulation reproductible :
 
 ```bash
 npm run simulate -- --runs 100 --seed 42 --strategy all --max-turns 400 --format json --output rapport.json
-npm run simulate -- --runs 100 --seed 42 --strategy all --max-turns 400 --format csv --output rapport.csv
 ```
 
-Les stratégies disponibles sont `prudent` (intègre : elle écarte les choix signalés comme
-risqués), `ambitious`, `patrimonial`, `mixed`, `random-valid` et `all`. Le rapport mesure notamment
-les causes de fin, les mandats, les promesses, les affaires judiciaires, l’entourage, les
-répétitions d’événements et une durée active estimée (modèle provisoire, à calibrer par les
-playtests). Une carrière arrêtée par le plafond technique, une erreur ou une violation d’invariant est
-signalée dans `problemSeeds` et fait échouer la commande.
+### Technique
 
-Vérification complète avant de rendre une tâche :
+SvelteKit en site statique, TypeScript strict, Tailwind CSS et Lucide. Le moteur
+(`src/lib/game/engine/`) est du TypeScript pur, déterministe (aléatoire seedé, aucune horloge),
+indépendant de Svelte et du navigateur : la simulation par lots et les tests utilisent les mêmes
+transitions que le jeu. Le contenu (actions, événements, presse, promesses…) est déclaratif, en
+JSON validé par des schémas Zod.
 
-```bash
-npm run verify
+```text
+src/lib/game/engine/       moteur pur : état, tour, règles
+src/lib/game/content/      schémas et catalogues JSON (data/)
+src/lib/game/persistence/  sauvegarde versionnée, import et export
+src/lib/game/app/          projection de l'interface (PlayerView) et contrôleur
+src/lib/components/        composants Svelte : coque, onglets, agenda, fenêtres
+scripts/                   validation de contenu, simulation, benchmark, serveur statique
+tests/                     unitaires, scénarios, e2e
+docs/                      conception, architecture, feuille de route, fiches, décisions
 ```
 
-```bash
-npm run test:e2e
-```
+### Déploiement
 
-## Build et déploiement
-
-`npm run build` produit dans `build/` un site entièrement prérendu (HTML, CSS, JS, assets). Aucun
-serveur Node n’est nécessaire en production. Pour vérifier localement le résultat tel qu’il sera
-servi :
-
-```bash
-npm run build && npm run serve:static
-```
-
-### Hébergement GitHub Pages
-
-Le jeu est destiné à GitHub Pages, soit dans un sous-répertoire (`https://<compte>.github.io/<dépôt>/`),
-soit sur un domaine personnalisé (racine). Le chemin de base est fourni par la variable
-d’environnement `BASE_PATH` :
-
-| Hébergement                                  | `BASE_PATH`   |
-| -------------------------------------------- | ------------- |
-| Domaine personnalisé, `<compte>.github.io`   | vide (défaut) |
-| Site de projet `<compte>.github.io/<dépôt>/` | `/<dépôt>`    |
-
-Tester localement un hébergement en sous-répertoire (macOS/Linux) :
+Le site est publié sur GitHub Pages par le workflow
+[`ci-pages.yml`](.github/workflows/ci-pages.yml) : la CI tourne à chaque push et pull request ; la
+publication est manuelle (Actions → « CI et GitHub Pages » → « Run workflow » sur `main`, case
+« deploy »). Le chemin de base vient de la variable `BASE_PATH` (vide par défaut) ; pour tester en
+sous-répertoire :
 
 ```bash
 BASE_PATH=/la-republique-cest-moi npm run build && BASE_PATH=/la-republique-cest-moi npm run serve:static
 ```
 
-```bash
-BASE_PATH=/la-republique-cest-moi npm run test:e2e
-```
+## Documentation
 
-Les ressources sont référencées en chemins relatifs. Dans le code, utiliser `asset('fichier')` de
-`$app/paths` pour les fichiers de `static/` et `resolve()` pour les liens internes, jamais un chemin
-absolu codé en dur.
+| Document                                     | Rôle                                                  |
+| -------------------------------------------- | ----------------------------------------------------- |
+| [AGENTS.md](AGENTS.md)                       | Règles de contribution (humains, Codex, Claude Code)  |
+| [docs/ROADMAP.md](docs/ROADMAP.md)           | Feuille de route de la beta, état d’avancement        |
+| [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md)   | Référence fonctionnelle (règles du jeu)               |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Contrats techniques : état, ordre du tour, sauvegarde |
+| [docs/DESIGN.md](docs/DESIGN.md)             | Direction artistique et interface                     |
+| [docs/features/](docs/features/README.md)    | Une fiche par système de jeu                          |
+| [docs/decisions/](docs/decisions/README.md)  | Décisions transversales                               |
+| [docs/content/](docs/content/README.md)      | Guide d’écriture du contenu (ton, satire, formats)    |
 
-### Intégration continue et déploiement
+Pour contribuer : une branche et une pull request par chantier, commits au format
+[Conventional Commits](https://www.conventionalcommits.org/fr/) en français, `npm run verify` vert
+avant la revue. Le détail est dans [AGENTS.md](AGENTS.md).
 
-Le workflow [`.github/workflows/ci-pages.yml`](.github/workflows/ci-pages.yml) :
+## Licence
 
-- à chaque push sur `main` et pull request : installation verrouillée, check, lint, validation de
-  contenu, tests unitaires, build et tests navigateur sous `/<nom du dépôt>` ;
-- déploiement **manuel uniquement** : onglet Actions → « CI et GitHub Pages » → « Run workflow » sur
-  `main`, cocher « deploy ». Le base path est alors lu dans la configuration Pages du dépôt
-  (`actions/configure-pages`), ce qui gère automatiquement un domaine personnalisé.
-
-Mise en place, une seule fois : Settings → Pages → Source « GitHub Actions ». Pour un domaine
-personnalisé, le déclarer dans Settings → Pages (aucun fichier `CNAME` à ajouter). Retour arrière :
-relancer le déploiement d’un run antérieur réussi. La publication se fait uniquement sur demande
-explicite.
-
-## Contribuer (Codex, Claude Code ou humain)
-
-Les règles communes sont dans [AGENTS.md](AGENTS.md) (importé par `CLAUDE.md`) : lecture des
-documents, tâches courtes et testées, conventions Git et procédure de reprise entre assistants. En
-résumé :
-
-- une branche et une pull request par chantier de la feuille de route : `feat/b-04-agenda` ;
-- des commits [Conventional Commits](https://www.conventionalcommits.org/fr/) :
-  `feat(engine): ajouter le calendrier trimestriel` ;
-- une pull request vers `main`, fusionnée après CI verte ;
-- la fiche du système (`docs/features/`) mise à jour dans la même pull request ;
-- `docs/ROADMAP.md` mis à jour uniquement lorsque le critère d’un chantier est vérifié ;
-- le dépôt ne doit pas vivre dans un dossier synchronisé (iCloud Drive, Dropbox…) : les copies
-  « nom 2.ext » qu’il crée cassent les vérifications (`docs/ARCHITECTURE.md` §13).
-
-## Structure
-
-```text
-src/
-  routes/                 # +layout.svelte, +page.svelte (accueil et partie), layout.css (tokens)
-  lib/
-    game/engine/          # moteur TypeScript pur (sans Svelte, DOM, stockage, réseau, hasard réel)
-    game/content/         # types, schémas Zod, validation et catalogues JSON (data/, data/events/)
-    game/persistence/     # enveloppe de sauvegarde, migrations, stockage local, export/import
-    game/app/             # projection PlayerView, contrôleur, session Svelte, frontière navigateur
-    game/simulation/      # simulateur de carrières par lots (stratégies, rapports JSON/CSV)
-    components/           # un dossier par écran (dashboard, agenda, career, world, news,
-                          # entourage, people, organisation, wealth, journal) ; shell, events, common
-static/                   # fichiers copiés tels quels (favicon.svg, .nojekyll)
-scripts/
-  base-path.ts            # normalisation de BASE_PATH (Vite, Playwright, serveur statique)
-  validate-content.ts     # npm run content:validate
-  simulate.ts             # npm run simulate
-  benchmark.ts            # npm run benchmark
-  serve-static.ts         # npm run serve:static
-.github/workflows/        # CI et déploiement GitHub Pages
-docs/                     # GDD, architecture, design, feuille de route, fiches, décisions, playtests, archive
-tests/
-  unit/                   # Vitest (Node)
-  scenarios/              # scénarios moteur sur plusieurs trimestres (Vitest)
-  fixtures/               # contenu de test figé, indépendant du tuning
-  e2e/                    # Playwright (*.e2e.ts), contre le build statique
-```
-
-L’alias `#lib/…` pointe vers `src/lib/…` (champ `imports` de `package.json`, convention de
-SvelteKit 3).
-
-## Conventions
-
-- TypeScript strict (`strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`).
-- Code et identifiants en anglais, textes du jeu en français.
-- Le moteur (`src/lib/game/engine/`) ne doit importer ni Svelte, ni `$app`, ni les composants, et ne
-  pas utiliser `Math.random()`, `Date.now()`, `new Date()`, le stockage navigateur ou le réseau. Un
-  test (`tests/unit/engine-boundaries.test.ts`) le vérifie automatiquement.
-- Les scripts de `scripts/` sont exécutés directement par Node (suppression native des types) : y
-  utiliser uniquement une syntaxe TypeScript effaçable (pas d’`enum`, ni de `namespace`).
-- Aucune configuration propre à un assistant n’est nécessaire : Codex et Claude Code utilisent les
-  mêmes commandes npm.
+[MIT](LICENSE) : code et contenus du jeu. Toute ressemblance avec des personnes ou des partis
+existants serait fortuite : la France du jeu, ses partis, ses médias et ses personnages sont
+fictifs. La police Zilla Slab est distribuée sous licence SIL Open Font License.

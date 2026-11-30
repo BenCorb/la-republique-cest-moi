@@ -19,7 +19,7 @@ Influence, budget politique et argent personnel ; les améliorations de l’orga
 - Moteur (`src/lib/game/engine/`) : `economy.ts`, `selectors.ts`, `career.ts` (`staffCreditCents`), `staff.ts` (paie), `finance.ts` (parti, prêts, payer de sa poche), `plan.ts` (démarches de financement, complément de poche)
 - Contenu (`src/lib/game/content/data/`) : `upgrades.json`, `balance.json` (`economy.moneyBands`, `finance`), `career.json`, `world.json` (`rebatePercent`), `actions.json` (`finance` : rallonge, prêts ; `family.donation`) ; relevé et rapport : `content/economy.ts`, `content/report.ts`
 - Projection (`src/lib/game/app/`, modules `view/organisation.ts`, `view/shell.ts`, `view/career.ts`, `view/wealth.ts`, `view/journal.ts`) : `ResourceView`, `ProducerView`, `OrganisationGroupView`, `UpgradeView`, « Fixe ce trimestre », prêt de campagne, emprunts ; offre de poche du contrôleur (`Notice.pocket`)
-- Interface (`src/lib/components/`) : `organisation/Organisation.svelte`, `common/ResourceTile.svelte`, `common/ResourceIcon.svelte`, `shell/HeaderStat.svelte`, `shell/SaveBanner.svelte` (payer de sa poche), `career/CareerPanel.svelte` (prêt de campagne), `wealth/Wealth.svelte` (emprunts)
+- Interface (`src/lib/components/`) : `organisation/Organisation.svelte`, `common/ResourceTile.svelte`, `common/ResourceIcon.svelte`, `shell/HeaderStat.svelte`, `shell/SaveBanner.svelte` (payer de sa poche), `career/ElectionsBoard.svelte` (prêt de campagne), `wealth/WealthBoard.svelte` (emprunts)
 - Tests (`tests/`) : `unit/economy.test.ts`, `unit/organisation.test.ts`, `unit/content-economy.test.ts`, `unit/staff.test.ts` (crédit, dotation avant les salaires), `unit/finance.test.ts`, `scenarios/economy-origins.test.ts`
 
 ## État V1
