@@ -313,7 +313,7 @@ export function buildSectionSummaries(
 		fixed:
 			view.fixed.length === 0
 				? 'Aucun revenu ni charge fixe ce trimestre.'
-				: `${view.fixed.map((line) => line.label).join(' · ')}.`,
+				: `${plural(view.fixed.length, 'ligne')} de revenus et de charges certains.`,
 		situation: `${resources.join(' · ')}.`,
 		supports: `Popularité ${view.supports.popularity.value} (${view.supports.popularity.label.toLocaleLowerCase('fr')}).`,
 		elections:

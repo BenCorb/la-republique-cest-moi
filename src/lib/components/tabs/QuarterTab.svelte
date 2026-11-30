@@ -5,9 +5,13 @@
 	import Dashboard from '#lib/components/dashboard/Dashboard.svelte';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
 	import FixedCard from './FixedCard.svelte';
-	import Section from './Section.svelte';
+	import Tile from './Tile.svelte';
 
-	/** Onglet Trimestre (D-02) : agenda, fixe du trimestre, situation, soutiens. */
+	/**
+	 * Onglet Trimestre (D-02) : agenda, puis fixe du trimestre, situation et soutiens,
+	 * ouverts à plat comme les sections des autres onglets (audit B-21 : une seule
+	 * grammaire d'écran, plus de section repliable).
+	 */
 	interface Props {
 		session: GameSession;
 	}
@@ -19,28 +23,42 @@
 {#if view}
 	<div class="flex flex-col gap-6">
 		<Agenda {session} />
-		<Section
-			id="fixed"
-			title="Fixe ce trimestre"
-			icon={Scale}
-			summary={view.sections.fixed}
-			initiallyOpen
-		>
-			<FixedCard lines={view.fixed} balance={view.fixedBalance} />
-		</Section>
-		<Section id="situation" title="Situation" icon={Gauge} summary={view.sections.situation}>
-			<Dashboard {session} part="situation" />
-		</Section>
-		<Section
-			id="supports"
-			title="Soutiens et tendances"
-			icon={Users}
-			summary={view.sections.supports}
-		>
-			<div class="flex flex-col gap-4">
-				<SupportsCard supports={view.supports} />
-				<Dashboard {session} part="trends" />
+		<div class="@container">
+			<div class="tiles">
+				<Tile
+					id="fixed"
+					title="Fixe ce trimestre"
+					icon={Scale}
+					summary={view.sections.fixed}
+					wide
+					bare
+				>
+					<FixedCard lines={view.fixed} balance={view.fixedBalance} />
+				</Tile>
+				<Tile
+					id="situation"
+					title="Situation"
+					icon={Gauge}
+					summary={view.sections.situation}
+					wide
+					bare
+				>
+					<Dashboard {session} part="situation" />
+				</Tile>
+				<Tile
+					id="supports"
+					title="Soutiens et tendances"
+					icon={Users}
+					summary={view.sections.supports}
+					wide
+					bare
+				>
+					<div class="flex flex-col gap-4">
+						<SupportsCard supports={view.supports} />
+						<Dashboard {session} part="trends" />
+					</div>
+				</Tile>
 			</div>
-		</Section>
+		</div>
 	</div>
 {/if}
