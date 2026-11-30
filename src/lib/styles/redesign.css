@@ -342,6 +342,17 @@
 	translate: 0 -4px;
 	box-shadow: var(--shadow-card-lift);
 }
+/* Toute carte bouton (agenda, place libre du carnet) : la main, comme les cartes d'onglet. */
+button.rc-card:not(:disabled),
+button.rc-mini:not(:disabled) {
+	cursor: pointer;
+}
+/* Dans une carte cliquable, une infobulle garde la main (bulle au survol inchangée) :
+   un seul curseur par carte. */
+button.rc-card:not(:disabled) .rc-tip,
+.rc-card--info:has(button[data-testid^='open-']:not(:disabled)) .rc-tip {
+	cursor: inherit;
+}
 /* Carte d'onglet (InfoCard, B-21) : cliquable et soulevée si elle porte un bouton
    d'ouverture « open-… », sinon flèche et carte immobile ; partout la même règle. */
 .rc-card--info:has(button[data-testid^='open-']:not(:disabled)) {
