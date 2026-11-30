@@ -52,7 +52,13 @@ import type {
 	PlanView,
 	UpgradeView
 } from './view/agenda.ts';
-import { addability, agendaTargets, buildAgenda, groupActions } from './view/agenda.ts';
+import {
+	addability,
+	agendaTargets,
+	buildAgenda,
+	groupActions,
+	mandateGroup
+} from './view/agenda.ts';
 import type { CareerView } from './view/career.ts';
 import { ballotReportView, buildCareer } from './view/career.ts';
 import type { FirstStepsView, TerritoryView } from './view/creation.ts';
@@ -375,7 +381,9 @@ export function projectView(
 						source?.kind === 'action' &&
 						!isProcedure(source, content) &&
 						pinnableAction(definition),
-					contextual: definition?.card === 'context'
+					contextual: definition?.card === 'context',
+					icon: definition?.icon ?? null,
+					group: mandateGroup(definition?.requires, content)?.label ?? null
 				};
 			})()
 		};

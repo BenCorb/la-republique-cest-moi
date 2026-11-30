@@ -46,6 +46,10 @@ export interface PlanStepView {
 	readonly pinnable: boolean;
 	/** Carte de contexte : épinglée tant que son contexte dure (B-11). */
 	readonly contextual: boolean;
+	/** Icône de la carte (mini-carte du carnet), `null` hors agenda. */
+	readonly icon: ActionIcon | null;
+	/** Rattachement de mandat affiché sur la carte, `null` sinon. */
+	readonly group: string | null;
 }
 
 export interface PlanView {
@@ -196,7 +200,7 @@ const MANDATE_GROUPS: Readonly<Record<string, { readonly label: string; readonly
 	};
 
 /** Mandat ou portefeuille exigé par une condition (mention et ordre), s'il y en a un. */
-function mandateGroup(
+export function mandateGroup(
 	condition: Condition | undefined,
 	content: Content
 ): { label: string; rank: number } | null {
