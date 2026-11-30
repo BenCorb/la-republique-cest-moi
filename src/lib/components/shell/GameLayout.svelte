@@ -274,7 +274,7 @@
 						onclick={() => onTab(item.id)}
 					>
 						<span class="rc-ico"><item.icon class="size-[18px]" aria-hidden="true" /></span>
-						{TAB_LABELS[item.id]}
+						<span class="min-w-0 truncate">{TAB_LABELS[item.id]}</span>
 						{#if badge}
 							<span
 								class="rc-nav__badge"

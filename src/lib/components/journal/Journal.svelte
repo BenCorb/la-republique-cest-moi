@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tip } from '#lib/components/common/tip.ts';
 	import {
 		Calendar,
 		Flag,
@@ -123,7 +124,7 @@
 									{@const kind = kinds[line.kind]}
 									{@const Icon = kind.icon}
 									<li class="!justify-start">
-										<span class="mt-0.5 shrink-0" style:color={kind.color} title={kind.label}>
+										<span class="mt-0.5 shrink-0" style:color={kind.color} use:tip={kind.label}>
 											<Icon class="size-3.5" aria-hidden="true" />
 											<span class="sr-only">{kind.label} :</span>
 										</span>

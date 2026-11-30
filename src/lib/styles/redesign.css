@@ -1431,6 +1431,7 @@
 /* ---------- Navigation ---------- */
 .rc-nav {
 	display: grid;
+	grid-template-columns: minmax(0, 1fr);
 	gap: 2px;
 	width: var(--size-nav-w);
 	padding: 12px;
@@ -1440,8 +1441,9 @@
 	display: flex;
 	align-items: center;
 	gap: 10px;
+	min-width: 0;
 	height: 40px;
-	padding: 0 12px;
+	padding: 0 8px 0 12px;
 	border-radius: var(--radius-md);
 	color: var(--color-ink);
 	font-size: 14px;
@@ -1467,6 +1469,7 @@
 	color: var(--color-on-primary);
 }
 .rc-nav__badge {
+	flex-shrink: 0;
 	margin-left: auto;
 	min-width: 20px;
 	height: 20px;
@@ -2041,7 +2044,7 @@
 .rc-tip:hover .rc-tip__ico {
 	color: var(--color-primary);
 }
-.rc-tip__bubble:not(.sr-only) {
+.rc-tip__bubble:not(.sr-only):not([hidden]) {
 	position: fixed;
 	z-index: 60;
 	width: max-content;

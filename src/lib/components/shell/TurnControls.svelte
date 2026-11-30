@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tip } from '#lib/components/common/tip.ts';
 	import Tip from '#lib/components/common/Tip.svelte';
 	import { Check, ChevronLeft, Download, House, LogOut, Play, Undo2 } from '@lucide/svelte';
 	import CalendarDate from '#lib/components/common/CalendarDate.svelte';
@@ -150,7 +151,7 @@
 				class="rc-footbar__status min-w-0"
 				data-testid="save-status"
 				aria-live="polite"
-				title={saveText}
+				use:tip={saveText}
 			>
 				{#if snapshot.saveStatus?.kind === 'saved'}
 					<Check class="size-[15px] shrink-0 text-positive" aria-hidden="true" />

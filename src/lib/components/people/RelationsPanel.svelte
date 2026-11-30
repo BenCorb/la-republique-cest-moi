@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tip } from '#lib/components/common/tip.ts';
 	import Tip from '#lib/components/common/Tip.svelte';
 	import { ringOf } from '#lib/components/common/avatar-ring.ts';
 	import Avatar from '#lib/components/common/Avatar.svelte';
@@ -48,7 +49,7 @@
 								{person.role} · {person.age} ans · {person.status}
 							</p>
 						</div>
-						<span class="shrink-0" title="Attitude envers vous">
+						<span class="shrink-0" use:tip={`Attitude envers vous`}>
 							<TierBadge
 								label={`Attitude : ${person.attitude.toLowerCase()}`}
 								color={toneColor[person.attitudeTone]}

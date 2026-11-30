@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tip } from '#lib/components/common/tip.ts';
 	import { ArrowLeft, ArrowRight, Check, ChevronDown, ChevronUp, X } from '@lucide/svelte';
 	import EffectChip from '#lib/components/common/EffectChip.svelte';
 	import ResourceIcon from '#lib/components/common/ResourceIcon.svelte';
@@ -357,7 +358,7 @@
 												data-testid="touched-{choice.id}"
 											>
 												{#each choice.touched as entry (entry.identity)}
-													<span class="rc-touch" title={entry.label}>
+													<span class="rc-touch" use:tip={entry.label}>
 														<ResourceIcon identity={entry.identity} size="lg" />
 													</span>
 												{/each}

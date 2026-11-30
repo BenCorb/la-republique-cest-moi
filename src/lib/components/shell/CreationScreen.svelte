@@ -161,7 +161,6 @@
 						type="button"
 						class="rc-btn rc-btn--secondary h-10"
 						data-testid="redraw-name"
-						title="Tirer un autre nom"
 						onclick={redraw}
 					>
 						<Dices class="size-4" aria-hidden="true" /> Tirer un autre nom

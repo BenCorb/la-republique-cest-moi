@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tip } from '#lib/components/common/tip.ts';
 	import { ArrowLeft, ArrowRight, Hourglass, Pin, PinOff, WandSparkles, X } from '@lucide/svelte';
 	import EffectChip from '#lib/components/common/EffectChip.svelte';
 	import HelpTip from '#lib/components/common/HelpTip.svelte';
@@ -94,7 +95,7 @@
 									? 'rc-mini--drawn'
 									: ''} {step.issues.length > 0 ? '!border-danger' : ''}"
 								style:--theme={identity.color}
-								title={[step.label, ...step.details].join(' · ')}
+								use:tip={[step.label, ...step.details].join(' · ')}
 							>
 								<span class="rc-mini__band !h-14" aria-hidden="true">
 									<span class="rc-mini__time">
@@ -114,14 +115,14 @@
 											class="rc-mini__tool {step.pinned ? '!text-primary' : ''}"
 											aria-label={pinLabel(step).aria}
 											aria-pressed={step.pinned}
-											title={pinLabel(step).title}
+											use:tip={pinLabel(step).title}
 											disabled={locked}
 											onclick={() => session.controller.togglePin(step.index)}
 										>
 											<Pin class="size-3 {step.pinned ? 'fill-current' : ''}" aria-hidden="true" />
 										</button>
 									{:else if step.kind === 'action'}
-										<span class="rc-mini__tool opacity-50" title={pinLabel(step).title}>
+										<span class="rc-mini__tool opacity-50" use:tip={pinLabel(step).title}>
 											<PinOff class="size-3" aria-hidden="true" />
 											<span class="sr-only">{pinLabel(step).aria}</span>
 										</span>
