@@ -580,6 +580,18 @@ test.describe('parcours de jeu', () => {
 		);
 	});
 
+	test('grise une carte déjà au plan qu’on ne peut plus rejouer', async ({ page }) => {
+		await startCareer(page, 'e2e-plan');
+		await openTab(page, 'Trimestre');
+		await page.getByTestId('theme-field').click();
+		const play = page.getByTestId('play-activism.leaflets');
+		// Tracts répétés jusqu'à épuiser le temps ou le budget du trimestre.
+		for (let index = 0; index < 10 && (await play.isEnabled()); index += 1) await play.click();
+		await expect(page.getByTestId('theme-field')).toContainText('au plan');
+		await expect(play).toBeDisabled();
+		await expect(page.getByTestId('card-activism.leaflets')).toHaveClass(/rc-card--locked/);
+	});
+
 	test('signe un don en démarche sans temps, l’annule et ne le reconduit pas (P3-23, B-05)', async ({
 		page
 	}) => {
