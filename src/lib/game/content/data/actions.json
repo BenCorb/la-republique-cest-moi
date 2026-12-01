@@ -2282,11 +2282,7 @@
 					"group": "support.working_class",
 					"value": 1
 				}
-			],
-			"fieldwork": {
-				"op": "prepareCampaign",
-				"value": 1
-			}
+			]
 		},
 		{
 			"id": "campaign.rally",
