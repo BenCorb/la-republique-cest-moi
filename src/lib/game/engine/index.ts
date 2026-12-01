@@ -10,23 +10,39 @@
  */
 
 /** Version des règles du moteur, enregistrée plus tard dans les sauvegardes. */
-export const RULES_VERSION = '0.59.0';
+export const RULES_VERSION = '0.60.0';
 
 export { candidacyRoleOf } from './plan.ts';
 export {
 	directionArrow,
 	drawForecast,
+	drawOutcome,
 	forecastAction,
 	forecastArrow,
 	forecastEffect,
 	forecastRange,
 	forecastReaders,
+	hasOutcomes,
 	originReading,
+	outcomeValue,
+	worstValue,
+	type ActivityOutcome,
 	type EffectForecast,
 	type ForecastFavor,
 	type ForecastReaders,
 	type OriginReading
 } from './forecast.ts';
+export {
+	actionLevers,
+	careerRank,
+	fieldCampaignPreparation,
+	leverContext,
+	leveredAction,
+	leverLevels,
+	type ActionLever,
+	type LeverContext,
+	type LeverLevels
+} from './levers.ts';
 export {
 	downgradeStress,
 	familyIncomeCents,

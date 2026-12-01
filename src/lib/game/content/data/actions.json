@@ -1,12 +1,117 @@
 {
 	"themes": [
-		{ "id": "field", "label": "Terrain" },
-		{ "id": "party", "label": "Parti" },
-		{ "id": "media", "label": "Médias" },
-		{ "id": "mandate", "label": "Mandat" },
-		{ "id": "network", "label": "Réseau et argent" },
-		{ "id": "personal", "label": "Vie perso" },
-		{ "id": "team", "label": "Équipe" }
+		{
+			"id": "field",
+			"label": "Terrain",
+			"outcomes": {
+				"lucky": [
+					"Un passant vous reconnaît, puis sa tante, puis tout le marché : la rumeur fait le travail à votre place.",
+					"Une photo de vous sous la pluie fait le tour du canton. Vous n’aviez pourtant prévu ni parapluie ni photographe.",
+					"La boulangère distribue vos tracts avec la baguette. Personne n’ose refuser."
+				],
+				"flop": [
+					"Le vent emporte les tracts dans le canal. Les canards, eux, sont désormais très bien informés.",
+					"Trois personnes, dont deux cousins et un égaré qui cherchait la mairie.",
+					"Le concurrent est passé la veille, avec des croissants. Vous arrivez avec des idées."
+				]
+			}
+		},
+		{
+			"id": "party",
+			"label": "Parti",
+			"outcomes": {
+				"lucky": [
+					"Le secrétaire fédéral vous appelle par votre prénom. À la fédération, c’est presque une investiture.",
+					"Votre motion recueille plus de signatures que de lecteurs. Vous voilà incontournable.",
+					"Un ancien ministre vous serre la main devant témoins. On en parlera au congrès."
+				],
+				"flop": [
+					"Personne n’a lu votre texte, mais tout le monde a un avis sur la police de caractères.",
+					"La réunion tourne au règlement de comptes entre courants. Vous repartez avec la note du traiteur.",
+					"On vous confond avec un autre camarade, plus prometteur. L’erreur n’est pas corrigée."
+				]
+			}
+		},
+		{
+			"id": "media",
+			"label": "Médias",
+			"outcomes": {
+				"lucky": [
+					"Votre petite phrase tourne en boucle : personne ne se souvient du fond, tout le monde de la forme.",
+					"Le présentateur vous laisse finir vos phrases. Un événement en soi.",
+					"Un extrait de trente secondes fait le tour des réseaux. Vous ne l’avez pas encore vu, votre mère si."
+				],
+				"flop": [
+					"Une panne de régie coupe votre meilleure réplique. Le reste passe très bien, hélas.",
+					"Vous passez juste après un chat qui joue du piano. La comparaison est cruelle.",
+					"On vous interroge sur un dossier que vous ne connaissez pas. Le journaliste non plus, d’ailleurs."
+				]
+			}
+		},
+		{
+			"id": "mandate",
+			"label": "Mandat",
+			"outcomes": {
+				"lucky": [
+					"Le ruban est coupé du premier coup et le préfet sourit. Les administrés y voient un signe.",
+					"Un dossier enlisé depuis dix ans se débloque pendant votre visite. Personne ne sait pourquoi, tout le monde vous remercie.",
+					"Votre intervention est citée au compte rendu, et même lue. Une première depuis des années."
+				],
+				"flop": [
+					"Le micro est coupé pendant votre intervention, mais pas pendant votre aparté.",
+					"Les ciseaux de l’inauguration résistent. La vidéo, elle, circule très bien.",
+					"Le dossier revient avec un post-it : « À revoir ». Le post-it a plus de pouvoir que vous."
+				]
+			}
+		},
+		{
+			"id": "network",
+			"label": "Réseau et argent",
+			"outcomes": {
+				"lucky": [
+					"Un mécène attendri signe un chèque avant le dessert. Le dessert était très bon.",
+					"Votre voisin de table connaît quelqu’un qui connaît quelqu’un. Cette fois, c’est vous.",
+					"Les cartes de visite échangées valent plus que le prix du dîner, et c’est rare."
+				],
+				"flop": [
+					"Le grand donateur s’est trompé de soirée. Il a passé un excellent moment chez vos adversaires.",
+					"Vous passez la soirée à côté du seul invité sans carnet de chèques ni carnet d’adresses.",
+					"Les petits fours partent plus vite que les promesses de dons."
+				]
+			}
+		},
+		{
+			"id": "personal",
+			"label": "Vie perso",
+			"outcomes": {
+				"lucky": [
+					"Pour une fois, le téléphone ne sonne pas. Vous en oubliez presque qui vous êtes.",
+					"Un moment simple, une vraie discussion, un sommeil réparateur : on dirait la vie d’un autre.",
+					"Quelqu’un vous complimente sans rien vous demander. Vous restez méfiant, mais touché."
+				],
+				"flop": [
+					"Un conseiller appelle « juste deux minutes ». Il est 23 heures et vous êtes toujours au téléphone.",
+					"Vous êtes là sans y être : votre esprit relit déjà les sondages de lundi.",
+					"La pluie, une grève et un parapluie oublié. Le repos attendra."
+				]
+			}
+		},
+		{
+			"id": "team",
+			"label": "Équipe",
+			"outcomes": {
+				"lucky": [
+					"L’équipe se met d’accord en une seule réunion. Un miracle administratif.",
+					"Le stagiaire a une idée brillante, et il vous la laisse. Vous l’en remerciez publiquement, au moins une fois.",
+					"Tout le monde repart motivé, et personne ne démissionne en sortant."
+				],
+				"flop": [
+					"La réunion se termine par la création d’un groupe de travail sur l’efficacité des réunions.",
+					"Le café est froid, le tableau blanc est sale, et le moral suit.",
+					"On vous présente un organigramme. Vous n’y figurez pas."
+				]
+			}
+		}
 	],
 	"categories": [
 		{

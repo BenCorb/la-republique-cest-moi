@@ -16,6 +16,8 @@ import {
 	AGENDA_CARD_KINDS,
 	AGENDA_TARGETS,
 	FORECAST_QUANTITIES,
+	LEVER_QUANTITIES,
+	LEVER_SOURCES,
 	HIRE_OFFERS,
 	PARTY_POSTURES,
 	ARTICLE_TONES,
@@ -440,7 +442,14 @@ export const actionCatalogSchema = z.strictObject({
 		.array(
 			z.strictObject({
 				id: z.string().regex(/^[a-z][a-z0-9_]*$/, 'identifiant en minuscules (a-z, 0-9, _)'),
-				label: frenchText.max(20, 'nom de thème : 20 caractères au plus')
+				label: frenchText.max(20, 'nom de thème : 20 caractères au plus'),
+				/** Issues contrastées (B-24) : phrases du coup de chance et du raté. */
+				outcomes: z
+					.strictObject({
+						lucky: z.array(frenchText.max(140, 'phrase d’issue : 140 caractères au plus')).min(1),
+						flop: z.array(frenchText.max(140, 'phrase d’issue : 140 caractères au plus')).min(1)
+					})
+					.optional()
 			})
 		)
 		.optional(),
@@ -1727,6 +1736,29 @@ const economyBalanceSchema = z
 
 const forecastQuantitySchema = z.strictObject({ post: contentId, strong: positiveInt });
 
+const leverSourceSchema = z.enum(LEVER_SOURCES);
+const leverQuantitySchema = z.enum(LEVER_QUANTITIES);
+const leverThresholdsSchema = z.array(z.number().int()).min(2).max(10);
+
+const leversBalanceSchema = z.strictObject({
+	curvePercent: z.array(z.number().int().min(100).max(10_000)).min(2).max(10),
+	gaugeMaxPercent: z.number().int().min(100).max(1000),
+	influenceThresholds: leverThresholdsSchema,
+	rankThresholds: leverThresholdsSchema,
+	mediaThresholds: leverThresholdsSchema,
+	partyRanks: z.strictObject({ cadre: nonNegativeInt, leader: nonNegativeInt }),
+	themes: z.record(
+		z.string(),
+		z.partialRecord(z.union([z.literal('default'), leverQuantitySchema]), leverSourceSchema)
+	),
+	defaults: z.strictObject(
+		Object.fromEntries(LEVER_QUANTITIES.map((quantity) => [quantity, leverSourceSchema])) as {
+			[K in (typeof LEVER_QUANTITIES)[number]]: typeof leverSourceSchema;
+		}
+	),
+	fieldCampaign: z.strictObject({ theme: z.string(), timePerPoint: positiveInt })
+});
+
 const forecastBalanceSchema = z.strictObject({
 	spreadPercent: z.number().int().min(0).max(100),
 	minSpread: nonNegativeInt,
@@ -1850,5 +1882,16 @@ export const balanceSchema: z.ZodType<Balance> = z.strictObject({
 	agenda: z.strictObject({
 		opportunityChancePercent: z.number().int().min(0).max(100),
 		handSize: z.number().int().min(1).max(10)
-	})
+	}),
+	levers: leversBalanceSchema,
+	outcomes: z
+		.strictObject({
+			luckyChancePercent: z.number().int().min(0).max(100),
+			luckyPercent: z.number().int().min(100).max(1000),
+			flopChancePercent: z.number().int().min(0).max(100),
+			flopPercent: z.number().int().min(0).max(100)
+		})
+		.refine((value) => value.luckyChancePercent + value.flopChancePercent <= 100, {
+			message: 'coup de chance et raté : 100 % au plus à eux deux'
+		})
 });

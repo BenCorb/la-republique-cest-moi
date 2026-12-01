@@ -36,14 +36,19 @@ import { resolveEconomy, type ProducerForecast } from './economy.ts';
 import { applyGauge, effectRange, gaugeKey, resolveEffect, type EffectRange } from './effects.ts';
 import {
 	drawForecast,
+	drawOutcome,
 	forecastAction,
 	forecastRange,
 	forecastReaders,
+	hasOutcomes,
 	originReading,
+	outcomeValue,
 	withValue,
 	worstValue,
+	type ActivityOutcome,
 	type EffectForecast
 } from './forecast.ts';
+import { leverContext, leveredAction } from './levers.ts';
 import { forecastWellbeing, type WellbeingForecast } from './health.ts';
 import { assetProceeds, comfortStress } from './wealth.ts';
 import { familyIncomeCents, originAction } from './origins.ts';
@@ -637,8 +642,13 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 				stepPreviews.push({ ...empty, kind: step.kind, id: step.id, issues: stepIssues });
 				return;
 			}
-			// Bonus de l'origine (B-13) : gains majorés pour les activités de son thème.
-			const definition = originAction(catalogDefinition, state.player.origin, content);
+			// Bonus de l'origine (B-13) : gains majorés pour les activités de son thème ;
+			// leviers de progression (B-24) : gains et pertes multipliés selon la carrière.
+			const definition = leveredAction(
+				originAction(catalogDefinition, state.player.origin, content),
+				leverContext(state, content, workingCareer.campaigns),
+				content
+			);
 			({ label, timeCost, costs, requires, unavailableReason } = definition);
 			if (definition.procedure === true && step.pinned === true) {
 				fail('invalid_plan', `« ${label} » est une démarche : elle ne s’épingle pas.`);
@@ -1047,7 +1057,7 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 		} = applyStateEffects(
 			actionEffects.map((effect) => {
 				const forecast = forecastOf(effect);
-				return forecast ? withValue(effect, worstValue(forecast)) : effect;
+				return forecast ? withValue(effect, worstValue(forecast, content)) : effect;
 			}),
 			{
 				player: workingPlayer,
@@ -1295,6 +1305,7 @@ export function executePlan(
 		// Payer de sa poche (B-09, D-04) : le complément prévu, puis le fait occulte.
 		const pocketCents = pockets[position] ?? 0;
 		let factId: string | null = null;
+		let outcome: ActivityOutcome | null = null;
 		if (pocketCents > 0) {
 			add('personalCashCents', -pocketCents);
 			add('politicalBudgetCents', pocketCents);
@@ -1319,7 +1330,11 @@ export function executePlan(
 		if (step.kind === 'action') {
 			const catalogDefinition = definitionOf(content.actions, step.id);
 			if (!catalogDefinition) throw new Error(`Action non validée : ${step.id}`);
-			const definition = originAction(catalogDefinition, state.player.origin, content);
+			const definition = leveredAction(
+				originAction(catalogDefinition, state.player.origin, content),
+				leverContext(state, content, career.campaigns),
+				content
+			);
 			timeUsed += definition.timeCost;
 			for (const cost of definition.costs) add(cost.resource, -cost.amount);
 			// Démarches de financement (B-09) : montant lu sur l'état, comme à la prévision.
@@ -1357,14 +1372,23 @@ export function executePlan(
 			} else if (definition.employment?.kind === 'leave') {
 				player = leaveJob(player, state.turn);
 			}
-			// Fourchettes (B-12) : tirage dans la fourchette prévue, dérivé de la graine.
+			// Fourchettes (B-12) : tirage dans la fourchette prévue, dérivé de la graine ;
+			// issue contrastée (B-24) : coup de chance ou raté sur les gains incertains.
 			const forecasts = forecastAction(definition, readers, content, reading);
+			outcome = hasOutcomes(forecasts)
+				? drawOutcome(state.rng.seed, state.turn, position, content)
+				: null;
 			const drawn = definition.effects.map((effect, index) => {
 				const forecast = forecasts[index];
 				return forecast
 					? withValue(
 							effect,
-							drawForecast(forecast, state.rng.seed, state.turn, position, index, content)
+							outcomeValue(
+								drawForecast(forecast, state.rng.seed, state.turn, position, index, content),
+								forecast,
+								outcome,
+								content
+							)
 						)
 					: effect;
 			});
@@ -1464,7 +1488,8 @@ export function executePlan(
 			target,
 			politics,
 			pocketCents,
-			factId
+			factId,
+			outcome
 		});
 	}
 

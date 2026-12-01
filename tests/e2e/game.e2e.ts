@@ -386,7 +386,8 @@ test.describe('parcours de jeu', () => {
 	test('épingle une activité du plan, trace les tendances et ouvre les actualités', async ({
 		page
 	}) => {
-		await startCareer(page, 'e2e-interface');
+		// Graine sans décision aux premiers trimestres (issues contrastées, B-24).
+		await startCareer(page, 'e2e-interface-2');
 		await addFromAgenda(page, 'network', 'network.meet_officials', 'Rencontrer des élus locaux');
 		await addFromAgenda(page, 'personal', 'personal.rest', 'Prendre du repos');
 		// Ponctuelles par défaut (P3-11) ; seule la première est épinglée.

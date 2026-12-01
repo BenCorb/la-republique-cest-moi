@@ -1073,6 +1073,8 @@ export interface StepRecord {
 	readonly pocketCents: number;
 	/** Fait de financement occulte inscrit par ce complément, sinon `null`. */
 	readonly factId: string | null;
+	/** Issue contrastée de l'activité (B-24) : coup de chance, raté, ou `null` (normale). */
+	readonly outcome: 'lucky' | 'flop' | null;
 }
 
 /**

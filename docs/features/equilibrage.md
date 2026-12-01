@@ -1,6 +1,6 @@
 # Équilibrage et simulation
 
-> Fiche de fonctionnalité. **Statut beta : rapport de contenu livré (B-08) ; équilibrage de la beta v2 fait (B-17), à confirmer par le playtest B-18.** Modèle et mode d’emploi : [README](README.md).
+> Fiche de fonctionnalité. **Statut beta : rapport de contenu livré (B-08) ; équilibrage de la beta v2 fait (B-17) ; leviers de progression et issues contrastées (B-24) ; à confirmer par le playtest B-18.** Modèle et mode d’emploi : [README](README.md).
 
 ## Rôle dans le jeu
 
@@ -18,11 +18,11 @@ Mesurer avant d’ajuster : lots de carrières seedées par stratégie, durée a
 
 ## Code
 
-- Moteur (`src/lib/game/engine/`) : tout le moteur via `simulation/index.ts`
-- Contenu (`src/lib/game/content/data/`) : `balance.json` et chiffres des catalogues
+- Moteur (`src/lib/game/engine/`) : tout le moteur via `simulation/index.ts` ; leviers : `levers.ts` (`leverContext`, `leveredAction`, `actionLevers`) ; issues : `forecast.ts` (`drawOutcome`, `outcomeValue`)
+- Contenu (`src/lib/game/content/data/`) : `balance.json` (dont `levers` et `outcomes`, B-24), phrases d’issue par thème (`actions.json`, `themes[].outcomes`) et chiffres des catalogues
 - Projection (`src/lib/game/app/view-model.ts`) : —
 - Interface (`src/lib/components/`) : —
-- Tests (`tests/`) : `unit/simulation.test.ts`, `unit/content-economy.test.ts`, `scenarios/economy-origins.test.ts` ; `npm run simulate`, `npm run benchmark`, `npm run content:report`
+- Tests (`tests/`) : `unit/levers.test.ts`, `unit/simulation.test.ts`, `unit/content-economy.test.ts`, `scenarios/economy-origins.test.ts` ; `npm run simulate`, `npm run benchmark`, `npm run content:report`
 
 ## État V1
 
@@ -60,6 +60,21 @@ Mesurer avant d’ajuster : lots de carrières seedées par stratégie, durée a
   - **origines** (après) : mandats tenus (médiane) de 14 à 16, campagnes gagnées de 8 à 10, gouvernement atteint dans 24 à 27 carrières sur 63, Matignon de 2 à 5 ; argent personnel final médian ≈ 1 303 000 € (milieu populaire), ≈ 1 505 000 € (classe moyenne), ≈ 2 692 000 € (grande bourgeoisie), ≈ 2 483 000 € (dynastie). L’écart tient à l’argent, pas à la carrière : la patrimoniale du milieu populaire travaille 240 trimestres (médiane), celle de la grande bourgeoisie 56 ; la prudente 38 contre 0. Chaque origine reste jouable jusqu’au sommet, conformément à D-10 ;
   - lot de référence `--runs 50 --seed b08` : Matignon 15 → 4 sur 50, durée médiane 63 → 66 min ;
   - chiffres provisoires de B-09 (plafond des dons), B-10 (emploi), B-12 (entourage), B-13 (revenus de famille, héritages, bonus d’origine) et B-15 (fusions) mesurés dans ce lot sans écart bloquant et laissés inchangés : ils restent provisoires jusqu’au playtest B-18.
+- **Leviers de progression (B-24, idées 1 à 3 du créateur, 1er décembre 2026)** : `engine/levers.ts`, `balance.levers` (délégué, provisoire sauf mention).
+  - Six niveaux par source, multiplicateur `curvePercent` : ×1, ×1,5, ×2,5, ×4, ×7, ×12 (exemple de la synthèse des retours). Sources : **palier militant** (le rang du palier, de « Quelques fidèles » à « Organisation nationale ») ; **influence** (seuils 0, 50, 150, 400, 1 000, 2 500) ; **rang** (plus haut mandat en cours ou place au parti : seuils 0, 10, 30, 40, 60, 80 sur le rang du catalogue, soit conseiller municipal ou régional 1, maire ou cadre du parti 2, parlementaire ou secrétaire d’État 3, ministre ou chef du parti 4, Matignon 5) ; **presse** (meilleure relation avec un média : seuils −100, 20, 35, 50, 70, 90).
+  - Source d’un gain : Terrain → militants (créateur) ; Médias et Parti → influence (créateur), sauf l’influence → rang (pas de boucle influence → influence) ; ailleurs, influence → rang, budget politique → influence, argent personnel → rang (plutôt que le patrimoine, pour éviter la boucle argent → argent), soutiens → rang, exposition → presse.
+  - **Pertes** (créateur) : le même levier que les gains (une perte de soutien d’un reportage, une fourchette d’influence qui peut être négative).
+  - **Garde-fous** : soutiens, exposition et préparation de campagne, jauges plafonnées, au plus ×2 (`gaugeMaxPercent`) ; stress, santé, défense, indicateurs, forces des partis et coûts restent ceux du catalogue ; démarches, financements et emploi exclus ; le bonus de terrain du palier militant (P3-19) reste à part, non multiplié ; niveaux lus au début du trimestre (stables pendant la planification).
+  - **Campagne par le terrain** (idée 1) : pendant une candidature, une carte Terrain sans effet de préparation propre ajoute un point de préparation par tranche de 15 points de temps (au moins un), multiplié par le levier militant ; le porte-à-porte et le meeting de campagne gardent le leur, multiplié.
+  - **Affichage** : la carte montre ses gains déjà multipliés ; sa fiche dit le levier en clair (« Levier ×2,5 grâce à votre base militante (section implantée) : soutiens »), dans la lecture de l’entourage, sans infobulle native.
+- **Issues contrastées (B-24, idée 2 ; forme décidée par le créateur)** : une activité dont un gain est incertain (influence, argent, soutien, exposition) tire son issue après le levier : **heureux hasard** 15 % (gains ×2), **raté** 15 % (aucun gain), normale sinon (`balance.outcomes`, délégué, provisoire). Les pertes, le stress et la santé ne changent pas. La prévision compte le raté (un gain incertain ne finance rien d’avance). Phrase satirique par thème (trois par issue et par thème, `themes[].outcomes`), au journal et en tête de la note de cabinet ; la fiche d’une carte annonce l’effet des issues sans leur probabilité (information cachée).
+- Mesure B-24 (`--runs 250 --seed b17 --strategy all`, 1er décembre 2026), avant (`main` après B-23) → après :
+  - 250 carrières terminées, aucune plafonnée, en erreur ni en violation ;
+  - **durée** active estimée médiane 66 → 65 min (p90 101 → 101) ; trimestres joués (médiane) 181 → 180 ;
+  - **montée** (nouvelle mesure du simulateur, `turnsToFirstMandate`, `turnsToGovernment`) : premier mandat 5 → 5 trimestres (médiane), p90 58 → 36 ; entrée au gouvernement (carrières qui y arrivent) p10 47 → 34, médiane 70 → 70 ; ambitieuse 60 → 50 ;
+  - **Matignon** comme plus haut mandat 11 → 19 sur 250, soit 19 carrières persévérantes sur 100 (ambitieuse 3 → 10 sur 50, mixte 8 → 9) : dans la cible de B-17 (une sur cinq à une sur quatre) ; secrétariat d’État 18 → 32, maire 54 → 36 ;
+  - **ressources finales** (médiane) : influence ≈ 1 480 → ≈ 2 350 (p90 ≈ 2 340 → ≈ 7 770) ; budget politique ≈ 1,18 → ≈ 2,35 M€ ; argent personnel ≈ 1,58 → ≈ 2,09 M€ ;
+  - la courbe ne raccourcit pas la carrière, que l’âge de fin borne (médiane 75 → 74 ans) : la durée reste l’affaire du playtest B-18.
 - Le scénario `economy-origins` vérifie que des carrières du milieu populaire et de la grande bourgeoisie restent complètes et peuvent être élues.
 - Dernier rapport (29 novembre 2026, B-16b) ; le prêt personnel de 100 000 € y figure au-delà de la fourchette habituelle des actions, comme attendu pour un emprunt :
   - deux montants d’événement au-delà de la fourchette habituelle (`chain.developer_opening`, `mandate.lobby_breakfast` : 40 000 €) ;
@@ -70,6 +85,7 @@ Mesurer avant d’ajuster : lots de carrières seedées par stratégie, durée a
 - Tous les réglages du rush sont des décisions déléguées, à confirmer par le grand playtest chronométré (cible 60–90 minutes).
 - B-17, décision déléguée, provisoire : Matignon atteint par environ une carrière persévérante sur cinq (cible retenue : une sur cinq à une sur quatre), Premier ministre reconduit quatre fois sur dix ; à valider par le créateur.
 - B-17, décision déléguée, provisoire : seuils d’emploi des stratégies (mi-temps sous 30 000 €, démission à partir de 150 000 €).
+- B-24, délégué, provisoire : courbe, seuils, sources hors des règles du créateur, plafond doux ×2, campagne par le terrain (1 point par 15 points de temps), chances et effets des issues (15 %, ×2 ; 15 %, rien), phrases d’issue par thème plutôt que par carte. Le haut de la distribution de l’influence s’envole (p90 × 3) : à surveiller au playtest B-18.
 - B-17 : les carrières ambitieuses et mixtes sont estimées à 93 minutes, un peu au-delà de la cible ; la médiane de toutes les stratégies (63 min) y est. À trancher au playtest B-18 (moins d’interruptions, trimestres plus rapides ou vie plus courte, question 4 du protocole B-02).
 
 ## Limites connues
