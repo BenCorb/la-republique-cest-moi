@@ -141,15 +141,21 @@
 		{/if}
 	</span>
 {/if}
-<span
-	use:portal
-	bind:this={bubble}
-	id="tip-{id}"
-	role="tooltip"
-	aria-hidden={passive ? 'true' : undefined}
-	class="rc-tip__bubble {open ? '' : 'sr-only'}"
-	style:max-width="{BUBBLE_MAX}px"
->
-	<!-- Passive : texte seulement à l'ouverture (déjà lu par le parent, pas de doublon). -->
-	{#if open || !passive}{text}{/if}
+<!-- Ancre fixe de la bulle : Svelte retire un bloc de sa première à sa dernière
+     racine. Si la dernière racine était la bulle elle-même, partie dans `body`, le
+     retrait d'un `{#if}` contenant l'infobulle effacerait aussi tous les éléments qui
+     le suivent (barre du bas vidée après une décision). La bulle part, l'ancre reste. -->
+<span class="contents" data-tip-anchor>
+	<span
+		use:portal
+		bind:this={bubble}
+		id="tip-{id}"
+		role="tooltip"
+		aria-hidden={passive ? 'true' : undefined}
+		class="rc-tip__bubble {open ? '' : 'sr-only'}"
+		style:max-width="{BUBBLE_MAX}px"
+	>
+		<!-- Passive : texte seulement à l'ouverture (déjà lu par le parent, pas de doublon). -->
+		{#if open || !passive}{text}{/if}
+	</span>
 </span>
