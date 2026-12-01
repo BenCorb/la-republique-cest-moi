@@ -6,6 +6,7 @@
 import { loadContent } from '../content/load.ts';
 import { SAVE_KEY, browserStorage, type ExportedSave } from '../persistence/index.ts';
 import { GameController } from './controller.ts';
+import { LeaderboardClient } from './leaderboard-client.ts';
 import { GameSession } from './session.svelte.ts';
 
 /**
@@ -25,7 +26,8 @@ export function createBrowserSession(): { session: GameSession; dispose: () => v
 		content: loadContent(),
 		storage: browserStorage(),
 		now: () => new Date().toISOString(),
-		newSeed: browserSeed
+		newSeed: browserSeed,
+		gameVersion: __APP_VERSION__
 	});
 	const session = new GameSession(controller);
 	const onStorage = (event: StorageEvent): void => {
@@ -91,5 +93,54 @@ export function writeFirstStepsHidden(hidden: boolean): void {
 		else globalThis.localStorage?.removeItem(FIRST_STEPS_KEY);
 	} catch {
 		// Stockage indisponible : la préférence ne vaut que pour la session.
+	}
+}
+
+/** Client du classement en ligne (B-27), sur le `fetch` du navigateur. */
+export function browserLeaderboard(): LeaderboardClient {
+	return new LeaderboardClient(__LEADERBOARD_URL__, (input, init) => fetch(input, init));
+}
+
+/** Code de défi présent dans l'adresse (`?defi=…`, B-27), sinon `null`. */
+export function challengeCodeFromUrl(): string | null {
+	const code = new URLSearchParams(window.location.search).get('defi');
+	return code && code.length <= 80 ? code : null;
+}
+
+/** Lien de défi vers cette page (B-27) : la même adresse, avec le seul code. */
+export function challengeLink(code: string): string {
+	const url = new URL(window.location.href);
+	url.search = '';
+	url.hash = '';
+	url.searchParams.set('defi', code);
+	return url.toString();
+}
+
+/** Copie un texte dans le presse-papiers ; `false` si le navigateur le refuse. */
+export async function copyText(text: string): Promise<boolean> {
+	try {
+		await navigator.clipboard.writeText(text);
+		return true;
+	} catch {
+		return false;
+	}
+}
+
+const PSEUDONYM_KEY = 'la-republique-cest-moi:pseudonyme';
+
+/** Dernier pseudonyme publié (B-27) : commodité de ce navigateur, jamais envoyée ailleurs. */
+export function readPseudonym(): string {
+	try {
+		return globalThis.localStorage?.getItem(PSEUDONYM_KEY) ?? '';
+	} catch {
+		return '';
+	}
+}
+
+export function writePseudonym(pseudonym: string): void {
+	try {
+		globalThis.localStorage?.setItem(PSEUDONYM_KEY, pseudonym);
+	} catch {
+		// Stockage indisponible : le pseudonyme sera redemandé.
 	}
 }

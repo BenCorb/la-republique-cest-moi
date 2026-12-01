@@ -6,7 +6,10 @@
 	import GameShell from './GameShell.svelte';
 	import SaveBanner from './SaveBanner.svelte';
 	import LogbookCard from './LogbookCard.svelte';
+	import LeaderboardPanel from './LeaderboardPanel.svelte';
+	import type { LeaderboardClient } from '#lib/game/app/leaderboard-client.ts';
 	import type { LogbookEntry } from '#lib/game/app/view-model.ts';
+	import type { HomeTab } from './tabs.ts';
 
 	/**
 	 * Accueil (DESIGN.md §4.1) : reprendre (mis en évidence, avec dates), nouvelle
@@ -24,6 +27,20 @@
 		/** Carnet des carrières (P3-41). */
 		logbook?: readonly LogbookEntry[];
 		onRemoveLogbook?: (id: string | null) => void;
+		/** Classement en ligne (B-27), absent si le build n'a pas de service. */
+		leaderboard?:
+			| {
+					readonly client: LeaderboardClient;
+					readonly pseudonym: string;
+					readonly initialAmbition?: string;
+					readonly challenge: string | null;
+					readonly onClearChallenge: () => void;
+			  }
+			| undefined;
+		homeTab?: HomeTab;
+		onHomeTab?: (tab: HomeTab) => void;
+		/** Lien de défi illisible ou d'une autre version (B-27). */
+		challengeError?: string | null;
 	}
 
 	let {
@@ -33,8 +50,13 @@
 		firstStepsHidden = false,
 		onShowFirstSteps,
 		logbook = [],
-		onRemoveLogbook
+		onRemoveLogbook,
+		leaderboard,
+		homeTab = 'logbook',
+		onHomeTab,
+		challengeError = null
 	}: Props = $props();
+	const options = $derived(session.controller.creationOptions());
 	const home = $derived(session.snapshot.home);
 	let fileInput: HTMLInputElement | undefined = $state();
 
@@ -181,7 +203,43 @@
 			</div>
 		</section>
 
-		{#if onRemoveLogbook}
+		{#if challengeError}
+			<p class="rounded-lg border-l-4 border-warning bg-surface px-3 py-2 text-sm" role="alert">
+				{challengeError}
+			</p>
+		{/if}
+
+		{#if leaderboard && onHomeTab}
+			<div class="rc-seg self-start" role="group" aria-label="Carnet ou classement">
+				<button
+					type="button"
+					aria-pressed={homeTab === 'logbook'}
+					onclick={() => onHomeTab('logbook')}
+				>
+					Carnet des carrières
+				</button>
+				<button
+					type="button"
+					aria-pressed={homeTab === 'leaderboard'}
+					data-testid="home-leaderboard"
+					onclick={() => onHomeTab('leaderboard')}
+				>
+					Classement
+				</button>
+			</div>
+		{/if}
+		{#if leaderboard && homeTab === 'leaderboard'}
+			<LeaderboardPanel
+				client={leaderboard.client}
+				ambitions={options.ambitions.filter((entry) => session.controller.isRankable(entry.id))}
+				origins={options.origins}
+				engagements={options.engagements}
+				pseudonym={leaderboard.pseudonym}
+				{...leaderboard.initialAmbition ? { initialAmbition: leaderboard.initialAmbition } : {}}
+				challenge={leaderboard.challenge}
+				onClearChallenge={leaderboard.onClearChallenge}
+			/>
+		{:else if onRemoveLogbook}
 			<LogbookCard entries={logbook} onRemove={onRemoveLogbook} />
 		{/if}
 	</div>

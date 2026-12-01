@@ -3,6 +3,7 @@
 	import { Award, BookOpen, Download, MessageSquare, Repeat, Sparkles } from '@lucide/svelte';
 	import { initialsOf } from '#lib/components/common/avatar-ring.ts';
 	import Stamp from '#lib/components/common/Stamp.svelte';
+	import type { Snippet } from 'svelte';
 	import type { SummaryView } from '#lib/game/app/view-model.ts';
 
 	/**
@@ -21,9 +22,11 @@
 		onReplay?: () => void;
 		/** Exporter un retour : sauvegarde et note libre (P3-42). */
 		onFeedback?: (note: string) => void;
+		/** Record publiable et défi (B-27), sous les colonnes de la une. */
+		record?: Snippet;
 	}
 
-	let { summary, onNewCareer, onExport, onJournal, onReplay, onFeedback }: Props = $props();
+	let { summary, onNewCareer, onExport, onJournal, onReplay, onFeedback, record }: Props = $props();
 	let feedbackDialog: HTMLDialogElement | undefined = $state();
 	let note = $state('');
 
@@ -119,6 +122,7 @@
 				{/each}
 			</div>
 		</div>
+		{@render record?.()}
 		<p class="mt-5 text-xs text-muted">
 			Chaque carrière est indépendante : la suivante repart de zéro, sans bonus ni héritage.
 			<span class="font-mono" data-testid="career-seed">

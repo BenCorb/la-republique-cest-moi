@@ -31,7 +31,7 @@ Statuts : **à auditer** → **audité** → **en chantier** → **consolidé**.
 | [justice](justice.md) | Faits, dossiers, peines | à auditer |
 | [patrimoine](patrimoine.md) | Actifs, train de vie | à auditer |
 | [institutions](institutions.md) | Réformes institutionnelles | à auditer |
-| [bilan-et-carnet](bilan-et-carnet.md) | Bilan, carnet, seed et partage | à auditer |
+| [bilan-et-carnet](bilan-et-carnet.md) | Bilan, carnet, seed, défis et classement en ligne | à auditer (B-27 fait) |
 | [interface-coque](interface-coque.md) | Coque à six onglets, composants partagés, identité visuelle | en chantier (B-04) |
 | [sauvegarde](sauvegarde.md) | Sauvegarde, refus des anciennes versions, import/export | audité (B-03 livré) |
 | [equilibrage](equilibrage.md) | Simulateur, mesures, réglages | à auditer |

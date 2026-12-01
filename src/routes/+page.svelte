@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import ConfirmDialog from '#lib/components/common/ConfirmDialog.svelte';
 	import CareerEnd from '#lib/components/events/CareerEnd.svelte';
+	import RecordPanel from '#lib/components/events/RecordPanel.svelte';
 	import DecisionDialog from '#lib/components/events/DecisionDialog.svelte';
 	import NoteDialog from '#lib/components/events/NoteDialog.svelte';
 	import Journal from '#lib/components/journal/Journal.svelte';
@@ -14,13 +15,20 @@
 	import GameShell from '#lib/components/shell/GameShell.svelte';
 	import HomeScreen from '#lib/components/shell/HomeScreen.svelte';
 	import CreationScreen from '#lib/components/shell/CreationScreen.svelte';
-	import type { GameTab } from '#lib/components/shell/tabs.ts';
+	import type { GameTab, HomeTab } from '#lib/components/shell/tabs.ts';
 	import FirstSteps from '#lib/components/shell/FirstSteps.svelte';
 	import {
+		browserLeaderboard,
+		challengeCodeFromUrl,
+		challengeLink,
+		copyText,
 		downloadFeedback,
 		readFirstStepsHidden,
-		writeFirstStepsHidden
+		readPseudonym,
+		writeFirstStepsHidden,
+		writePseudonym
 	} from '#lib/game/app/browser.ts';
+	import type { Challenge } from '#lib/game/leaderboard/index.ts';
 	import { addToLogbook, readLogbook, removeFromLogbook } from '#lib/game/app/logbook.ts';
 	import { createBrowserSession, downloadExport } from '#lib/game/app/browser.ts';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
@@ -66,11 +74,40 @@
 		identity?: PlayerIdentity;
 	} | null>(null);
 
+	/** Classement en ligne et défis (B-27) : le jeu reste jouable sans eux. */
+	const leaderboard = browserLeaderboard();
+	let homeTab = $state<HomeTab>('logbook');
+	let pseudonym = $state(readPseudonym());
+	/** Objectif ouvert au classement après une publication. */
+	let boardAmbition = $state<string | undefined>(undefined);
+	/** Défi relevé depuis un lien `?defi=…`, et son mini-classement. */
+	let challenge = $state<Challenge | null>(null);
+	let challengeCode = $state<string | null>(null);
+	let challengeError = $state<string | null>(null);
+
 	onMount(() => {
 		const browser = createBrowserSession();
 		session = browser.session;
+		const code = challengeCodeFromUrl();
+		if (code) {
+			const reading = browser.session.controller.readChallenge(code);
+			if (reading.ok) {
+				challenge = reading.challenge;
+				challengeCode = code;
+				creating = true;
+			} else {
+				challengeError = reading.message;
+			}
+		}
 		return browser.dispose;
 	});
+
+	function showLeaderboard(ambitionId: string): void {
+		boardAmbition = ambitionId;
+		challengeCode = null;
+		homeTab = 'leaderboard';
+		session?.controller.leave();
+	}
 
 	const snapshot = $derived(session?.snapshot ?? null);
 
@@ -96,15 +133,26 @@
 
 	function createCareer(choices: CareerChoices): void {
 		if (!session) return;
-		chosenProfile = {
-			origin: choices.origin,
-			engagement: choices.engagement,
-			region: choices.region,
-			identity: choices.identity,
-			...(choices.ambition ? { ambition: choices.ambition } : {}),
-			...(choices.startingJob ? { startingJob: choices.startingJob } : {}),
-			...(choices.seed ? { seed: choices.seed } : {})
-		};
+		// Défi (B-27) : le profil imposé prime, quoi que renvoie l'écran.
+		chosenProfile = challenge
+			? {
+					seed: challenge.seed,
+					origin: challenge.origin,
+					engagement: challenge.engagement,
+					region: challenge.region,
+					identity: choices.identity,
+					...(challenge.ambition ? { ambition: challenge.ambition } : {}),
+					...(challenge.startingJob ? { startingJob: challenge.startingJob } : {})
+				}
+			: {
+					origin: choices.origin,
+					engagement: choices.engagement,
+					region: choices.region,
+					identity: choices.identity,
+					...(choices.ambition ? { ambition: choices.ambition } : {}),
+					...(choices.startingJob ? { startingJob: choices.startingJob } : {}),
+					...(choices.seed ? { seed: choices.seed } : {})
+				};
 		const result = session.controller.newCareer(chosenProfile);
 		if (result === 'needs_confirmation') {
 			confirmingNewCareer = true;
@@ -181,8 +229,12 @@
 		defaults={options.defaults}
 		suggest={suggestName}
 		{offerJob}
+		{challenge}
 		onStart={createCareer}
-		onCancel={() => (creating = false)}
+		onCancel={() => {
+			creating = false;
+			challenge = null;
+		}}
 	/>
 {:else if snapshot.screen === 'home'}
 	<HomeScreen
@@ -191,7 +243,22 @@
 		onShowFirstSteps={() => setFirstStepsHidden(false)}
 		{logbook}
 		onRemoveLogbook={(id: string | null) => (logbook = removeFromLogbook(id))}
-		onNewCareer={startCareer}
+		leaderboard={leaderboard.enabled
+			? {
+					client: leaderboard,
+					pseudonym,
+					...(boardAmbition ? { initialAmbition: boardAmbition } : {}),
+					challenge: challengeCode,
+					onClearChallenge: () => (challengeCode = null)
+				}
+			: undefined}
+		{homeTab}
+		onHomeTab={(next: HomeTab) => (homeTab = next)}
+		{challengeError}
+		onNewCareer={() => {
+			challenge = null;
+			startCareer();
+		}}
 		onImport={(text: string) => session?.controller.importFile(text)}
 	/>
 {:else}
@@ -212,7 +279,30 @@
 				onJournal={() => (tab = 'journal')}
 				onReplay={() => replayCareer(snapshot?.view?.summary?.replay ?? null)}
 				onFeedback={(note: string) => exportFeedback(note)}
-			/>
+			>
+				{#snippet record()}
+					{@const publishable = session?.controller.publishableRecord() ?? null}
+					{#if publishable}
+						<RecordPanel
+							record={publishable}
+							client={leaderboard}
+							prepare={(name: string) =>
+								session?.controller.recordSubmission(name) ?? {
+									ok: false,
+									message: 'Aucune partie.'
+								}}
+							link={challengeLink}
+							copy={copyText}
+							{pseudonym}
+							onPseudonym={(name: string) => {
+								pseudonym = name;
+								writePseudonym(name);
+							}}
+							onShowLeaderboard={showLeaderboard}
+						/>
+					{/if}
+				{/snippet}
+			</CareerEnd>
 		{:else if tab === 'quarter'}
 			<QuarterTab {session} />
 		{:else if tab === 'politics'}

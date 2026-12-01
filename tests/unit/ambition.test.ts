@@ -38,7 +38,11 @@ describe('ambition de départ (P3-38)', () => {
 			betrayedTurn: null
 		});
 		// Aucun bonus : ressources, soutiens et tirages identiques.
-		expect({ ...chosen, player: { ...chosen.player, ambition: null } }).toEqual(none);
+		expect({
+			...chosen,
+			player: { ...chosen.player, ambition: null },
+			replay: none.replay
+		}).toEqual(none);
 		expect(ambitionVerdict(chosen, content)).toBe('pending');
 		expect(projectView(chosen, [], content).profile.ambition).toBe('Matignon — en cours');
 	});

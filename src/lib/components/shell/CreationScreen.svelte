@@ -37,6 +37,7 @@
 		type RegionOptionView,
 		type StartingJobView
 	} from '#lib/game/app/view-model.ts';
+	import type { Challenge } from '#lib/game/leaderboard/index.ts';
 	import GameShell from './GameShell.svelte';
 
 	/**
@@ -71,6 +72,11 @@
 		}) => StartingJobView | null;
 		onStart: (choices: CareerChoices) => void;
 		onCancel: () => void;
+		/**
+		 * Défi relevé (B-27) : graine, profil, situation et objectif imposés et
+		 * verrouillés ; seuls le nom et l'accord restent au choix.
+		 */
+		challenge?: Challenge | null;
 	}
 
 	let {
@@ -82,7 +88,8 @@
 		suggest,
 		offerJob,
 		onStart,
-		onCancel
+		onCancel,
+		challenge = null
 	}: Props = $props();
 	/** Longueur maximale d'un prénom ou d'un nom (moteur : `NAME_MAX_LENGTH`). */
 	const NAME_MAX = 40;
@@ -111,16 +118,23 @@
 		firstName = drawn.firstName;
 	}
 	// Valeurs de départ figées à l'ouverture de l'écran ; le joueur les modifie ensuite.
-	const initial = (() => ({ ...defaults }))();
+	const initial = (() =>
+		challenge
+			? { origin: challenge.origin, engagement: challenge.engagement, region: challenge.region }
+			: { ...defaults })();
+	/** Profil imposé par un défi (B-27). */
+	const locked = (() => challenge !== null)();
+	/** Cartes non retenues d'un profil verrouillé : estompées. */
+	const lockedClass = locked ? '[&_label:not(:has(:checked))]:opacity-45' : '';
 	let origin = $state(initial.origin);
 	let engagement = $state(initial.engagement);
 	let region = $state(initial.region);
 	/** Objectif de carrière (P3-38, B-22) : chaîne vide pour une carrière libre. */
-	let ambition = $state('');
+	let ambition = $state((() => challenge?.ambition ?? '')());
 	/** Situation professionnelle de départ (B-22). */
-	let schedule = $state<'none' | 'half' | 'full'>('none');
+	let schedule = $state<'none' | 'half' | 'full'>((() => challenge?.startingJob ?? 'none')());
 	/** Graine facultative (B-22) : vide, la partie en tire une au hasard. */
-	let seedText = $state('');
+	let seedText = $state((() => challenge?.seed ?? '')());
 	const seed = $derived(seedText.trim());
 	const seedError = $derived(
 		seed === '' ? null : (validateSeed(seed)?.replace('La seed', 'La graine') ?? null)
@@ -225,6 +239,19 @@
 				</p>
 			</header>
 
+			{#if challenge}
+				<p class="rc-record !mt-0" data-testid="challenge-banner">
+					<span class="flex min-w-0 flex-col gap-1">
+						<b class="font-display text-lg">Défi : la même partie qu’un ami</b>
+						<span class="text-[13px] text-muted">
+							Graine, région, origine, terrain, situation et objectif sont ceux du défi. Choisissez
+							seulement votre nom ; au bilan, comparez vos trimestres.
+						</span>
+					</span>
+					<span class="font-mono text-xs text-muted">{challenge.seed}</span>
+				</p>
+			{/if}
+
 			<fieldset class="flex flex-col gap-3" data-testid="identity">
 				<legend class="sr-only">Nom</legend>
 				<div class="flex flex-wrap items-end gap-3">
@@ -287,7 +314,7 @@
 				</p>
 			</fieldset>
 
-			<fieldset class="flex flex-col gap-2">
+			<fieldset class="flex flex-col gap-2" disabled={locked}>
 				<legend class="contents">
 					<span class="rc-section !mb-0">
 						<span class="rc-section__title">Région d’origine</span>
@@ -314,7 +341,7 @@
 				</label>
 			</fieldset>
 
-			<fieldset class="flex flex-col gap-3">
+			<fieldset class="flex flex-col gap-3 {lockedClass}" disabled={locked}>
 				<legend class="contents">
 					<span class="rc-section !mb-0">
 						<span class="rc-section__title">Origine</span>
@@ -336,7 +363,7 @@
 				</div>
 			</fieldset>
 
-			<fieldset class="flex flex-col gap-3">
+			<fieldset class="flex flex-col gap-3 {lockedClass}" disabled={locked}>
 				<legend class="contents">
 					<span class="rc-section !mb-0">
 						<span class="rc-section__title">Terrain d’engagement</span>
@@ -358,7 +385,11 @@
 				</div>
 			</fieldset>
 
-			<fieldset class="flex flex-col gap-3" data-testid="starting-job">
+			<fieldset
+				class="flex flex-col gap-3 {lockedClass}"
+				data-testid="starting-job"
+				disabled={locked}
+			>
 				<legend class="contents">
 					<span class="rc-section !mb-0">
 						<span class="rc-section__title">Situation professionnelle</span>
@@ -408,7 +439,7 @@
 				{/if}
 			</fieldset>
 
-			<fieldset class="flex flex-col gap-3" data-testid="ambitions">
+			<fieldset class="flex flex-col gap-3 {lockedClass}" data-testid="ambitions" disabled={locked}>
 				<legend class="contents">
 					<span class="rc-section !mb-0">
 						<span class="rc-section__title">Objectif de carrière</span>
@@ -442,7 +473,7 @@
 				</div>
 			</fieldset>
 
-			<fieldset class="flex flex-col gap-2">
+			<fieldset class="flex flex-col gap-2" disabled={locked}>
 				<legend class="contents">
 					<span class="rc-section !mb-0">
 						<span class="rc-section__title">Graine</span>
@@ -549,7 +580,11 @@
 			<ChevronLeft class="size-4" aria-hidden="true" /> Accueil
 		</button>
 		<span class="flex-1"></span>
-		<p class="hidden sm:block">Tout est modifiable jusqu’ici · départ à 30 ans</p>
+		<p class="hidden sm:block">
+			{locked
+				? 'Profil du défi · départ à 30 ans'
+				: 'Tout est modifiable jusqu’ici · départ à 30 ans'}
+		</p>
 		<button
 			type="button"
 			class="rc-btn rc-btn--primary rc-btn--lg"

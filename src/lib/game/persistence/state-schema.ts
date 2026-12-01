@@ -17,6 +17,7 @@ import {
 	PROMISE_STATUSES,
 	RESOURCE_IDS
 } from '../content/types.ts';
+import { replayLogSchema } from './replay-schema.ts';
 import { RNG_ALGORITHM, STATE_SCHEMA_VERSION, type GameState } from '../engine/index.ts';
 
 const int = z.number().int().refine(Number.isSafeInteger, 'entier sûr attendu');
@@ -807,6 +808,7 @@ export const gameStateSchema: z.ZodType<GameState> = z.strictObject({
 		lastTopUpTurn: int.nullable()
 	}),
 	history: z.array(z.discriminatedUnion('type', [turnEntry, choiceEntry])),
+	replay: replayLogSchema,
 	end: z
 		.discriminatedUnion('reason', [
 			z.strictObject({ turn: int, reason: z.literal('death'), cause: deathCause }),

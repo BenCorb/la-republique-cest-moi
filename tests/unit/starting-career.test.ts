@@ -64,7 +64,11 @@ describe('situation professionnelle de départ (B-22)', () => {
 		expect(employed.player.jobs).toEqual([
 			{ jobId, schedule: 'full', startTurn: 0, endTurn: null, endReason: null }
 		]);
-		expect({ ...employed, player: { ...employed.player, jobs: [] } }).toEqual(jobless);
+		expect({
+			...employed,
+			player: { ...employed.player, jobs: [] },
+			replay: jobless.replay
+		}).toEqual(jobless);
 		expect(startingJobOffer(config, fixtureContent)).toBe(jobId);
 	});
 
