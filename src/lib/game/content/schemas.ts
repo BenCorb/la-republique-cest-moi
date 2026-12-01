@@ -272,6 +272,7 @@ export const effectSchema: z.ZodType<Effect> = z.union([
 		value: safeInt.refine((value) => value > 0 && value <= 100, 'préparation de 1 à 100')
 	}),
 	z.strictObject({ op: z.literal('advanceCampaign'), valueCents: positiveInt }),
+	z.strictObject({ op: z.literal('negotiateListRank') }),
 	z.strictObject({ op: z.literal('setLifestyle'), lifestyle: contentId }),
 	z.strictObject({
 		op: z.literal('hireActor'),
@@ -383,7 +384,13 @@ export const actionSchema: z.ZodType<ActionDefinition> = z
 			.optional(),
 		card: z.enum(AGENDA_CARD_KINDS).optional(),
 		icon: z.enum(ACTION_ICONS).optional(),
-		contextNote: frenchText.max(48, 'mention de contexte : 48 caractères au plus').optional()
+		contextNote: frenchText.max(48, 'mention de contexte : 48 caractères au plus').optional(),
+		outcomes: z
+			.strictObject({
+				lucky: z.array(frenchText.max(140, 'phrase d’issue : 140 caractères au plus')).min(1),
+				flop: z.array(frenchText.max(140, 'phrase d’issue : 140 caractères au plus')).min(1)
+			})
+			.optional()
 	})
 	// Un prêt de campagne (B-09) tire tout son effet de l'état : lui seul peut n'en déclarer aucun.
 	// L'emploi (B-10) aussi : prise et départ se lisent sur l'offre et l'état.
@@ -991,7 +998,12 @@ export const electionsBalanceSchema: z.ZodType<ElectionsBalance> = z.strictObjec
 		colistierPreparationPercent: z.number().int().min(0).max(100),
 		grandElectorBonus: nonNegativeInt,
 		rankSpreadPercent: z.number().int().min(0).max(100),
+		rankReachPercent: z.number().int().min(0).max(200),
 		outsiderRankPenalty: z.number().int().min(0).max(100),
+		listNegotiation: z.strictObject({
+			baseGainPercent: z.number().int().min(0).max(100),
+			standingGainPercent: z.number().int().min(0).max(100)
+		}),
 		runoffEvent: contentId,
 		merge: z
 			.strictObject({

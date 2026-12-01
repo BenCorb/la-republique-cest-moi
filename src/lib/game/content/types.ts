@@ -159,6 +159,11 @@ export const STAT_IDS = [
 	'player.popularity',
 	/** Nombre de campagnes en cours du joueur (P2-03). */
 	'player.campaigning',
+	/**
+	 * Nombre de places de colistier encore négociables : liste en campagne, rang
+	 * au-delà de la 2e place, candidatures pas encore closes.
+	 */
+	'player.listNegotiable',
 	/** Nombre de collaborateurs en poste (P2-05). */
 	'player.staff',
 	/** 1 si le joueur vit en couple, sinon 0 (P2-08). */
@@ -326,6 +331,13 @@ export type Effect =
 	 * score atteint `campaigns.advanceRepayMinPercent`.
 	 */
 	| { readonly op: 'advanceCampaign'; readonly valueCents: number }
+	/**
+	 * Renégociation de sa place de colistier : la liste en cours la plus proche
+	 * dont le rang est négociable (`listNegotiable`) gagne des places selon le
+	 * poids du joueur dans le parti ; l'issue (heureux hasard, raté) est celle de
+	 * l'étape du plan.
+	 */
+	| { readonly op: 'negotiateListRank' }
 	/** Embauche du candidat choisi dans le plan (`target`), sur son poste (P2-05). */
 	/** Offre faite au candidat (P3-20) : réduite, standard (par défaut) ou généreuse. */
 	| { readonly op: 'hireStaff'; readonly offer?: HireOffer | 'counter' | undefined }
@@ -1037,6 +1049,8 @@ export interface ActionDefinition {
 	/** Époque d'apparition (P3-07) : invisible et indisponible avant elle. */
 	readonly fromEra?: string | undefined;
 	readonly effects: readonly Effect[];
+	/** Phrases d'issue propres à l'action, à la place de celles de son thème (B-24). */
+	readonly outcomes?: OutcomeTexts | undefined;
 	/**
 	 * Action de terrain (P3-19) : effet unitaire ajouté une fois par cran du
 	 * palier militant atteint (bonus annoncé dans la prévision, aucun tirage).
@@ -1776,8 +1790,21 @@ export interface ContestsBalance {
 	readonly grandElectorBonus: number;
 	/** Étendue des rangs possibles d'un colistier, en % des sièges. */
 	readonly rankSpreadPercent: number;
+	/**
+	 * Pire rang d'un colistier sans appui, en % des sièges que sa liste peut
+	 * espérer (part nationale du parti) ; borné par `rankSpreadPercent`.
+	 */
+	readonly rankReachPercent: number;
 	/** Points d'appui retirés à un colistier sans carte du parti de la liste. */
 	readonly outsiderRankPenalty: number;
+	/**
+	 * Renégociation d'une place de colistier : part de l'écart à la 2e place
+	 * regagnée, en %, `baseGainPercent` plus `standingGainPercent` × appui / 100.
+	 */
+	readonly listNegotiation: {
+		readonly baseGainPercent: number;
+		readonly standingGainPercent: number;
+	};
 	/** Événement bloquant de la décision d'entre-deux-tours (`followUp`). */
 	readonly runoffEvent: string;
 	/** Fusion proposée par le joueur entre les deux tours (B-15, D-01). */

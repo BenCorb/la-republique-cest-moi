@@ -21,6 +21,7 @@ import { fieldworkEffects, resolveActivists } from './activists.ts';
 import {
 	RESOURCE_IDS,
 	type Condition,
+	type ActionDefinition,
 	type Content,
 	type Effect,
 	type GaugeId,
@@ -382,10 +383,12 @@ function applyStateEffects(
 	content: Content,
 	decision: HiringDecision | null = null,
 	influence = 0,
-	seed: string | null = null
+	seed: string | null = null,
+	outcome: ActivityOutcome | null = null
 ): StateParts & { changes: PoliticalChange[] } {
 	let { player, world, career, entourage } = parts;
 	const changes: PoliticalChange[] = [];
+	const activity = outcome;
 	for (const effect of effects) {
 		if (isPoliticalEffect(effect)) {
 			const outcome = applyPoliticalEffect(effect, player, world, turn, target, content);
@@ -401,7 +404,8 @@ function applyStateEffects(
 				content,
 				player,
 				world,
-				influence
+				influence,
+				activity
 			);
 			career = outcome.parts;
 			changes.push(...outcome.changes);
@@ -433,6 +437,14 @@ function applyStateEffects(
 		}
 	}
 	return { player, world, career, entourage, changes };
+}
+
+/**
+ * L'action renégocie une place de colistier : elle a une issue contrastée
+ * (B-24) même sans gain chiffré, appliquée au nombre de places gagnées.
+ */
+export function negotiates(definition: ActionDefinition): boolean {
+	return definition.effects.some((effect) => effect.op === 'negotiateListRank');
 }
 
 function entourageOf(state: GameState): EntourageParts {
@@ -616,6 +628,7 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 			world: workingWorld,
 			mandates: workingCareer.mandates,
 			campaigns: workingCareer.campaigns,
+			ballots: workingCareer.ballots,
 			staff: workingEntourage.staff,
 			institutions: workingCareer.institutions,
 			facts: state.facts,
@@ -748,6 +761,7 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 												world: workingWorld,
 												mandates: workingCareer.mandates,
 												campaigns: workingCareer.campaigns,
+												ballots: workingCareer.ballots,
 												staff: workingEntourage.staff,
 												institutions: workingCareer.institutions,
 												facts: state.facts,
@@ -929,6 +943,7 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 			world: workingWorld,
 			mandates: workingCareer.mandates,
 			campaigns: workingCareer.campaigns,
+			ballots: workingCareer.ballots,
 			institutions: workingCareer.institutions,
 			staff: workingEntourage.staff,
 			facts: state.facts,
@@ -1377,9 +1392,10 @@ export function executePlan(
 			// issue contrastée (B-24) : coup de chance ou raté sur les gains incertains,
 			// préparation de campagne comprise (exacte, mais touchée par l'issue).
 			const forecasts = forecastAction(definition, readers, content, reading);
-			outcome = hasOutcomes(forecasts)
-				? drawOutcome(state.rng.seed, state.turn, position, content)
-				: null;
+			outcome =
+				hasOutcomes(forecasts) || negotiates(definition)
+					? drawOutcome(state.rng.seed, state.turn, position, content)
+					: null;
 			const drawn = definition.effects.map((effect, index) => {
 				const forecast = forecasts[index];
 				return forecast
@@ -1457,7 +1473,8 @@ export function executePlan(
 						content,
 						decision,
 						current.influence,
-						state.rng.seed
+						state.rng.seed,
+						outcome
 					);
 					({ player, world, career, entourage } = applied);
 					politics.push(...applied.changes);

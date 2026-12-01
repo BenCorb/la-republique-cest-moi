@@ -20,11 +20,11 @@ Le calendrier électoral, les candidatures libres, l’investiture, la campagne,
 
 ## Code
 
-- Moteur (`src/lib/game/engine/`) : `career.ts`, `ballots.ts`, `merges.ts` (`mergeOffers`, `mergeProximity`, `drawMerge`)
+- Moteur (`src/lib/game/engine/`) : `career.ts` (`negotiableCampaigns`), `ballots.ts` (`colistierRank`, `listStanding`, `negotiatedRank`), `merges.ts` (`mergeOffers`, `mergeProximity`, `drawMerge`)
 - Contenu (`src/lib/game/content/data/`) : `career.json`
 - Projection (`src/lib/game/app/`, modules `view/career.ts`, `view/merges.ts`) : `CareerView`, `BallotView`, `CampaignView`, `MandateView`, `BallotReportView`, `ballotReportView`, `MergeChoiceView`, `MergePartnerView`
 - Interface (`src/lib/components/`) : `career/ElectionsBoard.svelte`, `career/MandatesBoard.svelte`, `career/BallotReport.svelte`, `events/DecisionDialog.svelte` (choix de la liste partenaire)
-- Tests (`tests/`) : `unit/career.test.ts`, `unit/campaigns.test.ts`, `unit/ballots.test.ts`, `unit/merges.test.ts`, `unit/investiture.test.ts`, `scenarios/alpha.test.ts`
+- Tests (`tests/`) : `unit/career.test.ts`, `unit/campaigns.test.ts`, `unit/ballots.test.ts`, `unit/merges.test.ts`, `unit/investiture.test.ts`, `unit/list-negotiation.test.ts`, `scenarios/alpha.test.ts`
 
 ## État V1
 
@@ -34,6 +34,10 @@ Le calendrier électoral, les candidatures libres, l’investiture, la campagne,
 ## Règles en vigueur
 
 _Les règles des scrutins hors fusion restent à condenser (calendrier, forces, seuils : voir l’en-tête de `ballots.ts` et l’archive)._
+
+**Place sur une liste (colistier, 1er décembre 2026).** « Demander une place sur une liste » (démarche) place le joueur sur la liste de son parti, sinon du premier parti, jamais en tête. L’**appui** (0 à 100) vaut appareil × 0,5 + influence (plafonnée à 100) × 0,3 + popularité × 0,2, moins 20 sans la carte du parti de la liste (`listStanding`). Le **pire rang** est la plus petite de deux bornes : 2 + 40 % des sièges au-delà du 2e (`rankSpreadPercent`), et 80 % des sièges que la liste peut espérer d’après la part nationale de son parti (`rankReachPercent`) ; le rang va de ce pire rang (appui nul) à la 2e place (appui 100). Exemple : un inconnu sur 33 sièges est 7e au pire pour un parti à 25 %, 3e pour un parti à 8 % (14e avant ce correctif). Demande de Ben : un petit parti doit rester jouable.
+
+**Négocier une meilleure place.** Carte de contexte du thème Parti (`party.negotiate_list_rank`), 15 points de temps et 100 € de budget politique (le déjeuner), une fois par trimestre, tant qu’une liste en campagne place le joueur au-delà de la 2e place et que les candidatures ne sont pas closes (la liste déposée, l’ordre ne bouge plus ; stat `player.listNegotiable`). Effet `negotiateListRank` sur la liste négociable dont le dépôt est le plus proche : le joueur regagne 25 % + appui × 50 % de l’écart à la 2e place (au moins une place, arrondi au supérieur ; `listNegotiation`). Issue contrastée de l’étape (B-24) : un heureux hasard multiplie les places gagnées par 2, un raté n’en fait gagner aucune ; le coût est payé dans tous les cas. Phrases d’issue propres à la carte (`outcomes` de l’action). Le journal note `listRank` (rang avant, après) ; la fiche de la candidature (Politique › Élections) rappelle la date de dépôt et la carte.
 
 **Entre les deux tours.** Le joueur qualifié (10 % des suffrages au scrutin de liste, 12,5 % des inscrits à l’uninominal) ou fusionnable (5 % au scrutin de liste) décide dans l’événement bloquant « Entre les deux tours » : se maintenir, proposer une fusion, se désister. Les listes de l’ordinateur suivent leurs affinités (écart de positions ≤ 55) : un troisième se retire ou fusionne avec un allié mieux placé, une liste fusionnable rejoint l’allié qualifié le plus proche.
 
@@ -55,6 +59,8 @@ Côté moteur, la commande `chooseEvent` porte la liste sollicitée (`target`) ;
 - Le veto porte sur les seules alliances contre-nature ; la sanction (appareil − 15) frappe la proposition même refusée. Décision déléguée, provisoire.
 - Coût d’une fusion contre-nature : rétention 60 % et militants − 10 ; pas encore d’effet sur la presse ni sur la relation avec le parti partenaire. Décision déléguée, provisoire.
 - Choix du partenaire dans la fenêtre de décision ; la carte de campagne de l’onglet Politique (« Listes adverses et règles du second tour ») viendra avec B-19.
+
+- Place sur une liste : pire rang à 80 % des sièges espérés, négociation à 25 % + appui × 50 % de l’écart, 15 de temps et 100 € (pas d’influence : on en a trop peu en début de carrière, quand la place compte le plus) ; la carte renégocie une seule liste à la fois (la plus proche du dépôt) ; pas encore de monnaie d’échange (soutien, promesse) : l’influence pèse par l’appui pour l’instant. Décision déléguée, provisoire, à valider au B-18.
 
 ## Limites connues
 

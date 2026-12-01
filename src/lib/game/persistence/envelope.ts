@@ -32,11 +32,12 @@ export const SAVE_FORMAT = 'republique-save';
  * (tendances, vagues, intentions de vote, B-23) ; version 10 : issue contrastée
  * des activités dans le journal (B-24) ; version 11 : grandes crises (crise en
  * cours, historique, risque, marches, report de la colère, B-25) ; version 12 : journal
- * de rejeu (configuration et commandes, classement en ligne, B-27). Pendant la beta, toute
+ * de rejeu (configuration et commandes, classement en ligne, B-27) ; version 13 : place
+ * de colistier renégociée dans le journal. Pendant la beta, toute
  * évolution de l'état incrémente cette version, sans migration : les sauvegardes
  * des versions précédentes sont refusées (décision 0002).
  */
-export const SAVE_VERSION = 12;
+export const SAVE_VERSION = 13;
 /** Première version de la V1 et de la beta ; les précédentes sont des préversions (alpha). */
 export const FIRST_BETA_SAVE_VERSION = 2;
 /** Taille maximale d'une sauvegarde lue ou importée (octets UTF-8). */

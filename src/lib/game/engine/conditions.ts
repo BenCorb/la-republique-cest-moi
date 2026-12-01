@@ -7,7 +7,13 @@
  */
 import type { CapabilityId, Condition, StatId } from '../content/types.ts';
 import { ageAt, quarterOf, yearOf } from './calendar.ts';
-import { activeMandates, cumulatedMandates, holdIssue, isIneligible } from './career.ts';
+import {
+	activeMandates,
+	cumulatedMandates,
+	holdIssue,
+	isIneligible,
+	negotiableCampaigns
+} from './career.ts';
 import type { GameState } from './state.ts';
 import { netWorth } from './wealth.ts';
 import { partyBidIssue } from './world.ts';
@@ -24,6 +30,7 @@ export type ConditionContext = Pick<
 	| 'mandates'
 	| 'institutions'
 	| 'campaigns'
+	| 'ballots'
 	| 'staff'
 	| 'facts'
 	| 'cases'
@@ -100,6 +107,8 @@ export function readStat(context: ConditionContext, stat: StatId): number {
 			return context.staff.filter((member) => member.status === 'active').length;
 		case 'player.campaigning':
 			return context.campaigns.filter((campaign) => campaign.status === 'running').length;
+		case 'player.listNegotiable':
+			return negotiableCampaigns(context, context.turn).length;
 		case 'player.exposure':
 			return context.player.exposure;
 		case 'player.activists':

@@ -30,10 +30,13 @@ import { hashSeed, nextInt, type RngState } from './random.ts';
 import { localRivalModifier } from './territory.ts';
 import { resolvePartyCareer } from './party.ts';
 import { drawMerge, mergeOffers, type MergeContext } from './merges.ts';
+import type { ActivityOutcome } from './forecast.ts';
 import {
 	canMerge,
 	colistierParty,
 	colistierRank,
+	listStanding,
+	negotiatedRank,
 	contestDrafts,
 	contestRules,
 	effectiveSystem,
@@ -259,6 +262,7 @@ export type CareerEffect = Extract<
 			| 'declareCandidacy'
 			| 'prepareCampaign'
 			| 'advanceCampaign'
+			| 'negotiateListRank'
 			| 'requestInvestiture'
 			| 'appointment';
 	}
@@ -272,6 +276,7 @@ export function isCareerEffect(effect: Effect): effect is CareerEffect {
 		effect.op === 'declareCandidacy' ||
 		effect.op === 'prepareCampaign' ||
 		effect.op === 'advanceCampaign' ||
+		effect.op === 'negotiateListRank' ||
 		effect.op === 'requestInvestiture' ||
 		effect.op === 'appointment'
 	);
@@ -292,6 +297,31 @@ export interface CareerParts {
 
 export function runningCampaigns(campaigns: readonly Campaign[]): Campaign[] {
 	return campaigns.filter((campaign) => campaign.status === 'running');
+}
+
+/** Part nationale d'un parti, en % des forces (comme `partyShare` des crises). */
+function partyShareOf(world: WorldState, partyId: string): number {
+	const total = Object.values(world.parties).reduce((sum, party) => sum + party.strength, 0);
+	return total > 0 ? Math.round(((world.parties[partyId]?.strength ?? 0) * 100) / total) : 0;
+}
+
+/**
+ * Places de colistier encore négociables : liste en campagne, au-delà de la
+ * 2e place, avant la clôture des candidatures (la liste déposée en préfecture,
+ * l'ordre ne bouge plus). La plus proche échéance d'abord.
+ */
+export function negotiableCampaigns(
+	parts: Pick<CareerParts, 'campaigns' | 'ballots'>,
+	turn: Turn
+): Campaign[] {
+	const closes = (campaign: Campaign): number =>
+		parts.ballots.find((ballot) => ballot.ballotId === campaign.ballotId)?.filingClosesTurn ?? -1;
+	return runningCampaigns(parts.campaigns)
+		.filter(
+			(campaign) =>
+				campaign.role === 'colistier' && campaign.listRank > 2 && closes(campaign) >= turn
+		)
+		.sort((left, right) => closes(left) - closes(right) || right.listRank - left.listRank);
 }
 
 /**
@@ -392,7 +422,8 @@ export function applyCareerEffect(
 	content: Content,
 	player: PlayerState,
 	world: WorldState | null = null,
-	influence = 0
+	influence = 0,
+	outcome: ActivityOutcome | null = null
 ): { parts: CareerParts; changes: PoliticalChange[] } {
 	switch (effect.op) {
 		case 'declareCandidacy': {
@@ -435,7 +466,8 @@ export function applyCareerEffect(
 								player,
 								influence,
 								listPartyId,
-								content
+								content,
+								world ? partyShareOf(world, listPartyId) : null
 							),
 				resultTurn: null
 			};
@@ -535,6 +567,31 @@ export function applyCareerEffect(
 					)
 				},
 				changes: [{ kind: 'campaignAdvance', campaignId: target, cents: effect.valueCents }]
+			};
+		}
+		case 'negotiateListRank': {
+			const campaign = negotiableCampaigns(parts, turn)[0];
+			if (!campaign) return { parts, changes: [] };
+			const standing = listStanding(player, influence, campaign.partyId, content);
+			const rank = negotiatedRank(campaign.listRank, standing, outcome, content);
+			return {
+				parts:
+					rank === campaign.listRank
+						? parts
+						: {
+								...parts,
+								campaigns: parts.campaigns.map((entry) =>
+									entry.campaignId === campaign.campaignId ? { ...entry, listRank: rank } : entry
+								)
+							},
+				changes: [
+					{
+						kind: 'listRank',
+						campaignId: campaign.campaignId,
+						from: campaign.listRank,
+						to: rank
+					}
+				]
 			};
 		}
 		case 'prepareCampaign': {

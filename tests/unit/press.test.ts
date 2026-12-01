@@ -375,6 +375,7 @@ describe('médias et fil de presse (P3-03)', () => {
 					world: state.world,
 					mandates: state.mandates,
 					campaigns: state.campaigns,
+					ballots: state.ballots,
 					institutions: state.institutions,
 					staff: state.staff,
 					facts: state.facts,

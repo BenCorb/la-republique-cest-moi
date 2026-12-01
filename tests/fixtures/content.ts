@@ -75,7 +75,9 @@ export const fixtureBalance = {
 			colistierPreparationPercent: 50,
 			grandElectorBonus: 6,
 			rankSpreadPercent: 40,
+			rankReachPercent: 80,
 			outsiderRankPenalty: 20,
+			listNegotiation: { baseGainPercent: 25, standingGainPercent: 50 },
 			runoffEvent: 'test.runoff',
 			merge: {
 				naturalDistance: 25,

@@ -90,6 +90,8 @@ export type EffectRange =
 	| { readonly kind: 'preparation'; readonly value: number }
 	/** Avance personnelle à la campagne choisie (P3-23). */
 	| { readonly kind: 'advance'; readonly valueCents: number }
+	/** Renégociation de sa place de colistier. */
+	| { readonly kind: 'listRank' }
 	/** Fait inscrit au registre : connu du joueur, qui l'a choisi. */
 	| { readonly kind: 'fact'; readonly offense: string; readonly severity: number }
 	| { readonly kind: 'lifestyle'; readonly lifestyle: string }
@@ -258,6 +260,8 @@ export function effectRange(effect: Effect): EffectRange {
 			return { kind: 'preparation', value: effect.value };
 		case 'advanceCampaign':
 			return { kind: 'advance', valueCents: effect.valueCents };
+		case 'negotiateListRank':
+			return { kind: 'listRank' };
 		case 'recordFact':
 			return { kind: 'fact', offense: effect.offense, severity: effect.severity };
 		case 'hireActor':
@@ -332,6 +336,7 @@ export function resolveEffect(effect: Effect, rng: RngState): ResolvedEffect {
 		case 'declareCandidacy':
 		case 'prepareCampaign':
 		case 'advanceCampaign':
+		case 'negotiateListRank':
 			return { kind: 'career', effect, rng };
 		case 'hireStaff':
 		case 'dismissStaff':

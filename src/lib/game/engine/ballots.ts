@@ -184,12 +184,41 @@ export function colistierRank(
 	player: Pick<PlayerState, 'supports' | 'popularity' | 'partyId'>,
 	influence: number,
 	listPartyId: string,
+	content: Content,
+	sharePercent: number | null = null
+): number {
+	const contests = content.balance.elections.contests;
+	const standing = listStanding(player, influence, listPartyId, content);
+	// Pire rang possible : une part des sièges, et pas plus loin que les sièges
+	// que la liste peut espérer d'après le poids national de son parti, pour qu'un
+	// inconnu d'un petit parti ne soit pas relégué hors d'atteinte.
+	const spreadMax = 2 + Math.floor((Math.max(0, seats - 2) * contests.rankSpreadPercent) / 100);
+	const reach =
+		sharePercent === null
+			? spreadMax
+			: Math.max(
+					2,
+					Math.min(spreadMax, Math.ceil((seats * sharePercent * contests.rankReachPercent) / 10000))
+				);
+	const rank = 2 + Math.floor(((reach - 2) * (100 - standing)) / 100);
+	return Math.max(2, Math.min(Math.max(2, seats), rank));
+}
+
+/**
+ * Appui d'un colistier auprès de la tête de liste, de 0 à 100 : appareil du
+ * parti (50 %), influence (30 %), popularité (20 %), moins une pénalité s'il
+ * n'a pas la carte du parti de la liste.
+ */
+export function listStanding(
+	player: Pick<PlayerState, 'supports' | 'popularity' | 'partyId'>,
+	influence: number,
+	listPartyId: string | null,
 	content: Content
 ): number {
 	const contests = content.balance.elections.contests;
 	const apparatus = player.supports[content.balance.campaigns.apparatusGroup] ?? 0;
 	const outsider = player.partyId !== listPartyId ? contests.outsiderRankPenalty : 0;
-	const standing = Math.min(
+	return Math.min(
 		100,
 		Math.max(
 			0,
@@ -197,10 +226,29 @@ export function colistierRank(
 				outsider
 		)
 	);
-	const spread = Math.floor(
-		((Math.max(0, seats - 2) * contests.rankSpreadPercent) / 100) * ((100 - standing) / 100)
-	);
-	return Math.max(2, Math.min(Math.max(2, seats), 2 + spread));
+}
+
+/**
+ * Rang obtenu en renégociant sa place (au mieux la 2e) : une part de l'écart à
+ * la 2e place, qui grandit avec l'appui ; multipliée par un heureux hasard
+ * (comme les gains des activités, B-24), nulle après un raté.
+ */
+export function negotiatedRank(
+	rank: number,
+	standing: number,
+	outcome: 'lucky' | 'flop' | null,
+	content: Content
+): number {
+	if (rank <= 2 || outcome === 'flop') return rank;
+	const rules = content.balance.elections.contests.listNegotiation;
+	const percent = rules.baseGainPercent + (standing * rules.standingGainPercent) / 100;
+	const gap = rank - 2;
+	const gained = Math.max(1, Math.ceil((gap * percent) / 100));
+	const total =
+		outcome === 'lucky'
+			? Math.ceil((gained * content.balance.outcomes.luckyPercent) / 100)
+			: gained;
+	return Math.max(2, rank - total);
 }
 
 /** Liste d'accueil d'un colistier : celle de son parti, sinon celle du premier parti. */
