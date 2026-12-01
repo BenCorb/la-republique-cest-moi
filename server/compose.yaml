@@ -1,0 +1,54 @@
+# Classement en ligne (B-27) sur rpi-prod1 : projet Compose isolé, aucun port
+# publié sur l'hôte ; le tunnel Cloudflare (conteneur) relie classement.bencorb.com
+# au service `api` sur le réseau interne. Voir server/README.md.
+name: classement
+
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+    image: classement-api:local
+    restart: unless-stopped
+    environment:
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-https://bencorb.github.io}
+      DATABASE_PATH: /data/classement.sqlite
+      MAX_QUEUE: ${MAX_QUEUE:-12}
+      REPLAY_TIMEOUT_MS: ${REPLAY_TIMEOUT_MS:-120000}
+      REPLAY_MEMORY_MB: ${REPLAY_MEMORY_MB:-192}
+      NODE_OPTIONS: --max-old-space-size=128
+    volumes:
+      - ./data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 320m
+    cpus: 1.5
+    pids_limit: 64
+    logging:
+      driver: json-file
+      options: { max-size: 5m, max-file: '3' }
+    networks: [classement]
+
+  tunnel:
+    image: ${CLOUDFLARED_IMAGE:-cloudflare/cloudflared:latest}
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?TUNNEL_TOKEN manquant dans server/.env}
+    depends_on:
+      api:
+        condition: service_healthy
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+    logging:
+      driver: json-file
+      options: { max-size: 5m, max-file: '3' }
+    networks: [classement]
+
+networks:
+  classement:

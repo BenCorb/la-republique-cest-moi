@@ -1248,7 +1248,7 @@ test.describe('résultats et note de cabinet (P3-14)', () => {
 	test('présente la note après un trimestre, la rouvre, sans la rejouer à la reprise', async ({
 		page
 	}) => {
-		await startCareer(page, 'e2e-note');
+		await startCareer(page, 'e2e-note-2');
 		await page.getByRole('button', { name: 'Trimestre suivant' }).click();
 		const note = page.getByTestId('quarter-note');
 		await expect(note).toBeVisible();
@@ -1279,7 +1279,7 @@ test.describe('résultats et note de cabinet (P3-14)', () => {
 	test('met en scène la fin du trimestre une seule fois, passable d’un clic (B-26)', async ({
 		page
 	}) => {
-		await startCareer(page, 'e2e-note');
+		await startCareer(page, 'e2e-note-2');
 		await page.getByRole('button', { name: 'Trimestre suivant' }).click();
 		const note = page.getByTestId('quarter-note');
 		const sheet = note.locator('.rc-window');
@@ -1295,7 +1295,7 @@ test.describe('résultats et note de cabinet (P3-14)', () => {
 
 	test('ne met rien en scène sous prefers-reduced-motion (B-26)', async ({ page }) => {
 		await page.emulateMedia({ reducedMotion: 'reduce' });
-		await startCareer(page, 'e2e-note');
+		await startCareer(page, 'e2e-note-2');
 		await page.getByRole('button', { name: 'Trimestre suivant' }).click();
 		await expect(page.getByTestId('quarter-note').locator('.rc-window')).toHaveClass(
 			/rc-juice-skip/u

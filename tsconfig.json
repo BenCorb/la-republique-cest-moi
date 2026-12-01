@@ -12,6 +12,7 @@
 	"include": [
 		"src",
 		"scripts",
+		"server",
 		"tests",
 		"vite.config.ts",
 		"prettier.config.js",

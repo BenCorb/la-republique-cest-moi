@@ -47,3 +47,6 @@ vite.config.ts.timestamp-*
 CLAUDE.local.md
 AGENTS.override.md
 .codex/
+
+# Service du classement (B-27) : base et sauvegardes du Pi
+/server/data

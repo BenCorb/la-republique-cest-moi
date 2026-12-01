@@ -3,6 +3,7 @@
 declare global {
 	/** Version du jeu (package.json), injectée par Vite (`vite.config.ts`). */
 	const __APP_VERSION__: string;
+	const __LEADERBOARD_URL__: string;
 
 	namespace App {
 		// interface Error {}

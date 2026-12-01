@@ -5,6 +5,7 @@
  * `null`) : il se sérialise et se recharge sans perte.
  */
 import { GAUGE_MAX } from '../content/types.ts';
+import type { GameCommand } from './commands.ts';
 import type {
 	JobSchedule,
 	PartyPosture,
@@ -1384,6 +1385,19 @@ export interface GameState {
 	/** Journal : trimestres résolus et choix, dans l'ordre chronologique. */
 	readonly history: readonly JournalEntry[];
 	readonly end: EndState | null;
+	/**
+	 * Journal de rejeu (B-27) : configuration de départ et commandes réussies, dans
+	 * l'ordre. `createGame(config)` puis ces commandes redonnent exactement cet état
+	 * (même version des règles et du catalogue) ; le classement en ligne rejoue ainsi
+	 * une partie pour en calculer lui-même le score.
+	 */
+	readonly replay: ReplayLog;
+}
+
+/** Configuration et commandes d'une partie, de quoi la rejouer à l'identique (B-27). */
+export interface ReplayLog {
+	readonly config: NewGameConfig;
+	readonly commands: readonly GameCommand[];
 }
 
 export interface NewGameConfig {
@@ -1431,6 +1445,28 @@ export function createGame(config: NewGameConfig, content: Content): GameState {
 				}
 			]
 		}
+	};
+}
+
+/** Copie de la configuration, champs absents omis (état sérialisable et comparable). */
+function replayConfig(config: NewGameConfig): NewGameConfig {
+	const identity = config.identity
+		? {
+				...(config.identity.firstName !== undefined
+					? { firstName: config.identity.firstName }
+					: {}),
+				...(config.identity.lastName !== undefined ? { lastName: config.identity.lastName } : {}),
+				...(config.identity.gender !== undefined ? { gender: config.identity.gender } : {})
+			}
+		: undefined;
+	return {
+		seed: config.seed,
+		...(config.origin !== undefined ? { origin: config.origin } : {}),
+		...(config.engagement !== undefined ? { engagement: config.engagement } : {}),
+		...(config.region !== undefined ? { region: config.region } : {}),
+		...(config.ambition !== undefined ? { ambition: config.ambition } : {}),
+		...(identity ? { identity } : {}),
+		...(config.startingJob !== undefined ? { startingJob: config.startingJob } : {})
 	};
 }
 
@@ -1567,6 +1603,7 @@ function createBaseGame(config: NewGameConfig, content: Content): GameState {
 		promises: [],
 		finance: { loans: [], nextLoanNumber: 1, lastTopUpTurn: null },
 		history: [],
+		replay: { config: replayConfig(config), commands: [] },
 		end: null
 	};
 }

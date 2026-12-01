@@ -24,6 +24,7 @@
  */
 import type { Content, Gender } from '../content/types.ts';
 import {
+	RULES_VERSION,
 	agreeDeep,
 	assignMissionCommand,
 	carryOverPlan,
@@ -59,6 +60,16 @@ import {
 	type SaveError,
 	type WriteError
 } from '../persistence/index.ts';
+import {
+	LEADERBOARD_PROTOCOL,
+	checkPseudonym,
+	decodeChallenge,
+	rankableAmbition,
+	recordReplay,
+	recordScore,
+	type ChallengeReading,
+	type RecordSubmission
+} from '../leaderboard/index.ts';
 import { formatSavedAt } from './format.ts';
 import { pocketOffer } from './view/agenda.ts';
 import {
@@ -78,6 +89,18 @@ export interface ControllerDependencies {
 	readonly now: () => string;
 	/** Seed d'une nouvelle carrière (tirée par le navigateur à sa frontière). */
 	readonly newSeed: () => string;
+	/** Version du jeu (package.json) : codes de défi et classement en ligne (B-27). */
+	readonly gameVersion?: string;
+}
+
+/** Record publiable d'une partie (B-27) : objectif atteint, en nombre de trimestres. */
+export interface PublishableRecord {
+	readonly quarters: number;
+	/** Objectif, accordé au personnage. */
+	readonly ambition: string;
+	readonly ambitionId: string;
+	/** Code du défi : même graine, même profil, même objectif. */
+	readonly challenge: string;
 }
 
 export type SaveStatus =
@@ -660,6 +683,60 @@ export class GameController {
 	reload(): boolean {
 		this.leave();
 		return this.resume();
+	}
+
+	// -- Défis et classement (B-27) -----------------------------------------
+
+	private get gameVersion(): string {
+		return this.deps.gameVersion ?? '0.0.0';
+	}
+
+	/** Record de la partie en cours, si son objectif est atteint et se classe. */
+	publishableRecord(): PublishableRecord | null {
+		if (!this.state) return null;
+		const score = recordScore(this.state, this.deps.content, this.gameVersion);
+		if (!score) return null;
+		const label = this.deps.content.ambitions[score.ambition]?.label ?? score.ambition;
+		return {
+			quarters: score.quarters,
+			ambition: agreeDeep(label, this.state.player.identity.gender),
+			ambitionId: score.ambition,
+			challenge: score.challenge
+		};
+	}
+
+	/**
+	 * Envoi au classement : pseudonyme contrôlé, rejeu sans prénom ni nom, versions
+	 * des règles et du catalogue. Erreur lisible si le pseudonyme est refusé.
+	 */
+	recordSubmission(
+		pseudonym: string
+	): { ok: true; submission: RecordSubmission } | { ok: false; message: string } {
+		const checked = checkPseudonym(pseudonym);
+		if (!checked.ok) return checked;
+		const replay = this.state ? recordReplay(this.state, this.deps.content) : null;
+		if (!replay) return { ok: false, message: 'Cette partie n’a pas de record à publier.' };
+		return {
+			ok: true,
+			submission: {
+				protocol: LEADERBOARD_PROTOCOL,
+				pseudonym: checked.value,
+				gameVersion: this.gameVersion,
+				rulesVersion: RULES_VERSION,
+				contentVersion: this.deps.content.version,
+				replay
+			}
+		};
+	}
+
+	/** Objectif qui se classe en nombre de trimestres (pas « mains propres »). */
+	isRankable(ambitionId: string): boolean {
+		return rankableAmbition(ambitionId, this.deps.content);
+	}
+
+	/** Lecture d'un code de défi reçu par lien (`?defi=…`). */
+	readChallenge(code: string): ChallengeReading {
+		return decodeChallenge(code, this.deps.content, this.gameVersion);
 	}
 
 	exportCurrent(): ExportedSave | null {

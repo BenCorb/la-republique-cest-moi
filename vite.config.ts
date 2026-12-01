@@ -6,8 +6,14 @@ import { normalizeBasePath } from './scripts/base-path.ts';
 import pkg from './package.json' with { type: 'json' };
 
 export default defineConfig({
-	// Numéro de version affiché dans le jeu (accueil), lu dans package.json.
-	define: { __APP_VERSION__: JSON.stringify(pkg.version) },
+	define: {
+		// Numéro de version affiché dans le jeu (accueil), lu dans package.json.
+		__APP_VERSION__: JSON.stringify(pkg.version),
+		// Service du classement en ligne (B-27) ; vide, le jeu n'affiche aucun classement.
+		__LEADERBOARD_URL__: JSON.stringify(
+			process.env.LEADERBOARD_URL ?? 'https://classement.bencorb.com'
+		)
+	},
 	plugins: [
 		tailwindcss(),
 		sveltekit({

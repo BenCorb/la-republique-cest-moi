@@ -24,7 +24,7 @@ Ne pas lire tous les documents à chaque session : partir de la fiche du systèm
 ## Contraintes non négociables
 
 - Jeu web solo desktop-first ; France alternative fictive à partir de 2000 ; un tour = un trimestre ; temps avancé uniquement sur commande ; pas de méta-progression.
-- SvelteKit statique, TypeScript strict, Tailwind CSS, Lucide ; pas de backend, base distante, compte ou API IA dans le jeu.
+- SvelteKit statique, TypeScript strict, Tailwind CSS, Lucide ; pas de backend, base distante, compte ou API IA dans le jeu. Seule exception : le classement en ligne (`server/`, [décision 0004](docs/decisions/0004-classement-en-ligne.md)), dont le jeu n’a jamais besoin pour fonctionner.
 - Moteur TypeScript pur, indépendant de Svelte et du navigateur. Les composants ne modifient pas directement l’état métier.
 - Aléatoire seedé, état sérialisable, transitions déterministes, aucun `Math.random()` ou horloge réelle dans le moteur. Simulation accélérée et tests utilisent les mêmes transitions.
 - Catalogues JSON validés (schémas et références), identifiants stables, effets déclaratifs autorisés, aucun `eval`. Textes français, code et identifiants anglais.

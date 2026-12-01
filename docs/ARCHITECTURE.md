@@ -20,7 +20,7 @@ Jeu solo de gestion narrative de carrière politique, joué dans un navigateur d
 | Tests        | Vitest (unitaires, scénarios), Playwright (parcours), simulateur Node par lots           |
 | IA           | Assistance au développement uniquement ; aucune API IA en jeu                            |
 
-Pas de backend, compte, progression hors ligne, multijoueur ni méta-progression. Les valeurs numériques de gameplay restent provisoires ; le GDD fait foi en cas d’écart fonctionnel.
+Pas de backend, compte, progression hors ligne, multijoueur ni méta-progression. **Seule exception** ([décision 0004](decisions/0004-classement-en-ligne.md)) : le classement en ligne, service séparé (`server/`) dont le jeu n’a pas besoin pour fonctionner. Les valeurs numériques de gameplay restent provisoires ; le GDD fait foi en cas d’écart fonctionnel.
 
 ## 2. Architecture et frontières
 
@@ -59,10 +59,14 @@ src/
                           système : agenda, career, entourage, justice, media, note, journal, shared…),
                           controller.ts, session.svelte.ts, format.ts, logbook.ts, browser.ts (frontière navigateur)
     simulation/           simulateur par lots (stratégies, rapports JSON/CSV)
+    leaderboard/          défis et classement (B-27) : score, codes de défi, format d'envoi, communs au jeu
+                          et au service
   lib/components/         common/ (composants partagés, identity.ts), shell/ (coque, en-tête, plan, alertes),
                           tabs/ (les six onglets), puis les blocs qu'ils assemblent : agenda, career,
                           dashboard, entourage, events, journal, news, organisation, people, wealth, world
 scripts/                  validate-content, content-report, simulate, benchmark, serve-static, base-path
+server/                   service du classement en ligne (B-27, décision 0004) : src/ (API node:http, SQLite,
+                          rejeu dans un Worker), Dockerfile, compose.yaml, README (déploiement sur le Pi)
 tests/                    unit/, scenarios/, fixtures/ (contenu figé, save-v1.json), e2e/
 docs/                     GDD, architecture, design, feuille de route, fiches, décisions, playtests, archive
 ```
@@ -129,6 +133,8 @@ Un effet terminal survenu avant la frontière est daté de T, après elle de T+1
 - **Identité du joueur (B-07)** : `engine/identity.ts`. Ce que le joueur ne saisit pas (prénom, nom, accord) est tiré sur un PRNG dérivé `seed#identite#N` (`suggestIdentity`, N = numéro du tirage demandé à l’écran de création, 0 au lancement), sans décaler aucun autre tirage ; le contrôleur fixe la seed de la création à la première proposition et la reprend au lancement. Un nom de personnalité réelle exclue (`world.names.excluded`) n’est jamais tiré, ni pour le joueur ni pour un personnage généré.
 - **Partis vivants (B-23)** : `engine/world.ts`. Le parti au pouvoir au départ (parmi `world.startingGoverningParties`) et la variation des forces de départ sont tirés sur `seed#start` ; les tendances de fond (`driftTrends` : usure, vagues, secousses) sur un PRNG dérivé par trimestre, `seed#trend-<trimestre>` : les tirages du monde ne décalent pas ceux du joueur. L'influence du joueur sur les partis (`engine/landscape.ts`, `partyPull`) est calculée sans tirage.
 - **Grandes crises (B-25)** : `engine/crises.ts`, état `WorldState.crises` (crise en cours, historique, début du risque, fin du répit, marches par parti). À la frontière, après les indicateurs, `resolveCrisis` avance l'acte de la crise en cours ou tire le krach sur `seed#crisis-<trimestre>` (risque cumulatif `crisisRisk`, ouvert dès 2007 si le joueur tient une position de pouvoir, `inPowerPosition`, sinon en 2015) ; le krach programme l'événement bloquant du type au début de T+1. `driftTrends` reporte la colère (`angerIndex`, `angerTransfer`) du parti au pouvoir vers `world.crisisParties.anger` et, à la fin d'une crise, applique la restitution et la marche (`crisisGiveBack`, référence du retour borné = force de référence + marche). L'effet `steerCrisis` (cartes et choix) change la durée de la récession ou la colère attisée ; conditions `world.crisisAct`, `world.anger`, `crisis`, `partyShare`. Le risque n'est projeté qu'en trois niveaux flous (`buildCrisis`).
+- **Suite du monde (B-27)** : `resolveWorld` (indicateurs, forces, directions, présidentielle) tire sur `seed#world-<trimestre>` et rend `GameState.rng` intact ; avec les tendances et les crises, tout le monde autonome est indépendant des tirages du joueur.
+- **Journal de rejeu (B-27)** : `GameState.replay` garde la configuration de `createGame` et chaque commande réussie (copie canonique, `transition`) ; `replayGame(log, content, { stopWhen })` (`engine/replay.ts`) les rejoue et signale la commande refusée. Le classement en ligne rejoue ainsi un record pour en calculer le score.
 - **Même seed + mêmes commandes + mêmes versions = même état et même journal.** Un changement de catalogue ne reproduit pas forcément une ancienne carrière ; les tests de moteur utilisent un contenu figé (`tests/fixtures/content.ts`).
 
 ## 7. Contenu déclaratif et moteur d’événements
@@ -171,7 +177,7 @@ Les règles de chaque système (économie, santé, scrutins, justice, presse…)
 ```ts
 interface SaveEnvelope {
   format: 'republique-save';
-  saveVersion: number;   // SAVE_VERSION = 11 (grandes crises, B-25) ; 10 = issue contrastée au journal (B-24) ; 9 = partis vivants (B-23) ; 8 = fusion de l’entre-deux-tours (B-15) ; 7 = revenu de famille (B-13) ; 6 = identité du joueur (B-07) ; 5 = emploi (B-10) ; 4 = financement politique (B-09) ; 3 = crédit collaborateurs (B-08) ; 2 = format de la V1
+  saveVersion: number;   // SAVE_VERSION = 12 (journal de rejeu, B-27) ; 11 = grandes crises (B-25) ; 10 = issue contrastée au journal (B-24) ; 9 = partis vivants (B-23) ; 8 = fusion de l’entre-deux-tours (B-15) ; 7 = revenu de famille (B-13) ; 6 = identité du joueur (B-07) ; 5 = emploi (B-10) ; 4 = financement politique (B-09) ; 3 = crédit collaborateurs (B-08) ; 2 = format de la V1
   rulesVersion: string;  // informatif
   contentVersion: string; // empreinte FNV-1a des catalogues, informative
   savedAt: string;       // métadonnée d’interface, jamais lue par la simulation
@@ -212,6 +218,7 @@ Cas incontournables : même seed et commandes → égalité structurelle ; previ
 - **GitHub Pages** : prérendu complet, `paths.relative: true`, `BASE_PATH` normalisé par `scripts/base-path.ts` ; fichiers de `static/` via `asset()`, liens internes via `resolve()`, jamais de chemin absolu. Toute nouvelle route doit être prérendue.
 - **CI** (`.github/workflows/ci-pages.yml`) à chaque push sur `main` et pull request, en trois jobs parallèles : check, lint et contenu ; tests et simulation ; build puis E2E sous `/<dépôt>` (Playwright sans second build, `PLAYWRIGHT_PREBUILT=1`). Les E2E tournent en parallèle à 1 440 px ; à 1 280 px, seuls les tests étiquetés `@layout`. Une modification limitée à `docs/`, `AGENTS.md` ou `CLAUDE.md` saute ces jobs. Le job « Vérifications et tests » les agrège : c'est le contrôle obligatoire avant fusion. **Déploiement manuel uniquement** (`gh workflow run ci-pages.yml --ref main -f deploy=true`), sur demande explicite du créateur ; retour arrière en relançant le workflow sur un commit antérieur.
 - Dépôt `https://github.com/BenCorb/la-republique-cest-moi`, site `https://bencorb.github.io/la-republique-cest-moi/`.
+- **Classement en ligne (B-27)** : adresse du service fixée au build (`LEADERBOARD_URL`, défaut `https://classement.bencorb.com`, constante `__LEADERBOARD_URL__`) ; le service (`server/`) tourne sur le Raspberry Pi du créateur, déployé à la même révision que le site (il refuse les envois d’autres règles ou d’un autre catalogue). Ses tests unitaires tournent avec ceux du jeu (`tests/unit/leaderboard.test.ts`). Déploiement : [server/README.md](../server/README.md).
 
 ## 13. Limites connues et dette technique
 

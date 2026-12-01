@@ -25,3 +25,4 @@ Ne jamais réécrire une décision acceptée : en écrire une nouvelle qui la re
 | [0001](0001-organisation-beta.md) | Organisation du dépôt et du travail pour la beta | acceptée ; conservation des sauvegardes remplacée par 0002 |
 | [0002](0002-sauvegardes-beta.md) | Sauvegardes non conservées pendant la beta | acceptée |
 | [0003](0003-bareme-realiste.md) | Barème trimestriel réaliste (début des années 2000) | acceptée |
+| [0004](0004-classement-en-ligne.md) | Classement en ligne : un service hors du jeu statique (exception « backend ») | acceptée |

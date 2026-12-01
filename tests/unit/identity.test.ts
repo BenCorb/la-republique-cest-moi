@@ -55,7 +55,7 @@ describe('identité du joueur', () => {
 			{ seed: 'identité', identity: { firstName: 'Zoé', lastName: 'Martin', gender: 'female' } },
 			content
 		);
-		expect({ ...named, player: { ...named.player, identity } }).toEqual(game);
+		expect({ ...named, player: { ...named.player, identity }, replay: game.replay }).toEqual(game);
 		expect(checkInvariants(named, content)).toEqual([]);
 	});
 

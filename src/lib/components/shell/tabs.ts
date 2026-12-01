@@ -10,3 +10,6 @@ export const TAB_LABELS: Readonly<Record<GameTab, string>> = {
 	france: 'La France',
 	journal: 'Journal'
 };
+
+/** Onglets du bas de l'accueil : carnet de ce navigateur ou classement en ligne (B-27). */
+export type HomeTab = 'logbook' | 'leaderboard';

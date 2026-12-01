@@ -423,7 +423,11 @@ export function resolveWorld(
 	playerInPower = false
 ): FrontierWorld {
 	const balance = content.balance.world;
-	let currentRng = rng;
+	// Suite du monde (B-27) : indicateurs, forces, directions et présidentielle sont
+	// tirés sur un PRNG dérivé du trimestre, jamais sur la suite du joueur. Deux
+	// joueurs de la même graine traversent la même conjoncture, quels que soient
+	// leurs choix ; seule l'influence du joueur (locomotive, thèmes) les sépare.
+	let currentRng = createRng(`${rng.seed}#world-${turn}`);
 
 	// 1. Indicateurs : retour partiel vers la référence et variation bornée.
 	const indicators = { ...world.indicators };
@@ -571,8 +575,8 @@ export function resolveWorld(
 			president = { ...president, electedTurn: turn, termEndTurn: president.termEndTurn + term };
 		} else {
 			const partyId = ranked[0] ?? president.partyId;
+			// Dernier tirage du monde ce trimestre : la suite dérivée s'arrête ici.
 			const elected = newPresident(partyId, turn, updatedCharacters, currentRng, content);
-			currentRng = elected.rng;
 			updatedCharacters[elected.character.id] = elected.character;
 			president = {
 				characterId: elected.character.id,
@@ -600,7 +604,7 @@ export function resolveWorld(
 	return {
 		world: { ...next, polls: [...world.polls, pollEntry(next, turn, content)] },
 		characters: updatedCharacters,
-		rng: currentRng,
+		rng,
 		record: {
 			indicators: indicatorChanges,
 			parties: partyChanges,

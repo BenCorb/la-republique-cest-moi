@@ -10,7 +10,7 @@
  */
 
 /** Version des règles du moteur, enregistrée plus tard dans les sauvegardes. */
-export const RULES_VERSION = '0.61.0';
+export const RULES_VERSION = '0.62.0';
 
 export { candidacyRoleOf } from './plan.ts';
 export {
@@ -138,6 +138,7 @@ export {
 	type EconomyRecord,
 	type GaugeChange,
 	type NewGameConfig,
+	type ReplayLog,
 	type OwnedUpgrade,
 	type PlayerState,
 	type ProducerRecord,
@@ -536,6 +537,7 @@ export {
 	type PendingEventView
 } from './events.ts';
 export { transition } from './turn.ts';
+export { replayGame, type ReplayOptions, type ReplayResult } from './replay.ts';
 export {
 	accelerate,
 	accelerationAlerts,

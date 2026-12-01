@@ -703,8 +703,57 @@ export function transition(
 	content: Content
 ): TransitionResult {
 	const result = dispatch(state, command, content);
+	if (!result.ok) return result;
 	// Ambition de départ (P3-38) : constatée après chaque commande réussie.
-	return result.ok ? { ...result, state: updateAmbition(result.state, content) } : result;
+	const next = updateAmbition(result.state, content);
+	// Journal de rejeu (B-27) : la commande réussie, telle que reçue.
+	return {
+		...result,
+		state: {
+			...next,
+			replay: { ...next.replay, commands: [...next.replay.commands, replayCommand(command)] }
+		}
+	};
+}
+
+/** Copie canonique d'une commande pour le journal de rejeu : seuls ses champs connus. */
+function replayCommand(command: GameCommand): GameCommand {
+	switch (command.type) {
+		case 'commitTurn':
+			return {
+				type: 'commitTurn',
+				plan: {
+					steps: command.plan.steps.map((step) =>
+						step.kind === 'action'
+							? {
+									kind: 'action',
+									id: step.id,
+									...(step.target !== undefined ? { target: step.target } : {}),
+									...(step.pinned ? { pinned: true as const } : {}),
+									...(step.fromPocket ? { fromPocket: true as const } : {})
+								}
+							: {
+									kind: 'purchase',
+									id: step.id,
+									...(step.fromPocket ? { fromPocket: true as const } : {})
+								}
+					)
+				}
+			};
+		case 'chooseEvent':
+			return {
+				type: 'chooseEvent',
+				instanceId: command.instanceId,
+				choiceId: command.choiceId,
+				...(command.target !== undefined ? { target: command.target } : {})
+			};
+		case 'assignMission':
+			return {
+				type: 'assignMission',
+				characterId: command.characterId,
+				missionId: command.missionId
+			};
+	}
 }
 
 function dispatch(state: GameState, command: GameCommand, content: Content): TransitionResult {
