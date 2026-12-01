@@ -153,7 +153,8 @@ export function buildFixedLines(state: GameState, content: Content): FixedLineVi
 		lines.push({
 			key: 'party-grant',
 			label: `Dotation du ${party.acronym} (${size}, ${rank}${investedCampaign(state.player, state.campaigns) ? `, × ${content.balance.finance.campaignMultiplier} en campagne investie` : ''})`,
-			chips: amountChips(grant > 0 ? [{ resource: 'politicalBudgetCents', amount: grant }] : [], 1)
+			// Dotation nulle (petit parti, simple adhérent) : « 0 € » plutôt qu'une case vide.
+			chips: amountChips([{ resource: 'politicalBudgetCents', amount: grant }], 1)
 		});
 		const income = mandateIncome(state.mandates, state.turn, content).income;
 		const personal = income.find((amount) => amount.resource === 'personalCashCents')?.amount ?? 0;
@@ -186,20 +187,22 @@ export function buildFixedLines(state: GameState, content: Content): FixedLineVi
 		});
 	}
 
-	// Base militante : cotisations puis frais d'accueil du palier, au budget politique.
+	// Base militante : cotisations puis frais d'accueil du palier, au budget politique,
+	// chacun sur sa ligne (une colonne n'affiche qu'un montant par ligne).
 	const dues = state.player.activists * content.balance.activists.duesCents;
-	const activistUpkeep = activistTier(state.player.activists, content).upkeepCents;
-	if (dues > 0 || activistUpkeep > 0) {
+	const tier = activistTier(state.player.activists, content);
+	if (dues > 0) {
 		lines.push({
-			key: 'activists',
-			label: 'Base militante : cotisations et accueil',
-			chips: [
-				...amountChips(dues > 0 ? [{ resource: 'politicalBudgetCents', amount: dues }] : [], 1),
-				...amountChips(
-					activistUpkeep > 0 ? [{ resource: 'politicalBudgetCents', amount: activistUpkeep }] : [],
-					-1
-				)
-			]
+			key: 'activists.dues',
+			label: `Base militante : cotisations (${state.player.activists.toLocaleString('fr-FR')} militants)`,
+			chips: amountChips([{ resource: 'politicalBudgetCents', amount: dues }], 1)
+		});
+	}
+	if (tier.upkeepCents > 0) {
+		lines.push({
+			key: 'activists.upkeep',
+			label: `Base militante : frais d’accueil (palier « ${tier.label.toLocaleLowerCase('fr')} »)`,
+			chips: amountChips([{ resource: 'politicalBudgetCents', amount: tier.upkeepCents }], -1)
 		});
 	}
 
