@@ -10,7 +10,7 @@
  */
 
 /** Version des règles du moteur, enregistrée plus tard dans les sauvegardes. */
-export const RULES_VERSION = '0.65.0';
+export const RULES_VERSION = '0.66.0';
 
 export { candidacyRoleOf, negotiates } from './plan.ts';
 export {

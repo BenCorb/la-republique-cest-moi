@@ -996,6 +996,7 @@ export const electionsBalanceSchema: z.ZodType<ElectionsBalance> = z.strictObjec
 		allyDistance: z.number().int().min(0).max(200),
 		runoffSwing: nonNegativeInt,
 		colistierPreparationPercent: z.number().int().min(0).max(100),
+		colistierPopularityPercent: z.number().int().min(0).max(100),
 		grandElectorBonus: nonNegativeInt,
 		rankSpreadPercent: z.number().int().min(0).max(100),
 		rankReachPercent: z.number().int().min(0).max(200),

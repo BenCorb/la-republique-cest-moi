@@ -8,7 +8,9 @@
  *   (au plus `maxPartyContestants`), l'adversaire nommé du joueur à la tête de
  *   la liste de son parti, et le joueur (tête de liste, candidat dissident ou
  *   sans étiquette) ; investi, il porte la liste de son parti. Colistier, il
- *   renforce la liste de son parti et y occupe le rang fixé à la déclaration.
+ *   renforce la liste de son parti (préparation et popularité) et y occupe le
+ *   rang fixé à la déclaration ; si cette liste fusionne au second tour, il est
+ *   repris sur la liste d'accueil, plus loin si sa liste pesait peu.
  * - Forces : liste d'un parti = force de base × `partyStrengthPercent` ×
  *   (part / part du premier parti)² ; adversaire nommé = sa force (P2-06) ;
  *   joueur = score de campagne (P2-03) ; puis aléa borné, tiré dans l'ordre.
@@ -636,6 +638,22 @@ export function runSecondRound(
 				status.set(contestant.contestantId, 'merged');
 				mergedInto.set(contestant.contestantId, ally.contestantId);
 			}
+		}
+	}
+
+	// Colistier dont la liste rejoint une liste alliée : il est repris sur la
+	// liste fusionnée, d'autant plus loin que sa liste pesait peu, et jamais
+	// mieux placé que sur sa liste d'origine.
+	if (!own && playerContestantId !== null && playerRank !== null) {
+		const target = mergedInto.get(playerContestantId);
+		const origin = byId.get(playerContestantId);
+		const partner = target ? byId.get(target) : undefined;
+		if (origin && partner) {
+			playerContestantId = partner.contestantId;
+			playerRank = Math.min(
+				Math.max(2, rules.seats),
+				Math.max(playerRank, 2 + Math.floor(partner.firstRound / Math.max(1, origin.firstRound)))
+			);
 		}
 	}
 

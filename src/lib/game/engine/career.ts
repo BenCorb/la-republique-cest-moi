@@ -1436,7 +1436,7 @@ function localMandates(mandates: readonly MandateInstance[], content: Content): 
 /**
  * Entrée du joueur au procès-verbal : score de campagne de la tête de liste
  * (prime des grands électeurs aux sénatoriales), ou renfort de la liste du
- * colistier par sa préparation ; adversaire nommé et sa force.
+ * colistier par sa préparation et sa popularité ; adversaire nommé et sa force.
  */
 export function playerEntry(
 	campaign: Campaign,
@@ -1459,7 +1459,8 @@ export function playerEntry(
 			? (Math.min(campaign.preparation, balance.preparationCap) *
 					balance.preparationWeightPercent *
 					contests.colistierPreparationPercent) /
-				10000
+					10000 +
+				(parts.player.popularity * contests.colistierPopularityPercent) / 100
 			: campaignScore(
 					campaign,
 					parts.player.popularity,
