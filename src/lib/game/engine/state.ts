@@ -685,6 +685,13 @@ export type PoliticalChange =
 	| { readonly kind: 'crisis'; readonly turns: number; readonly anger: number }
 	/** Avance personnelle versée à une campagne (P3-23). */
 	| { readonly kind: 'campaignAdvance'; readonly campaignId: string; readonly cents: number }
+	/** Place de colistier renégociée : rang avant et après (inchangé après un raté). */
+	| {
+			readonly kind: 'listRank';
+			readonly campaignId: string;
+			readonly from: number;
+			readonly to: number;
+	  }
 	| { readonly kind: 'hired'; readonly characterId: string; readonly postId: string }
 	/** Candidat qui décline l'offre (P3-20) : il quitte la présélection. */
 	| {

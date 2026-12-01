@@ -21,6 +21,7 @@ import {
 	Hourglass,
 	House,
 	Landmark,
+	ListOrdered,
 	Megaphone,
 	Newspaper,
 	PiggyBank,
@@ -48,8 +49,8 @@ const cat = (name: string): string => `var(--color-cat-${name})`;
 
 /**
  * Ressources, temps et jauges. Les clés reprennent les identifiants du moteur
- * (`ResourceId`, `GaugeId`) ; `time`, `popularity`, `justice.risk` et
- * `preparation` désignent des valeurs de vue.
+ * (`ResourceId`, `GaugeId`) ; `time`, `popularity`, `justice.risk`,
+ * `preparation` et `listRank` désignent des valeurs de vue.
  */
 export const RESOURCE_IDENTITY = {
 	influence: { icon: Megaphone, color: res('influence'), label: 'Influence' },
@@ -66,7 +67,8 @@ export const RESOURCE_IDENTITY = {
 		icon: ClipboardCheck,
 		color: res('preparation'),
 		label: 'Préparation de campagne'
-	}
+	},
+	listRank: { icon: ListOrdered, color: res('preparation'), label: 'Rang sur la liste' }
 } as const satisfies Readonly<Record<string, Identity>>;
 
 export type ResourceIdentityId = keyof typeof RESOURCE_IDENTITY;

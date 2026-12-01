@@ -29,6 +29,7 @@ import {
 	investitureAppraisal,
 	listSystem,
 	mainMandate,
+	negotiableCampaigns,
 	pollingCompetence,
 	reservedTime
 } from '../../engine/index.ts';
@@ -438,6 +439,8 @@ export function buildCareer(
 				: null;
 		return { loan: label, loanOffer: offer };
 	};
+	// Place que la carte « Négocier une meilleure place » renégocierait ce trimestre.
+	const negotiable = negotiableCampaigns(state, state.turn)[0]?.campaignId ?? null;
 	const campaignView = (campaign: GameState['campaigns'][number]): CampaignView => {
 		const ballot = state.ballots.find((entry) => entry.ballotId === campaign.ballotId);
 		const rival = campaign.opponentId ? state.characters[campaign.opponentId] : undefined;
@@ -478,7 +481,7 @@ export function buildCareer(
 			declared: `Candidature déclarée au ${formatTurn(campaign.declaredTurn)}`,
 			investiture:
 				campaign.role === 'colistier'
-					? `Colistier sur la liste du ${content.parties[campaign.partyId ?? '']?.name ?? 'premier parti'}, ${campaign.listRank}e de liste`
+					? `Colistier sur la liste du ${content.parties[campaign.partyId ?? '']?.name ?? 'premier parti'}, ${campaign.listRank}e de liste${negotiable === campaign.campaignId && ballot ? `. Place négociable jusqu’au dépôt de la liste (${formatTurn(ballot.filingClosesTurn)}) : carte « ${content.actions['party.negotiate_list_rank']?.label ?? 'Négocier une meilleure place'} », thème Parti` : ''}`
 					: campaign.partyId === null
 						? 'Sans étiquette'
 						: campaign.invested

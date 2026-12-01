@@ -27,6 +27,7 @@ import {
 	forecastReaders,
 	hasOriginBonus,
 	hasOutcomes,
+	negotiates,
 	leverContext,
 	leveredAction,
 	originAction,
@@ -66,7 +67,7 @@ import type { CareerView } from './view/career.ts';
 import { ballotReportView, buildCareer } from './view/career.ts';
 import type { FirstStepsView, TerritoryView } from './view/creation.ts';
 import { buildFirstSteps, buildTerritory, originBonusText } from './view/creation.ts';
-import { leverNote, outcomeNote } from './view/levers.ts';
+import { leverNote, listOutcomeNote, outcomeNote } from './view/levers.ts';
 import {
 	forecastChip,
 	forecastNote,
@@ -566,9 +567,11 @@ export function projectView(
 				state,
 				content
 			),
-			outcomeNote: hasOutcomes(forecastAction(lived(action), readers, content, reading))
-				? outcomeNote(content)
-				: null,
+			outcomeNote: negotiates(action)
+				? listOutcomeNote(content)
+				: hasOutcomes(forecastAction(lived(action), readers, content, reading))
+					? outcomeNote(content)
+					: null,
 			lastTime: lastTime(
 				family ? familyFormats(family.id, content).map((format) => format.id) : [id],
 				state,

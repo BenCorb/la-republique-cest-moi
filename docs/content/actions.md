@@ -47,6 +47,7 @@ Champs d’une action d’agenda dans `actions.json`, en plus des champs habitue
 | `card` | oui | `always`, `context`, `rotation` ou `opportunity` |
 | `icon` | oui | Nom Lucide de la **liste fermée** `ACTION_ICONS` (`src/lib/game/content/icons.ts`) |
 | `contextNote` | carte `context` seulement | Situation qui fait apparaître la carte, 48 caractères au plus |
+| `outcomes` | facultatif | Phrases d’issue propres à la carte (`lucky`, `flop`, 140 caractères au plus), à la place de celles du thème (B-24) |
 | `target` | non | Seulement `media`, `search` ou `candidate` : la cible se choisit dans le panneau de détail |
 
 La validation refuse : une activité sans cible sans `card` ; une `card` sans `icon` (et inversement) ; une icône hors liste ; une `contextNote` hors carte de contexte ou une carte de contexte sans elle ; une carte sur une démarche (`procedure`) ; une carte ciblée sur une autre cible. Les trois formats d’une famille partagent `card`, `icon` et `contextNote`.

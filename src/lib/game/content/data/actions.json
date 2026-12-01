@@ -2007,6 +2007,33 @@
 			]
 		},
 		{
+			"id": "party.negotiate_list_rank",
+			"category": "party",
+			"card": "context",
+			"icon": "handshake",
+			"contextNote": "Sur une liste, avant son dépôt",
+			"label": "Négocier une meilleure place",
+			"description": "Un déjeuner avec la tête de liste, le rappel discret de services rendus et une phrase bien placée sur « l’équilibre des sensibilités ». Plus vous pesez dans le parti, plus on vous fait de la place. Une fois la liste déposée en préfecture, l’ordre ne bouge plus.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [{ "resource": "politicalBudgetCents", "amount": 10000 }],
+			"requires": { "op": "gte", "stat": "player.listNegotiable", "value": 1 },
+			"unavailableReason": "Il faut figurer sur une liste au-delà de la 2e place, avant la clôture des candidatures.",
+			"effects": [{ "op": "negotiateListRank" }],
+			"outcomes": {
+				"lucky": [
+					"Un colistier mieux placé découvre une passion soudaine pour sa vie de famille. Sa place vous revient.",
+					"La tête de liste confond votre nom avec celui d’un ancien ministre. Personne n’ose le corriger.",
+					"La fédération exige « du renouvellement ». Vous êtes, ce jour-là, le renouvellement."
+				],
+				"flop": [
+					"La tête de liste vous écoute, hoche la tête, et vous remercie pour votre « sens du collectif ».",
+					"On vous promet d’y réfléchir. La liste part chez l’imprimeur le soir même.",
+					"Votre place est « un équilibre fragile entre les courants ». Vous êtes le côté qui ne pèse rien."
+				]
+			}
+		},
+		{
 			"id": "party.leave",
 			"category": "party",
 			"label": "Rendre sa carte",
@@ -2095,7 +2122,7 @@
 			"id": "campaign.join_list",
 			"category": "campaign",
 			"label": "Demander une place sur une liste",
-			"description": "Un café avec la tête de liste de votre parti, ou de la liste la plus solide si vous n’en avez pas. Votre rang dépend de l’appareil, de votre influence et de votre popularité : assez haut, vous êtes {élu|élue} sans porter la liste.",
+			"description": "Un café avec la tête de liste de votre parti, ou de la liste la plus solide si vous n’en avez pas. Votre rang dépend de l’appareil, de votre influence, de votre popularité et des sièges que la liste peut espérer ; il se renégocie jusqu’au dépôt.",
 			"timeCost": 0,
 			"maxPerTurn": 1,
 			"procedure": true,

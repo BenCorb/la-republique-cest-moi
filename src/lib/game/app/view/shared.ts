@@ -206,6 +206,8 @@ export function effectChip(range: EffectRange, content: Content): ChipView {
 				variable: false,
 				text
 			};
+		case 'listRank':
+			return { ...textChip(text, 'gain'), identity: 'listRank', value: 'Meilleure place' };
 		case 'fact':
 			return { identity: 'justice.risk', value: 'Risque', sense: 'risk', variable: false, text };
 		case 'crisis':
@@ -371,6 +373,8 @@ export function describeEffect(range: EffectRange, content: Content): string {
 			return `Préparation de campagne + ${range.value}`;
 		case 'advance':
 			return `Avance de ${formatMoney(range.valueCents)}, remboursée à partir de ${content.balance.campaigns.advanceRepayMinPercent} % des voix`;
+		case 'listRank':
+			return 'Meilleure place sur la liste, selon votre poids dans le parti';
 		case 'promise':
 			return range.change === 'make'
 				? 'Engagement inscrit au registre des promesses'
@@ -485,6 +489,10 @@ export function politicsText(changes: readonly PoliticalChange[], content: Conte
 					return describeCrisisSteer(change.turns, change.anger).replace('Crise : ', 'crise : ');
 				case 'campaignAdvance':
 					return `avance personnelle de ${formatMoney(change.cents)} à la campagne`;
+				case 'listRank':
+					return change.to < change.from
+						? `place sur la liste renégociée : ${change.from}e → ${change.to}e`
+						: `place sur la liste inchangée (${change.from}e)`;
 				case 'familyJoined':
 					return change.relation === 'partner'
 						? 'une nouvelle vie à deux'

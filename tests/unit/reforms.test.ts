@@ -216,6 +216,7 @@ describe('institutions modifiables (P3-05)', () => {
 					world: state.world,
 					mandates: state.mandates,
 					campaigns: state.campaigns,
+					ballots: state.ballots,
 					institutions: state.institutions,
 					staff: state.staff,
 					facts: state.facts,

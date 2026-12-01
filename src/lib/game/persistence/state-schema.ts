@@ -123,6 +123,7 @@ const politicalChange = z.discriminatedUnion('kind', [
 	z.strictObject({ kind: z.literal('preparation'), delta: int }),
 	z.strictObject({ kind: z.literal('crisis'), turns: int, anger: int }),
 	z.strictObject({ kind: z.literal('campaignAdvance'), campaignId: id, cents: int }),
+	z.strictObject({ kind: z.literal('listRank'), campaignId: id, from: int, to: int }),
 	z.strictObject({ kind: z.literal('hired'), characterId: id, postId: id }),
 	z.strictObject({
 		kind: z.literal('hireRefused'),

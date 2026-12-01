@@ -46,6 +46,7 @@ const context: ConditionContext = {
 	world: createGame({ seed: 'conditions' }, fixtureContent).world,
 	mandates: [],
 	campaigns: [],
+	ballots: [],
 	staff: [],
 	facts: [],
 	cases: [],

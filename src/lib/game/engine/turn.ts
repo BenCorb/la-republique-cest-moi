@@ -264,6 +264,7 @@ function commitTurn(
 					world: world.world,
 					mandates: production.career.mandates,
 					campaigns: production.career.campaigns,
+					ballots: production.career.ballots,
 					institutions: production.career.institutions,
 					staff: production.entourage.staff,
 					facts,

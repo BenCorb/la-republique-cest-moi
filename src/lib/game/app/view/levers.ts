@@ -116,21 +116,33 @@ export function outcomeNote(content: Content): string {
 	return `Issue incertaine : un heureux hasard multiplie les gains par ${formatTimes(rules.luckyPercent).slice(1)}, ${flop}.`;
 }
 
+/** Issues contrastées de la renégociation d'une place sur une liste. */
+export function listOutcomeNote(content: Content): string {
+	const times = formatTimes(content.balance.outcomes.luckyPercent).slice(1);
+	return `Issue incertaine : un heureux hasard multiplie les places gagnées par ${times}, un raté n’en fait gagner aucune.`;
+}
+
 /** Titre d'une issue. */
 export const OUTCOME_TITLES: Readonly<Record<ActivityOutcome, string>> = {
 	lucky: 'Heureux hasard',
 	flop: 'Raté'
 };
 
-/** Phrase satirique d'une issue, tirée du thème de la carte, stable pour ce trimestre. */
+/**
+ * Phrase satirique d'une issue, propre à l'action ou tirée du thème de la carte,
+ * stable pour ce trimestre.
+ */
 export function outcomeSentence(
 	actionId: string,
 	outcome: ActivityOutcome,
 	turn: number,
 	content: Content
 ): string {
-	const theme = agendaThemeOf(content.actions[actionId], content);
-	const texts = content.agendaThemes.find((entry) => entry.id === theme)?.outcomes?.[outcome];
+	const action = content.actions[actionId];
+	const theme = agendaThemeOf(action, content);
+	const texts =
+		action?.outcomes?.[outcome] ??
+		content.agendaThemes.find((entry) => entry.id === theme)?.outcomes?.[outcome];
 	if (!texts || texts.length === 0) {
 		return outcome === 'lucky'
 			? 'Tout s’enchaîne mieux que prévu, et personne ne sait vraiment pourquoi.'
