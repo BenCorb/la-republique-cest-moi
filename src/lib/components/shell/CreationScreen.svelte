@@ -1,13 +1,34 @@
 <script lang="ts">
-	import Tip from '#lib/components/common/Tip.svelte';
 	import { tip } from '#lib/components/common/tip.ts';
-	import { ChevronLeft, Dices, Footprints, House, MapPin, Play, UserRound } from '@lucide/svelte';
+	import {
+		Armchair,
+		Briefcase,
+		ChevronLeft,
+		Clock,
+		Coins,
+		Compass,
+		Crown,
+		Dices,
+		Footprints,
+		Hand,
+		House,
+		Landmark,
+		MapPin,
+		Play,
+		Sprout,
+		Target,
+		UserRound
+	} from '@lucide/svelte';
 	import { initialsOf } from '#lib/components/common/avatar-ring.ts';
-	import type {
-		Gender,
-		PlayerIdentity,
-		ProfileOptionView,
-		RegionOptionView
+	import {
+		agree,
+		validateSeed,
+		type CareerChoices,
+		type Gender,
+		type PlayerIdentity,
+		type ProfileOptionView,
+		type RegionOptionView,
+		type StartingJobView
 	} from '#lib/game/app/view-model.ts';
 	import GameShell from './GameShell.svelte';
 
@@ -15,9 +36,11 @@
 	 * Création du personnage (P2-08, P3-17) : origine sociale et terrain
 	 * d'engagement (ce qui a mené à la politique), chacun avec ses arbitrages de
 	 * départ, puis région d'origine (P3-16) : le département et la
-	 * commune, fictive, sont tirés au lancement. L'âge reste fixé à 25 ans. Aucun
+	 * commune, fictive, sont tirés au lancement. Départ à 30 ans (B-22). Aucun
 	 * profil n'est présenté comme meilleur qu'un autre. Prénom, nom et accord
 	 * (B-07) : proposés par un tirage seedé, modifiables, tirables à nouveau.
+	 * Situation professionnelle (poste tiré, connu avant de valider), objectif de
+	 * carrière et graine facultative (B-22).
 	 * Gabarit B-21 : choix en cartes, « Votre point de départ » en colonne droite.
 	 */
 	interface Props {
@@ -32,18 +55,28 @@
 		}[];
 		/** Nom proposé : tirage `attempt`, à l'accord donné (tiré lui aussi si `null`). */
 		suggest: (attempt: number, gender: Gender | null) => PlayerIdentity;
-		onStart: (
-			origin: string,
-			engagement: string,
-			region: string,
-			ambition: string | null,
-			identity: PlayerIdentity
-		) => void;
+		/** Poste de départ tiré pour ces choix (B-22), sur la graine saisie ou celle de la création. */
+		offerJob: (choices: {
+			seed?: string;
+			origin: string;
+			engagement: string;
+			region: string;
+		}) => StartingJobView | null;
+		onStart: (choices: CareerChoices) => void;
 		onCancel: () => void;
 	}
 
-	let { origins, engagements, regions, ambitions, defaults, suggest, onStart, onCancel }: Props =
-		$props();
+	let {
+		origins,
+		engagements,
+		regions,
+		ambitions,
+		defaults,
+		suggest,
+		offerJob,
+		onStart,
+		onCancel
+	}: Props = $props();
 	/** Longueur maximale d'un prénom ou d'un nom (moteur : `NAME_MAX_LENGTH`). */
 	const NAME_MAX = 40;
 	// Première proposition tirée à l'ouverture de l'écran.
@@ -75,8 +108,45 @@
 	let origin = $state(initial.origin);
 	let engagement = $state(initial.engagement);
 	let region = $state(initial.region);
-	/** Ambition de départ (P3-38), facultative : chaîne vide pour « aucune ». */
+	/** Objectif de carrière (P3-38, B-22) : chaîne vide pour une carrière libre. */
 	let ambition = $state('');
+	/** Situation professionnelle de départ (B-22). */
+	let schedule = $state<'none' | 'half' | 'full'>('none');
+	/** Graine facultative (B-22) : vide, la partie en tire une au hasard. */
+	let seedText = $state('');
+	const seed = $derived(seedText.trim());
+	const seedError = $derived(
+		seed === '' ? null : (validateSeed(seed)?.replace('La seed', 'La graine') ?? null)
+	);
+	const job = $derived(
+		offerJob({
+			...(seed !== '' && seedError === null ? { seed } : {}),
+			origin,
+			engagement,
+			region
+		})
+	);
+	const jobSchedule = $derived(job?.schedules.find((entry) => entry.schedule === schedule) ?? null);
+	const ambitionDetail = $derived(ambitions.find((entry) => entry.id === ambition));
+	/** Icône d'un objectif de carrière, dans l'ordre du catalogue. */
+	const GOAL_ICONS: Readonly<Record<string, typeof House>> = {
+		'ambition.mayor_for_life': Landmark,
+		'ambition.deputy': Hand,
+		'ambition.minister': Briefcase,
+		'ambition.matignon': Crown,
+		'ambition.fortune': Coins,
+		'ambition.clean_hands': Sprout
+	};
+	const FREE_CAREER = {
+		id: '',
+		label: 'Carrière libre',
+		description: 'Pas de cap fixé : on verra bien où mène la route.'
+	};
+	const NO_JOB = {
+		id: 'none',
+		label: 'Sans emploi',
+		description: 'Tout votre temps pour la politique, mais aucun salaire.'
+	};
 	const regionDetail = $derived(regions.find((entry) => entry.id === region));
 	const originDetail = $derived(origins.find((entry) => entry.id === origin));
 	const engagementDetail = $derived(engagements.find((entry) => entry.id === engagement));
@@ -87,7 +157,7 @@
 
 {#snippet choice(
 	name: string,
-	option: ProfileOptionView,
+	option: Pick<ProfileOptionView, 'id' | 'label' | 'description'>,
 	kicker: string,
 	theme: string,
 	Icon: typeof House,
@@ -107,7 +177,7 @@
 			value={option.id}
 			{checked}
 			onchange={select}
-			class="absolute top-2 right-2 z-10 size-6 cursor-pointer appearance-none rounded-full border-2 border-surface bg-transparent checked:bg-ink checked:shadow-[0_0_0_2px_var(--color-surface)] focus:outline-none"
+			class="absolute top-2 right-2 z-10 size-6 cursor-default appearance-none rounded-full border-2 border-surface bg-transparent checked:bg-ink checked:shadow-[0_0_0_2px_var(--color-surface)] focus:outline-none"
 		/>
 		<span class="rc-card__band">
 			<span class="rc-ico"><Icon class="size-11" strokeWidth={1.6} aria-hidden="true" /></span>
@@ -130,8 +200,8 @@
 					<UserRound class="size-6" aria-hidden="true" /> Qui êtes-vous ?
 				</h2>
 				<p class="max-w-[60ch] text-[13px] text-muted">
-					Vous avez 25 ans au premier trimestre 2000. Aucun parcours n’est meilleur qu’un autre :
-					ils mènent ailleurs.
+					Vous avez 30 ans au premier trimestre 2000, et quelques années d’économies. Aucun parcours
+					n’est meilleur qu’un autre : ils mènent ailleurs.
 				</p>
 			</header>
 
@@ -268,49 +338,115 @@
 				</div>
 			</fieldset>
 
-			{#if ambitions.length > 0}
-				<fieldset class="flex flex-col gap-3" data-testid="ambitions">
-					<legend class="contents">
-						<span class="rc-section !mb-0">
-							<span class="rc-section__title">Ambition</span>
-							<span class="rc-section__meta">
-								Facultative : un cap sans aucun avantage, rappelé au dossier et jugé au bilan
-							</span>
+			<fieldset class="flex flex-col gap-3" data-testid="starting-job">
+				<legend class="contents">
+					<span class="rc-section !mb-0">
+						<span class="rc-section__title">Situation professionnelle</span>
+						<span class="rc-section__meta">
+							{#if job}
+								Poste proposé : <b class="text-ink">{agree(job.label, gender)}</b>
+							{:else}
+								Aucun poste proposé à ce parcours
+							{/if}
 						</span>
-					</legend>
-					<div class="flex flex-wrap gap-2">
-						<label
-							class="rc-pickchip relative cursor-pointer has-[:checked]:border-2 has-[:checked]:border-primary"
-						>
-							<input
-								type="radio"
-								name="ambition"
-								value=""
-								class="absolute inset-0 cursor-pointer appearance-none rounded-[inherit] focus:outline-none"
-								bind:group={ambition}
-							/>
-							Aucune, on verra bien
-						</label>
-						{#each ambitions as option (option.id)}
-							<label
-								class="rc-pickchip relative cursor-pointer has-[:checked]:border-2 has-[:checked]:border-primary"
-							>
-								<input
-									type="radio"
-									name="ambition"
-									value={option.id}
-									class="absolute inset-0 cursor-pointer appearance-none rounded-[inherit] focus:outline-none"
-									bind:group={ambition}
-								/>
-								{option.label}
-								<Tip text={option.description} mark="icon" class="relative z-10">
-									<span class="sr-only">En savoir plus</span>
-								</Tip>
-							</label>
+					</span>
+				</legend>
+				<div class="rc-hand">
+					{@render choice(
+						'starting-job',
+						NO_JOB,
+						'Emploi',
+						'var(--color-cat-personal)',
+						Armchair,
+						schedule === 'none',
+						() => (schedule = 'none')
+					)}
+					{#if job}
+						{#each job.schedules as entry (entry.schedule)}
+							{@render choice(
+								'starting-job',
+								{
+									id: entry.schedule,
+									label: entry.label,
+									description: `${entry.salary} nets par trimestre, ${entry.time} points de temps réservés chaque trimestre.`
+								},
+								`${entry.time} pts · ${entry.salary}`,
+								'var(--color-cat-money)',
+								entry.schedule === 'half' ? Clock : Briefcase,
+								schedule === entry.schedule,
+								() => (schedule = entry.schedule)
+							)}
 						{/each}
-					</div>
-				</fieldset>
-			{/if}
+					{/if}
+				</div>
+				{#if job}
+					<p class="max-w-[70ch] text-xs text-muted" data-testid="starting-job-offer">
+						{agree(job.description, gender)} Poste tiré parmi les offres faites à votre parcours, sans
+						préavis : il commence au premier trimestre. Vous pourrez démissionner ou changer d’emploi
+						en cours de partie.
+					</p>
+				{/if}
+			</fieldset>
+
+			<fieldset class="flex flex-col gap-3" data-testid="ambitions">
+				<legend class="contents">
+					<span class="rc-section !mb-0">
+						<span class="rc-section__title">Objectif de carrière</span>
+						<span class="rc-section__meta">
+							Sans avantage : le bilan dira en combien de trimestres vous l’atteignez, et la
+							carrière peut continuer
+						</span>
+					</span>
+				</legend>
+				<div class="rc-hand">
+					{@render choice(
+						'ambition',
+						FREE_CAREER,
+						'Objectif',
+						'var(--color-cat-other)',
+						Compass,
+						ambition === '',
+						() => (ambition = '')
+					)}
+					{#each ambitions as option (option.id)}
+						{@render choice(
+							'ambition',
+							{ ...option, label: agree(option.label, gender) },
+							'Objectif',
+							'var(--color-cat-institution)',
+							GOAL_ICONS[option.id] ?? Target,
+							ambition === option.id,
+							() => (ambition = option.id)
+						)}
+					{/each}
+				</div>
+			</fieldset>
+
+			<fieldset class="flex flex-col gap-2">
+				<legend class="contents">
+					<span class="rc-section !mb-0">
+						<span class="rc-section__title">Graine</span>
+						<span class="rc-section__meta">
+							Facultative : la même graine et les mêmes choix redonnent la même partie
+						</span>
+					</span>
+				</legend>
+				<label class="flex flex-wrap items-center gap-3 text-[13px]">
+					<span class="font-semibold">Graine</span>
+					<input
+						class="h-10 w-64 rounded-lg border border-line-strong bg-surface px-3 font-mono text-sm"
+						data-testid="seed-input"
+						maxlength={64}
+						autocomplete="off"
+						spellcheck="false"
+						placeholder="Tirée au hasard"
+						bind:value={seedText}
+					/>
+					{#if seedError}
+						<span class="text-xs font-semibold text-danger" role="alert">{seedError}</span>
+					{/if}
+				</label>
+			</fieldset>
 		</div>
 
 		<!-- Point de départ : ce que les choix donnent, en clair. -->
@@ -326,7 +462,7 @@
 				<span class="min-w-0">
 					<b class="block truncate font-display text-lg">{fullName}</b>
 					<span class="flex items-center gap-1 text-[13px] text-muted">
-						<MapPin class="size-3.5" aria-hidden="true" />25 ans · {regionDetail?.name ?? ''}
+						<MapPin class="size-3.5" aria-hidden="true" />30 ans · {regionDetail?.name ?? ''}
 					</span>
 				</span>
 			</div>
@@ -367,6 +503,25 @@
 					{/if}
 				</section>
 			{/if}
+			<section class="flex flex-col gap-1.5" data-testid="departure-summary">
+				<h3 class="rc-rubric !mt-0">Emploi et objectif</h3>
+				<p class="text-[13px] leading-[18px]">
+					{#if job && jobSchedule}
+						{agree(job.label, gender)}, {jobSchedule.label.toLocaleLowerCase('fr')} :
+						{jobSchedule.salary} par trimestre.
+					{:else}
+						Sans emploi.
+					{/if}
+				</p>
+				<p class="text-[13px] leading-[18px]">
+					{#if ambitionDetail}
+						<b>Objectif : {agree(ambitionDetail.label, gender)}.</b>
+						{ambitionDetail.description}
+					{:else}
+						Carrière libre, sans objectif fixé.
+					{/if}
+				</p>
+			</section>
 		</aside>
 	</div>
 	{#snippet status()}
@@ -374,17 +529,20 @@
 			<ChevronLeft class="size-4" aria-hidden="true" /> Accueil
 		</button>
 		<span class="flex-1"></span>
-		<p class="hidden sm:block">
-			Tout est modifiable jusqu’ici · l’âge de départ reste fixé à 25 ans
-		</p>
+		<p class="hidden sm:block">Tout est modifiable jusqu’ici · départ à 30 ans</p>
 		<button
 			type="button"
 			class="rc-btn rc-btn--primary rc-btn--lg"
+			disabled={seedError !== null}
 			onclick={() =>
-				onStart(origin, engagement, region, ambition === '' ? null : ambition, {
-					firstName,
-					lastName,
-					gender
+				onStart({
+					origin,
+					engagement,
+					region,
+					ambition: ambition === '' ? null : ambition,
+					identity: { firstName, lastName, gender },
+					startingJob: schedule === 'none' || !job ? null : schedule,
+					seed: seed === '' ? null : seed
 				})}
 		>
 			<Play class="size-4" aria-hidden="true" /> Commencer la carrière

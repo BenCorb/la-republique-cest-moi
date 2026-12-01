@@ -8,6 +8,7 @@ import type { Content } from '../../content/types.ts';
 import { RESOURCE_IDS } from '../../content/types.ts';
 import type { ChoiceRecord, GameState, HistoryEntry, QuarterSnapshot } from '../../engine/index.ts';
 import {
+	START_TURN,
 	agendaThemeOf,
 	caseStepMessage,
 	displayName,
@@ -274,7 +275,7 @@ function noteHighlights(
 	content: Content
 ): NoteHighlightView[] {
 	const items: NoteHighlightView[] = [];
-	// Ambition de départ (P3-38) : saluée, ou constatée trahie, au trimestre où elle se joue.
+	// Objectif de carrière (P3-38, B-22) : salué, ou constaté trahi, au trimestre où il se joue.
 	const ambition = state.player.ambition;
 	const ambitionLabel = ambition ? content.ambitions[ambition.ambitionId]?.label : undefined;
 	if (ambition && ambitionLabel && ambition.achievedTurn === entry.turn + 1) {
@@ -282,8 +283,8 @@ function noteHighlights(
 			key: `ambition:${ambition.ambitionId}`,
 			kind: 'victory',
 			tone: 'gain',
-			title: `Ambition atteinte — ${ambitionLabel}`,
-			text: 'Le cap fixé à vingt-cinq ans est atteint. Reste à savoir ce que l’on fait d’un rêve réalisé.',
+			title: `Objectif atteint en ${ambition.achievedTurn - START_TURN} trimestres — ${ambitionLabel}`,
+			text: 'Le cap fixé à trente ans est atteint. La carrière peut continuer, ou s’arrêter là : la retraite se signe en démarche.',
 			chart: null,
 			record: null,
 			chips: [],
@@ -294,8 +295,8 @@ function noteHighlights(
 			key: `ambition:${ambition.ambitionId}`,
 			kind: 'defeat',
 			tone: 'cost',
-			title: `Ambition trahie — ${ambitionLabel}`,
-			text: 'Le jeune militant de vingt-cinq ans ne s’y serait pas reconnu. Le bilan s’en souviendra.',
+			title: `Objectif trahi — ${ambitionLabel}`,
+			text: 'Le militant de trente ans ne s’y serait pas reconnu. Le bilan s’en souviendra.',
 			chart: null,
 			record: null,
 			chips: [],

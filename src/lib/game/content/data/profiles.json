@@ -24,22 +24,22 @@
 			"family": [
 				{
 					"relation": "parent",
-					"minAge": 48,
-					"maxAge": 60,
+					"minAge": 53,
+					"maxAge": 65,
 					"attitude": 25,
 					"tags": []
 				},
 				{
 					"relation": "parent",
-					"minAge": 48,
-					"maxAge": 60,
+					"minAge": 53,
+					"maxAge": 65,
 					"attitude": 25,
 					"tags": []
 				},
 				{
 					"relation": "sibling",
-					"minAge": 20,
-					"maxAge": 32,
+					"minAge": 25,
+					"maxAge": 37,
 					"attitude": 15,
 					"tags": []
 				}
@@ -79,22 +79,22 @@
 			"family": [
 				{
 					"relation": "parent",
-					"minAge": 50,
-					"maxAge": 62,
+					"minAge": 55,
+					"maxAge": 67,
 					"attitude": 15,
 					"tags": []
 				},
 				{
 					"relation": "parent",
-					"minAge": 50,
-					"maxAge": 62,
+					"minAge": 55,
+					"maxAge": 67,
 					"attitude": 15,
 					"tags": []
 				},
 				{
 					"relation": "sibling",
-					"minAge": 22,
-					"maxAge": 30,
+					"minAge": 27,
+					"maxAge": 35,
 					"attitude": 5,
 					"tags": []
 				}
@@ -146,15 +146,15 @@
 			"family": [
 				{
 					"relation": "parent",
-					"minAge": 55,
-					"maxAge": 68,
+					"minAge": 60,
+					"maxAge": 73,
 					"attitude": 5,
 					"tags": []
 				},
 				{
 					"relation": "parent",
-					"minAge": 55,
-					"maxAge": 68,
+					"minAge": 60,
+					"maxAge": 73,
 					"attitude": 5,
 					"tags": []
 				}
@@ -209,15 +209,15 @@
 			"family": [
 				{
 					"relation": "parent",
-					"minAge": 55,
-					"maxAge": 70,
+					"minAge": 60,
+					"maxAge": 75,
 					"attitude": 10,
 					"tags": ["politician"]
 				},
 				{
 					"relation": "parent",
-					"minAge": 52,
-					"maxAge": 65,
+					"minAge": 57,
+					"maxAge": 70,
 					"attitude": 15,
 					"tags": []
 				}
@@ -1417,11 +1417,20 @@
 	"ambitions": [
 		{
 			"id": "ambition.mayor_for_life",
-			"label": "Maire à vie",
+			"label": "Maire",
 			"description": "Une écharpe, une mairie, et la ferme intention de ne plus jamais la quitter.",
 			"goal": {
 				"op": "holdsMandate",
 				"mandate": "mandate.mayor"
+			}
+		},
+		{
+			"id": "ambition.deputy",
+			"label": "{Député|Députée}",
+			"description": "L’hémicycle, la buvette et la cocarde sur le pare-brise : siéger au Palais-Bourbon.",
+			"goal": {
+				"op": "holdsMandate",
+				"mandate": "mandate.deputy"
 			}
 		},
 		{

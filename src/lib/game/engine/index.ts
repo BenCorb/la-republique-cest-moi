@@ -84,10 +84,11 @@ export {
 	type RngState
 } from './random.ts';
 export {
-	PROTOTYPE_STARTING_AGE,
+	STARTING_AGE,
 	START_TURN,
 	STATE_SCHEMA_VERSION,
 	createGame,
+	startingJobOffer,
 	type EndState,
 	type GamePhase,
 	type GameState,

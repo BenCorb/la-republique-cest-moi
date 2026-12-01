@@ -24,7 +24,12 @@
 	import { addToLogbook, readLogbook, removeFromLogbook } from '#lib/game/app/logbook.ts';
 	import { createBrowserSession, downloadExport } from '#lib/game/app/browser.ts';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
-	import type { Gender, PlayerIdentity } from '#lib/game/app/view-model.ts';
+	import type {
+		CareerChoices,
+		Gender,
+		PlayerIdentity,
+		StartingJobView
+	} from '#lib/game/app/view-model.ts';
 
 	/**
 	 * Page unique prérendue : l'état de partie n'est lu qu'après montage, côté
@@ -56,6 +61,7 @@
 		engagement: string;
 		region: string;
 		ambition?: string;
+		startingJob?: 'half' | 'full';
 		seed?: string;
 		identity?: PlayerIdentity;
 	} | null>(null);
@@ -78,15 +84,27 @@
 		return session.controller.suggestIdentity(attempt, gender);
 	}
 
-	function createCareer(
-		origin: string,
-		engagement: string,
-		region: string,
-		ambition: string | null,
-		identity: PlayerIdentity
-	): void {
+	/** Poste de départ proposé à la création (B-22), tiré par le contrôleur. */
+	function offerJob(choices: {
+		seed?: string;
+		origin: string;
+		engagement: string;
+		region: string;
+	}): StartingJobView | null {
+		return session?.controller.startingJobOffer(choices) ?? null;
+	}
+
+	function createCareer(choices: CareerChoices): void {
 		if (!session) return;
-		chosenProfile = { origin, engagement, region, identity, ...(ambition ? { ambition } : {}) };
+		chosenProfile = {
+			origin: choices.origin,
+			engagement: choices.engagement,
+			region: choices.region,
+			identity: choices.identity,
+			...(choices.ambition ? { ambition: choices.ambition } : {}),
+			...(choices.startingJob ? { startingJob: choices.startingJob } : {}),
+			...(choices.seed ? { seed: choices.seed } : {})
+		};
 		const result = session.controller.newCareer(chosenProfile);
 		if (result === 'needs_confirmation') {
 			confirmingNewCareer = true;
@@ -111,6 +129,7 @@
 			engagement: string;
 			region: string;
 			ambition: string | null;
+			startingJob: 'half' | 'full' | null;
 			identity: PlayerIdentity;
 		} | null
 	): void {
@@ -121,7 +140,8 @@
 			origin: replay.origin,
 			engagement: replay.engagement,
 			region: replay.region,
-			...(replay.ambition ? { ambition: replay.ambition } : {})
+			...(replay.ambition ? { ambition: replay.ambition } : {}),
+			...(replay.startingJob ? { startingJob: replay.startingJob } : {})
 		};
 		const result = session.controller.newCareer(chosenProfile);
 		if (result === 'needs_confirmation') {
@@ -160,6 +180,7 @@
 		ambitions={options.ambitions}
 		defaults={options.defaults}
 		suggest={suggestName}
+		{offerJob}
 		onStart={createCareer}
 		onCancel={() => (creating = false)}
 	/>

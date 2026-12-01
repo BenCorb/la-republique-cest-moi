@@ -20,7 +20,7 @@ Statuts : **à auditer** → **audité** → **en chantier** → **consolidé**.
 | [evenements-et-contenu](evenements-et-contenu.md) | Événements, chaînes, époques, ton | à auditer |
 | [economie-et-organisation](economie-et-organisation.md) | Ressources, améliorations, charges | à auditer |
 | [sante-et-fin](sante-et-fin.md) | Santé, stress, causes de fin, retraite | à auditer |
-| [creation-et-profil](creation-et-profil.md) | Création, nom, territoire, ambition, premiers pas | en chantier (B-07 fait, B-13) |
+| [creation-et-profil](creation-et-profil.md) | Création, nom, territoire, objectif de carrière, emploi de départ, premiers pas | en chantier (B-07, B-13, B-22 faits) |
 | [entourage-et-recrutement](entourage-et-recrutement.md) | Postes clés, recrutement, délégation | à auditer |
 | [personnages-et-relations](personnages-et-relations.md) | Personnages nommés, noms, rivaux, relations | en chantier (B-07 fait) |
 | [soutiens-et-militants](soutiens-et-militants.md) | Groupes de soutien, base militante | à auditer |

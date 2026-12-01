@@ -1,10 +1,10 @@
 # Création de partie, profil et premiers pas
 
-> Fiche de fonctionnalité. **Statut beta : nom et accord (B-07) ; emploi selon le parcours (B-10) ; origines dans la durée (B-13).** Modèle et mode d’emploi : [README](README.md).
+> Fiche de fonctionnalité. **Statut beta : nom et accord (B-07) ; emploi selon le parcours (B-10) ; origines dans la durée (B-13) ; départ à 30 ans, emploi de départ, objectif de carrière et graine (B-22).** Modèle et mode d’emploi : [README](README.md).
 
 ## Rôle dans le jeu
 
-Le point de départ : origine sociale, profession, terrain d’engagement, territoire, ambition de départ, famille ; puis des objectifs guidés dans une vraie carrière.
+Le point de départ : origine sociale, terrain d’engagement, territoire, situation professionnelle, objectif de carrière, famille ; puis des objectifs guidés dans une vraie carrière.
 
 ## Références
 
@@ -19,16 +19,16 @@ Le point de départ : origine sociale, profession, terrain d’engagement, terri
 
 ## Code
 
-- Moteur (`src/lib/game/engine/`) : `state.ts` (`createGame`), `identity.ts` (nom, accord), `origins.ts` (effets durables, B-13), `family.ts` (revenu de famille, héritage), `territory.ts`, `ambition.ts`
+- Moteur (`src/lib/game/engine/`) : `state.ts` (`createGame`, `STARTING_AGE`, `startingJobOffer`), `identity.ts` (nom, accord), `origins.ts` (effets durables, B-13), `family.ts` (revenu de famille, héritage), `territory.ts`, `ambition.ts`
 - Contenu (`src/lib/game/content/data/`) : `profiles.json` (`origins[].lasting`), `wealth.json` (`downgradeStressPerLevel`), `events/origins.json` (événements propres), `world.json` (`names`)
-- Projection (`src/lib/game/app/`, module `view/creation.ts`) : `ProfileOptionView` (dont `lasting`), `originBonusText`, `RegionOptionView`, `TerritoryView`, `FirstStepsView`, `creationOptions` ; « Fixe ce trimestre » (`view/shell.ts`), lecture par l’origine (`view/forecast.ts`)
+- Projection (`src/lib/game/app/`, module `view/creation.ts`) : `ProfileOptionView` (dont `lasting`), `CareerChoices`, `StartingJobView` (`startingJobView`), `originBonusText`, `RegionOptionView`, `TerritoryView`, `FirstStepsView`, `creationOptions` ; « Fixe ce trimestre » (`view/shell.ts`), lecture par l’origine (`view/forecast.ts`)
 - Interface (`src/lib/components/`) : `shell/HomeScreen.svelte`, `shell/CreationScreen.svelte`, `shell/FirstSteps.svelte`
-- Tests (`tests/`) : `unit/identity.test.ts`, `unit/origins.test.ts`, `unit/family.test.ts`, `unit/territory.test.ts`, `unit/ambition.test.ts`, `unit/engagement.test.ts`, `unit/state.test.ts`, `e2e/home.e2e.ts`
+- Tests (`tests/`) : `unit/identity.test.ts`, `unit/origins.test.ts`, `unit/family.test.ts`, `unit/territory.test.ts`, `unit/ambition.test.ts`, `unit/engagement.test.ts`, `unit/state.test.ts`, `unit/starting-career.test.ts`, `e2e/home.e2e.ts`
 
 ## État V1
 
-- Âge de départ fixe à 25 ans (P3-06 abandonnée).
-- Région choisie, département et commune fictive tirés ; ambition rappelée au dossier et jugée au bilan, sans bonus.
+- Âge de départ fixe (P3-06 abandonnée) : 25 ans en V1, 30 ans depuis B-22.
+- Région choisie, département et commune fictive tirés ; ambition rappelée au dossier et jugée au bilan, sans bonus (objectif de carrière depuis B-22).
 
 ## Règles en vigueur
 
@@ -61,7 +61,14 @@ _Condensé partiel : identité (B-07) et origines (B-13) ; terrain, territoire e
   - **Cartes et emplois propres** (B-16c) : deux cartes de rotation et deux offres d’emploi par origine ; les cartes des autres origines restent « hors de portée ». Contenu et format : fiche de commande [origines](../content/origines.md).
   - La création décrit ces effets en mots (« Dans la durée : … »), sans jugement de difficulté (D-10).
 
+- **Départ à 30 ans** (B-22, décision du créateur du 1er décembre 2026) : `STARTING_AGE` ; parents et fratrie tirés cinq ans plus âgés qu’avant (`origins[].family`). Argent personnel de base : 9 000 € (au lieu de 3 000 €), « quelques années d’économies », avant les effets de l’origine et du terrain.
+- **Situation professionnelle de départ** (B-22) : trois cartes, « Sans emploi » (par défaut), « Mi-temps » et « Plein temps ». Le poste est tiré sur un PRNG dérivé (`seed#emploi`) parmi les offres faites au personnage de départ (conditions des offres de `wealth.json` : origine, terrain d’engagement), emplois de complaisance exclus ; tirage uniforme, offre « Tout le monde » comprise. Il est affiché avant de valider (titre, description, temps réservé et salaire de chaque régime), change avec l’origine, le terrain ou la graine, et commence au premier trimestre, sans préavis (`startTurn` = T0). Ensuite, c’est un emploi ordinaire (démission, changement, fin au gouvernement : fiche [patrimoine](patrimoine.md)). « Rejouer cette partie » reprend le même régime.
+- **Objectif de carrière** (B-22, prolonge l’ambition de départ P3-38) : cartes « Carrière libre » (par défaut, aucun objectif), Maire, Député·e, Ministre, Matignon, Fortune faite, Les mains propres (`profiles.json`, `ambitions`). Aucun avantage. Atteint, il est salué dans la note de cabinet (« Objectif atteint en N trimestres ») et la carrière continue ; la retraite reste une démarche. Le dossier et le bilan affichent « Député — atteint en 34 trimestres (T3 2008) », N comptant les trimestres joués depuis T1 2000 (`quartersToGoal`). « Les mains propres » se juge toujours en fin de carrière, sans nombre de trimestres.
+- **Graine** (B-22) : champ facultatif ; vide, la partie en tire une au hasard. La même graine et les mêmes choix redonnent la même partie (nom saisi compris). Une graine invalide (contrôle de `validateSeed`) bloque le lancement avec un message. Le bilan l’affiche déjà (« Seed de la partie »).
+
 ## Décisions provisoires à confirmer
+
+- B-22 (décisions déléguées, provisoires, 1er décembre 2026) : argent de base de 9 000 € ; parents vieillis de cinq ans ; tirage uniforme du poste, offre « Tout le monde » comprise ; « Sans emploi » par défaut ; objectifs « Fortune faite » et « Les mains propres » gardés à côté de la liste du créateur ; **objectif « Élysée » non proposé** tant que la présidentielle n’est pas jouable (« Après la V1 ») ; ambitions renommées « objectif » à l’écran sans changer leurs identifiants (`ambition.*`). À équilibrer avec B-24.
 
 - Origines (B-13, décisions déléguées, provisoires, plan annoncé au créateur le 29 novembre 2026) : tous les chiffres du tableau ci-dessus ; revenu de famille lié à la vie des parents ; déclassement à 3 de stress par niveau ; bonus limité aux gains et hors démarches ; compétence de lecture 40 ; choix des grandeurs lues et des plafonds ; affaires héritées traitées par un événement d’image, sans fait judiciaire au nom du joueur. À équilibrer en B-17 (écart entre origines jouable).
 
@@ -78,6 +85,7 @@ _Condensé partiel : identité (B-07) et origines (B-13) ; terrain, territoire e
 - [x] Nom, accord et tirage seedé à la création (B-07)
 - [x] Origines dans la durée (B-13) : revenu, biens, train de vie et déclassement, bonus, lecture, plafonds, événements propres
 - [x] Contenu propre à chaque origine (B-16c) : événements, cartes de rotation, offres d’emploi
+- [x] Création de carrière (B-22) : départ à 30 ans, emploi de départ, objectif de carrière, graine
 - [ ] Audit : règles en vigueur condensées ci-dessus, décisions provisoires listées, partie jouée sur ce système
 - [ ] Problèmes UX/UI relevés (captures, retours de playtest)
 - [ ] Plan de consolidation validé par le créateur

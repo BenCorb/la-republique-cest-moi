@@ -45,7 +45,7 @@ describe('scénario : passage du temps', () => {
 		const oneYearLater = play('calendrier', quarters(4));
 		expect(formatTurn(oneYearLater.turn)).toBe('T1 2001');
 		expect(yearOf(oneYearLater.turn) - yearOf(start.turn)).toBe(1);
-		expect(ageAt(oneYearLater.player.birthTurn, oneYearLater.turn)).toBe(26);
+		expect(ageAt(oneYearLater.player.birthTurn, oneYearLater.turn)).toBe(31);
 	});
 
 	it('avance exactement d’un trimestre par validation et le journalise', () => {
@@ -140,7 +140,7 @@ describe('scénario : passage du temps', () => {
 	it('enchaîne une carrière longue sans violer d’invariant', () => {
 		const state = play('longue', quarters(220));
 		expect(formatTurn(state.turn)).toBe('T1 2055');
-		expect(ageAt(state.player.birthTurn, state.turn)).toBe(80);
+		expect(ageAt(state.player.birthTurn, state.turn)).toBe(85);
 		expect(state.history).toHaveLength(220);
 	});
 });

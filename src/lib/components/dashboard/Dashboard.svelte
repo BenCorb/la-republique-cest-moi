@@ -214,7 +214,7 @@
 				</p>
 				{#if view.profile.ambition}
 					<p class="text-sm" data-testid="ambition">
-						<span class="text-muted">Ambition :</span>
+						<span class="text-muted">Objectif :</span>
 						{view.profile.ambition}
 					</p>
 				{/if}

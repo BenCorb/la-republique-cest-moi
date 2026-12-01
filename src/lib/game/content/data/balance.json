@@ -3,7 +3,7 @@
 	"startingResources": {
 		"influence": 0,
 		"politicalBudgetCents": 100000,
-		"personalCashCents": 300000
+		"personalCashCents": 900000
 	},
 	"wellbeing": {
 		"startingHealth": 85,

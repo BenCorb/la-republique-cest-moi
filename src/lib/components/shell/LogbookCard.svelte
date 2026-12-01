@@ -37,7 +37,7 @@
 	</div>
 	{#if entries.length === 0}
 		<p class="text-sm text-muted">
-			Vos carrières terminées s’inscriront ici : nécrologie, plus haute fonction, ambition et
+			Vos carrières terminées s’inscriront ici : nécrologie, plus haute fonction, objectif et
 			distinctions.
 		</p>
 	{:else}
@@ -69,7 +69,7 @@
 					<p class="rc-press__lede">
 						<b class="text-ink">Plus haute fonction :</b>
 						{entry.office}{#if entry.ambition}
-							· <b class="text-ink">Ambition :</b> {entry.ambition}{/if}
+							· <b class="text-ink">Objectif :</b> {entry.ambition}{/if}
 					</p>
 					<p class="rc-press__lede !mt-1 text-xs">{entry.cause}</p>
 					{#if entry.distinctions.length > 0}
@@ -82,7 +82,7 @@
 							{/each}
 						</div>
 					{/if}
-					<p class="mt-2.5 font-mono text-[11px] text-muted">Seed : {entry.seed}</p>
+					<p class="mt-2.5 font-mono text-[11px] text-muted">Graine : {entry.seed}</p>
 					<button
 						type="button"
 						class="absolute top-7 right-1.5 grid size-8 place-items-center rounded-md text-muted hover:text-danger"

@@ -19,9 +19,9 @@ describe('création de partie', () => {
 		expect(game.end).toBeNull();
 	});
 
-	it('incarne le profil fixe de 25 ans, né au T1 1975', () => {
-		expect(ageAt(game.player.birthTurn, game.turn)).toBe(25);
-		expect(formatTurn(game.player.birthTurn)).toBe('T1 1975');
+	it('incarne un personnage de 30 ans, né au T1 1970 (B-22)', () => {
+		expect(ageAt(game.player.birthTurn, game.turn)).toBe(30);
+		expect(formatTurn(game.player.birthTurn)).toBe('T1 1970');
 	});
 
 	it('initialise le générateur depuis la seed fournie', () => {

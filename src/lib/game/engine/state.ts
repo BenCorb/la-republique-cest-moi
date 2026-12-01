@@ -20,7 +20,8 @@ import type {
 	Resources
 } from '../content/types.ts';
 import { TURNS_PER_YEAR, type Turn } from './calendar.ts';
-import { createRng, type RngState } from './random.ts';
+import { createRng, nextInt, type RngState } from './random.ts';
+import { jobOffered } from './employment.ts';
 import { createCalendar } from './career.ts';
 import { createCast } from './characters.ts';
 import { computePopularity, startingSupports } from './supports.ts';
@@ -39,8 +40,8 @@ export const STATE_SCHEMA_VERSION = 1;
 /** Premier tour d'une partie : T1 2000. */
 export const START_TURN: Turn = 0;
 
-/** Profil fixe du prototype : personnage de 25 ans au début de la partie (GDD §3.1). */
-export const PROTOTYPE_STARTING_AGE = 25;
+/** Âge du personnage au début de la partie (GDD §3.1 ; décision du créateur du 1er décembre 2026, B-22). */
+export const STARTING_AGE = 30;
 
 export type GamePhase = 'planning' | 'decision' | 'ended';
 
@@ -1324,9 +1325,60 @@ export interface NewGameConfig {
 	readonly ambition?: string;
 	/** Prénom, nom et accord (B-07) ; ce qui manque est tiré depuis la seed. */
 	readonly identity?: IdentityRequest;
+	/**
+	 * Situation professionnelle de départ (B-22) : mi-temps ou plein temps sur le
+	 * poste tiré par `startingJobOffer` ; absente, le personnage est sans emploi.
+	 */
+	readonly startingJob?: 'half' | 'full';
 }
 
+/**
+ * Nouvelle partie. Avec `startingJob`, le poste tiré par `startingJobOffer`
+ * est exercé dès le premier trimestre, sans préavis (B-22).
+ */
 export function createGame(config: NewGameConfig, content: Content): GameState {
+	const base = createBaseGame(config, content);
+	if (!config.startingJob) return base;
+	const jobId = drawStartingJob(config.seed, base, content);
+	if (!jobId) return base;
+	return {
+		...base,
+		player: {
+			...base.player,
+			jobs: [
+				{
+					jobId,
+					schedule: config.startingJob,
+					startTurn: START_TURN,
+					endTurn: null,
+					endReason: null
+				}
+			]
+		}
+	};
+}
+
+/**
+ * Poste proposé à la création (B-22) : tiré sur un PRNG dérivé de la seed
+ * (`seed#emploi`) parmi les offres faites au personnage de départ (origine,
+ * terrain d’engagement), emplois de complaisance exclus. Le même tirage sert à
+ * l'affichage et au lancement ; il ne décale aucun autre tirage.
+ */
+export function startingJobOffer(config: NewGameConfig, content: Content): string | null {
+	return drawStartingJob(config.seed, createBaseGame(config, content), content);
+}
+
+function drawStartingJob(seed: string, state: GameState, content: Content): string | null {
+	const offers = content.jobIds.filter((id) => {
+		const job = content.jobs[id]!;
+		return !job.sinecure && jobOffered(job, state);
+	});
+	if (offers.length === 0) return null;
+	const draw = nextInt(createRng(`${seed}#emploi`), 0, offers.length - 1);
+	return offers[draw.value]!;
+}
+
+function createBaseGame(config: NewGameConfig, content: Content): GameState {
 	const originId = config.origin ?? content.defaultProfile.origin;
 	const engagementId = config.engagement ?? content.defaultProfile.engagement;
 	const regionId = config.region ?? content.defaultProfile.region;
@@ -1344,7 +1396,7 @@ export function createGame(config: NewGameConfig, content: Content): GameState {
 	// Profil : effets de l'origine puis de le terrain d’engagement, dans cet ordre.
 	let player: PlayerState = {
 		identity: resolveIdentity(config.seed, config.identity, content),
-		birthTurn: START_TURN - PROTOTYPE_STARTING_AGE * TURNS_PER_YEAR,
+		birthTurn: START_TURN - STARTING_AGE * TURNS_PER_YEAR,
 		health: content.balance.wellbeing.startingHealth,
 		stress: content.balance.wellbeing.startingStress,
 		exposure: content.justice.baseExposure,
