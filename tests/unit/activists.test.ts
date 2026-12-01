@@ -416,6 +416,10 @@ describe('projection de la base militante', () => {
 			.actionGroups.flatMap((group) => group.actions)
 			.find((action) => action.id === 'activism.leaflets');
 		expect(leafletsView?.fieldBonus).toBe('Base militante (Comité local) : Influence + 2');
+		// Une seule pastille d'influence : le bonus s'ajoute à celle de la carte.
+		const influence = leafletsView?.effectChips.filter((chip) => chip.identity === 'influence');
+		expect(influence).toHaveLength(1);
+		expect(influence?.[0]?.text).toMatch(/, dont base militante : Influence \+ 2$/u);
 	});
 
 	it('journalise les mouvements et signale un changement de palier dans la note', () => {
