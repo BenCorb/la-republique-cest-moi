@@ -501,3 +501,87 @@ describe('remboursement des frais de campagne', () => {
 		);
 	});
 });
+
+describe('liste divers sans étiquette (municipales)', () => {
+	const independentCatalog = (() => {
+		const result = validateContent({
+			actions: {
+				actions: [
+					...fixtureActions.actions,
+					...campaignActions,
+					{
+						...campaignActions[0],
+						id: 'campaign.join_list',
+						label: 'Demander une place',
+						effects: [{ op: 'declareCandidacy', role: 'colistier' }]
+					}
+				]
+			},
+			upgrades: fixtureUpgrades,
+			balance: fixtureBalance,
+			cast: fixtureCast,
+			events: fixtureEvents,
+			world: fixtureWorld,
+			traits: fixtureTraits,
+			career: {
+				...fixtureCareer,
+				elections: fixtureCareer.elections.map((election) =>
+					election.id === 'election.local' ? { ...election, independentList: true } : election
+				)
+			},
+			supports: fixtureSupports,
+			entourage: fixtureEntourage,
+			profiles: {
+				...fixtureProfiles,
+				territory: {
+					...fixtureProfiles.territory,
+					sizes: fixtureProfiles.territory.sizes.map((size) => ({
+						...size,
+						independentListWeight: 8
+					}))
+				}
+			},
+			justice: fixtureJustice,
+			wealth: fixtureWealth,
+			promises: fixturePromises,
+			media: fixtureMedia,
+			institutions: fixtureInstitutions,
+			epitaphs: fixtureEpitaphs
+		});
+		if (!result.ok) throw new Error(JSON.stringify(result.issues, null, 2));
+		return result.content;
+	})();
+	const join: PlanStep = { kind: 'action', id: 'campaign.join_list', target: 'ballot.1' };
+
+	it('place le colistier sans parti sur la liste divers, face à un adversaire encarté', () => {
+		const base = createGame({ seed: 'liste-divers' }, independentCatalog);
+		const joined = commit(base, [join], independentCatalog).state;
+		const campaign = joined.campaigns[0]!;
+		expect(campaign).toMatchObject({ role: 'colistier', partyId: null, invested: false });
+		expect(campaign.listRank).toBeGreaterThanOrEqual(2);
+		const before = advanceTo(joined, 40, [], independentCatalog);
+		expect(before.characters[before.campaigns[0]!.opponentId!]?.partyId).not.toBeNull();
+		const result = commit(before, [], independentCatalog);
+		const ballot = result.state.ballots.find((entry) => entry.ballotId === 'ballot.1')!;
+		const mine = ballot.report!.contestants.find(
+			(contestant) => contestant.contestantId === ballot.report!.playerContestantId
+		);
+		expect(mine).toMatchObject({ partyId: null, player: false });
+	});
+
+	it('oppose au sans-parti tête de liste un notable sans étiquette qui mène la liste divers', () => {
+		const base = createGame({ seed: 'duel-divers' }, independentCatalog);
+		const declared = commit(base, [declare('ballot.1')], independentCatalog).state;
+		const before = advanceTo(declared, 40, [], independentCatalog);
+		const opponentId = before.campaigns[0]!.opponentId!;
+		expect(before.characters[opponentId]?.partyId).toBeNull();
+		const result = commit(before, [], independentCatalog);
+		const report = result.state.ballots.find((entry) => entry.ballotId === 'ballot.1')!.report!;
+		const independents = report.contestants.filter((contestant) => contestant.partyId === null);
+		// Deux listes sans étiquette : la vôtre et celle du notable, pas de troisième.
+		expect(independents.map((contestant) => [contestant.player, contestant.leaderId])).toEqual([
+			[true, null],
+			[false, opponentId]
+		]);
+	});
+});

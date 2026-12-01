@@ -1176,6 +1176,7 @@
 				"weight": 3,
 				"rivalStrengthModifier": -2,
 				"councilSeats": 15,
+				"independentListWeight": 4,
 				"effects": [
 					{
 						"op": "addSupport",
@@ -1191,6 +1192,7 @@
 				"weight": 4,
 				"rivalStrengthModifier": 0,
 				"councilSeats": 27,
+				"independentListWeight": 3,
 				"effects": []
 			},
 			{
@@ -1200,6 +1202,7 @@
 				"weight": 2,
 				"rivalStrengthModifier": 2,
 				"councilSeats": 35,
+				"independentListWeight": 2,
 				"effects": [
 					{
 						"op": "addResource",

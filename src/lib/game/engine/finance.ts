@@ -215,7 +215,7 @@ export function campaignLoanIssue(
 	const amount = campaignLoanCents(campaign, content);
 	if (amount <= 0) {
 		return campaign.role === 'colistier'
-			? 'la liste de votre parti porte les frais de la campagne'
+			? 'la tête de liste porte les frais de la campagne'
 			: 'cette élection n’ouvre droit à aucun remboursement public';
 	}
 	if (context.finance.loans.some((loan) => loan.campaignId === campaignIdValue)) {

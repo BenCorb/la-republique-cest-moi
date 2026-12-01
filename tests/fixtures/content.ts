@@ -78,6 +78,7 @@ export const fixtureBalance = {
 			rankSpreadPercent: 40,
 			rankReachPercent: 80,
 			outsiderRankPenalty: 20,
+			independentReachPercent: 15,
 			listNegotiation: { baseGainPercent: 25, standingGainPercent: 50 },
 			runoffEvent: 'test.runoff',
 			merge: {
@@ -527,6 +528,7 @@ export const fixtureProfiles = {
 				weight: 1,
 				rivalStrengthModifier: 0,
 				councilSeats: 15,
+				independentListWeight: 0,
 				effects: []
 			}
 		],

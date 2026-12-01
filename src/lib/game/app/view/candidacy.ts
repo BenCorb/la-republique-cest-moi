@@ -153,7 +153,9 @@ export function campaignTicket(
 		status = campaign.invested ? 'invested' : 'guest';
 		text = campaign.invested
 			? `${campaign.listRank}e sur la liste du ${partyName}, avec les moyens du parti.`
-			: `{Accueilli|Accueillie} en ${campaign.listRank}e place sur la liste du ${partyName}, sans en avoir la carte.`;
+			: campaign.partyId === null
+				? `{Accueilli|Accueillie} en ${campaign.listRank}e place sur la liste divers sans étiquette d’un notable local.`
+				: `{Accueilli|Accueillie} en ${campaign.listRank}e place sur la liste du ${partyName}, sans en avoir la carte.`;
 		if (negotiable)
 			text += ` Place renégociable jusqu’au dépôt de la liste (${formatTurn(ballot.filingClosesTurn)}).`;
 	} else if (campaign.partyId === null) {

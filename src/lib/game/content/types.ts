@@ -1801,6 +1801,8 @@ export interface ContestsBalance {
 	readonly rankReachPercent: number;
 	/** Points d'appui retirés à un colistier sans carte du parti de la liste. */
 	readonly outsiderRankPenalty: number;
+	/** Rang le plus lointain d'un colistier de la liste divers sans étiquette, en % des sièges. */
+	readonly independentReachPercent: number;
 	/**
 	 * Renégociation d'une place de colistier : part de l'écart à la 2e place
 	 * regagnée, en %, `baseGainPercent` plus `standingGainPercent` × appui / 100.
@@ -2229,6 +2231,14 @@ export interface ElectionDefinition {
 	 * territoire du scrutin ; en deçà, le score baisse (jamais l'éligibilité).
 	 */
 	readonly mobilizationNeed: number;
+	/**
+	 * Liste divers sans étiquette d'un notable local, présente à chaque scrutin
+	 * (municipales) : force selon la taille de la commune
+	 * (`TownSizeDefinition.independentListWeight`). Elle accueille les colistiers
+	 * sans parti ; un joueur sans parti tête de liste l'affronte, menée par son
+	 * adversaire nommé.
+	 */
+	readonly independentList?: boolean | undefined;
 }
 
 /**
@@ -2444,6 +2454,8 @@ export interface TownSizeDefinition {
 	readonly rivalStrengthModifier: number;
 	/** Sièges du conseil municipal (P3-29). */
 	readonly councilSeats: number;
+	/** Force de la liste divers sans étiquette aux scrutins qui en ont une, avant aléa. */
+	readonly independentListWeight: number;
 	/** Effets de départ (ressources, soutiens, jauges). */
 	readonly effects: readonly Effect[];
 }
