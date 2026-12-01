@@ -1276,6 +1276,32 @@ test.describe('résultats et note de cabinet (P3-14)', () => {
 		await expect(page.getByTestId('reopen-note')).toHaveText('Note du T1 2000');
 	});
 
+	test('met en scène la fin du trimestre une seule fois, passable d’un clic (B-26)', async ({
+		page
+	}) => {
+		await startCareer(page, 'e2e-note');
+		await page.getByRole('button', { name: 'Trimestre suivant' }).click();
+		const note = page.getByTestId('quarter-note');
+		const sheet = note.locator('.rc-window');
+		await expect(sheet).not.toHaveClass(/rc-juice-skip/u);
+		// Un clic dans la note termine la séquence : tout est lisible d'emblée.
+		await note.getByRole('heading', { name: 'Note de cabinet' }).click();
+		await expect(sheet).toHaveClass(/rc-juice-skip/u);
+		await page.keyboard.press('Escape');
+		// Rouverte depuis l'en-tête, la note ne rejoue pas la mise en scène.
+		await page.getByTestId('reopen-note').click();
+		await expect(sheet).toHaveClass(/rc-juice-skip/u);
+	});
+
+	test('ne met rien en scène sous prefers-reduced-motion (B-26)', async ({ page }) => {
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await startCareer(page, 'e2e-note');
+		await page.getByRole('button', { name: 'Trimestre suivant' }).click();
+		await expect(page.getByTestId('quarter-note').locator('.rc-window')).toHaveClass(
+			/rc-juice-skip/u
+		);
+	});
+
 	test('montre le résultat d’un choix dans la même fenêtre, une seule fois', async ({ page }) => {
 		await startCareer(page, 'e2e-decision');
 		await advanceUntilDecision(page);
@@ -1326,6 +1352,8 @@ test.describe('résultats et note de cabinet (P3-14)', () => {
 		await expect(fact).toHaveAttribute('data-kind', /^(victory|defeat)$/u);
 		await expect(fact).toContainText(/(Victoire|Défaite) — Élections municipales/u);
 		// Procès-verbal commun (P3-29) : candidatures, tours et issue du joueur.
+		// Soir d'élection (B-26) : barres du tour décisif et tampon de la Une.
+		await expect(fact.getByTestId('election-night')).toContainText(/Victoire|Défaite/u);
 		const report = fact.getByTestId('ballot-report');
 		await expect(report).toBeVisible();
 		await expect(report.getByRole('row', { name: /Votre liste/u })).toBeVisible();

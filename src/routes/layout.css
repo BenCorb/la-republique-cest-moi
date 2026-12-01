@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 /* Composants du redesign (B-21, classes rc-*) : couche components, les utilitaires gardent la main. */
 @import '../lib/styles/redesign.css' layer(components);
+@import '../lib/styles/juice.css' layer(components);
 
 /*
  * Tokens visuels (DESIGN.md §2). Valeurs indicatives, ajustables après essais de

@@ -209,6 +209,8 @@ export interface BallotReportRowView {
 	readonly firstRound: string;
 	readonly firstRoundValue: number;
 	readonly secondRound: string | null;
+	/** Part du second tour en % (soir d'élection, B-26), `null` sans second tour. */
+	readonly secondRoundValue: number | null;
 	readonly seats: number;
 	/** Issue rédigée : élue, battue, qualifiée, fusionnée avec…, retirée, éliminée. */
 	readonly outcome: string;
@@ -293,6 +295,7 @@ export function ballotReportView(
 			firstRound: formatPerMille(contestant.firstRound),
 			firstRoundValue: contestant.firstRound / 10,
 			secondRound: contestant.secondRound === null ? null : formatPerMille(contestant.secondRound),
+			secondRoundValue: contestant.secondRound === null ? null : contestant.secondRound / 10,
 			seats: contestant.seats,
 			outcome: outcomeOf(contestant),
 			winner: contestant.contestantId === report.winnerId
