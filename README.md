@@ -11,7 +11,7 @@ le temps n’avance que lorsque vous le décidez, jusqu’à la retraite… ou l
 
 ![Le trimestre : l’agenda en cartes, le plan du trimestre et les ressources](docs/captures/03-trimestre.png)
 
-> **Beta v2, version 0.2.2** ([notes de version](CHANGELOG.md)). Le jeu est jouable de bout en
+> **Beta v2, version 0.2.3** ([notes de version](CHANGELOG.md)). Le jeu est jouable de bout en
 > bout ; la beta consolide les règles et l’interface au fil des playtests. Pendant la beta, une
 > mise à jour du jeu peut empêcher de reprendre une partie en cours
 > ([décision 0002](docs/decisions/0002-sauvegardes-beta.md)).
