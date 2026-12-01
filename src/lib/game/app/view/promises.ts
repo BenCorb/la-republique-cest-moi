@@ -16,6 +16,7 @@ import {
 	pledgeTarget,
 	promiseDrawContext
 } from '../../engine/index.ts';
+import { countOf } from '../format.ts';
 import { addability } from './agenda.ts';
 import type { ChipView } from './shared.ts';
 import {
@@ -109,7 +110,7 @@ export interface PromisesView {
 /** Bilan des promesses en une ligne (P3-04). */
 export function promisesSummary(counts: ReturnType<typeof careerSummary>['promises']): string {
 	if (counts.made === 0) return 'Aucun engagement pris';
-	return `${counts.made} engagement(s) : ${counts.kept} tenue(s), ${counts.partial} partiellement, ${counts.abandoned} abandonnée(s)`;
+	return `${countOf(counts.made, 'engagement')} : ${countOf(counts.kept, 'tenue')}, ${counts.partial} partiellement, ${countOf(counts.abandoned, 'abandonnée')}`;
 }
 
 export function buildPromises(

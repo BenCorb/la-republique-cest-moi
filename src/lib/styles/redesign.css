@@ -2162,6 +2162,18 @@ button.rc-row:focus-visible {
 	font-size: 11px;
 	font-weight: 800;
 }
+/* Pastille teintée (partis, audit visuel global) : couleur d'identité vive en filet, fond
+   éclairci, sigle à l'encre ; lisible quelle que soit la couleur de la série. */
+.rc-row__swatch--tint {
+	/* Teinte en dégradé uni : rendu identique à une couleur pleine. Sigle à l'encre sur
+	   20 % de couleur : contraste supérieur à 10:1 pour toutes les séries. */
+	background: linear-gradient(
+		color-mix(in srgb, var(--theme) 20%, var(--color-surface)),
+		color-mix(in srgb, var(--theme) 20%, var(--color-surface))
+	);
+	color: var(--color-ink);
+	box-shadow: inset 0 -3px 0 var(--theme);
+}
 .rc-row--dim .rc-row__swatch {
 	opacity: 0.55;
 }
@@ -2303,11 +2315,16 @@ button.rc-row:focus-visible {
 .rc-card--compact .rc-card__mark {
 	position: static;
 }
-.rc-card--compact .rc-card__price,
-.rc-card--compact .rc-card__mark {
+.rc-card--compact .rc-card__price {
 	margin-left: auto;
 }
-.rc-card--compact .rc-card__price + .rc-card__mark {
+/* La marque (échéance, palier) ouvre toujours la seconde ligne du bandeau, avec ou sans
+   pastille de prix : même place sur toutes les cartes d'une rangée (audit visuel global). */
+.rc-card--compact .rc-card__break {
+	flex-basis: 100%;
+	height: 0;
+}
+.rc-card--compact .rc-card__mark {
 	margin-left: 0;
 }
 .rc-card--compact.rc-card--slot {

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { keepQuotes } from '#lib/game/app/format.ts';
 	import {
 		Activity,
 		ChartLine,
@@ -16,6 +17,7 @@
 	import NewsPanel from '#lib/components/news/NewsPanel.svelte';
 	import InstitutionsCard from '#lib/components/world/InstitutionsCard.svelte';
 	import PollCurve from '#lib/components/world/PollCurve.svelte';
+	import { partyColor } from '#lib/components/world/party-color.ts';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
 	import { isOpen, setOpen } from './sections.svelte.ts';
 	import Tile from './Tile.svelte';
@@ -52,12 +54,9 @@
 		}
 	});
 
-	const partyTheme = (party: { member: boolean; governing: boolean }): string =>
-		party.member
-			? 'var(--color-cat-party)'
-			: party.governing
-				? 'var(--color-primary)'
-				: 'var(--color-muted)';
+	/** Couleur d'identité du parti, la même que sur la courbe (audit visuel global). */
+	const partyIds = $derived(view ? view.world.polls.parties.map((party) => party.id) : []);
+	const partyTheme = (party: { id: string }): string => partyColor(partyIds, party.id);
 
 	/** Partis du plus haut au plus bas dans les intentions de vote (classement lisible). */
 	const ranked = $derived(view ? [...view.world.parties].sort((a, b) => b.share - a.share) : []);
@@ -153,7 +152,7 @@
 								data-testid="open-party-{party.id}"
 								onclick={() => open({ kind: 'party', id: party.id })}
 							>
-								<span class="rc-row__swatch">{party.acronym.slice(0, 3)}</span>
+								<span class="rc-row__swatch rc-row__swatch--tint">{party.acronym.slice(0, 3)}</span>
 								<span class="rc-row__main sm:w-[18rem] sm:flex-none">
 									<span class="rc-row__title">{party.name}</span>
 									<span class="rc-row__sub flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -342,7 +341,7 @@
 								<div class="rc-press__paper flex-wrap">
 									<span class="min-w-0">{item.media}</span><span>{item.dateLabel}</span>
 								</div>
-								<h3 class="rc-press__head !text-lg !leading-[22px]">{item.title}</h3>
+								<h3 class="rc-press__head !text-lg !leading-[22px]">{keepQuotes(item.title)}</h3>
 								<p
 									class="rc-press__lede {item.aboutPlayer
 										? item.critical

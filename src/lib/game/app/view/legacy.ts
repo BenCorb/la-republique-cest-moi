@@ -20,7 +20,7 @@ import {
 	regionalMedia,
 	resolveMediaRef
 } from '../../engine/index.ts';
-import { RESOURCE_NAMES, formatMoney, formatResource } from '../format.ts';
+import { countOf, RESOURCE_NAMES, formatMoney, formatResource } from '../format.ts';
 import { bestBallotLine } from './career.ts';
 import { buildTerritory } from './creation.ts';
 import { promisesSummary } from './promises.ts';
@@ -314,7 +314,7 @@ export function buildSummary(state: GameState, content: Content): SummaryView | 
 					{ label: 'Années en fonction', value: String(metrics.yearsInOffice) },
 					{
 						label: 'Scrutins',
-						value: `${metrics.campaignsWon} gagné(s), ${metrics.campaignsLost} perdu(s)`
+						value: `${countOf(metrics.campaignsWon, 'gagné')}, ${countOf(metrics.campaignsLost, 'perdu')}`
 					},
 					...bestBallotLine(state, content),
 					{ label: 'Partis', value: parties || 'Sans étiquette' },
@@ -338,7 +338,7 @@ export function buildSummary(state: GameState, content: Content): SummaryView | 
 					{ label: 'Promesses', value: promisesSummary(summary.promises) },
 					{
 						label: 'Affaires judiciaires',
-						value: `${summary.cases} dossier(s), ${summary.convictions} condamnation(s)`
+						value: `${countOf(summary.cases, 'dossier')}, ${countOf(summary.convictions, 'condamnation')}`
 					},
 					{ label: 'Réformes adoptées', value: String(metrics.reformsAdopted) }
 				]

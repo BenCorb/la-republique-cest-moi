@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { PollCurveView } from '#lib/game/app/view-model.ts';
+	import { partyColor } from './party-color.ts';
 
 	/**
 	 * Courbe des intentions de vote depuis 2000 (B-23) : une ligne par parti, à
@@ -22,10 +23,8 @@
 	const PLOT_W = WIDTH - LEFT - RIGHT;
 	const PLOT_H = HEIGHT - TOP - BOTTOM;
 
-	const colorOf = (partyId: string): string => {
-		const index = polls.parties.findIndex((party) => party.id === partyId);
-		return index >= 0 && index < 8 ? `var(--color-series-${index + 1})` : 'var(--color-muted)';
-	};
+	const partyIds = $derived(polls.parties.map((party) => party.id));
+	const colorOf = (partyId: string): string => partyColor(partyIds, partyId);
 
 	const points = $derived(polls.points);
 	const count = $derived(points.length);

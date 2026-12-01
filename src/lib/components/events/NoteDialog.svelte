@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { countOf, keepQuotes } from '#lib/game/app/format.ts';
 	import { tip } from '#lib/components/common/tip.ts';
 	import BallotReport from '#lib/components/career/BallotReport.svelte';
 	import {
@@ -262,7 +263,10 @@
 															}
 														]}
 														center="{fact.record.won}/{total}"
-														label="{fact.record.won} victoire(s), {fact.record.lost} défaite(s)"
+														label="{countOf(fact.record.won, 'victoire')}, {countOf(
+															fact.record.lost,
+															'défaite'
+														)}"
 													/>
 													<p class="text-xs text-muted">
 														Bilan électoral de votre carrière :
@@ -289,7 +293,7 @@
 								<p class="rc-press__paper">
 									<span>{press.source ?? 'La presse'}</span><span>{note.endedLabel}</span>
 								</p>
-								<h3 class="rc-press__head">{press.text}</h3>
+								<h3 class="rc-press__head">{keepQuotes(press.text)}</h3>
 								{#if press.link && onOpenTab}
 									{@const link = press.link}
 									<button

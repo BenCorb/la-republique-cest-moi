@@ -341,7 +341,7 @@
 											{#if decision.advice && (decision.advice.choices[choice.id]?.length ?? 0) > 0}
 												<span class="block text-xs text-muted" data-testid="advice-{choice.id}">
 													Avis de {decision.advice.adviser}{decision.advice.quality === 'poor'
-														? ' (à prendre avec prudence)'
+														? ', à prendre avec prudence'
 														: ''} : {decision.advice.choices[choice.id]?.join(' ; ')}.
 												</span>
 											{/if}

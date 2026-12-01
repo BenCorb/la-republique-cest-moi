@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { countOf } from '#lib/game/app/format.ts';
 	import { Activity, Briefcase, CalendarCheck, Gavel, IdCard, Scale } from '@lucide/svelte';
 	import HelpTip from '#lib/components/common/HelpTip.svelte';
 	import ResourceTile from '#lib/components/common/ResourceTile.svelte';
@@ -232,9 +233,10 @@
 					<p class="text-sm text-muted">Aucune amélioration pour l’instant.</p>
 				{:else}
 					<p class="text-sm">
-						{view.producers.length} amélioration(s) : {active} active(s){suspended > 0
-							? `, ${suspended} suspendue(s) faute de trésorerie`
-							: ''}.
+						{countOf(view.producers.length, 'amélioration')} : {countOf(
+							active,
+							'active'
+						)}{suspended > 0 ? `, ${countOf(suspended, 'suspendue')} faute de trésorerie` : ''}.
 					</p>
 				{/if}
 			</section>

@@ -115,7 +115,9 @@
 			{#if price}
 				<span class="rc-price rc-card__price max-w-[55%] truncate tabular-nums">{price}</span>
 			{/if}
-			{#if mark}<span class="rc-card__mark">{mark}</span>{/if}
+			{#if mark}<span class="rc-card__break" aria-hidden="true"></span><span class="rc-card__mark">
+					{mark}
+				</span>{/if}
 		</span>
 		<span class="rc-card__body">
 			<span class="flex min-w-0 flex-col gap-0.5">

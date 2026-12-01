@@ -47,6 +47,7 @@ import {
 	renderTemplate
 } from '../../engine/index.ts';
 import {
+	countOf,
 	GAUGE_NAMES,
 	INDICATOR_NAMES,
 	RESOURCE_NAMES,
@@ -466,7 +467,7 @@ export function politicsText(changes: readonly PoliticalChange[], content: Conte
 				case 'partyRank':
 					return `${PARTY_RANK_REASONS[change.reason]} (${content.parties[change.partyId]?.acronym ?? change.partyId})`;
 				case 'partyBid':
-					return `candidature à la direction, ligne du ${PARTY_POSTURE_LABELS[change.posture].toLocaleLowerCase('fr')} (${change.rallies} ralliement(s))`;
+					return `candidature à la direction, ligne du ${PARTY_POSTURE_LABELS[change.posture].toLocaleLowerCase('fr')} (${countOf(change.rallies, 'ralliement')})`;
 				case 'runoff': {
 					const verdict = `second tour : ${RUNOFF_OUTCOMES[change.status]}${change.playerPercent === null ? '' : ` (${change.playerPercent} %)`}`;
 					if (!change.merge) return verdict;

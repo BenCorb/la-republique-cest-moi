@@ -32,7 +32,7 @@ import {
 	pollingCompetence,
 	reservedTime
 } from '../../engine/index.ts';
-import { formatMoney } from '../format.ts';
+import { countOf, formatMoney } from '../format.ts';
 import { addability } from './agenda.ts';
 import type { MediaView } from './media.ts';
 import { buildMedia } from './media.ts';
@@ -315,11 +315,11 @@ export function ballotReportView(
 			verdict = head
 				? `Élu${rank} : votre liste l’emporte et le conseil vous élit ${content.mandates[definition.headGrant]?.label.toLocaleLowerCase('fr') ?? 'à sa tête'}.`
 				: list
-					? `Élu${rank}, ${report.playerContestantId === report.winnerId ? 'dans la majorité' : 'dans l’opposition'} (${mine?.seats ?? 0} siège(s) pour votre liste).`
+					? `Élu${rank}, ${report.playerContestantId === report.winnerId ? 'dans la majorité' : 'dans l’opposition'} (${countOf(mine?.seats ?? 0, 'siège')} pour votre liste).`
 					: 'Élu.';
 		} else {
 			verdict = list
-				? `Non élu${rank} : votre liste obtient ${mine?.seats ?? 0} siège(s).`
+				? `Non élu${rank} : votre liste obtient ${countOf(mine?.seats ?? 0, 'siège')}.`
 				: 'Battu.';
 		}
 	}
@@ -450,7 +450,7 @@ export function buildCareer(
 		const opponent = rival
 			? `${displayName(rival)} (${rival.partyId ? (content.parties[rival.partyId]?.acronym ?? rival.partyId) : 'sans étiquette'})${
 					previous.length > 0
-						? ` — déjà affronté ${previous.length} fois : ${previous.filter((other) => other.status === 'won').length} victoire(s) pour vous`
+						? ` — déjà affronté ${previous.length} fois : ${countOf(previous.filter((other) => other.status === 'won').length, 'victoire')} pour vous`
 						: ''
 				}`
 			: null;
@@ -715,7 +715,7 @@ export function buildCareer(
 				since: `depuis le ${formatTurn(party.rankSince)}`,
 				congress: `Prochain congrès : ${formatTurn(party.nextCongressTurn)}`,
 				bid: party.bid
-					? `Candidature à la direction, ligne du ${PARTY_POSTURE_LABELS[party.bid.posture].toLocaleLowerCase('fr')} · ${party.bid.rallies} ralliement(s)`
+					? `Candidature à la direction, ligne du ${PARTY_POSTURE_LABELS[party.bid.posture].toLocaleLowerCase('fr')} · ${countOf(party.bid.rallies, 'ralliement')}`
 					: null,
 				appraisal: appraisal?.label ?? null,
 				factors: appraisal?.factors ?? [],

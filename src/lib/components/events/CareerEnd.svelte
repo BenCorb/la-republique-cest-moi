@@ -70,7 +70,7 @@
 			</div>
 		</div>
 
-		<div class="rc-une__cols !grid-cols-1 @2xl:!grid-cols-2 @5xl:!grid-cols-[1.3fr_1fr_1fr]">
+		<div class="rc-une__cols !grid-cols-1 @2xl:!grid-cols-2 @5xl:!grid-cols-[1.2fr_0.8fr_1.3fr]">
 			<section aria-labelledby="moments-title" class="@2xl:col-span-2 @5xl:col-span-1">
 				<h3 id="moments-title">Moments marquants</h3>
 				{#if summary.moments.length === 0}
