@@ -518,6 +518,15 @@ function commitTurn(
 										sourceInstanceId: entry.requestId,
 										actors: {}
 									})),
+								// Place demandée sur la liste de son parti : tête ou place, au début de T+1.
+								...reforms.parts.career.campaigns
+									.filter((campaign) => campaign.status === 'running' && campaign.placementPending)
+									.map((campaign) => ({
+										eventId: content.balance.campaigns.investiture.listPlaceEvent,
+										dueTurn: nextTurn,
+										sourceInstanceId: campaign.campaignId,
+										actors: {}
+									})),
 								// Krach d'une grande crise (B-25) : son événement au début de T+1.
 								...(world?.record.crisis?.change === 'crash'
 									? content.world.crises

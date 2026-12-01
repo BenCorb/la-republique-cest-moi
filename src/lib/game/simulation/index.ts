@@ -455,6 +455,14 @@ function candidacyWish(
 	const investitureId = content.actionIds.find((id) =>
 		content.actions[id]?.effects.some((effect) => effect.op === 'requestInvestiture')
 	);
+	// Le mixte demande parfois une place sur la liste de son parti plutôt que la tête.
+	const joinId = content.actionIds.find(
+		(id) =>
+			content.actions[id]?.target === 'ballot' &&
+			content.actions[id]?.effects.some(
+				(effect) => effect.op === 'declareCandidacy' && effect.role === 'colistier'
+			)
+	);
 	const targets = CANDIDACY_TARGETS[strategy];
 	if (!declareId || (targets !== 'all' && targets.length === 0)) return [];
 	const ballots = [...state.ballots]
@@ -464,6 +472,15 @@ function candidacyWish(
 		)
 		.sort((left, right) => left.turn - right.turn);
 	for (const ballot of ballots) {
+		if (
+			joinId &&
+			strategy === 'mixed' &&
+			state.player.partyId !== null &&
+			hashSeed(`${ballot.ballotId}:liste`) % 3 === 0
+		) {
+			const join: PlanStep = { kind: 'action', id: joinId, target: ballot.ballotId };
+			if (previewPlan(state, { steps: [join] }, content).valid) return [join];
+		}
 		const step: PlanStep = { kind: 'action', id: declareId, target: ballot.ballotId };
 		if (previewPlan(state, { steps: [step] }, content).valid) return [step];
 		if (investitureId) {

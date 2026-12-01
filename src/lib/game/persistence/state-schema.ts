@@ -102,7 +102,7 @@ const politicalChange = z.discriminatedUnion('kind', [
 		kind: z.literal('investiture'),
 		requestId: id,
 		ballotId: id,
-		status: z.enum(['pending', 'granted', 'refused', 'dissident', 'renounced'])
+		status: z.enum(['pending', 'granted', 'refused', 'dissident', 'renounced', 'joined'])
 	}),
 	z.strictObject({
 		kind: z.literal('runoff'),
@@ -124,6 +124,12 @@ const politicalChange = z.discriminatedUnion('kind', [
 	z.strictObject({ kind: z.literal('crisis'), turns: int, anger: int }),
 	z.strictObject({ kind: z.literal('campaignAdvance'), campaignId: id, cents: int }),
 	z.strictObject({ kind: z.literal('listRank'), campaignId: id, from: int, to: int }),
+	z.strictObject({
+		kind: z.literal('listPlacement'),
+		campaignId: id,
+		decision: z.enum(['lead', 'stay']),
+		rank: int
+	}),
 	z.strictObject({ kind: z.literal('hired'), characterId: id, postId: id }),
 	z.strictObject({
 		kind: z.literal('hireRefused'),
@@ -667,7 +673,7 @@ export const gameStateSchema: z.ZodType<GameState> = z.strictObject({
 			electionId: id,
 			partyId: id,
 			requestedTurn: int,
-			status: z.enum(['pending', 'granted', 'refused', 'dissident', 'renounced']),
+			status: z.enum(['pending', 'granted', 'refused', 'dissident', 'renounced', 'joined']),
 			resolvedTurn: int.nullable(),
 			reasons: z.array(text)
 		})
@@ -688,6 +694,7 @@ export const gameStateSchema: z.ZodType<GameState> = z.strictObject({
 			reason: text.nullable(),
 			role: z.enum(['head', 'colistier']),
 			listRank: int,
+			placementPending: z.boolean(),
 			resultTurn: int.nullable()
 		})
 	),

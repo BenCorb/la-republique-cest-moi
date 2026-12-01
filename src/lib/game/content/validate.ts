@@ -812,6 +812,7 @@ function effectIssues(
 				}
 				break;
 			case 'investitureDecision':
+			case 'listPlacement':
 			case 'appointment':
 			case 'runoffDecision':
 				if (roles === null) {
@@ -2157,6 +2158,7 @@ export function validateContent(raw: RawContent): ContentValidation {
 				...(balance.data.entourage.renegotiation.variants ?? []),
 				balance.data.elections.contests.runoffEvent,
 				balance.data.campaigns.investiture.refusedEvent,
+				balance.data.campaigns.investiture.listPlaceEvent,
 				balance.data.government.appointmentEvent,
 				// Krach d'une grande crise (B-25), programmé par le monde.
 				...world.data.crises.map((crisis) => crisis.event)

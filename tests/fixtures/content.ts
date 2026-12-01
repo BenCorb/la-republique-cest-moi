@@ -141,7 +141,8 @@ export const fixtureBalance = {
 			supportedFrom: 65,
 			disputedFrom: 40,
 			dissidentApparatus: 10,
-			refusedEvent: 'test.investiture_refused'
+			refusedEvent: 'test.investiture_refused',
+			listPlaceEvent: 'test.list_place'
 		}
 	},
 	entourage: {
@@ -1011,6 +1012,42 @@ export const fixtureEvents = {
 						hints: [],
 						costs: [],
 						effects: [{ op: 'investitureDecision', decision: 'dissident' }]
+					},
+					{
+						id: 'join',
+						label: 'Liste du parti',
+						hints: [],
+						costs: [],
+						effects: [{ op: 'investitureDecision', decision: 'join' }]
+					}
+				]
+			},
+			{
+				id: 'test.list_place',
+				category: 'campaign',
+				title: 'Place sur la liste',
+				text: 'Tête de liste ou place proposée.',
+				blocking: true,
+				trigger: 'followUp',
+				weight: 0,
+				priority: 44,
+				cooldownTurns: 0,
+				unique: false,
+				actors: [],
+				choices: [
+					{
+						id: 'lead',
+						label: 'Tête de liste',
+						hints: [],
+						costs: [],
+						effects: [{ op: 'listPlacement', decision: 'lead' }]
+					},
+					{
+						id: 'stay',
+						label: 'Garder la place',
+						hints: [],
+						costs: [],
+						effects: [{ op: 'listPlacement', decision: 'stay' }]
 					}
 				]
 			},

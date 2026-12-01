@@ -2,6 +2,7 @@
 	import { countOf, keepQuotes } from '#lib/game/app/format.ts';
 	import { tip } from '#lib/components/common/tip.ts';
 	import BallotReport from '#lib/components/career/BallotReport.svelte';
+	import ListTicket from '#lib/components/career/ListTicket.svelte';
 	import {
 		BookOpen,
 		Flag,
@@ -157,15 +158,38 @@
 			<div class="rc-window__body note-enter">
 				<div class="grid gap-x-8 {press ? 'md:grid-cols-[minmax(0,1fr)_260px]' : ''}">
 					<div class="min-w-0">
+						{#if note.candidacies.length > 0}
+							<section aria-labelledby="note-candidacies-title" data-testid="note-candidacies">
+								<h3 id="note-candidacies-title" class="rc-rubric !mt-1">
+									{note.candidacies.length > 1 ? 'Vos candidatures' : 'Votre candidature'}
+								</h3>
+								<div class="flex flex-col gap-2">
+									{#each note.candidacies as ticket (ticket.key)}
+										<ListTicket {ticket} land={staging && !skipped} />
+									{/each}
+								</div>
+							</section>
+						{/if}
+
 						{#if note.played.length > 0}
 							<section aria-labelledby="note-deal-title">
-								<h3 id="note-deal-title" class="rc-rubric !mt-1">Vos activités</h3>
+								<h3
+									id="note-deal-title"
+									class="rc-rubric {note.candidacies.length > 0 ? '' : '!mt-1'}"
+								>
+									Vos activités
+								</h3>
 								<QuarterDeal cards={note.played} />
 							</section>
 						{/if}
 						{#if activity}
 							<section aria-labelledby="note-best-title">
-								<h3 id="note-best-title" class="rc-rubric {note.played.length > 0 ? '' : '!mt-1'}">
+								<h3
+									id="note-best-title"
+									class="rc-rubric {note.played.length > 0 || note.candidacies.length > 0
+										? ''
+										: '!mt-1'}"
+								>
 									{activity.title}
 								</h3>
 								<div class="flex items-start gap-4" data-testid="note-best">
@@ -184,7 +208,12 @@
 						{/if}
 
 						<section aria-labelledby="note-facts-title">
-							<h3 id="note-facts-title" class="rc-rubric {activity ? '' : '!mt-1'}">
+							<h3
+								id="note-facts-title"
+								class="rc-rubric {activity || note.candidacies.length > 0 || note.played.length > 0
+									? ''
+									: '!mt-1'}"
+							>
 								Ce qui s’est passé
 							</h3>
 							{#if others.length === 0}

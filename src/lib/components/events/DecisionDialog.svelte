@@ -7,6 +7,7 @@
 	import CalendarDate from '#lib/components/common/CalendarDate.svelte';
 	import TierBadge from '#lib/components/common/TierBadge.svelte';
 	import BallotReport from '#lib/components/career/BallotReport.svelte';
+	import ListTicket from '#lib/components/career/ListTicket.svelte';
 	import { quoteLabel } from '#lib/game/app/format.ts';
 	import type { DecisionView, OutcomeView } from '#lib/game/app/view-model.ts';
 
@@ -144,6 +145,13 @@
 					<div class="rc-result !mt-0">
 						<p class="rc-label mb-1.5 text-muted">Ce qui s’est passé</p>
 						<p id="decision-text" class="text-[15px] leading-[22px]">{outcome.text}</p>
+						{#if outcome.tickets.length > 0}
+							<div class="mt-4 flex flex-col gap-2" data-testid="outcome-tickets">
+								{#each outcome.tickets as ticket (ticket.key)}
+									<ListTicket {ticket} land />
+								{/each}
+							</div>
+						{/if}
 						{#if outcome.report}
 							<div class="mt-4 rounded-md border border-line p-3">
 								<p class="mb-1 text-sm font-semibold">{outcome.report.title}</p>
@@ -219,6 +227,15 @@
 				<p id="decision-text" class="max-w-[64ch] text-[15px] leading-[22px]">{decision.text}</p>
 				{#if decision.appointment}
 					<p class="mt-3 font-semibold" data-testid="appointment-offer">{decision.appointment}</p>
+				{/if}
+				{#if decision.placement}
+					{@const placement = decision.placement}
+					<div class="mt-4 max-w-[560px]" data-testid="placement-offer">
+						<ListTicket ticket={placement.ticket} />
+						{#if !placement.headOpen && placement.headReason && placement.ticket.status === 'refused'}
+							<p class="mt-1.5 text-sm text-muted">Motifs du refus : {placement.headReason}.</p>
+						{/if}
+					</div>
 				{/if}
 				{#if decision.report}
 					<div class="mt-4 rounded-md border border-line bg-surface p-3">

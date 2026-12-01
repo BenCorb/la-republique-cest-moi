@@ -481,12 +481,12 @@ export function buildCareer(
 			declared: `Candidature déclarée au ${formatTurn(campaign.declaredTurn)}`,
 			investiture:
 				campaign.role === 'colistier'
-					? `Colistier sur la liste du ${content.parties[campaign.partyId ?? '']?.name ?? 'premier parti'}, ${campaign.listRank}e de liste${negotiable === campaign.campaignId && ballot ? `. Place négociable jusqu’au dépôt de la liste (${formatTurn(ballot.filingClosesTurn)}) : carte « ${content.actions['party.negotiate_list_rank']?.label ?? 'Négocier une meilleure place'} », thème Parti` : ''}`
+					? `Colistier sur la liste du ${content.parties[campaign.partyId ?? '']?.name ?? 'premier parti'}, ${campaign.listRank}e de liste${campaign.placementPending ? ' (tête de liste ou place à trancher)' : ''}${negotiable === campaign.campaignId && ballot ? `. Place négociable jusqu’au dépôt de la liste (${formatTurn(ballot.filingClosesTurn)}) : carte « ${content.actions['party.negotiate_list_rank']?.label ?? 'Négocier une meilleure place'} », thème Parti` : ''}`
 					: campaign.partyId === null
 						? 'Sans étiquette'
 						: campaign.invested
 							? `Investiture du ${content.parties[campaign.partyId]?.name ?? campaign.partyId}`
-							: 'Sans investiture : l’appareil du parti ne vous soutient pas',
+							: `Dissidence : sans l’étiquette ni les moyens du ${content.parties[campaign.partyId]?.name ?? campaign.partyId}`,
 			preparation: campaign.preparation,
 			opponent,
 			poll:

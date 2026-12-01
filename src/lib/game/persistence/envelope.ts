@@ -37,7 +37,7 @@ export const SAVE_FORMAT = 'republique-save';
  * évolution de l'état incrémente cette version, sans migration : les sauvegardes
  * des versions précédentes sont refusées (décision 0002).
  */
-export const SAVE_VERSION = 14;
+export const SAVE_VERSION = 15;
 /** Première version de la V1 et de la beta ; les précédentes sont des préversions (alpha). */
 export const FIRST_BETA_SAVE_VERSION = 2;
 /** Taille maximale d'une sauvegarde lue ou importée (octets UTF-8). */

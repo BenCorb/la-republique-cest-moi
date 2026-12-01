@@ -175,6 +175,7 @@ describe('faits marquants de la note', () => {
 			reason: null,
 			role: 'head',
 			listRank: 1,
+			placementPending: false,
 			resultTurn: null
 		};
 		const deadlines: DeadlinesRecord = {

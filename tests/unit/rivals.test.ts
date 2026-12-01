@@ -125,7 +125,9 @@ describe('adversaire nommé', () => {
 			player: {
 				...base.player,
 				partyId: 'party.right',
-				affiliations: [{ partyId: 'party.right', fromTurn: 0, toTurn: null }]
+				affiliations: [{ partyId: 'party.right', fromTurn: 0, toTurn: null }],
+				// L'appareil suit : la tête de liste est accordée d'emblée.
+				supports: { ...base.player.supports, 'support.members': 15 }
 			}
 		};
 		const declared = commit(member, [declare('ballot.1')], noRival);
@@ -188,6 +190,7 @@ describe('force et relation de l’adversaire', () => {
 		reason: null,
 		role: 'head',
 		listRank: 1,
+		placementPending: false,
 		resultTurn: null
 	};
 
