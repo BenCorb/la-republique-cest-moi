@@ -2,6 +2,18 @@
 
 Le jeu suit des versions `0.x` pendant la beta. Les sauvegardes ne sont pas conservées d’une version de la beta à l’autre ([décision 0002](docs/decisions/0002-sauvegardes-beta.md)) : une partie d’une version précédente est refusée avec un message, jamais effacée. L’avancement détaillé fait foi dans [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## 0.2.2 — Retours du créateur (1er décembre 2026)
+
+Les chantiers B-22 à B-27, issus des retours du 1er décembre 2026. Règles `0.62.0`, sauvegarde format 12 : les parties de la 0.2.1 ne se chargent plus.
+
+- **Création et départ** (B-22, #90) : départ à 30 ans, situation professionnelle choisie à la création, objectif de carrière déclaré (« Objectif atteint en N trimestres » au bilan, carrière continuable), graine facultative.
+- **Partis vivants** (B-23, #91) : départ PS ou RPR tiré, tendances de fond qui dérivent (usure, vagues, événements, joueur locomotive), courbe des intentions de vote dans La France.
+- **Leviers de progression** (B-24, #92) : gains de Médias et de Parti selon l’influence, campagne par les cartes Terrain, aléas à issues contrastées.
+- **Grandes crises** (B-25, #93) : à partir de 2007, aucune, une ou plusieurs par partie, en trois actes, avec indice de colère et effet cliquet.
+- **Juice** (B-26, #95) : fin de trimestre animée, paliers franchis, soirs d’élection et cartes ; animations passables et réduites si le système le demande.
+- **Défis et classement** (B-27, #97) : défis entre amis par code ou lien, classement en ligne rejoué contre la triche ([décision 0004](docs/decisions/0004-classement-en-ligne.md)). Le jeu reste entièrement jouable si le classement est injoignable.
+- **Interface** : audit visuel global (couleurs de partis uniques, marque des cartes, accords) (#94) ; la barre du bas reste entière après une décision (#96).
+
 ## 0.2.1 — Correctifs (30 novembre 2026)
 
 - La prévision de l’argent personnel compte le salaire de l’emploi (#86).
