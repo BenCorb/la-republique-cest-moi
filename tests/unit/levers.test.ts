@@ -14,6 +14,7 @@ import {
 	leveredAction,
 	leverLevels,
 	outcomeValue,
+	supportClimbPercent,
 	transition,
 	worstValue,
 	type GameState,
@@ -153,6 +154,61 @@ describe('leviers du catalogue réel', () => {
 			real
 		);
 		expect(levels).toMatchObject({ activists: 3, influence: 3, rank: 2 });
+	});
+});
+
+describe('rendements décroissants des soutiens (B-28)', () => {
+	const climbing = (
+		climb: Record<string, number>,
+		levels: Partial<LeverContext['levels']> = {}
+	) => ({
+		...context(levels),
+		climb
+	});
+
+	it('freine les gains d’un groupe électoral déjà acquis, levier compris', () => {
+		// Base militante niveau 3 : soutiens ×2 ; classes populaires à 35 % : ×0,7 au total.
+		expect(
+			effectsOf(
+				'activism.public_meeting',
+				climbing({ 'support.working_class': 35 }, { activists: 3 })
+			)
+		).toEqual(
+			expect.arrayContaining([
+				{ op: 'addSupport', group: 'support.working_class', value: 1 },
+				{ op: 'addSupport', group: 'support.middle_class', value: 2 }
+			])
+		);
+		// Sans levier, un point à 15 % ne compte plus.
+		expect(
+			effectsOf('activism.leaflets', climbing({ 'support.working_class': 15 }))
+		).toContainEqual({ op: 'addSupport', group: 'support.working_class', value: 0 });
+	});
+
+	it('laisse les pertes au seul levier', () => {
+		const estate = effectsOf(
+			'media.estate_feature',
+			climbing({ 'support.working_class': 15 }, { influence: 2 })
+		);
+		expect(estate).toContainEqual({ op: 'addSupport', group: 'support.working_class', value: -2 });
+	});
+
+	it('lit le niveau de chaque groupe électoral au début du trimestre', () => {
+		const state = createGame({ seed: 'leviers-paliers' }, real);
+		expect(supportClimbPercent('support.working_class', 19, real)).toBe(100);
+		expect(supportClimbPercent('support.working_class', 20, real)).toBe(75);
+		expect(supportClimbPercent('support.working_class', 90, real)).toBe(15);
+		// Les appuis d'influence (militants, appareil) ne sont pas freinés.
+		expect(supportClimbPercent('support.apparatus', 90, real)).toBe(100);
+		const strong = {
+			...state,
+			player: {
+				...state.player,
+				supports: { ...state.player.supports, 'support.working_class': 55, 'support.apparatus': 70 }
+			}
+		};
+		expect(leverContext(strong, real).climb).toMatchObject({ 'support.working_class': 35 });
+		expect(leverContext(strong, real).climb).not.toHaveProperty('support.apparatus');
 	});
 });
 

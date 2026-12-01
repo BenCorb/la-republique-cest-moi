@@ -1822,10 +1822,22 @@ export interface SupportsBalance {
 	readonly reversionPercent: number;
 	/** Bonus ou malus maximal de l'affinité entre parti et groupe. */
 	readonly partyAlignmentMax: number;
-	/** Notoriété : un point de référence électorale par tranche d'influence de cette taille. */
+	/**
+	 * Notoriété : racine carrée de l'influence divisée par cette valeur (rendements
+	 * décroissants : 1 → 100 d'influence donnent 10 points, 400 en donnent 20).
+	 */
 	readonly influencePerPoint: number;
 	/** Plafond du bonus de notoriété. */
 	readonly notorietyMax: number;
+	/**
+	 * Rendements décroissants des gains de soutien électoral apportés par les
+	 * activités : au-delà de chaque seuil du groupe (lu au début du trimestre),
+	 * le gain n'est plus compté qu'à ce pourcentage. Les pertes ne changent pas.
+	 */
+	readonly climb: {
+		readonly thresholds: readonly number[];
+		readonly percent: readonly number[];
+	};
 }
 
 /**
