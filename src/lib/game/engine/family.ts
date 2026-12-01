@@ -3,7 +3,7 @@
  *
  * - Création : l'origine et le terrain d’engagement appliquent leurs effets de départ
  *   (ressources, soutiens, stress) ; l'origine génère parents et fratrie, avec
- *   une attitude de départ. L'âge reste fixé à 25 ans.
+ *   une attitude de départ. L’âge de départ est de 30 ans (B-22).
  * - Vie de famille légère, par relations et événements : rencontre, naissance,
  *   séparation ; l'attitude de la famille proche (partenaire, enfants) évolue
  *   avec les choix et la disponibilité du joueur.

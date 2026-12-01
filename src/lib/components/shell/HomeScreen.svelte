@@ -76,9 +76,9 @@
 					La République,<br />c’est moi !
 				</p>
 				<p class="max-w-[52ch] text-[15px] leading-relaxed text-muted italic">
-					Vous avez 25 ans, quelques économies et beaucoup d’ambition. Premier trimestre 2000 : un
-					trimestre à la fois, le temps n’avance que lorsque vous le décidez, jusqu’à la retraite ou
-					la chute.
+					Vous avez 30 ans, quelques années d’économies et beaucoup d’ambition. Premier trimestre
+					2000 : un trimestre à la fois, le temps n’avance que lorsque vous le décidez, jusqu’à la
+					retraite ou la chute.
 				</p>
 
 				{#if home.unreadable}

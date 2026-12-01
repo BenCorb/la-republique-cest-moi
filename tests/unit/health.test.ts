@@ -246,7 +246,7 @@ describe('décès et fin de carrière', () => {
 			ended: true,
 			cause: 'natural_causes',
 			lastTurn: 0,
-			age: 25,
+			age: 30,
 			quartersPlayed: 1,
 			actionsPerformed: 1,
 			purchases: 0

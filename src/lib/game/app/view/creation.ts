@@ -6,8 +6,8 @@
  */
 import type { Condition, Content, Effect, ForecastQuantity } from '../../content/types.ts';
 import { formatMoney } from '../format.ts';
-import type { GameState } from '../../engine/index.ts';
-import { effectRange, placeOf } from '../../engine/index.ts';
+import type { GameState, PlayerIdentity } from '../../engine/index.ts';
+import { effectRange, jobSalaryCents, jobTime, placeOf } from '../../engine/index.ts';
 import { describeEffect, joinFrench } from './shared.ts';
 
 /** Territoire d'origine (P3-16), affiché dans l'en-tête et au bilan. */
@@ -108,6 +108,57 @@ export function originLasting(originId: string, content: Content): string[] {
 		lines.push(`Soutien plafonné : ${group.toLocaleLowerCase('fr')} (${cap.max} au plus)`);
 	}
 	return lines;
+}
+
+/** Choix de l'écran de création (B-22), transmis tels quels au lancement. */
+export interface CareerChoices {
+	readonly origin: string;
+	readonly engagement: string;
+	readonly region: string;
+	/** Objectif de carrière ; `null` pour une carrière libre. */
+	readonly ambition: string | null;
+	readonly identity: PlayerIdentity;
+	/** Situation professionnelle de départ ; `null` sans emploi. */
+	readonly startingJob: 'half' | 'full' | null;
+	/** Graine saisie ; `null` pour une graine tirée au hasard. */
+	readonly seed: string | null;
+}
+
+/** Régime d'un poste de départ (B-22) : temps réservé et salaire net par trimestre. */
+export interface StartingScheduleView {
+	readonly schedule: 'half' | 'full';
+	readonly label: string;
+	readonly time: number;
+	readonly salary: string;
+}
+
+/**
+ * Poste tiré à la création (B-22), connu avant de valider : le joueur choisit
+ * de le prendre à mi-temps, à plein temps, ou de rester sans emploi.
+ */
+export interface StartingJobView {
+	readonly id: string;
+	readonly label: string;
+	readonly description: string;
+	readonly offeredTo: string;
+	readonly schedules: readonly StartingScheduleView[];
+}
+
+export function startingJobView(jobId: string, content: Content): StartingJobView | null {
+	const job = content.jobs[jobId];
+	if (!job) return null;
+	return {
+		id: jobId,
+		label: job.label,
+		description: job.description,
+		offeredTo: job.offeredTo,
+		schedules: (['half', 'full'] as const).map((schedule) => ({
+			schedule,
+			label: schedule === 'half' ? 'Mi-temps' : 'Plein temps',
+			time: jobTime({ jobId, schedule }, content),
+			salary: formatMoney(jobSalaryCents({ jobId, schedule }, content))
+		}))
+	};
 }
 
 /** Région proposée à la création (P3-16) : nom et départements, la commune étant tirée. */

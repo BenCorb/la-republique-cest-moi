@@ -122,7 +122,7 @@
 		<p class="mt-5 text-xs text-muted">
 			Chaque carrière est indépendante : la suivante repart de zéro, sans bonus ni héritage.
 			<span class="font-mono" data-testid="career-seed">
-				Seed de la partie : {summary.replay.seed}
+				Graine de la partie : {summary.replay.seed}
 			</span>
 		</p>
 	</article>

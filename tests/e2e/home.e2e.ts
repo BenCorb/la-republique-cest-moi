@@ -49,7 +49,7 @@ test.describe('coque d’accueil (build statique)', () => {
 		await expect(originRadios.nth(1)).toBeChecked();
 		await page.getByRole('button', { name: 'Commencer la carrière' }).focus();
 		await page.keyboard.press('Enter');
-		await expect(page.getByTestId('game-date')).toHaveText('T1 2000 · 25 ans');
+		await expect(page.getByTestId('game-date')).toHaveText('T1 2000 · 30 ans');
 	});
 
 	test('nomme le personnage, tire un autre nom et accorde les textes (B-07)', async ({ page }) => {
@@ -70,6 +70,29 @@ test.describe('coque d’accueil (build statique)', () => {
 		await expect(first).toHaveValue('Mathilde');
 		await page.getByRole('button', { name: 'Commencer la carrière' }).click();
 		await expect(page.getByTestId('header-name')).toHaveText('Mathilde Garnier');
+		await expect(page.locator('body')).not.toContainText(/\{[^{}]*\|[^{}]*\}/u);
+	});
+
+	test('choisit l’emploi de départ, l’objectif et la graine (B-22)', async ({ page }) => {
+		await page.goto('./');
+		await page.getByRole('button', { name: 'Nouvelle carrière' }).click();
+		await expect(page.getByText('Vous avez 30 ans au premier trimestre 2000')).toBeVisible();
+		// Graine saisie : le poste proposé est tiré sur elle, connu avant de valider.
+		await page.getByTestId('seed-input').fill('MARIANNE-7K2Q');
+		const offer = page.getByTestId('starting-job-offer');
+		await expect(offer).toBeVisible();
+		const jobs = page.getByRole('group', { name: 'Situation professionnelle' });
+		await expect(jobs.getByRole('radio')).toHaveCount(3);
+		await expect(jobs.getByRole('radio', { name: /Sans emploi/u })).toBeChecked();
+		await jobs.getByRole('radio', { name: /Mi-temps/u }).check();
+		await expect(page.getByTestId('departure-summary')).toContainText('mi-temps');
+		// Objectif de carrière en cartes, carrière libre par défaut.
+		const goals = page.getByRole('group', { name: 'Objectif de carrière' });
+		await expect(goals.getByRole('radio', { name: /Carrière libre/u })).toBeChecked();
+		await goals.getByRole('radio', { name: /Matignon/u }).check();
+		await expect(page.getByTestId('departure-summary')).toContainText('Objectif : Matignon');
+		await page.getByRole('button', { name: 'Commencer la carrière' }).click();
+		await expect(page.getByTestId('game-date')).toHaveText('T1 2000 · 30 ans');
 		await expect(page.locator('body')).not.toContainText(/\{[^{}]*\|[^{}]*\}/u);
 	});
 

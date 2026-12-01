@@ -76,7 +76,7 @@ Les informations cachées restent cachées dans les données de vue : aucune jau
 | Écran | Contenu principal | Phase |
 |---|---|---|
 | Accueil | Nouvelle carrière, reprendre, importer/exporter si disponible, réglages simples | Prototype |
-| Création | Profil fixe de 25 ans ; puis origine, terrain d’engagement (remplace la profession en V1), territoire, famille et aperçu du bagage ; âge toujours fixe | Prototype puis alpha/V1 |
+| Création | Profil fixe de 25 ans ; puis origine, terrain d’engagement (remplace la profession en V1), territoire, famille et aperçu du bagage ; âge fixe (30 ans depuis B-22), situation professionnelle, objectif de carrière et graine en cartes | Prototype puis alpha/V1 |
 | Trimestre (B-04) | Agenda, « Fixe ce trimestre » (revenus et charges certains), situation (ressources, dernier trimestre, profil), soutiens et tendances | Beta |
 | Politique (B-04) | Élections et campagnes (calendrier, candidatures, promesses, résultats), mandats, parti, médias | Beta |
 | Vie privée (B-04) | Santé et stress, exposition et justice, patrimoine (emploi avec B-10) | Beta |

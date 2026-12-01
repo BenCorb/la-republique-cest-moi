@@ -56,7 +56,7 @@ describe('accueil et nouvelle carrière', () => {
 		const snapshot = game.snapshot();
 		expect(snapshot.screen).toBe('game');
 		expect(snapshot.view?.dateLabel).toBe('T1 2000');
-		expect(snapshot.view?.age).toBe(25);
+		expect(snapshot.view?.age).toBe(30);
 		expect(snapshot.saveStatus?.kind).toBe('saved');
 		expect(snapshot.canAct).toBe(true);
 		expect(storage.items.has(SAVE_KEY)).toBe(true);

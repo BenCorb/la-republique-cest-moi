@@ -1,6 +1,6 @@
 # La République, c’est moi ! — Feuille de route beta
 
-**Mise à jour : 30 novembre 2026.** Phases 0 à 3 terminées : V1 livrée (PR #45), publiée comme beta 1 (tag `v0.1.0`). **Beta v2 publiée en version `0.2.0`** le 30 novembre 2026 (tag `v0.2.0`, [notes de version](../CHANGELOG.md)) ; son playtest chronométré (B-18) reste à faire. Historique complet : [archive/v1/ROADMAP.md](archive/v1/ROADMAP.md).
+**Mise à jour : 1er décembre 2026.** Phases 0 à 3 terminées : V1 livrée (PR #45), publiée comme beta 1 (tag `v0.1.0`). **Beta v2 publiée en version `0.2.0`** le 30 novembre 2026 (tag `v0.2.0`, [notes de version](../CHANGELOG.md)) ; son playtest chronométré (B-18) reste à faire. Historique complet : [archive/v1/ROADMAP.md](archive/v1/ROADMAP.md).
 
 Ce document est la **source de vérité de l’avancement**. Une case n’est cochée que lorsque son critère est vérifié.
 
@@ -14,8 +14,8 @@ Contraintes : `AGENTS.md`. Sauvegardes : non conservées pendant la beta, sans m
 
 ## 2. État
 
-**Chantier en cours :** B-18 (playtest de la beta v2, par le créateur). La beta v2 est publiée en version `0.2.0` (30 novembre 2026, [notes de version](../CHANGELOG.md)) : B-00 à B-17 et B-19 à B-21 fusionnés (PR #46 à #78), puis la refonte des onglets et l’audit du design (PR #79 à #86) ; B-02 dépouillé (décisions D-01 à D-12).
-**Prochaine étape :** B-18 (deux carrières chronométrées) sur le site redéployé en `0.2.0` ; ses retours fixeront l’ordre de consolidation des fiches restantes. Un chantier à la fois (souhait du créateur, 29 novembre 2026).
+**Chantiers en cours :** B-22 à B-27, issus des retours du créateur du 1er décembre 2026 ([synthèse](https://claude.ai/artifact/1HhtK1uFdXZnJbnZ6hsqi5)), une pull request par chantier, fusionnée dès la CI verte ; le site n’est redéployé qu’à la fin de tous ces chantiers (décision du créateur du 1er décembre 2026). Le playtest chronométré B-18 est repoussé après B-22 à B-26 (un seul). La beta v2 est publiée en version `0.2.0` (30 novembre 2026, [notes de version](../CHANGELOG.md)) : B-00 à B-17 et B-19 à B-21 fusionnés (PR #46 à #78), puis la refonte des onglets et l’audit du design (PR #79 à #86) ; B-02 dépouillé (décisions D-01 à D-12).
+**Prochaine étape :** B-23 (partis vivants), puis B-24 à B-27 ; B-18 (deux carrières chronométrées) à la fin de B-26 ; ses retours fixeront l’ordre de consolidation des fiches restantes. Chantiers en parallèle seulement s’ils touchent des fichiers distincts.
 
 | ID | Chantier | Fiche(s) | Décisions | Dépend de | Critère de fin | État |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -47,7 +47,14 @@ Contraintes : `AGENTS.md`. Sauvegardes : non conservées pendant la beta, sans m
 | B-16b | Contenu, vague 2 : actions de rotation et opportunités | agenda | D-02, D-12 | B-08, B-11 | Au moins cinq cartes par thème hors classiques, opportunités, calibrage par `content:report` ; converties en fourchettes par B-12 | fait (PR #63) |
 | B-16c | Contenu, vague 3 : emplois, origines, promesses | creation-et-profil, promesses | D-05, D-06, D-10, D-12 | B-10, B-13, B-14 | Offres d’emploi par parcours, événements d’origine, déclinaisons de promesses ; fiches par type livrées | fait (PR #68) |
 | B-17 | Équilibrage de la beta v2 | equilibrage | — | B-08 à B-15, B-16c | Simulation sur les nouvelles règles ; écart entre origines jouable ; accès à Matignon tranché ; durée simulée dans 60–90 min | fait (PR #70) |
-| B-18 | Playtest de la beta v2 | toutes | — | B-17 | Deux carrières chronométrées (milieu populaire, grande bourgeoisie) ; retours triés par fiche | à faire |
+| B-18 | Playtest de la beta v2 | toutes | — | B-17, B-26 | Deux carrières chronométrées (milieu populaire, grande bourgeoisie) ; retours triés par fiche ; repoussé après B-22 à B-26 (décision du créateur du 1er décembre 2026) | à faire |
+| **Lot 5 — Retours du 1er décembre 2026** ([synthèse](https://claude.ai/artifact/1HhtK1uFdXZnJbnZ6hsqi5)) | | | | | | |
+| B-22 | Création et départ | creation-et-profil | Décisions du créateur du 1er décembre 2026 (départ à 30 ans, emploi de départ, fin choisie) | — | Départ à 30 ans et argent de départ revu ; situation professionnelle choisie à la création (sans emploi, mi-temps, plein temps ; poste tiré selon l’origine et le terrain, complaisance exclue) ; objectif de carrière déclaré, « Objectif atteint en N trimestres » au bilan, carrière continuable ; graine facultative | fait |
+| B-23 | Partis vivants | partis-gouvernement-monde | Idée 7 (départ PS ou RPR tiré, joueur acteur du monde, un troisième parti peut gagner, vagues inspirées du réel) | — | Départ PS ou RPR selon la graine ; tendances de fond qui dérivent (usure, vagues, événements, joueur locomotive, thèmes imposés) ; courbe des intentions de vote dans La France | à faire |
+| B-24 | Leviers de progression | equilibrage, agenda | Idées 1 à 3 (Médias et Parti selon l’influence ; pertes avec le même levier ; issues contrastées multipliées) | B-22 | Multiplicateur par statistique gagnée, garde-fous ; campagne par les cartes Terrain ; aléa à issues contrastées ; équilibrage simulé | à faire |
+| B-25 | Grandes crises | partis-gouvernement-monde | Idée 8 (pas avant 2007, zéro, une ou plusieurs par partie) | B-23 | Risque cumulatif, catalogue, arc en trois actes, indice de colère, effet cliquet, cordon sanitaire | à faire |
+| B-26 | Juice | interface-coque | Idée 4 | B-24 | Fin de trimestre animée, puis paliers, soirs d’élection et cartes ; animations passables et réduites sur demande du système | à faire |
+| B-27 | Défis et classement | sauvegarde, bilan-et-carnet | Idées 5 bis et 6 ; exception « backend » du classement à consigner dans `docs/decisions/` (numéro 0004, le 0003 étant pris) dans sa pull request | B-22, règles stabilisées | Deux suites de tirages (monde, joueur) ; code ou lien de défi ; classement en ligne sur le Raspberry Pi du créateur, rejeu anti-triche | à faire |
 
 **Ordre et dépendances (validé par le créateur le 29 novembre 2026).** D’abord ce qui change la forme de tout le reste : sauvegardes, coque, démarches, puis l’agenda en cartes, avancé dans le lot 1 pour livrer d’un bloc la refonte visuelle (décision déléguée au 28 novembre 2026 : les cartes lisent les montants du catalogue, que B-08 recalera sans les refaire). Puis l’économie, parce que ses barèmes conditionnent l’emploi, les origines, les fourchettes et le rapport d’équilibrage. Puis les effets incertains et les origines, les campagnes, et enfin l’équilibrage et le playtest. Le contenu se produit en trois vagues (B-16a, b, c) dès que le guide commun (B-06) et le format de chaque système existent : les montants ne bloquent pas, B-08 recale tout le catalogue d’un coup ; deux modifications simultanées d’un même fichier restent interdites. Chaque chantier commence par l’audit de sa fiche (§3) : les fiches qu’il touche en sortent consolidées.
 

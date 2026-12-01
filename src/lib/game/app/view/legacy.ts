@@ -8,6 +8,7 @@ import type { Content } from '../../content/types.ts';
 import { RESOURCE_IDS } from '../../content/types.ts';
 import type { AmbitionVerdict, GameState, PlayerIdentity } from '../../engine/index.ts';
 import {
+	START_TURN,
 	fullName,
 	ambitionVerdict,
 	careerSummary,
@@ -62,6 +63,8 @@ export interface SummaryView {
 		readonly engagement: string;
 		readonly region: string;
 		readonly ambition: string | null;
+		/** Situation professionnelle de départ (B-22) : le même poste est retiré. */
+		readonly startingJob: 'half' | 'full' | null;
 		/** Identité du joueur (B-07) : la partie rejouée garde le même nom. */
 		readonly identity: PlayerIdentity;
 	};
@@ -87,12 +90,20 @@ export interface LogbookEntry {
 
 const AMBITION_VERDICTS: Readonly<Record<AmbitionVerdict, string>> = {
 	pending: 'en cours',
-	achieved: 'atteinte',
-	missed: 'manquée',
-	betrayed: 'trahie'
+	achieved: 'atteint',
+	missed: 'manqué',
+	betrayed: 'trahi'
 };
 
-/** Ambition de départ et son état, en clair (P3-38), sinon `null`. */
+/** Trimestres joués pour atteindre l'objectif (B-22), comptés depuis le premier trimestre. */
+export function quartersToGoal(achievedTurn: number): number {
+	return achievedTurn - START_TURN;
+}
+
+/**
+ * Objectif de carrière et son état, en clair (P3-38, B-22), sinon `null` :
+ * « Député — atteint en 34 trimestres (T3 2008) ».
+ */
 export function ambitionText(state: GameState, content: Content): string | null {
 	const ambition = state.player.ambition;
 	const verdict = ambitionVerdict(state, content);
@@ -100,11 +111,17 @@ export function ambitionText(state: GameState, content: Content): string | null 
 	const label = content.ambitions[ambition.ambitionId]?.label ?? ambition.ambitionId;
 	const when =
 		verdict === 'achieved' && ambition.achievedTurn !== null
-			? ` au ${formatTurn(ambition.achievedTurn)}`
+			? ` en ${quartersToGoal(ambition.achievedTurn)} trimestres (${formatTurn(ambition.achievedTurn)})`
 			: verdict === 'betrayed' && ambition.betrayedTurn !== null
 				? ` au ${formatTurn(ambition.betrayedTurn)}`
 				: '';
 	return `${label} — ${AMBITION_VERDICTS[verdict]}${when}`;
+}
+
+/** Régime de l'emploi exercé dès le premier trimestre (B-22), sinon `null`. */
+function startingSchedule(state: GameState): 'half' | 'full' | null {
+	const schedule = state.player.jobs.find((job) => job.startTurn === START_TURN)?.schedule;
+	return schedule === 'half' || schedule === 'full' ? schedule : null;
 }
 
 /** Nombre de moments marquants retenus au bilan. */
@@ -260,6 +277,7 @@ export function buildSummary(state: GameState, content: Content): SummaryView | 
 			engagement: state.player.engagement,
 			region: state.player.territory.regionId,
 			ambition: state.player.ambition?.ambitionId ?? null,
+			startingJob: startingSchedule(state),
 			identity: state.player.identity
 		},
 		logbook: {
@@ -290,7 +308,7 @@ export function buildSummary(state: GameState, content: Content): SummaryView | 
 				lines: [
 					{ label: 'Plus haute fonction', value: office ?? 'Aucun mandat' },
 					...(state.player.ambition
-						? [{ label: 'Ambition de départ', value: ambitionText(state, content) ?? '' }]
+						? [{ label: 'Objectif de carrière', value: ambitionText(state, content) ?? '' }]
 						: []),
 					{ label: 'Mandats exercés', value: String(metrics.mandatesHeld) },
 					{ label: 'Années en fonction', value: String(metrics.yearsInOffice) },

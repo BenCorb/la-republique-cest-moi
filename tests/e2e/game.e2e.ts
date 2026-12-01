@@ -12,7 +12,7 @@ async function startCareer(page: Page, seed = 'e2e'): Promise<void> {
 	// Région d'origine proposée par défaut (P3-16).
 	await expect(page.getByRole('combobox', { name: 'Région' })).toHaveValue('region.normandie');
 	await page.getByRole('button', { name: 'Commencer la carrière' }).click();
-	await expect(page.getByTestId('game-date')).toHaveText('T1 2000 · 25 ans');
+	await expect(page.getByTestId('game-date')).toHaveText('T1 2000 · 30 ans');
 }
 
 /**
@@ -151,7 +151,7 @@ test.describe('parcours de jeu', () => {
 		).toHaveCount(0);
 
 		await nextQuarter(page);
-		await expect(page.getByTestId('game-date')).toHaveText('T2 2000 · 25 ans');
+		await expect(page.getByTestId('game-date')).toHaveText('T2 2000 · 30 ans');
 		// Gain aléatoire du free-lance et effets du territoire tiré (P3-16) : valeurs
 		// attendues calculées par le même moteur et la même seed.
 		const content = loadContentFromFiles();
@@ -258,7 +258,7 @@ test.describe('parcours de jeu', () => {
 		await expect(page.getByTestId('time-remaining')).toHaveText(remaining ?? '');
 		await nextQuarter(page);
 		// Un événement peut survenir : il ne fait pas partie de ce parcours.
-		await expect(page.getByTestId('game-date')).toHaveText('T2 2000 · 25 ans');
+		await expect(page.getByTestId('game-date')).toHaveText('T2 2000 · 30 ans');
 		await settleDecisions(page);
 		// Pastille d'onglet et carte de campagne (B-19) : préparation et engagements visibles.
 		await expect(page.getByTestId('tab-badge-politics')).toHaveText('Campagne');
@@ -412,11 +412,11 @@ test.describe('parcours de jeu', () => {
 		);
 
 		await nextQuarter(page);
-		await expect(page.getByTestId('game-date')).toHaveText('T2 2000 · 25 ans');
+		await expect(page.getByTestId('game-date')).toHaveText('T2 2000 · 30 ans');
 		await settleDecisions(page);
 		await expect(page.getByTestId('time-used')).toHaveText('20/100');
 		await nextQuarter(page);
-		await expect(page.getByTestId('game-date')).toHaveText('T3 2000 · 25 ans');
+		await expect(page.getByTestId('game-date')).toHaveText('T3 2000 · 30 ans');
 		await settleDecisions(page);
 
 		await openTab(page, 'Trimestre', 'supports', 'situation');
@@ -459,7 +459,7 @@ test.describe('parcours de jeu', () => {
 		await expect(page.getByTestId('plan-procedures')).toContainText('Adhérer à un parti');
 		await nextQuarter(page);
 		// Un événement peut survenir : il ne fait pas partie de ce parcours.
-		await expect(page.getByTestId('game-date')).toHaveText('T2 2000 · 25 ans');
+		await expect(page.getByTestId('game-date')).toHaveText('T2 2000 · 30 ans');
 		await settleDecisions(page);
 
 		await expect(page.getByTestId('header-party')).toHaveText('étiquette PS');
@@ -641,7 +641,7 @@ test.describe('parcours de jeu', () => {
 
 		await page.getByRole('button', { name: 'Commencer la carrière' }).click();
 		await page.getByRole('button', { name: 'Remplacer et commencer' }).click();
-		await expect(page.getByTestId('game-date')).toHaveText('T1 2000 · 25 ans');
+		await expect(page.getByTestId('game-date')).toHaveText('T1 2000 · 30 ans');
 		const after = await readStorage();
 		expect(after.current).not.toBe(stored.current);
 		expect(after.previous).toBe(stored.previous);
@@ -653,7 +653,7 @@ test.describe('parcours de jeu', () => {
 		await expect(page.getByRole('button', { name: 'Jusqu’à une alerte' })).toHaveCount(0);
 		await nextQuarter(page);
 		await settleDecisions(page);
-		await expect(page.getByTestId('game-date')).toHaveText('T2 2000 · 25 ans');
+		await expect(page.getByTestId('game-date')).toHaveText('T2 2000 · 30 ans');
 		await expect(tabButton(page, 'Trimestre')).toHaveAttribute('aria-current', 'page');
 	});
 
@@ -782,7 +782,7 @@ test.describe('parcours de jeu', () => {
 			page.getByRole('dialog', { name: 'Commencer une nouvelle carrière ?' })
 		).toBeVisible();
 		await page.getByRole('button', { name: 'Remplacer et commencer' }).click();
-		await expect(page.getByTestId('game-date')).toHaveText('T1 2000 · 25 ans');
+		await expect(page.getByTestId('game-date')).toHaveText('T1 2000 · 30 ans');
 	});
 
 	test('présente l’exposition, le risque judiciaire et le registre des faits', async ({
@@ -1210,7 +1210,7 @@ test.describe('résultats et note de cabinet (P3-14)', () => {
 		// Reprise : la note n'est pas rejouée, mais reste disponible.
 		await page.reload();
 		await page.getByRole('button', { name: 'Reprendre la carrière' }).click();
-		await expect(page.getByTestId('game-date')).toHaveText('T2 2000 · 25 ans');
+		await expect(page.getByTestId('game-date')).toHaveText('T2 2000 · 30 ans');
 		await expect(note).toBeHidden();
 		await expect(page.getByTestId('reopen-note')).toHaveText('Note du T1 2000');
 	});
@@ -1259,7 +1259,7 @@ test.describe('résultats et note de cabinet (P3-14)', () => {
 			await nextQuarter(page);
 			await settleDecisions(page);
 		}
-		await expect(page.getByTestId('game-date')).toHaveText('T2 2001 · 26 ans');
+		await expect(page.getByTestId('game-date')).toHaveText('T2 2001 · 31 ans');
 		await page.getByTestId('reopen-note').click();
 		const fact = page.getByTestId('note-fact').first();
 		await expect(fact).toHaveAttribute('data-kind', /^(victory|defeat)$/u);
@@ -1324,7 +1324,7 @@ test.describe('retraite et carnet des carrières (P3-37, P3-41)', () => {
 		await page.getByRole('button', { name: 'Trimestre suivant' }).click();
 		await expect(page.getByText(/Portrait/u).first()).toBeVisible();
 		// Partage (P3-42) : seed affichée, retour téléchargé avec une note.
-		await expect(page.getByTestId('career-seed')).toHaveText('Seed de la partie : e2e-carnet');
+		await expect(page.getByTestId('career-seed')).toHaveText('Graine de la partie : e2e-carnet');
 		await page.getByRole('button', { name: 'Exporter un retour' }).click();
 		const feedback = page.getByTestId('feedback-dialog');
 		await feedback.getByLabel('Votre note (facultative)').fill('Partie très drôle.');
@@ -1335,7 +1335,7 @@ test.describe('retraite et carnet des carrières (P3-37, P3-41)', () => {
 		await page.goto('./');
 		const logbook = page.getByTestId('logbook');
 		await expect(logbook.getByTestId('logbook-entry')).toHaveCount(1);
-		await expect(logbook).toContainText('Seed : e2e-carnet');
+		await expect(logbook).toContainText('Graine : e2e-carnet');
 		await logbook.getByRole('button', { name: 'Vider le carnet' }).click();
 		await expect(logbook.getByTestId('logbook-entry')).toHaveCount(0);
 	});
@@ -1348,7 +1348,7 @@ test.describe('rejouer une partie (P3-42)', () => {
 		await page.getByRole('button', { name: 'Trimestre suivant' }).click();
 		await page.getByRole('button', { name: 'Rejouer cette partie' }).click();
 		await page.getByRole('button', { name: 'Remplacer et commencer' }).click();
-		await expect(page.getByTestId('game-date')).toHaveText('T1 2000 · 25 ans');
+		await expect(page.getByTestId('game-date')).toHaveText('T1 2000 · 30 ans');
 	});
 });
 

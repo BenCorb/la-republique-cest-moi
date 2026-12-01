@@ -35,6 +35,7 @@ import {
 	commitTurn,
 	createGame,
 	formatTurn,
+	startingJobOffer,
 	suggestIdentity,
 	transition,
 	type GameCommand,
@@ -63,8 +64,10 @@ import { pocketOffer } from './view/agenda.ts';
 import {
 	creationOptions,
 	projectView,
+	startingJobView,
 	type PlanAdjustment,
-	type PlayerView
+	type PlayerView,
+	type StartingJobView
 } from './view-model.ts';
 
 export interface ControllerDependencies {
@@ -263,7 +266,9 @@ export class GameController {
 			engagement?: string;
 			region?: string;
 			ambition?: string;
-			/** Seed imposée pour rejouer une partie (P3-42). */
+			/** Situation professionnelle de départ (B-22) ; absente, sans emploi. */
+			startingJob?: 'half' | 'full';
+			/** Seed imposée : graine saisie à la création (B-22) ou partie rejouée (P3-42). */
 			seed?: string;
 			/** Prénom, nom et accord (B-07) ; ce qui manque est tiré depuis la seed. */
 			identity?: IdentityRequest;
@@ -280,7 +285,8 @@ export class GameController {
 				...(options.origin ? { origin: options.origin } : {}),
 				...(options.engagement ? { engagement: options.engagement } : {}),
 				...(options.region ? { region: options.region } : {}),
-				...(options.ambition ? { ambition: options.ambition } : {})
+				...(options.ambition ? { ambition: options.ambition } : {}),
+				...(options.startingJob ? { startingJob: options.startingJob } : {})
 			},
 			this.deps.content
 		);
@@ -298,6 +304,29 @@ export class GameController {
 	suggestIdentity(attempt: number, gender: Gender | null): PlayerIdentity {
 		this.creationSeed ??= this.deps.newSeed();
 		return suggestIdentity(this.creationSeed, attempt, gender, this.deps.content);
+	}
+
+	/**
+	 * Poste de départ proposé à la création (B-22) : tiré sur la graine saisie,
+	 * sinon sur la seed de la création, celle que reprendra le lancement.
+	 */
+	startingJobOffer(choices: {
+		seed?: string;
+		origin: string;
+		engagement: string;
+		region: string;
+	}): StartingJobView | null {
+		const seed = choices.seed ?? (this.creationSeed ??= this.deps.newSeed());
+		const jobId = startingJobOffer(
+			{
+				seed,
+				origin: choices.origin,
+				engagement: choices.engagement,
+				region: choices.region
+			},
+			this.deps.content
+		);
+		return jobId ? startingJobView(jobId, this.deps.content) : null;
 	}
 
 	/** Origines et engagements proposées à la création d'une carrière. */

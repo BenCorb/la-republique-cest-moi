@@ -75,6 +75,7 @@ import type { BadgedTab, FixedLineView, SectionId, TabBadgeView } from './view/s
 export type { BadgedTab, FixedLineView, SectionId, TabBadgeView } from './view/shell.ts';
 export type { Gender } from '../content/types.ts';
 export type { PlayerIdentity } from '../engine/index.ts';
+export { agree, validateSeed } from '../engine/index.ts';
 import {
 	buildFixedLines,
 	buildSectionSummaries,
@@ -148,13 +149,16 @@ export type {
 } from './view/career.ts';
 export { ballotReportView } from './view/career.ts';
 export type {
+	CareerChoices,
 	FirstStepView,
 	FirstStepsView,
 	ProfileOptionView,
 	RegionOptionView,
+	StartingJobView,
+	StartingScheduleView,
 	TerritoryView
 } from './view/creation.ts';
-export { buildTerritory, creationOptions, engagementOf } from './view/creation.ts';
+export { buildTerritory, creationOptions, engagementOf, startingJobView } from './view/creation.ts';
 export type { TrendView } from './view/dashboard.ts';
 export type {
 	CandidateView,
