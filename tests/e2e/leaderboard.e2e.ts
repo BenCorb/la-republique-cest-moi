@@ -24,7 +24,7 @@ function finishedRecordSave(): string {
 	const path = join(mkdtempSync(join(tmpdir(), 'classement-')), 'record.json');
 	let state = playCareer(
 		{
-			seed: 'a1',
+			seed: 'a5',
 			ambition: 'ambition.deputy',
 			origin: 'origin.political_dynasty',
 			identity: { firstName: 'Zoé', lastName: 'Secrète', gender: 'female' }
@@ -68,19 +68,19 @@ test.describe('défis et classement (B-27)', () => {
 						: {
 								id: 'abc',
 								status: 'accepted',
-								quarters: 10,
+								quarters: 30,
 								rank: 2,
 								total: 7,
 								ambition: 'ambition.deputy',
 								origin: 'origin.political_dynasty',
 								engagement: 'engagement.union',
-								challenge: 'a1-0231820',
+								challenge: 'a5-0231820',
 								duplicate: false
 							}
 			});
 		});
 		await openRecordSave(page, file);
-		await expect(page.getByTestId('record')).toContainText('Députée en 10 trimestres');
+		await expect(page.getByTestId('record')).toContainText('Députée en 30 trimestres');
 
 		await page.getByTestId('publish-record').click();
 		const dialog = page.getByTestId('publish-dialog');
@@ -114,11 +114,11 @@ test.describe('défis et classement (B-27)', () => {
 						{
 							rank: 2,
 							pseudonym: 'Marianne 93',
-							quarters: 10,
+							quarters: 30,
 							ambition: 'ambition.deputy',
 							origin: 'origin.political_dynasty',
 							engagement: 'engagement.union',
-							challenge: 'a1-0231820',
+							challenge: 'a5-0231820',
 							submittedOn: '2026-12-01'
 						}
 					]
