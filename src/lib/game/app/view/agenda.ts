@@ -108,6 +108,10 @@ export interface CatalogItemView {
 	readonly originBonus?: string | null;
 	/** Lecture des fourchettes par l'entourage (B-12), en clair ; `null` pour une action exacte. */
 	readonly forecastNote?: string | null | undefined;
+	/** Levier de progression (B-24), en clair ; `null` sans levier. */
+	readonly leverNote?: string | null | undefined;
+	/** Issues contrastées (B-24), en clair ; `null` sans gain incertain. */
+	readonly outcomeNote?: string | null | undefined;
 	/** « La dernière fois » (B-12, D-03) : résultat réel de la dernière exécution. */
 	readonly lastTime?: LastTimeView | null | undefined;
 	/** Thème de l'agenda (catégorie du catalogue), pour l'icône et la couleur. */

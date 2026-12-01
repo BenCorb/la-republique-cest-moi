@@ -930,6 +930,14 @@ export interface ActionCategory {
 export interface AgendaTheme {
 	readonly id: string;
 	readonly label: string;
+	/** Phrases des issues contrastées (B-24) : coup de chance et raté. */
+	readonly outcomes?: OutcomeTexts | undefined;
+}
+
+/** Phrases satiriques d'un coup de chance et d'un raté (B-24), au moins une de chaque. */
+export interface OutcomeTexts {
+	readonly lucky: readonly string[];
+	readonly flop: readonly string[];
 }
 
 /**
@@ -1356,6 +1364,62 @@ export interface Balance {
 	readonly forecast: ForecastBalance;
 	/** Agenda en cartes : rareté des opportunités (B-16b). */
 	readonly agenda: AgendaBalance;
+	/** Leviers de progression (B-24). */
+	readonly levers: LeversBalance;
+	/** Issues contrastées des activités (B-24). */
+	readonly outcomes: OutcomesBalance;
+}
+
+/** Sources d'un levier de progression (B-24) : palier militant, influence, rang, médias. */
+export const LEVER_SOURCES = ['activists', 'influence', 'rank', 'media'] as const;
+export type LeverSource = (typeof LEVER_SOURCES)[number];
+
+/** Grandeurs multipliées par un levier (B-24). */
+export const LEVER_QUANTITIES = [
+	'influence',
+	'politicalBudget',
+	'personalCash',
+	'support',
+	'exposure',
+	'preparation'
+] as const;
+export type LeverQuantity = (typeof LEVER_QUANTITIES)[number];
+
+/** Règle d'un thème : source par défaut, et exceptions par grandeur. */
+export type LeverThemeRule = {
+	readonly default?: LeverSource | undefined;
+} & { readonly [K in LeverQuantity]?: LeverSource | undefined };
+
+/** Leviers de progression (B-24 ; chiffres délégués, provisoires). */
+export interface LeversBalance {
+	/** Multiplicateur en % de chaque niveau, du niveau 0 au niveau 5 (courbe exponentielle). */
+	readonly curvePercent: readonly number[];
+	/** Multiplicateur maximal des jauges plafonnées (soutiens, exposition, préparation). */
+	readonly gaugeMaxPercent: number;
+	/** Seuils d'influence de chaque niveau. */
+	readonly influenceThresholds: readonly number[];
+	/** Seuils de rang (plus haut mandat ou place au parti) de chaque niveau. */
+	readonly rankThresholds: readonly number[];
+	/** Seuils de la meilleure relation avec un média de chaque niveau. */
+	readonly mediaThresholds: readonly number[];
+	/** Rang équivalent d'une place au parti. */
+	readonly partyRanks: { readonly cadre: number; readonly leader: number };
+	/** Règles propres à un thème de l'agenda. */
+	readonly themes: Readonly<Record<string, LeverThemeRule>>;
+	/** Source par grandeur, hors des règles de thème. */
+	readonly defaults: { readonly [K in LeverQuantity]: LeverSource };
+	/** Campagne par le terrain : thème concerné et temps par point de préparation. */
+	readonly fieldCampaign: { readonly theme: string; readonly timePerPoint: number };
+}
+
+/** Issues contrastées d'une activité (B-24 ; chiffres délégués, provisoires). */
+export interface OutcomesBalance {
+	/** Chance, en %, d'un coup de chance, et multiplicateur de ses gains en %. */
+	readonly luckyChancePercent: number;
+	readonly luckyPercent: number;
+	/** Chance, en %, d'un raté, et multiplicateur de ses gains en %. */
+	readonly flopChancePercent: number;
+	readonly flopPercent: number;
 }
 
 /** Agenda en cartes (B-16b ; chiffre délégué, provisoire). */

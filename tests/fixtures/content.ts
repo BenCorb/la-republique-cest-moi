@@ -327,6 +327,27 @@ export const fixtureBalance = {
 		}
 	},
 	agenda: { opportunityChancePercent: 25, handSize: 3 },
+	// Leviers neutres (B-24) : les tests de levier construisent les leurs.
+	levers: {
+		curvePercent: [100, 100, 100],
+		gaugeMaxPercent: 200,
+		influenceThresholds: [0, 1_000_000, 2_000_000],
+		rankThresholds: [0, 1_000, 2_000],
+		mediaThresholds: [-100, 1_000, 2_000],
+		partyRanks: { cadre: 30, leader: 60 },
+		themes: {},
+		defaults: {
+			influence: 'rank',
+			politicalBudget: 'influence',
+			personalCash: 'rank',
+			support: 'rank',
+			exposure: 'media',
+			preparation: 'activists'
+		},
+		fieldCampaign: { theme: 'field', timePerPoint: 15 }
+	},
+	// Sans issue contrastée (B-24) : les tests d'issue règlent leurs chances.
+	outcomes: { luckyChancePercent: 0, luckyPercent: 200, flopChancePercent: 0, flopPercent: 0 },
 	economy: {
 		moneyBands: [
 			{

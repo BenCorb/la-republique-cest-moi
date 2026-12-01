@@ -26,6 +26,9 @@ import {
 	forecastRange,
 	forecastReaders,
 	hasOriginBonus,
+	hasOutcomes,
+	leverContext,
+	leveredAction,
 	originAction,
 	originReading,
 	formatTurn,
@@ -63,6 +66,7 @@ import type { CareerView } from './view/career.ts';
 import { ballotReportView, buildCareer } from './view/career.ts';
 import type { FirstStepsView, TerritoryView } from './view/creation.ts';
 import { buildFirstSteps, buildTerritory, originBonusText } from './view/creation.ts';
+import { leverNote, outcomeNote } from './view/levers.ts';
 import {
 	forecastChip,
 	forecastNote,
@@ -405,8 +409,10 @@ export function projectView(
 	const readers = forecastReaders(state.staff, state.characters, content);
 	// Origine (B-13) : lecture d'une grandeur sans collaborateur et bonus d'un thème.
 	const reading = originReading(state.player.origin, content);
+	// Leviers de progression (B-24) : gains et pertes déjà multipliés sur les cartes.
+	const levers = leverContext(state, content);
 	const lived = (action: ActionDefinition): ActionDefinition =>
-		originAction(action, state.player.origin, content);
+		leveredAction(originAction(action, state.player.origin, content), levers, content);
 	const effectChipsOf = (catalogAction: ActionDefinition) => {
 		const action = lived(catalogAction);
 		const forecasts = forecastAction(action, readers, content, reading);
@@ -527,6 +533,15 @@ export function projectView(
 				? originBonusText(state.player.origin, content)
 				: null,
 			forecastNote: forecastNote(forecastAction(lived(action), readers, content, reading), content),
+			leverNote: leverNote(
+				originAction(action, state.player.origin, content),
+				levers,
+				state,
+				content
+			),
+			outcomeNote: hasOutcomes(forecastAction(lived(action), readers, content, reading))
+				? outcomeNote(content)
+				: null,
 			lastTime: lastTime(
 				family ? familyFormats(family.id, content).map((format) => format.id) : [id],
 				state,

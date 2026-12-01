@@ -466,5 +466,33 @@
 			"player.defense": { "post": "post.legal", "strong": 6 }
 		}
 	},
-	"agenda": { "opportunityChancePercent": 25, "handSize": 3 }
+	"agenda": { "opportunityChancePercent": 25, "handSize": 3 },
+	"levers": {
+		"curvePercent": [100, 150, 250, 400, 700, 1200],
+		"gaugeMaxPercent": 200,
+		"influenceThresholds": [0, 50, 150, 400, 1000, 2500],
+		"rankThresholds": [0, 10, 30, 40, 60, 80],
+		"mediaThresholds": [-100, 20, 35, 50, 70, 90],
+		"partyRanks": { "cadre": 30, "leader": 60 },
+		"themes": {
+			"field": { "default": "activists" },
+			"party": { "default": "influence", "influence": "rank" },
+			"media": { "default": "influence", "influence": "rank" }
+		},
+		"defaults": {
+			"influence": "rank",
+			"politicalBudget": "influence",
+			"personalCash": "rank",
+			"support": "rank",
+			"exposure": "media",
+			"preparation": "activists"
+		},
+		"fieldCampaign": { "theme": "field", "timePerPoint": 15 }
+	},
+	"outcomes": {
+		"luckyChancePercent": 15,
+		"luckyPercent": 200,
+		"flopChancePercent": 15,
+		"flopPercent": 0
+	}
 }

@@ -4,6 +4,7 @@
  * Partie de la projection publique (`PlayerView`, ARCHITECTURE.md §9) : fonctions pures,
  * sans PRNG ni information cachée. Point d’entrée : `../view-model.ts`.
  */
+import { OUTCOME_TITLES, outcomeSentence } from './levers.ts';
 import type { Content } from '../../content/types.ts';
 import { RESOURCE_IDS } from '../../content/types.ts';
 import type { ChoiceRecord, GameState, HistoryEntry, QuarterSnapshot } from '../../engine/index.ts';
@@ -540,8 +541,34 @@ function storyHighlights(
 	content: Content
 ): NoteHighlightView[] {
 	const items: NoteHighlightView[] = [];
+	// Issue contrastée (B-24) : le coup de chance d'abord, sinon le raté.
+	const marked =
+		entry.steps.find((step) => step.kind === 'action' && step.outcome === 'lucky') ??
+		entry.steps.find((step) => step.kind === 'action' && step.outcome === 'flop');
+	if (marked?.outcome) {
+		const { chips, details } = effectChips({ ...marked, people: [] }, state, content);
+		const definition = content.actions[marked.id];
+		const label = definition?.label ?? marked.id;
+		items.push({
+			key: `outcome:${marked.id}`,
+			kind: 'activity',
+			tone: marked.outcome === 'lucky' ? 'gain' : 'cost',
+			title: OUTCOME_TITLES[marked.outcome],
+			text: `${label} : ${outcomeSentence(marked.id, marked.outcome, entry.turn, content)}`,
+			chart: null,
+			record: null,
+			chips,
+			details,
+			card: {
+				label,
+				icon: definition?.icon ?? null,
+				theme: agendaThemeOf(definition, content),
+				timeCost: definition?.timeCost ?? 0
+			}
+		});
+	}
 	const best = bestActivity(entry);
-	if (best) {
+	if (best && best !== marked) {
 		const { chips, details } = effectChips({ ...best, people: [] }, state, content);
 		const definition = content.actions[best.id];
 		items.push({

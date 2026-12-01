@@ -50,7 +50,7 @@ import {
 	upcomingJob
 } from '../engine/index.ts';
 
-export const SIMULATION_REPORT_VERSION = 26;
+export const SIMULATION_REPORT_VERSION = 27;
 export const SIMULATION_STRATEGIES = [
 	'prudent',
 	'ambitious',
@@ -121,6 +121,9 @@ export interface SimulationRun {
 	/** Mandats exercés au fil de la carrière et plus haute fonction (rang le plus élevé). */
 	readonly mandatesHeld: number;
 	readonly highestMandate: string | null;
+	/** Trimestres joués avant le premier mandat, puis avant le gouvernement (B-24), sinon `null`. */
+	readonly turnsToFirstMandate: number | null;
+	readonly turnsToGovernment: number | null;
 	/** Scrutins tenus et alternances au gouvernement pendant la carrière. */
 	readonly ballotsHeld: number;
 	readonly governmentChanges: number;
@@ -265,6 +268,9 @@ export interface StrategySummary {
 	readonly convictions: Distribution;
 	readonly resignations: Distribution;
 	readonly mandatesHeld: Distribution;
+	/** Montée (B-24) : trimestres avant le premier mandat et avant le gouvernement, carrières qui y arrivent. */
+	readonly turnsToFirstMandate: Distribution;
+	readonly turnsToGovernment: Distribution;
 	readonly highestMandates: Readonly<Record<string, number>>;
 }
 
@@ -326,6 +332,9 @@ export interface SimulationAggregate {
 	readonly estimatedActiveMinutes: Distribution;
 	readonly finalPopularity: Distribution;
 	readonly peakPopularity: Distribution;
+	/** Montée (B-24) : trimestres avant le premier mandat et avant le gouvernement, carrières qui y arrivent. */
+	readonly turnsToFirstMandate: Distribution;
+	readonly turnsToGovernment: Distribution;
 	/** Plus haute fonction atteinte, `none` pour les carrières sans mandat. */
 	readonly highestMandates: Readonly<Record<string, number>>;
 	/** Parti en fin de carrière, `none` pour les carrières sans étiquette. */
@@ -1331,6 +1340,7 @@ function finalizeRun(
 			0
 		),
 		mandatesHeld: state.mandates.length,
+		...climb(state, content),
 		highestMandate:
 			[...state.mandates].sort(
 				(left, right) =>
@@ -1601,6 +1611,38 @@ function round(value: number): number {
 	return Math.round(value * 100) / 100;
 }
 
+/** Montée (B-24) : premier mandat, puis premier mandat de gouvernement (qui prend fin avec lui). */
+function climb(
+	state: GameState,
+	content: Content
+): Pick<SimulationRun, 'turnsToFirstMandate' | 'turnsToGovernment'> {
+	const start = state.history.find((entry) => entry.type === 'turn.resolved')?.turn ?? state.turn;
+	const first = (mandates: readonly GameState['mandates'][number][]): number | null => {
+		const turns = mandates.map((mandate) => mandate.startTurn - start);
+		return turns.length === 0 ? null : Math.min(...turns);
+	};
+	return {
+		turnsToFirstMandate: first(state.mandates),
+		turnsToGovernment: first(
+			state.mandates.filter(
+				(mandate) => content.mandates[mandate.mandateId]?.endsWithGovernment === true
+			)
+		)
+	};
+}
+
+function climbDistributions(runs: readonly SimulationRun[]): {
+	readonly turnsToFirstMandate: Distribution;
+	readonly turnsToGovernment: Distribution;
+} {
+	const reached = (values: readonly (number | null)[]): number[] =>
+		values.filter((value): value is number => value !== null);
+	return {
+		turnsToFirstMandate: distribution(reached(runs.map((run) => run.turnsToFirstMandate))),
+		turnsToGovernment: distribution(reached(runs.map((run) => run.turnsToGovernment)))
+	};
+}
+
 export function distribution(values: readonly number[]): Distribution {
 	if (values.length === 0) return { min: 0, p10: 0, median: 0, mean: 0, p90: 0, max: 0 };
 	const sorted = [...values].sort((left, right) => left - right);
@@ -1655,6 +1697,7 @@ function strategySummary(
 		convictions: distribution(selected.map((run) => run.convictions)),
 		resignations: distribution(selected.map((run) => run.resignations)),
 		mandatesHeld: distribution(selected.map((run) => run.mandatesHeld)),
+		...climbDistributions(selected),
 		highestMandates: countBy(selected, (run) => run.highestMandate ?? 'none')
 	};
 }
@@ -1773,6 +1816,7 @@ function aggregateRuns(runs: readonly SimulationRun[], content: Content): Simula
 		estimatedActiveMinutes: distribution(runs.map((run) => run.estimatedActiveMinutes)),
 		finalPopularity: distribution(runs.map((run) => run.finalPopularity)),
 		peakPopularity: distribution(runs.map((run) => run.peakPopularity)),
+		...climbDistributions(runs),
 		highestMandates: countBy(runs, (run) => run.highestMandate ?? 'none'),
 		finalParties: countBy(runs, (run) => run.finalParty ?? 'none'),
 		indicatorExtremes: Object.fromEntries(
@@ -1890,6 +1934,8 @@ export function simulationReportToCsv(report: SimulationReport): string {
 		'traitsRevealed',
 		'mandatesHeld',
 		'highestMandate',
+		'turnsToFirstMandate',
+		'turnsToGovernment',
 		'ballotsHeld',
 		'governmentChanges',
 		'campaigns',
@@ -1982,6 +2028,8 @@ export function simulationReportToCsv(report: SimulationReport): string {
 		run.traitsRevealed,
 		run.mandatesHeld,
 		run.highestMandate,
+		run.turnsToFirstMandate,
+		run.turnsToGovernment,
 		run.ballotsHeld,
 		run.governmentChanges,
 		run.campaigns,

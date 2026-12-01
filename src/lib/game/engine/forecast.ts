@@ -203,9 +203,67 @@ export function withValue(effect: Effect, value: number): Effect {
 	}
 }
 
-/** Borne la moins favorable, comptée par la prévision (le stress au plus haut, le reste au plus bas). */
-export function worstValue(forecast: EffectForecast): number {
-	return forecast.favor === 'down' ? forecast.max : forecast.min;
+/**
+ * Borne la moins favorable, comptée par la prévision (le stress au plus haut, le
+ * reste au plus bas), raté compris (B-24) : un gain peut ne rien rapporter.
+ */
+export function worstValue(forecast: EffectForecast, content: Content): number {
+	if (forecast.favor === 'down') return forecast.max;
+	return outcomeValue(forecast.min, forecast, 'flop', content);
+}
+
+/**
+ * Issues contrastées (B-24) : une activité dont un gain est incertain peut faire
+ * un coup de chance ou un raté. L'issue multiplie les gains d'influence, d'argent,
+ * de soutien et d'exposition ; jamais les pertes, le stress ni la santé.
+ */
+export type ActivityOutcome = 'lucky' | 'flop';
+
+const OUTCOME_QUANTITIES: ReadonlySet<ForecastQuantity> = new Set([
+	'influence',
+	'money',
+	'support',
+	'player.exposure'
+]);
+
+/** L'issue s'applique à cet effet prévu (grandeur concernée, gain possible). */
+export function outcomeApplies(forecast: EffectForecast): boolean {
+	return OUTCOME_QUANTITIES.has(forecast.quantity) && forecast.max > 0;
+}
+
+/** Une activité a des issues contrastées si l'un de ses gains est incertain. */
+export function hasOutcomes(forecasts: readonly (EffectForecast | null)[]): boolean {
+	return forecasts.some((forecast) => forecast !== null && outcomeApplies(forecast));
+}
+
+/** Valeur tirée corrigée par l'issue : un gain multiplié, une perte inchangée. */
+export function outcomeValue(
+	value: number,
+	forecast: EffectForecast,
+	outcome: ActivityOutcome | null,
+	content: Content
+): number {
+	if (outcome === null || value <= 0 || !outcomeApplies(forecast)) return value;
+	const rules = content.balance.outcomes;
+	const percent = outcome === 'lucky' ? rules.luckyPercent : rules.flopPercent;
+	return roundTo((value * percent) / 100, stepOf(forecast.quantity, content));
+}
+
+/**
+ * Issue d'une activité : coup de chance, raté ou `null` (issue normale), dérivée
+ * de la graine, du trimestre et de la place de l'étape (sans avancer `GameState.rng`).
+ */
+export function drawOutcome(
+	seed: string,
+	turn: Turn,
+	position: number,
+	content: Content
+): ActivityOutcome | null {
+	const rules = content.balance.outcomes;
+	const roll = hashSeed(`${seed}:outcome:${turn}:${position}`) % 100;
+	if (roll < rules.flopChancePercent) return 'flop';
+	if (roll >= 100 - rules.luckyChancePercent) return 'lucky';
+	return null;
 }
 
 /** Fourchette affichable d'un effet prévu, au format des autres effets. */

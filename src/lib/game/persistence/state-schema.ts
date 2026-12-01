@@ -210,7 +210,8 @@ const turnEntry = z.strictObject({
 			target: id.nullable(),
 			politics: z.array(politicalChange),
 			pocketCents: int,
-			factId: id.nullable()
+			factId: id.nullable(),
+			outcome: z.enum(['lucky', 'flop']).nullable()
 		})
 	),
 	economy: z.strictObject({

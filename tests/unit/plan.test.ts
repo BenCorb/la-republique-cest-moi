@@ -192,7 +192,8 @@ describe('validation du trimestre avec un plan', () => {
 				target: null,
 				politics: [],
 				pocketCents: 0,
-				factId: null
+				factId: null,
+				outcome: null
 			},
 			{
 				kind: 'action',
@@ -206,7 +207,8 @@ describe('validation du trimestre avec un plan', () => {
 				target: null,
 				politics: [],
 				pocketCents: 0,
-				factId: null
+				factId: null,
+				outcome: null
 			},
 			{
 				kind: 'action',
@@ -220,7 +222,8 @@ describe('validation du trimestre avec un plan', () => {
 				target: null,
 				politics: [],
 				pocketCents: 0,
-				factId: null
+				factId: null,
+				outcome: null
 			}
 		]);
 		// Aucun effet aléatoire : le PRNG n'avance pas.

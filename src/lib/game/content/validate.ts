@@ -2210,6 +2210,40 @@ export function validateContent(raw: RawContent): ContentValidation {
 			});
 		}
 	}
+	// Leviers de progression (B-24) : une courbe croissante, un seuil par niveau,
+	// un palier militant par niveau, des thèmes connus.
+	const levers = balance.data.levers;
+	const levels = levers.curvePercent.length;
+	const leverIssue = (path: string, message: string): void => {
+		issues.push({ source: 'balance.json', path: `levers.${path}`, message });
+	};
+	if (
+		levers.curvePercent.some((value, index) => index > 0 && value < levers.curvePercent[index - 1]!)
+	) {
+		leverIssue('curvePercent', 'la courbe des multiplicateurs ne décroît jamais');
+	}
+	for (const key of ['influenceThresholds', 'rankThresholds', 'mediaThresholds'] as const) {
+		const thresholds = levers[key];
+		if (thresholds.length !== levels) {
+			leverIssue(key, `un seuil par niveau de la courbe (${levels})`);
+		}
+		if (thresholds.some((value, index) => index > 0 && value <= thresholds[index - 1]!)) {
+			leverIssue(key, 'les seuils croissent strictement');
+		}
+	}
+	if (balance.data.activists.tiers.length !== levels) {
+		leverIssue(
+			'curvePercent',
+			`un niveau par palier militant (${balance.data.activists.tiers.length})`
+		);
+	}
+	const themeIds = new Set(agendaThemes.map((theme) => theme.id));
+	for (const themeId of Object.keys(levers.themes)) {
+		if (!themeIds.has(themeId)) leverIssue(`themes.${themeId}`, `thème inconnu : ${themeId}`);
+	}
+	if (themeIds.size > 0 && !themeIds.has(levers.fieldCampaign.theme)) {
+		leverIssue('fieldCampaign.theme', `thème inconnu : ${levers.fieldCampaign.theme}`);
+	}
 	const [firstThreshold, secondThreshold] = finance.pocket.severityThresholdsCents;
 	if (firstThreshold >= secondThreshold) {
 		issues.push({

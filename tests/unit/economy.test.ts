@@ -104,7 +104,8 @@ describe('achat d’une amélioration', () => {
 				target: null,
 				politics: [],
 				pocketCents: 0,
-				factId: null
+				factId: null,
+				outcome: null
 			}
 		]);
 		// Trimestre T : aucune production.

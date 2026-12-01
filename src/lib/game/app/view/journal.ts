@@ -4,6 +4,7 @@
  * Partie de la projection publique (`PlayerView`, ARCHITECTURE.md §9) : fonctions pures,
  * sans PRNG ni information cachée. Point d’entrée : `../view-model.ts`.
  */
+import { OUTCOME_TITLES, outcomeSentence } from './levers.ts';
 import type { Content, ResourceId } from '../../content/types.ts';
 import type {
 	ActivistsRecord,
@@ -479,6 +480,13 @@ export function journalOfQuarter(
 			politicsText(step.politics, content)
 		);
 		lines.push({ kind: 'step', text: effects ? `${label} — ${effects}` : label });
+		// Issue contrastée (B-24) : la phrase du coup de chance ou du raté.
+		if (step.kind === 'action' && step.outcome) {
+			lines.push({
+				kind: 'step',
+				text: `${OUTCOME_TITLES[step.outcome]} : ${outcomeSentence(step.id, step.outcome, entry.turn, content)}`
+			});
+		}
 		if (step.pocketCents > 0) {
 			lines.push({
 				kind: 'career',
