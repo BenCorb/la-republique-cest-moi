@@ -186,8 +186,15 @@ export const STAT_IDS = [
 	/** Promesses tenues (P3-04). */
 	'player.promisesKept',
 	/** Promesses abandonnées (P3-04). */
-	'player.promisesBroken'
+	'player.promisesBroken',
+	/** Acte de la grande crise en cours (B-25) : 0 aucune, 1 krach, 2 récession, 3 reprise. */
+	'world.crisisAct',
+	/** Indice de colère (B-25) : écart sous `ANGER_REFERENCE` de l'économie et du climat social. */
+	'world.anger'
 ] as const;
+
+/** Normale de l'économie et du climat social pour l'indice de colère (B-25) : le milieu des jauges. */
+export const ANGER_REFERENCE = 50;
 export type StatId = (typeof STAT_IDS)[number];
 
 export const COMPARISON_OPS = ['gte', 'lte', 'eq'] as const;
@@ -217,6 +224,15 @@ export type Condition =
 	| { readonly op: 'institution'; readonly parameter: string; readonly level: string }
 	/** Le joueur détient cette capacité métier (P3-12) ; `real_hire` ne s'y évalue pas. */
 	| { readonly op: 'capability'; readonly capability: CapabilityId }
+	/** Grande crise en cours de ce type (B-25), quel que soit son acte. */
+	| { readonly op: 'crisis'; readonly crisis: string }
+	/** Intentions de vote d'un parti, en % arrondis, comparées à une valeur (B-25, cordon sanitaire). */
+	| {
+			readonly op: 'partyShare';
+			readonly party: string;
+			readonly cmp: ComparisonOp;
+			readonly value: number;
+	  }
 	/** Soutien d'un groupe comparé à une valeur. */
 	| {
 			readonly op: 'support';
@@ -294,6 +310,12 @@ export type Effect =
 	| { readonly op: 'retire' }
 	| { readonly op: 'appointment'; readonly decision: 'accept' | 'decline' }
 	| { readonly op: 'rallySupport'; readonly value: number }
+	/**
+	 * Pèse sur la grande crise en cours (B-25) : `turns` s'ajoute aux trimestres de
+	 * récession restants (négatif : reprise plus tôt), `anger` à la colère attisée
+	 * (qui nourrit les extrêmes). Sans crise en cours, aucun effet.
+	 */
+	| { readonly op: 'steerCrisis'; readonly turns: number; readonly anger: number }
 	| { readonly op: 'investitureDecision'; readonly decision: 'dissident' | 'renounce' }
 	/** Préparation ajoutée à chaque campagne en cours. */
 	| { readonly op: 'prepareCampaign'; readonly value: number }
@@ -1368,6 +1390,40 @@ export interface Balance {
 	readonly levers: LeversBalance;
 	/** Issues contrastées des activités (B-24). */
 	readonly outcomes: OutcomesBalance;
+	/** Grandes crises, colère et effet cliquet (B-25). */
+	readonly crises: CrisesBalance;
+}
+
+/** Grandes crises (B-25) : ouverture, risque cumulatif, répit, colère et effet cliquet. */
+export interface CrisesBalance {
+	/** Aucune crise avant cette année. */
+	readonly firstYear: number;
+	/** À partir de cette année, le risque court même sans position de pouvoir du joueur. */
+	readonly openYear: number;
+	/** Position de pouvoir : mandat principal d'au moins ce rang (député, sénateur, gouvernement). */
+	readonly powerMandateRank: number;
+	/** …ou mairie d'une commune de ces tailles. */
+	readonly powerMayorTownSizes: readonly string[];
+	/** …ou au moins ce rang au parti (2 cadre, 3 chef). */
+	readonly powerPartyRank: number;
+	/** Risque trimestriel à l'ouverture, en ‰, puis croissance par trimestre écoulé, et plafond. */
+	readonly baseRiskPerMille: number;
+	readonly riskGrowthPerMille: number;
+	readonly maxRiskPerMille: number;
+	/** Répit après un krach, en trimestres, tiré entre ces bornes (aucun risque pendant). */
+	readonly respiteTurns: { readonly min: number; readonly max: number };
+	/** Durée de la reprise, en trimestres. */
+	readonly recoveryTurns: number;
+	/** Seuils du risque affiché de façon floue (‰) : inquiétude, puis alarme. */
+	readonly worryPerMille: number;
+	readonly alarmPerMille: number;
+	/** Colère : en deçà, aucun report ; au-delà, un point de tendance par tranche de `angerDivisor`. */
+	readonly angerThreshold: number;
+	readonly angerDivisor: number;
+	/** Points de tendance pris au plus par trimestre au parti au pouvoir. */
+	readonly angerMaxPerTurn: number;
+	/** Part des gains des extrêmes rendue à la fin d'une crise, en % (effet cliquet : le reste demeure). */
+	readonly ratchetGiveBackPercent: number;
 }
 
 /** Sources d'un levier de progression (B-24) : palier militant, influence, rang, médias. */
@@ -2431,6 +2487,47 @@ export interface WaveDefinition {
 	readonly gain: number;
 }
 
+/** Variation d'indicateurs nationaux (B-25), par indicateur ; absent : nul. */
+export type IndicatorShift = { readonly [K in IndicatorId]?: number | undefined };
+
+/**
+ * Grande crise (B-25) : inspirée du réel (satire) ou d'anticipation, une fois au
+ * plus par partie. Arc en trois actes : krach (choc unique), récession (dérive
+ * trimestrielle, durée tirée puis infléchie par les choix du gouvernement),
+ * reprise (remontée trimestrielle).
+ */
+export interface CrisisDefinition {
+	readonly id: string;
+	readonly label: string;
+	readonly description: string;
+	/** Année de référence (réelle ou anticipée) : plus la partie en est proche, plus ce type est probable. */
+	readonly year: number;
+	/** Jamais avant cette année. */
+	readonly fromYear: number;
+	/** Phrases du journal, à chaque acte. */
+	readonly headlines: {
+		readonly crash: string;
+		readonly recession: string;
+		readonly recovery: string;
+		readonly end: string;
+	};
+	readonly crash: IndicatorShift;
+	readonly recession: IndicatorShift;
+	readonly recovery: IndicatorShift;
+	/** Durée de la récession, en trimestres, tirée au krach. */
+	readonly recessionTurns: { readonly min: number; readonly max: number };
+	/** Événement bloquant du krach, au début du trimestre suivant. */
+	readonly event: string;
+}
+
+/** Partis concernés par la colère (B-25). */
+export interface CrisisPartiesDefinition {
+	/** Extrême droite : ses intentions de vote déclenchent la question du cordon sanitaire. */
+	readonly farRight: string;
+	/** Partis qui captent la colère, avec leur poids relatif (l'extrême droite plus que la gauche radicale). */
+	readonly anger: readonly { readonly partyId: string; readonly weight: number }[];
+}
+
 /** Secousse d'un parti (B-23) : il perd de la tendance, ses deux voisins sur les axes la récupèrent. */
 export interface PartyShockDefinition {
 	readonly id: string;
@@ -2458,6 +2555,10 @@ export interface WorldDefinition {
 	readonly shocks: readonly PartyShockDefinition[];
 	/** Partis qui « possèdent » chaque thème de promesse (B-23). */
 	readonly themeOwners: Readonly<Record<string, readonly string[]>>;
+	/** Grandes crises (B-25), catalogue réel puis anticipation. */
+	readonly crises: readonly CrisisDefinition[];
+	/** Partis concernés par la colère et le cordon sanitaire (B-25). */
+	readonly crisisParties: CrisisPartiesDefinition;
 	/** Prénoms et noms combinés pour nommer le joueur et les personnages générés (B-07). */
 	readonly names: NameCatalog;
 }

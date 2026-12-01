@@ -430,6 +430,56 @@ test.describe('parcours de jeu', () => {
 		await expect(page.getByText('Seulement les articles vous concernant')).toBeVisible();
 	});
 
+	test('montre une grande crise, la colère et le cordon sanitaire dans La France', async ({
+		page
+	}, testInfo) => {
+		// Grande crise (B-25) : récession en cours, colère vive, extrême droite au-dessus de 20 %.
+		const content = loadContentFromFiles();
+		const base = createGame({ seed: 'e2e-crise' }, content);
+		const start = turnOf(2009, 1);
+		const parties = { ...base.world.parties };
+		parties['party.fn'] = { ...parties['party.fn']!, strength: 30 };
+		const state = {
+			...base,
+			world: {
+				...base.world,
+				parties,
+				indicators: { economy: 25, socialClimate: 33, stability: 44 },
+				crises: {
+					current: {
+						crisisId: 'crisis.subprime',
+						startTurn: start,
+						act: 'recession' as const,
+						turnsLeft: 4,
+						stoked: 0,
+						swing: {}
+					},
+					history: [{ crisisId: 'crisis.subprime', startTurn: start, endTurn: null }],
+					riskSince: null,
+					calmUntil: start + 28,
+					ratchet: {}
+				}
+			}
+		};
+		const exported = exportSave(createEnvelope(state, content, '2026-12-01T10:00:00.000Z'));
+		const file = testInfo.outputPath(exported.fileName);
+		writeFileSync(file, exported.text);
+
+		await page.goto('./');
+		await page.getByTestId('import-input').setInputFiles(file);
+		await openTab(page, 'La France', 'conjuncture');
+		const panel = page.getByTestId('conjuncture');
+		await expect(panel.getByTestId('crisis-current')).toContainText('La crise des prêts pourris');
+		await expect(panel.getByRole('listitem').filter({ hasText: 'Récession' })).toHaveAttribute(
+			'aria-current',
+			'step'
+		);
+		await expect(panel.getByTestId('anger')).toContainText('Explosive');
+		await expect(panel.getByTestId('far-right')).toContainText('cordon sanitaire est en question');
+		// Le risque n'est jamais chiffré.
+		await expect(panel).not.toContainText('‰');
+	});
+
 	test('adhère à un parti depuis le monde politique', async ({ page }) => {
 		await startCareer(page, 'e2e-parti');
 		await expect(page.getByTestId('header-party')).toHaveText('sans étiquette');
@@ -903,7 +953,7 @@ test.describe('parcours de jeu', () => {
 				['Politique', 'elections', 'mandates', 'party', 'media'],
 				['Vie privée', 'wealth'],
 				['Mon réseau', 'team', 'organisation', 'relations'],
-				['La France', 'parties', 'polls', 'context', 'press', 'institutions']
+				['La France', 'parties', 'polls', 'conjuncture', 'context', 'press', 'institutions']
 			] as const) {
 				await openTab(page, tab, ...sections);
 				const failures = await page.evaluate(() => {
@@ -998,7 +1048,7 @@ test.describe('parcours de jeu', () => {
 				['Politique', 'elections', 'mandates', 'party', 'media'],
 				['Vie privée', 'employment', 'health', 'justice', 'wealth'],
 				['Mon réseau', 'team', 'organisation', 'relations'],
-				['La France', 'context', 'parties', 'polls', 'institutions', 'press'],
+				['La France', 'context', 'parties', 'polls', 'conjuncture', 'institutions', 'press'],
 				['Journal']
 			]) {
 				await openTab(page, ...(tab as [string, ...string[]]));

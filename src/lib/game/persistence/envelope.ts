@@ -30,11 +30,12 @@ export const SAVE_FORMAT = 'republique-save';
  * de famille dans le relevé du trimestre (origines, B-13) ; version 8 : fusion
  * tentée entre les deux tours dans le journal (B-15) ; version 9 : partis vivants
  * (tendances, vagues, intentions de vote, B-23) ; version 10 : issue contrastée
- * des activités dans le journal (B-24). Pendant la beta, toute
+ * des activités dans le journal (B-24) ; version 11 : grandes crises (crise en
+ * cours, historique, risque, marches, report de la colère, B-25). Pendant la beta, toute
  * évolution de l'état incrémente cette version, sans migration : les sauvegardes
  * des versions précédentes sont refusées (décision 0002).
  */
-export const SAVE_VERSION = 10;
+export const SAVE_VERSION = 11;
 /** Première version de la V1 et de la beta ; les précédentes sont des préversions (alpha). */
 export const FIRST_BETA_SAVE_VERSION = 2;
 /** Taille maximale d'une sauvegarde lue ou importée (octets UTF-8). */

@@ -11,6 +11,7 @@ import { activeMandates, cumulatedMandates, holdIssue, isIneligible } from './ca
 import type { GameState } from './state.ts';
 import { netWorth } from './wealth.ts';
 import { partyBidIssue } from './world.ts';
+import { angerIndex, crisisActNumber, partyShare } from './crises.ts';
 
 /** Sous-ensemble de l'état suffisant pour évaluer une condition. */
 export type ConditionContext = Pick<
@@ -128,6 +129,10 @@ export function readStat(context: ConditionContext, stat: StatId): number {
 			return context.promises.filter((pledge) => pledge.status === 'kept').length;
 		case 'player.promisesBroken':
 			return context.promises.filter((pledge) => pledge.status === 'abandoned').length;
+		case 'world.crisisAct':
+			return crisisActNumber(context.world.crises);
+		case 'world.anger':
+			return angerIndex(context.world.indicators, context.world.crises);
 		default: {
 			const unknown: never = stat;
 			throw new Error(`Statistique inconnue : ${String(unknown)}`);
@@ -213,6 +218,16 @@ export function evaluateCondition(context: ConditionContext, condition: Conditio
 		}
 		case 'capability':
 			return hasCapability(context, condition.capability);
+		case 'crisis':
+			return context.world.crises.current?.crisisId === condition.crisis;
+		case 'partyShare': {
+			const share = partyShare(context.world, condition.party);
+			return condition.cmp === 'gte'
+				? share >= condition.value
+				: condition.cmp === 'lte'
+					? share <= condition.value
+					: share === condition.value;
+		}
 		case 'canHoldMandate':
 			return (
 				!isIneligible(context.player, context.turn) &&

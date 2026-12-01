@@ -251,6 +251,241 @@
 		"theme.employment": ["party.ps", "party.pcf"],
 		"theme.transports": ["party.lvd", "party.cpna"]
 	},
+	"crises": [
+		{
+			"id": "crisis.subprime",
+			"label": "La crise des prêts pourris",
+			"description": "Des banques ont prêté à des ménages insolvables, revendu ces prêts à d’autres banques, qui les ont revendus à la vôtre. Chacun avait un produit financier ; personne ne savait lequel.",
+			"year": 2008,
+			"fromYear": 2007,
+			"headlines": {
+				"crash": "Krach : la crise des prêts pourris emporte les Bourses. Les agences de notation, qui les jugeaient excellents, revoient leur méthode.",
+				"recession": "La récession s’installe : les usines ferment, les banques sont sauvées, l’ordre importe peu.",
+				"recovery": "Reprise : les marchés repartent, les primes des banquiers aussi ; l’emploi suit, de loin.",
+				"end": "Fin de la crise des prêts pourris : les économistes jurent qu’on ne les y reprendra plus."
+			},
+			"crash": {
+				"economy": -18,
+				"socialClimate": -6,
+				"stability": -4
+			},
+			"recession": {
+				"economy": -2,
+				"socialClimate": -2
+			},
+			"recovery": {
+				"economy": 3,
+				"socialClimate": 1
+			},
+			"recessionTurns": {
+				"min": 6,
+				"max": 9
+			},
+			"event": "crisis.subprime.crash"
+		},
+		{
+			"id": "crisis.sovereign_debt",
+			"label": "La crise des dettes souveraines",
+			"description": "Des États découvrent qu’ils doivent de l’argent, à des marchés qui découvrent qu’ils pourraient ne pas le revoir. On parle de rigueur ; on dit « responsabilité ».",
+			"year": 2011,
+			"fromYear": 2009,
+			"headlines": {
+				"crash": "Les taux s’envolent : la dette publique, invisible depuis trente ans, devient soudain le sujet de tous les dîners.",
+				"recession": "Rigueur : les budgets sont gelés, les fonctionnaires aussi, et les ronds-points se peuplent.",
+				"recovery": "Reprise : les marchés pardonnent, à condition qu’on ne recommence pas avant la prochaine fois.",
+				"end": "Fin de la crise des dettes : la dette est toujours là, mais on a cessé d’en parler."
+			},
+			"crash": {
+				"economy": -12,
+				"socialClimate": -4,
+				"stability": -8
+			},
+			"recession": {
+				"economy": -1,
+				"socialClimate": -3
+			},
+			"recovery": {
+				"economy": 2,
+				"socialClimate": 2
+			},
+			"recessionTurns": {
+				"min": 7,
+				"max": 10
+			},
+			"event": "crisis.sovereign_debt.crash"
+		},
+		{
+			"id": "crisis.pandemic",
+			"label": "La grande pandémie",
+			"description": "Un virus venu de loin met le pays sous cloche. Les commerces ferment, les terrasses se vident et chaque Français devient épidémiologiste le temps d’un dîner.",
+			"year": 2020,
+			"fromYear": 2012,
+			"headlines": {
+				"crash": "Confinement général : le pays s’arrête, les courbes montent et la farine disparaît des rayons.",
+				"recession": "L’économie tourne au ralenti : les aides pleuvent, les faillites attendent leur tour.",
+				"recovery": "Réouverture : les terrasses débordent, l’économie rattrape le temps perdu à crédit.",
+				"end": "Fin de la grande pandémie : les masques retournent au fond des tiroirs, les dettes restent sur la table."
+			},
+			"crash": {
+				"economy": -20,
+				"socialClimate": -4,
+				"stability": -6
+			},
+			"recession": {
+				"economy": -1,
+				"socialClimate": -3
+			},
+			"recovery": {
+				"economy": 4,
+				"socialClimate": 1
+			},
+			"recessionTurns": {
+				"min": 4,
+				"max": 6
+			},
+			"event": "crisis.pandemic.crash"
+		},
+		{
+			"id": "crisis.inflation",
+			"label": "La flambée des prix",
+			"description": "Le plein d’essence coûte un repas, le repas coûte une journée de travail. Les économistes expliquent que c’est transitoire, puis qu’il faut s’y habituer.",
+			"year": 2022,
+			"fromYear": 2012,
+			"headlines": {
+				"crash": "Les prix s’envolent : l’essence, le pain et l’électricité battent des records que personne n’avait envie de voir battre.",
+				"recession": "Pouvoir d’achat en berne : les fins de mois commencent le 15, et les ronds-points se remplissent.",
+				"recovery": "Les prix se calment : ils ne baissent pas, mais ils montent moins vite, ce qu’on appelle une victoire.",
+				"end": "Fin de la flambée des prix : tout coûte plus cher, mais plus personne ne s’en étonne."
+			},
+			"crash": {
+				"economy": -10,
+				"socialClimate": -10
+			},
+			"recession": {
+				"economy": -1,
+				"socialClimate": -3
+			},
+			"recovery": {
+				"economy": 2,
+				"socialClimate": 2
+			},
+			"recessionTurns": {
+				"min": 6,
+				"max": 9
+			},
+			"event": "crisis.inflation.crash"
+		},
+		{
+			"id": "crisis.ai_bubble",
+			"label": "L’éclatement de la bulle de l’IA",
+			"description": "Des entreprises valorisées comme des pays promettaient de tout automatiser. Elles ont surtout automatisé les promesses. Un matin, les investisseurs demandent à voir.",
+			"year": 2031,
+			"fromYear": 2026,
+			"headlines": {
+				"crash": "La bulle de l’IA éclate : les assistants promis pour remplacer les cadres remplacent surtout les économies de leurs actionnaires.",
+				"recession": "Récession numérique : les centres de données s’éteignent, les reconversions s’allument.",
+				"recovery": "Reprise : les survivants promettent une IA « responsable », c’est-à-dire moins chère.",
+				"end": "Fin de la crise de l’IA : les machines ont survécu, les promesses un peu moins."
+			},
+			"crash": {
+				"economy": -16,
+				"socialClimate": -4,
+				"stability": -4
+			},
+			"recession": {
+				"economy": -2,
+				"socialClimate": -2
+			},
+			"recovery": {
+				"economy": 3,
+				"socialClimate": 1
+			},
+			"recessionTurns": {
+				"min": 5,
+				"max": 8
+			},
+			"event": "crisis.ai_bubble.crash"
+		},
+		{
+			"id": "crisis.climate_shock",
+			"label": "Le choc climatique",
+			"description": "Canicules, inondations et récoltes perdues la même année. Les assureurs relisent leurs contrats, les préfets leurs plans d’urgence, les élus leurs promesses de 2015.",
+			"year": 2034,
+			"fromYear": 2028,
+			"headlines": {
+				"crash": "Choc climatique : un été hors normes ravage récoltes et réseaux. Les assureurs découvrent le mot « systémique ».",
+				"recession": "L’économie suffoque : chantiers à l’arrêt, primes d’assurance au plafond, ventilateurs en rupture.",
+				"recovery": "Reconstruction : on rebâtit, plus haut, plus loin des rivières, et parfois même plus vert.",
+				"end": "Fin du choc climatique : le temps redevient à peu près normal, c’est-à-dire anormal comme avant."
+			},
+			"crash": {
+				"economy": -14,
+				"socialClimate": -6,
+				"stability": -6
+			},
+			"recession": {
+				"economy": -2,
+				"socialClimate": -2
+			},
+			"recovery": {
+				"economy": 3,
+				"socialClimate": 2
+			},
+			"recessionTurns": {
+				"min": 6,
+				"max": 9
+			},
+			"event": "crisis.climate_shock.crash"
+		},
+		{
+			"id": "crisis.water_shortage",
+			"label": "La pénurie d’eau",
+			"description": "Les nappes sont vides, les rivières à sec et les piscines privées sous surveillance. Chaque commune découvre qu’elle partage son eau avec la commune d’en face.",
+			"year": 2037,
+			"fromYear": 2030,
+			"headlines": {
+				"crash": "Pénurie d’eau : rationnement national, robinets à heures fixes, et une guerre froide entre jardiniers.",
+				"recession": "Sécheresse prolongée : l’agriculture plie, l’industrie ralentit, les golfs arrosent la nuit.",
+				"recovery": "Les pluies reviennent : on se félicite, on oublie, on reconstruit les piscines.",
+				"end": "Fin de la pénurie d’eau : les nappes remontent, les leçons redescendent."
+			},
+			"crash": {
+				"economy": -12,
+				"socialClimate": -10,
+				"stability": -4
+			},
+			"recession": {
+				"economy": -2,
+				"socialClimate": -2
+			},
+			"recovery": {
+				"economy": 2,
+				"socialClimate": 2
+			},
+			"recessionTurns": {
+				"min": 5,
+				"max": 8
+			},
+			"event": "crisis.water_shortage.crash"
+		}
+	],
+	"crisisParties": {
+		"farRight": "party.fn",
+		"anger": [
+			{
+				"partyId": "party.fn",
+				"weight": 3
+			},
+			{
+				"partyId": "party.pcf",
+				"weight": 1
+			},
+			{
+				"partyId": "party.lti",
+				"weight": 1
+			}
+		]
+	},
 	"names": {
 		"female": [
 			"Agnès",

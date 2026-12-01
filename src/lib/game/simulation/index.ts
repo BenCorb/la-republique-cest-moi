@@ -50,7 +50,7 @@ import {
 	upcomingJob
 } from '../engine/index.ts';
 
-export const SIMULATION_REPORT_VERSION = 27;
+export const SIMULATION_REPORT_VERSION = 28;
 export const SIMULATION_STRATEGIES = [
 	'prudent',
 	'ambitious',
@@ -127,6 +127,9 @@ export interface SimulationRun {
 	/** Scrutins tenus et alternances au gouvernement pendant la carrière. */
 	readonly ballotsHeld: number;
 	readonly governmentChanges: number;
+	/** Grandes crises survenues (B-25) et pic des intentions de vote de l'extrême droite, en %. */
+	readonly crises: number;
+	readonly farRightPeak: number;
 	/** Candidatures déposées, victoires et défaites. */
 	readonly campaigns: number;
 	readonly campaignsWon: number;
@@ -325,6 +328,9 @@ export interface SimulationAggregate {
 	readonly traitsRevealed: Distribution;
 	readonly mandatesHeld: Distribution;
 	readonly governmentChanges: Distribution;
+	/** Grandes crises par carrière et pic de l'extrême droite (B-25). */
+	readonly crises: Distribution;
+	readonly farRightPeak: Distribution;
 	readonly campaigns: Distribution;
 	readonly campaignsWon: Distribution;
 	readonly maxRivalEncounters: Distribution;
@@ -1457,6 +1463,11 @@ function finalizeRun(
 		finalPopularity: state.player.popularity,
 		peakPopularity,
 		ballotsHeld: state.ballots.filter((ballot) => ballot.status === 'held').length,
+		crises: state.world.crises.history.length,
+		farRightPeak: Math.max(
+			0,
+			...state.world.polls.map((poll) => poll.shares[content.world.crisisParties.farRight] ?? 0)
+		),
 		governmentChanges: state.history.reduce(
 			(total, entry) =>
 				total +
@@ -1809,6 +1820,8 @@ function aggregateRuns(runs: readonly SimulationRun[], content: Content): Simula
 		traitsRevealed: distribution(runs.map((run) => run.traitsRevealed)),
 		mandatesHeld: distribution(runs.map((run) => run.mandatesHeld)),
 		governmentChanges: distribution(runs.map((run) => run.governmentChanges)),
+		crises: distribution(runs.map((run) => run.crises)),
+		farRightPeak: distribution(runs.map((run) => run.farRightPeak)),
 		campaigns: distribution(runs.map((run) => run.campaigns)),
 		campaignsWon: distribution(runs.map((run) => run.campaignsWon)),
 		maxRivalEncounters: distribution(runs.map((run) => run.maxRivalEncounters)),
@@ -1938,6 +1951,8 @@ export function simulationReportToCsv(report: SimulationReport): string {
 		'turnsToGovernment',
 		'ballotsHeld',
 		'governmentChanges',
+		'crises',
+		'farRightPeak',
 		'campaigns',
 		'campaignsWon',
 		'campaignsLost',
@@ -2032,6 +2047,8 @@ export function simulationReportToCsv(report: SimulationReport): string {
 		run.turnsToGovernment,
 		run.ballotsHeld,
 		run.governmentChanges,
+		run.crises,
+		run.farRightPeak,
 		run.campaigns,
 		run.campaignsWon,
 		run.campaignsLost,

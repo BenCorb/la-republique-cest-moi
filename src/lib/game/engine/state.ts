@@ -239,6 +239,39 @@ export interface PartyState {
 	readonly leaderId: string;
 }
 
+/** Acte d'une grande crise (B-25). */
+export type CrisisAct = 'crash' | 'recession' | 'recovery';
+
+/** Grande crise en cours (B-25). */
+export interface ActiveCrisis {
+	readonly crisisId: string;
+	readonly startTurn: Turn;
+	readonly act: CrisisAct;
+	/** Trimestres restants de l'acte (récession ou reprise ; au krach, récession prévue). */
+	readonly turnsLeft: number;
+	/** Colère attisée par les cartes (`steerCrisis`), ajoutée à l'indice tant que dure la crise. */
+	readonly stoked: number;
+	/** Points de tendance reportés par la colère pendant la crise, par parti (gains positifs). */
+	readonly swing: Readonly<Record<string, number>>;
+}
+
+/** Grandes crises de la partie (B-25). */
+export interface CrisesState {
+	readonly current: ActiveCrisis | null;
+	/** Crises passées ou en cours, dans l'ordre (`endTurn` nul tant qu'elle dure). */
+	readonly history: readonly {
+		readonly crisisId: string;
+		readonly startTurn: Turn;
+		readonly endTurn: Turn | null;
+	}[];
+	/** Début du risque courant (ouverture ou fin du répit), sinon `null` : aucun risque. */
+	readonly riskSince: Turn | null;
+	/** Fin du répit après le dernier krach : pas de risque avant ce trimestre. */
+	readonly calmUntil: Turn;
+	/** Effet cliquet : points ajoutés à la force de référence de chaque parti. */
+	readonly ratchet: Readonly<Record<string, number>>;
+}
+
 /** Relevé des intentions de vote d'un trimestre (B-23). */
 export interface PollEntry {
 	readonly turn: Turn;
@@ -257,6 +290,8 @@ export interface WorldState {
 	readonly governingSince: Turn;
 	/** Vagues d'époque déjà déclenchées et leur trimestre de départ (B-23). */
 	readonly waves: Readonly<Record<string, Turn>>;
+	/** Grandes crises (B-25) : crise en cours, passées, risque et marches laissées. */
+	readonly crises: CrisesState;
 	/**
 	 * Intentions de vote nationales à chaque trimestre (B-23), en % entiers par
 	 * parti, de la plus ancienne à la plus récente : la courbe de La France.
@@ -645,6 +680,8 @@ export type PoliticalChange =
 			readonly invested: boolean;
 	  }
 	| { readonly kind: 'preparation'; readonly delta: number }
+	/** Poids sur la grande crise en cours (B-25) : trimestres de récession et colère attisée. */
+	| { readonly kind: 'crisis'; readonly turns: number; readonly anger: number }
 	/** Avance personnelle versée à une campagne (P3-23). */
 	| { readonly kind: 'campaignAdvance'; readonly campaignId: string; readonly cents: number }
 	| { readonly kind: 'hired'; readonly characterId: string; readonly postId: string }
@@ -1023,6 +1060,13 @@ export interface WorldRecord {
 		readonly partyId: string;
 		readonly beneficiaries: readonly string[];
 	}[];
+	/** Acte de grande crise ouvert à ce trimestre (B-25), sinon `null`. */
+	readonly crisis: {
+		readonly crisisId: string;
+		readonly change: CrisisAct | 'end';
+	} | null;
+	/** Points de tendance reportés par la colère à ce trimestre (B-25), par parti. */
+	readonly anger: readonly { readonly partyId: string; readonly delta: number }[];
 	/** Présidentielle de ce trimestre (P3-35), sinon `null`. */
 	readonly president: {
 		readonly previousId: string;

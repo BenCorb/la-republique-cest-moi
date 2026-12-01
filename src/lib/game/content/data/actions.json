@@ -5140,6 +5140,626 @@
 					"value": 1
 				}
 			]
+		},
+		{
+			"id": "government.crisis_recovery_plan",
+			"category": "mandate",
+			"card": "context",
+			"icon": "factory",
+			"contextNote": "Récession : vous êtes au gouvernement",
+			"label": "Défendre un plan de relance",
+			"description": "Des milliards annoncés, des chantiers relancés et une conférence de presse devant une usine qui a accepté de rouvrir pour l’occasion. La reprise pourrait venir plus tôt.",
+			"timeCost": 30,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "all",
+				"conditions": [
+					{
+						"op": "eq",
+						"stat": "world.crisisAct",
+						"value": 2
+					},
+					{
+						"op": "any",
+						"conditions": [
+							{
+								"op": "holdsMandate",
+								"mandate": "mandate.minister"
+							},
+							{
+								"op": "holdsMandate",
+								"mandate": "mandate.prime_minister"
+							},
+							{
+								"op": "holdsMandate",
+								"mandate": "mandate.secretary_of_state"
+							}
+						]
+					}
+				]
+			},
+			"unavailableReason": "Il faut siéger au gouvernement pendant une récession.",
+			"effects": [
+				{
+					"op": "steerCrisis",
+					"turns": -1,
+					"anger": 0
+				},
+				{
+					"op": "addResource",
+					"resource": "influence",
+					"value": 2
+				},
+				{
+					"op": "addStat",
+					"stat": "player.exposure",
+					"value": 3
+				},
+				{
+					"op": "addStat",
+					"stat": "player.stress",
+					"value": 3
+				}
+			]
+		},
+		{
+			"id": "government.crisis_austerity",
+			"category": "mandate",
+			"card": "context",
+			"icon": "calculator",
+			"contextNote": "Récession : vous êtes au gouvernement",
+			"label": "Annoncer un tour de vis budgétaire",
+			"description": "Gel des crédits, report des chantiers et un discours sur « l’effort partagé ». Les marchés applaudissent ; la récession, elle, prend ses aises.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "all",
+				"conditions": [
+					{
+						"op": "eq",
+						"stat": "world.crisisAct",
+						"value": 2
+					},
+					{
+						"op": "any",
+						"conditions": [
+							{
+								"op": "holdsMandate",
+								"mandate": "mandate.minister"
+							},
+							{
+								"op": "holdsMandate",
+								"mandate": "mandate.prime_minister"
+							},
+							{
+								"op": "holdsMandate",
+								"mandate": "mandate.secretary_of_state"
+							}
+						]
+					}
+				]
+			},
+			"unavailableReason": "Il faut siéger au gouvernement pendant une récession.",
+			"effects": [
+				{
+					"op": "steerCrisis",
+					"turns": 1,
+					"anger": 0
+				},
+				{
+					"op": "addSupport",
+					"group": "support.business",
+					"value": 3
+				},
+				{
+					"op": "addSupport",
+					"group": "support.wealthy",
+					"value": 2
+				},
+				{
+					"op": "addSupport",
+					"group": "support.working_class",
+					"value": -3
+				},
+				{
+					"op": "addResource",
+					"resource": "influence",
+					"value": 2
+				}
+			]
+		},
+		{
+			"id": "media.crisis_anger",
+			"category": "media",
+			"card": "context",
+			"icon": "megaphone",
+			"contextNote": "Grande crise, votre parti dans l’opposition",
+			"label": "Surfer sur la colère",
+			"description": "Un plateau, une phrase choc, une colère bien réelle et un coupable tout trouvé. La salle applaudit ; d’autres, plus radicaux, prennent des notes.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "all",
+				"conditions": [
+					{
+						"op": "gte",
+						"stat": "world.crisisAct",
+						"value": 1
+					},
+					{
+						"op": "eq",
+						"stat": "player.partyGoverning",
+						"value": 0
+					}
+				]
+			},
+			"unavailableReason": "Il faut une grande crise, et que votre parti ne gouverne pas.",
+			"effects": [
+				{
+					"op": "steerCrisis",
+					"turns": 0,
+					"anger": 3
+				},
+				{
+					"op": "addSupport",
+					"group": "support.working_class",
+					"value": 3
+				},
+				{
+					"op": "addStat",
+					"stat": "player.exposure",
+					"value": 4
+				},
+				{
+					"op": "addStat",
+					"stat": "player.stress",
+					"value": 1
+				}
+			]
+		},
+		{
+			"id": "activism.crisis_solidarity",
+			"category": "activism",
+			"card": "context",
+			"icon": "hand-heart",
+			"contextNote": "Grande crise en cours",
+			"label": "Organiser une collecte solidaire",
+			"description": "Des colis, des bénévoles, une banderole sans logo et des photos prises par d’autres. La colère retombe un peu dans le quartier.",
+			"timeCost": 20,
+			"maxPerTurn": 1,
+			"costs": [
+				{
+					"resource": "politicalBudgetCents",
+					"amount": 50000
+				}
+			],
+			"requires": {
+				"op": "gte",
+				"stat": "world.crisisAct",
+				"value": 1
+			},
+			"unavailableReason": "Il faut une grande crise en cours.",
+			"effects": [
+				{
+					"op": "steerCrisis",
+					"turns": 0,
+					"anger": -2
+				},
+				{
+					"op": "addSupport",
+					"group": "support.working_class",
+					"value": 2
+				},
+				{
+					"op": "addSupport",
+					"group": "support.middle_class",
+					"value": 1
+				},
+				{
+					"op": "addStat",
+					"stat": "player.stress",
+					"value": 1
+				}
+			]
+		},
+		{
+			"id": "party.cordon_outreach",
+			"category": "party",
+			"card": "context",
+			"icon": "crosshair",
+			"contextNote": "Front du Non au-dessus de 20 %",
+			"label": "Courtiser les électeurs du Front du Non",
+			"description": "Un discours sur « les vrais problèmes », un mot sur la sécurité et aucun sur le cordon sanitaire. Les électeurs écoutent ; le bureau du parti aussi.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "all",
+				"conditions": [
+					{
+						"op": "partyShare",
+						"party": "party.fn",
+						"cmp": "gte",
+						"value": 20
+					},
+					{
+						"op": "gte",
+						"stat": "player.affiliated",
+						"value": 1
+					},
+					{
+						"op": "not",
+						"condition": {
+							"op": "memberOf",
+							"party": "party.fn"
+						}
+					}
+				]
+			},
+			"unavailableReason": "Il faut un parti, et un Front du Non au-dessus de 20 %.",
+			"effects": [
+				{
+					"op": "addSupport",
+					"group": "support.working_class",
+					"value": 3
+				},
+				{
+					"op": "addSupport",
+					"group": "support.middle_class",
+					"value": -1
+				},
+				{
+					"op": "addSupport",
+					"group": "support.apparatus",
+					"value": -3
+				},
+				{
+					"op": "addPartyStrength",
+					"party": "party.fn",
+					"value": 1
+				},
+				{
+					"op": "addStat",
+					"stat": "player.exposure",
+					"value": 3
+				}
+			]
+		},
+		{
+			"id": "mandate.crisis_savers",
+			"category": "mandate",
+			"card": "context",
+			"icon": "users",
+			"contextNote": "Crise des prêts pourris, vous avez un mandat",
+			"label": "Recevoir les épargnants ruinés",
+			"description": "Une permanence prolongée, des relevés bancaires étalés sur la table et des produits financiers que personne, pas même la banque, ne sait expliquer.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "all",
+				"conditions": [
+					{
+						"op": "crisis",
+						"crisis": "crisis.subprime"
+					},
+					{
+						"op": "gte",
+						"stat": "player.mandates",
+						"value": 1
+					}
+				]
+			},
+			"unavailableReason": "Il faut un mandat, pendant cette crise.",
+			"effects": [
+				{
+					"op": "addSupport",
+					"group": "support.middle_class",
+					"value": 2
+				},
+				{
+					"op": "addSupport",
+					"group": "support.working_class",
+					"value": 1
+				},
+				{
+					"op": "addResource",
+					"resource": "influence",
+					"value": 1
+				},
+				{
+					"op": "addStat",
+					"stat": "player.stress",
+					"value": 2
+				}
+			]
+		},
+		{
+			"id": "mandate.crisis_debt_audit",
+			"category": "mandate",
+			"card": "context",
+			"icon": "file-search",
+			"contextNote": "Crise des dettes, vous avez un mandat",
+			"label": "Exiger un audit de la dette locale",
+			"description": "Un cabinet d’audit, trois classeurs et une découverte : la commune a emprunté en francs suisses pour refaire un rond-point. Les électeurs apprécient la transparence.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "all",
+				"conditions": [
+					{
+						"op": "crisis",
+						"crisis": "crisis.sovereign_debt"
+					},
+					{
+						"op": "gte",
+						"stat": "player.mandates",
+						"value": 1
+					}
+				]
+			},
+			"unavailableReason": "Il faut un mandat, pendant cette crise.",
+			"effects": [
+				{
+					"op": "addSupport",
+					"group": "support.middle_class",
+					"value": 2
+				},
+				{
+					"op": "addResource",
+					"resource": "influence",
+					"value": 1
+				},
+				{
+					"op": "addStat",
+					"stat": "player.stress",
+					"value": 1
+				}
+			]
+		},
+		{
+			"id": "mandate.crisis_masks",
+			"category": "mandate",
+			"card": "context",
+			"icon": "shield",
+			"contextNote": "Grande pandémie, vous avez un mandat",
+			"label": "Distribuer des masques au marché",
+			"description": "Des cartons livrés par la région, une table pliante et une file qui respecte la distance mieux que la plupart des conseils municipaux.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "all",
+				"conditions": [
+					{
+						"op": "crisis",
+						"crisis": "crisis.pandemic"
+					},
+					{
+						"op": "gte",
+						"stat": "player.mandates",
+						"value": 1
+					}
+				]
+			},
+			"unavailableReason": "Il faut un mandat, pendant cette crise.",
+			"effects": [
+				{
+					"op": "addSupport",
+					"group": "support.working_class",
+					"value": 2
+				},
+				{
+					"op": "addSupport",
+					"group": "support.middle_class",
+					"value": 1
+				},
+				{
+					"op": "addResource",
+					"resource": "influence",
+					"value": 1
+				},
+				{
+					"op": "addStat",
+					"stat": "player.stress",
+					"value": 2
+				}
+			]
+		},
+		{
+			"id": "mandate.crisis_fuel",
+			"category": "mandate",
+			"card": "context",
+			"icon": "banknote",
+			"contextNote": "Flambée des prix, vous avez un mandat",
+			"label": "Proposer un chèque carburant local",
+			"description": "Cinquante euros par foyer, un formulaire de trois pages et une conférence de presse devant la station-service, pendant que les prix y changent encore.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "all",
+				"conditions": [
+					{
+						"op": "crisis",
+						"crisis": "crisis.inflation"
+					},
+					{
+						"op": "gte",
+						"stat": "player.mandates",
+						"value": 1
+					}
+				]
+			},
+			"unavailableReason": "Il faut un mandat, pendant cette crise.",
+			"effects": [
+				{
+					"op": "addSupport",
+					"group": "support.working_class",
+					"value": 3
+				},
+				{
+					"op": "addResource",
+					"resource": "influence",
+					"value": 1
+				},
+				{
+					"op": "addStat",
+					"stat": "player.stress",
+					"value": 1
+				}
+			]
+		},
+		{
+			"id": "mandate.crisis_retraining",
+			"category": "mandate",
+			"card": "context",
+			"icon": "graduation-cap",
+			"contextNote": "Bulle de l’IA, vous avez un mandat",
+			"label": "Ouvrir un centre de reconversion",
+			"description": "D’anciens « prompteurs seniors » apprennent la plomberie. Les plombiers, eux, n’avaient jamais cru à l’intelligence artificielle.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "all",
+				"conditions": [
+					{
+						"op": "crisis",
+						"crisis": "crisis.ai_bubble"
+					},
+					{
+						"op": "gte",
+						"stat": "player.mandates",
+						"value": 1
+					}
+				]
+			},
+			"unavailableReason": "Il faut un mandat, pendant cette crise.",
+			"effects": [
+				{
+					"op": "addSupport",
+					"group": "support.middle_class",
+					"value": 2
+				},
+				{
+					"op": "addSupport",
+					"group": "support.working_class",
+					"value": 1
+				},
+				{
+					"op": "addResource",
+					"resource": "influence",
+					"value": 1
+				},
+				{
+					"op": "addStat",
+					"stat": "player.stress",
+					"value": 1
+				}
+			]
+		},
+		{
+			"id": "mandate.crisis_cool_room",
+			"category": "mandate",
+			"card": "context",
+			"icon": "sun",
+			"contextNote": "Choc climatique, vous avez un mandat",
+			"label": "Ouvrir une salle rafraîchie",
+			"description": "Le gymnase climatisé accueille les anciens, les familles et un ministre de passage qui y reste plus longtemps que prévu.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "all",
+				"conditions": [
+					{
+						"op": "crisis",
+						"crisis": "crisis.climate_shock"
+					},
+					{
+						"op": "gte",
+						"stat": "player.mandates",
+						"value": 1
+					}
+				]
+			},
+			"unavailableReason": "Il faut un mandat, pendant cette crise.",
+			"effects": [
+				{
+					"op": "addSupport",
+					"group": "support.working_class",
+					"value": 2
+				},
+				{
+					"op": "addSupport",
+					"group": "support.middle_class",
+					"value": 1
+				},
+				{
+					"op": "addResource",
+					"resource": "influence",
+					"value": 1
+				},
+				{
+					"op": "addStat",
+					"stat": "player.stress",
+					"value": 2
+				}
+			]
+		},
+		{
+			"id": "mandate.crisis_water_deal",
+			"category": "mandate",
+			"card": "context",
+			"icon": "handshake",
+			"contextNote": "Pénurie d’eau, vous avez un mandat",
+			"label": "Négocier l’eau avec la commune voisine",
+			"description": "Une réunion au bord de la rivière commune, un protocole de partage et une poignée de main que personne ne veut lâcher le premier.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "all",
+				"conditions": [
+					{
+						"op": "crisis",
+						"crisis": "crisis.water_shortage"
+					},
+					{
+						"op": "gte",
+						"stat": "player.mandates",
+						"value": 1
+					}
+				]
+			},
+			"unavailableReason": "Il faut un mandat, pendant cette crise.",
+			"effects": [
+				{
+					"op": "addSupport",
+					"group": "support.middle_class",
+					"value": 1
+				},
+				{
+					"op": "addSupport",
+					"group": "support.working_class",
+					"value": 1
+				},
+				{
+					"op": "addResource",
+					"resource": "influence",
+					"value": 1
+				},
+				{
+					"op": "addStat",
+					"stat": "player.stress",
+					"value": 1
+				}
+			]
 		}
 	]
 }

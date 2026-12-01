@@ -92,6 +92,8 @@ describe('scénario : passage du temps', () => {
 					leaderChanges: [],
 					waves: [],
 					shocks: [],
+					crisis: null,
+					anger: [],
 					president: null
 				},
 				supports: [],

@@ -31,6 +31,7 @@ import { withPopularity } from './supports.ts';
 import { supportCap } from './origins.ts';
 import { resolveMediaRef } from './territory.ts';
 import { createRng, nextFloat, nextInt, type RngState } from './random.ts';
+import { NO_CRISES, angerIndex, angerTransfer, resolveCrisis, steerCrisis } from './crises.ts';
 import type {
 	Character,
 	LeaderChange,
@@ -163,6 +164,7 @@ export function createWorld(rng: RngState, turn: Turn, content: Content): WorldC
 		governingPartyId,
 		governingSince: turn,
 		waves: {},
+		crises: NO_CRISES,
 		polls: [],
 		president: {
 			characterId: president.character.id,
@@ -268,6 +270,8 @@ interface TrendDrift {
 	readonly waves: Readonly<Record<string, Turn>>;
 	readonly started: readonly string[];
 	readonly shocks: WorldRecord['shocks'];
+	/** Report de la colère de ce trimestre (B-25), par parti. */
+	readonly anger: Readonly<Record<string, number>>;
 }
 
 /**
@@ -281,15 +285,20 @@ export function driftTrends(
 	/** Graine de la partie, d'où le PRNG dérivé du trimestre. */
 	seed: string,
 	content: Content,
-	ledByPlayer: string | null = null
+	ledByPlayer: string | null = null,
+	/** Variations de tendance imposées d'abord (restitution de fin de crise, B-25). */
+	adjustments: Readonly<Record<string, number>> = {}
 ): TrendDrift {
 	const balance = content.balance.world;
 	let rng = createRng(`${seed}#trend-${turn}`);
-	const trends: Record<string, number> = Object.fromEntries(
-		content.partyIds.map((partyId) => [partyId, world.parties[partyId]?.trend ?? 0])
-	);
 	const bound = (value: number): number =>
 		clamp(value, balance.minPartyStrength, balance.maxPartyStrength);
+	const trends: Record<string, number> = Object.fromEntries(
+		content.partyIds.map((partyId) => [
+			partyId,
+			bound((world.parties[partyId]?.trend ?? 0) + (adjustments[partyId] ?? 0))
+		])
+	);
 
 	// Usure du pouvoir : après la grâce, le parti au pouvoir cède régulièrement
 	// un point au premier opposant, d'où l'alternance.
@@ -363,11 +372,30 @@ export function driftTrends(
 		shocks.push({ shockId: shock.id, partyId, beneficiaries });
 	}
 
-	// Retour borné vers la référence : au-delà de l'écart toléré, un point par
-	// trimestre, sauf pour les partis pris dans une vague en cours.
+	// Colère (B-25) : au-delà du seuil, le parti au pouvoir cède de la tendance
+	// aux partis qui la captent ; pendant une grande crise, ces partis échappent
+	// au retour borné (la marche se joue à la fin de la crise).
+	const anger = angerTransfer(
+		angerIndex(world.indicators, world.crises),
+		world.governingPartyId,
+		trends,
+		content,
+		world.crises.current?.swing
+	);
+	for (const [partyId, delta] of Object.entries(anger)) {
+		trends[partyId] = bound(trends[partyId]! + delta);
+	}
+	if (world.crises.current) {
+		riding.add(world.governingPartyId);
+		for (const entry of content.world.crisisParties.anger) riding.add(entry.partyId);
+	}
+
+	// Retour borné vers la référence (force de référence, plus les marches des
+	// crises) : au-delà de l'écart toléré, un point par trimestre, sauf pour les
+	// partis pris dans une vague ou une crise en cours.
 	const parties: Record<string, PartyState> = {};
 	for (const partyId of content.partyIds) {
-		const base = content.parties[partyId]!.baseStrength;
+		const base = content.parties[partyId]!.baseStrength + (world.crises.ratchet[partyId] ?? 0);
 		let trend = trends[partyId]!;
 		if (riding.has(partyId)) {
 			parties[partyId] = { ...world.parties[partyId]!, trend };
@@ -377,7 +405,7 @@ export function driftTrends(
 		else if (trend < base - balance.trendBand) trend += 1;
 		parties[partyId] = { ...world.parties[partyId]!, trend };
 	}
-	return { parties, waves, started, shocks };
+	return { parties, waves, started, shocks, anger };
 }
 
 /** Évolution autonome du monde à la frontière, `turn` étant le nouveau trimestre (T+1). */
@@ -390,7 +418,9 @@ export function resolveWorld(
 	/** Parti dirigé par le joueur (P3-34) : sa direction n'est pas renouvelée par le monde. */
 	ledByPlayer: string | null = null,
 	/** Influence du joueur sur les partis (B-23). */
-	pull: PartyPull = {}
+	pull: PartyPull = {},
+	/** Le joueur tient une position de pouvoir : le risque de grande crise s'ouvre (B-25). */
+	playerInPower = false
 ): FrontierWorld {
 	const balance = content.balance.world;
 	let currentRng = rng;
@@ -410,9 +440,41 @@ export function resolveWorld(
 		if (next !== value) indicatorChanges.push({ indicator, delta: next - value });
 	}
 
+	// 1 bis. Grandes crises (B-25) : acte suivant ou krach, sur un PRNG dérivé.
+	const crisis = resolveCrisis(world, indicators, turn, rng.seed, content, playerInPower);
+	Object.assign(indicators, crisis.indicators);
+	const allChanges = INDICATOR_IDS.flatMap((indicator) => {
+		const delta = indicators[indicator] - world.indicators[indicator];
+		return delta === 0 ? [] : [{ indicator, delta }];
+	});
+	indicatorChanges.splice(0, indicatorChanges.length, ...allChanges);
+
 	// 2. Tendances de fond (B-23), sur un PRNG dérivé du trimestre : les tirages
-	// du monde ne décalent pas ceux du joueur.
-	const trends = driftTrends(world, turn, rng.seed, content, ledByPlayer);
+	// du monde ne décalent pas ceux du joueur. Colère et marches des crises (B-25).
+	const trends = driftTrends(
+		{ ...world, indicators, crises: crisis.crises },
+		turn,
+		rng.seed,
+		content,
+		ledByPlayer,
+		crisis.trendAdjustments
+	);
+	const current = crisis.crises.current;
+	const crises =
+		current && Object.keys(trends.anger).length > 0
+			? {
+					...crisis.crises,
+					current: {
+						...current,
+						swing: Object.fromEntries(
+							content.partyIds.flatMap((partyId) => {
+								const total = (current.swing[partyId] ?? 0) + (trends.anger[partyId] ?? 0);
+								return total === 0 ? [] : [[partyId, total]];
+							})
+						)
+					}
+				}
+			: crisis.crises;
 
 	// 3. Forces : retour vers la tendance, usure ou état de grâce du gouvernement,
 	// influence du joueur (locomotive, thèmes).
@@ -532,7 +594,8 @@ export function resolveWorld(
 		indicators,
 		parties,
 		president,
-		waves: trends.waves
+		waves: trends.waves,
+		crises
 	};
 	return {
 		world: { ...next, polls: [...world.polls, pollEntry(next, turn, content)] },
@@ -544,6 +607,11 @@ export function resolveWorld(
 			leaderChanges,
 			waves: trends.started,
 			shocks: trends.shocks,
+			crisis: crisis.record,
+			anger: content.partyIds.flatMap((partyId) => {
+				const delta = trends.anger[partyId] ?? 0;
+				return delta === 0 ? [] : [{ partyId, delta }];
+			}),
 			president: presidentRecord
 		}
 	};
@@ -561,7 +629,8 @@ export type PoliticalEffect = Extract<
 			| 'addMediaRelation'
 			| 'giveInterview'
 			| 'partyBid'
-			| 'rallySupport';
+			| 'rallySupport'
+			| 'steerCrisis';
 	}
 >;
 
@@ -575,7 +644,8 @@ export function isPoliticalEffect(effect: Effect): effect is PoliticalEffect {
 		effect.op === 'addMediaRelation' ||
 		effect.op === 'giveInterview' ||
 		effect.op === 'partyBid' ||
-		effect.op === 'rallySupport'
+		effect.op === 'rallySupport' ||
+		effect.op === 'steerCrisis'
 	);
 }
 
@@ -711,6 +781,15 @@ export function applyPoliticalEffect(
 				player: { ...player, partyCareer: { ...player.partyCareer, bid: { ...bid, rallies } } },
 				world,
 				changes: [{ kind: 'partyBid', posture: bid.posture, rallies }]
+			};
+		}
+		case 'steerCrisis': {
+			const steered = steerCrisis(world.crises, effect.turns, effect.anger);
+			if (steered.turns === 0 && steered.anger === 0) return { player, world, changes: [] };
+			return {
+				player,
+				world: { ...world, crises: steered.crises },
+				changes: [{ kind: 'crisis', turns: steered.turns, anger: steered.anger }]
 			};
 		}
 		case 'addSupport': {

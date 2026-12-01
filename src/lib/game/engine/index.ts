@@ -10,7 +10,7 @@
  */
 
 /** Version des règles du moteur, enregistrée plus tard dans les sauvegardes. */
-export const RULES_VERSION = '0.60.0';
+export const RULES_VERSION = '0.61.0';
 
 export { candidacyRoleOf } from './plan.ts';
 export {
@@ -66,6 +66,7 @@ export { ambitionVerdict, updateAmbition, type AmbitionVerdict } from './ambitio
 export { congressAppraisal, partyLedByPlayer, resolvePartyCareer } from './party.ts';
 export { governmentPost, governmentStature, resolveGovernment } from './government.ts';
 export { cohabitation, primeMinisterId } from './world.ts';
+export { angerIndex, crisisActNumber, crisisRisk, inPowerPosition, partyShare } from './crises.ts';
 export { effectiveSystem, listSystem, seatsFor } from './ballots.ts';
 export {
 	MERGE_PROXIMITY_LABELS,
@@ -181,6 +182,9 @@ export {
 	type PoliticalChange,
 	type WorldRecord,
 	type WorldState,
+	type ActiveCrisis,
+	type CrisesState,
+	type CrisisAct,
 	type ActivistsRecord,
 	type EmploymentRecord,
 	type JobRecord

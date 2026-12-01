@@ -1,5 +1,6 @@
 <script lang="ts">
 	import {
+		Activity,
 		ChartLine,
 		ChevronRight,
 		Crown,
@@ -194,6 +195,96 @@
 				<PollCurve polls={world.polls} />
 			</Tile>
 
+			<Tile
+				id="conjuncture"
+				title="Conjoncture et colère"
+				icon={Activity}
+				summary={view.sections.conjuncture}
+				wide
+			>
+				{@const crisis = world.crisis}
+				<div class="flex flex-col gap-3 text-sm" data-testid="conjuncture">
+					{#if crisis.current}
+						<div class="flex flex-wrap items-center gap-x-4 gap-y-2" data-testid="crisis-current">
+							{#key crisis.current.step}
+								<span
+									class="rc-stamp rc-stamp--land {crisis.current.step === 3
+										? 'rc-stamp--positive'
+										: 'rc-stamp--danger'}"
+								>
+									{crisis.current.actLabel}
+								</span>
+							{/key}
+							<p class="min-w-0 flex-1">
+								<span class="font-semibold">{crisis.current.label}</span>
+								<span class="text-muted">, {crisis.current.since}</span>
+							</p>
+						</div>
+						<ol class="crisis-acts" aria-label="Les trois actes de la crise">
+							{#each ['Krach', 'Récession', 'Reprise'] as act, index (act)}
+								<li
+									class:crisis-acts__done={index + 1 < crisis.current.step}
+									class:crisis-acts__now={index + 1 === crisis.current.step}
+									aria-current={index + 1 === crisis.current.step ? 'step' : undefined}
+								>
+									{act}
+								</li>
+							{/each}
+						</ol>
+						<p class="text-muted">{crisis.current.description}</p>
+					{:else}
+						<p data-testid="crisis-outlook" class:text-warning={crisis.outlookLevel !== 'calm'}>
+							{crisis.outlook}
+						</p>
+					{/if}
+					<div class="grid gap-4 md:grid-cols-2">
+						<div class="flex flex-col gap-1" data-testid="anger">
+							<p class="flex items-baseline justify-between gap-2">
+								<span>Colère sociale</span>
+								<span
+									class="font-semibold"
+									class:text-warning={crisis.anger.level === 'worry'}
+									class:text-danger={crisis.anger.level === 'alarm'}
+								>
+									{crisis.anger.label}
+								</span>
+							</p>
+							<div class="rc-gauge" style:--v={Math.min(100, crisis.anger.value * 2)}>
+								<span
+									class="rc-gauge__fill"
+									style:--res={crisis.anger.level === 'calm'
+										? 'var(--color-muted)'
+										: crisis.anger.level === 'worry'
+											? 'var(--color-warning)'
+											: 'var(--color-danger)'}
+								></span>
+							</div>
+							<p class="text-xs text-muted">
+								{crisis.anger.spilling
+									? 'La colère profite aux extrêmes, au détriment du gouvernement.'
+									: 'Économie et climat social sous la normale nourrissent la colère.'}
+							</p>
+						</div>
+						<div class="flex flex-col gap-1" data-testid="far-right">
+							<p class="flex items-baseline justify-between gap-2">
+								<span>{crisis.farRight.name}</span>
+								<span class="font-semibold tabular-nums">{crisis.farRight.share} %</span>
+							</p>
+							<p class="text-xs text-muted">
+								{crisis.farRight.cordonQuestion
+									? 'Au-delà d’un électeur sur cinq : le cordon sanitaire est en question.'
+									: 'Le cordon sanitaire tient : aucun accord n’est sur la table.'}
+							</p>
+						</div>
+					</div>
+					{#if crisis.past.length > 0}
+						<p class="text-xs text-muted" data-testid="crisis-past">
+							Crises passées : {crisis.past.map((entry) => entry.text).join(' · ')}
+						</p>
+					{/if}
+				</div>
+			</Tile>
+
 			<Tile id="context" title="Contexte national" icon={Flag} summary={view.sections.context} wide>
 				<div class="flex flex-col gap-1 text-sm">
 					<p>
@@ -375,3 +466,26 @@
 		{/snippet}
 	</Sheet>
 {/if}
+
+<style>
+	/* Arc en trois actes (B-25) : étapes passées, en cours, à venir. */
+	.crisis-acts {
+		display: flex;
+		gap: 4px;
+		font-size: 12px;
+	}
+	.crisis-acts li {
+		flex: 1;
+		padding: 2px 8px;
+		border-top: 3px solid var(--color-line);
+		color: var(--color-muted);
+	}
+	.crisis-acts__done {
+		border-color: var(--color-ink) !important;
+	}
+	.crisis-acts__now {
+		border-color: var(--color-danger) !important;
+		color: var(--color-ink) !important;
+		font-weight: 600;
+	}
+</style>

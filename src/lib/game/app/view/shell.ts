@@ -258,6 +258,7 @@ export type SectionId =
 	| 'mandates'
 	| 'party'
 	| 'polls'
+	| 'conjuncture'
 	| 'media'
 	| 'health'
 	| 'justice'
@@ -349,6 +350,9 @@ export function buildSectionSummaries(
 		context: `Gouvernement : ${world.governingParty}${world.executive.cohabitation ? ', cohabitation' : ''} · ${world.era.label}.`,
 		parties: `${plural(world.parties.length, 'parti')} · vous : ${world.partyAcronym ?? 'sans étiquette'}.`,
 		polls: `Depuis ${world.polls.points[0]?.year ?? 2000} · ${plural(world.polls.alternances, 'alternance')}.`,
+		conjuncture: world.crisis.current
+			? `${world.crisis.current.label} · ${world.crisis.current.actLabel.toLocaleLowerCase('fr')}.`
+			: `Colère sociale ${world.crisis.anger.label.toLocaleLowerCase('fr')} · ${plural(world.crisis.past.length, 'grande crise', 'grandes crises')} depuis 2000.`,
 		institutions:
 			world.institutions.history.length === 0
 				? 'Aucune réforme depuis 2000.'

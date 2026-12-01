@@ -494,5 +494,23 @@
 		"luckyPercent": 200,
 		"flopChancePercent": 15,
 		"flopPercent": 0
+	},
+	"crises": {
+		"firstYear": 2007,
+		"openYear": 2015,
+		"powerMandateRank": 40,
+		"powerMayorTownSizes": ["town_size.medium_town"],
+		"powerPartyRank": 2,
+		"baseRiskPerMille": 2,
+		"riskGrowthPerMille": 1,
+		"maxRiskPerMille": 50,
+		"respiteTurns": { "min": 24, "max": 32 },
+		"recoveryTurns": 4,
+		"worryPerMille": 15,
+		"alarmPerMille": 35,
+		"angerThreshold": 25,
+		"angerDivisor": 10,
+		"angerMaxPerTurn": 2,
+		"ratchetGiveBackPercent": 50
 	}
 }
