@@ -314,3 +314,15 @@ Le créateur a fait refaire l’interface par Claude Design à partir de l’ét
 - **Gabarits** : carte 176 × 240 (bandeau 104), carte de choix 232 × 196, mini-carte 84 × 112, navigation 200 px, carnet 300 px, barre du bas 60 px.
 - **Mouvement** : durées et courbes en variables (`--dur-*`, `--ease-*`), coupées sous `prefers-reduced-motion`.
 - **Code** : tokens dans `src/routes/layout.css`, composants en classes `rc-*` dans `src/lib/styles/redesign.css` (traduction de `css/components.css` de l’export, variables renommées `--color-*` et `--size-*`). Les composants Svelte posent ces classes ; `js/rcm.js` de l’export n’est qu’une référence de balisage.
+
+## 12. Juice (B-26, 1er décembre 2026)
+
+Chaque geste du joueur reçoit une réponse immédiate, proportionnée et un peu exagérée, dans l’identité « dossier et presse ». Réglages communs dans `components/common/motion.ts`, styles dans `styles/juice.css`.
+
+- **Règles** : 150 à 400 ms par geste (tokens `--dur-*`) ; toute animation part d’un état caché et arrive au style naturel, si bien que la couper laisse l’état final lisible ; un clic ou une touche pendant une séquence la termine (`rc-juice-skip`) ; rien ne bouge sous `prefers-reduced-motion` ; aucune dépendance, aucun son.
+- **Fin du trimestre** (le moment fort) : la note de cabinet s’ouvre sur « Vos activités », les cartes jouées retournées une à une (dos de chemise bleu, 320 ms, distribution tenue en moins d’une seconde) avec leurs variations réelles ; une issue contrastée fait rouler le dé puis pose son tampon « Heureux hasard » ou « Raté » ; « Le coup du trimestre » est marqué. Puis les compteurs de variation montent (gain) ou chutent (perte). Mise en scène jouée une seule fois : rouverte depuis l’en-tête, la note s’affiche d’emblée.
+- **Palier franchi** : grand tampon vert en travers de la note (base militante qui monte d’un palier, cadre ou chef du parti), légère secousse, puis il se retire et reste en petit à la place de « Confidentiel ».
+- **Soir d’élection** : bandeau de plateau télé au-dessus du procès-verbal, barres du tour décisif qui montent l’une après l’autre (la vôtre en rouge), puis le tampon « Victoire » ou « Défaite ».
+- **Cartes** : soulevées au survol (B-21) ; une activité ajoutée au plan glisse dans le carnet avec un léger rebond.
+- **Mauvaise nouvelle** : la coupure de presse critique arrive froissée ; les pertes chutent dans les compteurs.
+

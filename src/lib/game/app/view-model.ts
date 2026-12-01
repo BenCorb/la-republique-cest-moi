@@ -182,8 +182,10 @@ export type { MediaActionView, MediaOutletView, MediaView, PressItemView } from 
 export type {
 	NoteChartView,
 	NoteHighlightView,
+	NoteMilestoneView,
 	NoteVariationView,
 	OutcomeView,
+	PlayedCardView,
 	QuarterNoteView
 } from './view/note.ts';
 export type {

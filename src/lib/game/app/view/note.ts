@@ -135,6 +135,38 @@ export interface NoteHighlightView {
 }
 
 /**
+ * Activité jouée au trimestre (B-26) : la carte retournée au dépouillement de la
+ * note, avec ses variations réelles et son issue contrastée éventuelle.
+ */
+export interface PlayedCardView {
+	readonly key: string;
+	readonly label: string;
+	readonly icon: ActionIcon | null;
+	readonly theme: string | null;
+	readonly timeCost: number;
+	/** Variations réelles de l'activité, les plus visibles d'abord. */
+	readonly chips: readonly ChipView[];
+	/** Issue contrastée (B-24) : coup de chance, raté, ou `null` (normale). */
+	readonly outcome: 'lucky' | 'flop' | null;
+	/** Mot du tampon de l'issue (« Heureux hasard », « Raté »), sinon `null`. */
+	readonly outcomeLabel: string | null;
+	/** L'activité qui a le plus rapporté (« Le coup du trimestre »). */
+	readonly best: boolean;
+}
+
+/**
+ * Palier franchi au trimestre (B-26) : tampon officiel posé en travers de la note.
+ * Base militante qui monte d'un palier, promotion ou victoire au congrès du parti.
+ */
+export interface NoteMilestoneView {
+	readonly key: string;
+	/** Mot du tampon (« Comité local »). */
+	readonly stamp: string;
+	/** Phrase pour le lecteur d'écran et la légende (« Palier franchi : … »). */
+	readonly caption: string;
+}
+
+/**
  * Note de cabinet du dernier trimestre (P3-14, version « suivi de partie ») :
  * nouvelle date, évolution des statistiques, faits marquants entre les deux
  * trimestres. Tirée du journal sauvegardé : rouvrable, jamais rejouée.
@@ -153,6 +185,75 @@ export interface QuarterNoteView {
 	readonly journalLines: number;
 	/** Activités retirées du plan reconduit (P3-11). */
 	readonly adjustments: readonly string[];
+	/** Activités jouées, dans l'ordre du plan (B-26, dépouillement). */
+	readonly played: readonly PlayedCardView[];
+	/** Palier le plus marquant du trimestre (B-26), sinon `null`. */
+	readonly milestone: NoteMilestoneView | null;
+}
+
+/** Activités du trimestre en cartes (B-26), dans l'ordre d'exécution. */
+function playedCards(entry: HistoryEntry, state: GameState, content: Content): PlayedCardView[] {
+	const best = bestActivity(entry);
+	return entry.steps.flatMap((step, index): PlayedCardView[] => {
+		const definition = content.actions[step.id];
+		// Démarches sans temps (B-05) : signées, pas jouées ; elles restent au journal.
+		if (step.kind !== 'action' || (definition?.timeCost ?? 0) === 0) return [];
+		const { chips } = effectChips({ ...step, people: [] }, state, content);
+		return [
+			{
+				key: `${index}:${step.id}`,
+				label: definition?.label ?? step.id,
+				icon: definition?.icon ?? null,
+				theme: agendaThemeOf(definition, content),
+				timeCost: definition?.timeCost ?? 0,
+				chips,
+				outcome: step.outcome,
+				outcomeLabel: step.outcome ? OUTCOME_TITLES[step.outcome] : null,
+				best: step === best
+			}
+		];
+	});
+}
+
+/**
+ * Palier du trimestre (B-26) : chef du parti, puis cadre, puis base militante qui
+ * monte. Une seule cérémonie par note ; les reculs restent des faits ordinaires.
+ */
+function quarterMilestone(entry: HistoryEntry, content: Content): NoteMilestoneView | null {
+	const ranks = (entry.deadlines?.mandates ?? []).flatMap((change) =>
+		change.kind === 'partyRank' ? [change] : []
+	);
+	const party = (partyId: string): string => content.parties[partyId]?.acronym ?? partyId;
+	const leader = ranks.find(
+		(change) => change.rank === 'leader' && change.reason === 'congress_won'
+	);
+	if (leader)
+		return {
+			key: `party:${leader.partyId}:leader`,
+			stamp: 'Chef du parti',
+			caption: `Palier franchi : le congrès vous porte à la tête du ${party(leader.partyId)}.`
+		};
+	const cadre = ranks.find((change) => change.rank === 'cadre' && change.reason === 'promotion');
+	if (cadre)
+		return {
+			key: `party:${cadre.partyId}:cadre`,
+			stamp: 'Cadre du parti',
+			caption: `Palier franchi : le ${party(cadre.partyId)} vous compte parmi ses cadres.`
+		};
+	const base = entry.activists;
+	if (base && base.tierAfter !== base.tierBefore) {
+		const tiers = content.balance.activists.tiers;
+		const after = tiers.findIndex((tier) => tier.id === base.tierAfter);
+		if (after > tiers.findIndex((tier) => tier.id === base.tierBefore)) {
+			const label = tiers[after]?.label ?? base.tierAfter;
+			return {
+				key: `activists:${base.tierAfter}`,
+				stamp: label,
+				caption: `Palier franchi : votre base militante devient « ${label} ».`
+			};
+		}
+	}
+	return null;
 }
 
 /** Phrase de repli (choix sans récit au catalogue) : sobre, tirée de l'effet le plus visible. */
@@ -652,6 +753,8 @@ export function buildQuarterNote(
 		variations,
 		highlights: shown,
 		journalLines: Math.max(0, journalLines - shown.length),
-		adjustments: adjustments.find((adjustment) => adjustment.turn === state.turn)?.lines ?? []
+		adjustments: adjustments.find((adjustment) => adjustment.turn === state.turn)?.lines ?? [],
+		played: playedCards(entry, state, content),
+		milestone: quarterMilestone(entry, content)
 	};
 }

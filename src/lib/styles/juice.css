@@ -1,0 +1,408 @@
+/*
+ * Juice (B-26, DESIGN.md §12) : réponses animées, sobres et passables.
+ *
+ * Règle de construction : chaque animation part d'un état caché ou décalé et
+ * arrive au style naturel de l'élément (`both`). Retirer l'animation — clic qui
+ * passe la séquence (`.rc-juice-skip`), mouvement réduit (règle globale de
+ * layout.css et de redesign.css) — laisse donc toujours l'état final lisible.
+ * Durées : 150 à 400 ms par geste (tokens --dur-* de layout.css).
+ */
+
+/* ---------- Séquence passable ---------- */
+.rc-juice-skip,
+.rc-juice-skip *,
+.rc-juice-skip *::before,
+.rc-juice-skip *::after {
+	animation: none !important;
+}
+
+/* ---------- Dépouillement du trimestre : cartes retournées ---------- */
+.rc-deal {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+	gap: 10px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	perspective: 900px;
+}
+.rc-deal__card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	border: 1px solid var(--color-line);
+	border-radius: var(--radius-md);
+	background: var(--color-surface);
+	box-shadow: var(--shadow-card);
+	--theme: var(--color-cat-other);
+	transform-origin: 50% 50%;
+	animation: rc-deal-flip 320ms var(--ease-out) var(--deal-delay, 0ms) both;
+}
+/* Dos de la carte (chemise de dossier) : visible pendant la première moitié du retournement. */
+.rc-deal__card::after {
+	content: '';
+	position: absolute;
+	inset: -1px;
+	border-radius: inherit;
+	background:
+		repeating-linear-gradient(
+			135deg,
+			transparent 0 6px,
+			color-mix(in srgb, var(--color-on-primary) 12%, transparent) 6px 7px
+		),
+		var(--color-primary);
+	pointer-events: none;
+	opacity: 0;
+	animation: rc-deal-back 320ms linear var(--deal-delay, 0ms) both;
+}
+@keyframes rc-deal-flip {
+	from {
+		transform: rotateY(180deg) translateY(-6px);
+	}
+	to {
+		transform: none;
+	}
+}
+@keyframes rc-deal-back {
+	0%,
+	49% {
+		opacity: 1;
+	}
+	50%,
+	100% {
+		opacity: 0;
+	}
+}
+.rc-deal__band {
+	position: relative;
+	display: grid;
+	place-items: center;
+	height: 34px;
+	border-radius: calc(var(--radius-md) - 1px) calc(var(--radius-md) - 1px) 0 0;
+	background: var(--theme);
+	color: var(--color-on-primary);
+}
+.rc-deal__time {
+	position: absolute;
+	top: 7px;
+	left: 6px;
+	display: inline-flex;
+	align-items: center;
+	gap: 1px;
+	height: 18px;
+	padding: 0 5px 0 3px;
+	border-radius: var(--radius-pill);
+	background: var(--color-surface);
+	color: var(--color-res-time);
+	font-family: var(--font-display);
+	font-size: 12px;
+	line-height: 1;
+}
+.rc-deal__die {
+	position: absolute;
+	top: 7px;
+	right: 6px;
+	display: grid;
+	place-items: center;
+	width: 20px;
+	height: 20px;
+	border-radius: var(--radius-sm);
+	background: var(--color-surface);
+	color: var(--color-ink);
+	animation: rc-deal-roll 380ms var(--ease-out) var(--roll-delay, 0ms) both;
+}
+@keyframes rc-deal-roll {
+	0% {
+		rotate: -200deg;
+		scale: 0.6;
+	}
+	70% {
+		rotate: 20deg;
+		scale: 1.15;
+	}
+	100% {
+		rotate: 0deg;
+		scale: 1;
+	}
+}
+.rc-deal__title {
+	padding: 6px 8px 0;
+	font-family: var(--font-display);
+	font-size: 13px;
+	line-height: 16px;
+	font-weight: 700;
+	color: var(--color-ink);
+	hyphens: auto;
+	overflow-wrap: anywhere;
+}
+.rc-deal__chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	padding: 6px 8px 8px;
+	margin-top: auto;
+}
+.rc-deal__none {
+	padding: 6px 8px 8px;
+	margin-top: auto;
+	font-size: 11px;
+	color: var(--color-muted);
+}
+/* Issue contrastée : liseré de la carte et tampon posé de travers sur le coin. */
+.rc-deal__card--lucky {
+	border-color: var(--color-gain-line);
+}
+.rc-deal__card--flop {
+	border-color: var(--color-cost-line);
+}
+.rc-deal__mark {
+	position: absolute;
+	right: -6px;
+	bottom: -9px;
+	z-index: 1;
+	padding: 0 6px;
+	font-size: 10px;
+	line-height: 16px;
+	border-width: 2px;
+	background: var(--color-paper-note);
+	animation: rc-stamp var(--dur-stamp) var(--ease-stamp) var(--mark-delay, 0ms) both;
+}
+.rc-deal__mark--best {
+	display: inline-flex;
+	align-items: center;
+	gap: 3px;
+	rotate: -3deg;
+	border: 1.5px solid var(--color-positive);
+	border-radius: var(--radius-sm);
+	color: var(--color-positive);
+	font-family: var(--font-display);
+	letter-spacing: 0.02em;
+}
+.rc-deal__card--lucky,
+.rc-deal__card--flop,
+.rc-deal__card--best {
+	margin-bottom: 6px;
+}
+
+/* ---------- Compteurs de la note : le chiffre monte (gain) ou chute (perte) ---------- */
+.rc-odo {
+	display: inline-block;
+	animation: rc-odo-up 300ms var(--ease-out) var(--odo-delay, 0ms) both;
+}
+.rc-odo--cost {
+	animation-name: rc-odo-down;
+}
+@keyframes rc-odo-up {
+	from {
+		opacity: 0;
+		translate: 0 0.8em;
+	}
+	to {
+		opacity: 1;
+		translate: 0 0;
+	}
+}
+@keyframes rc-odo-down {
+	0% {
+		opacity: 0;
+		translate: 0 -0.8em;
+	}
+	70% {
+		opacity: 1;
+		translate: 0 0.12em;
+	}
+	100% {
+		opacity: 1;
+		translate: 0 0;
+	}
+}
+
+/* ---------- Palier franchi : grand tampon en travers, légère secousse ---------- */
+.rc-milestone {
+	position: absolute;
+	inset: 0;
+	z-index: 5;
+	display: grid;
+	place-items: center;
+	pointer-events: none;
+	visibility: hidden;
+	animation: rc-milestone-hold 1300ms linear var(--thud-delay, 0ms) both;
+}
+.rc-milestone__stamp {
+	padding: 6px 22px;
+	border-width: 4px;
+	font-size: clamp(28px, 4.5vw, 44px);
+	letter-spacing: 0.1em;
+	background: color-mix(in srgb, var(--color-paper-note) 88%, transparent);
+	box-shadow: var(--shadow-window);
+	rotate: -8deg;
+	animation: rc-milestone-land 360ms var(--ease-stamp) var(--thud-delay, 0ms) both;
+}
+@keyframes rc-milestone-hold {
+	0%,
+	80% {
+		visibility: visible;
+		opacity: 1;
+	}
+	100% {
+		visibility: hidden;
+		opacity: 0;
+	}
+}
+@keyframes rc-milestone-land {
+	from {
+		scale: 2.4;
+		opacity: 0;
+		rotate: -16deg;
+	}
+	to {
+		scale: 1;
+		opacity: 1;
+		rotate: -8deg;
+	}
+}
+/* Garde l'entrée de la fenêtre (rc-rise) ; la secousse ne s'applique que pendant qu'elle joue. */
+.rc-window.rc-window--thud {
+	animation:
+		rc-rise 0.22s var(--ease-out) both,
+		rc-thud 180ms ease-out calc(var(--thud-delay, 0ms) + 260ms);
+}
+@keyframes rc-thud {
+	0%,
+	100% {
+		translate: 0 0;
+	}
+	30% {
+		translate: 0 3px;
+	}
+	60% {
+		translate: 0 -1px;
+	}
+}
+
+/* ---------- Soir d'élection : barres qui montent, puis le tampon de la Une ---------- */
+.rc-tv {
+	position: relative;
+	margin-top: 10px;
+	padding: 10px 12px 12px;
+	border-radius: var(--radius-md);
+	background: var(--color-primary);
+	color: var(--color-on-primary);
+}
+.rc-tv__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 8px;
+}
+.rc-tv__round {
+	margin: 0;
+	font-family: var(--font-display);
+	font-size: 13px;
+	opacity: 0.8;
+}
+.rc-tv__bars {
+	display: grid;
+	gap: 5px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.rc-tv__row {
+	display: grid;
+	grid-template-columns: minmax(0, 10rem) 1fr 3.6rem;
+	align-items: center;
+	gap: 8px;
+	font-size: 13px;
+}
+.rc-tv__name {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.rc-tv__label {
+	display: block;
+	opacity: 0.7;
+	font-size: 11px;
+	line-height: 13px;
+}
+.rc-tv__row--mine .rc-tv__name {
+	font-weight: 700;
+}
+.rc-tv__track {
+	height: 14px;
+	border-radius: var(--radius-sm);
+	background: color-mix(in srgb, var(--color-on-primary) 14%, transparent);
+	overflow: hidden;
+}
+.rc-tv__fill {
+	display: block;
+	height: 100%;
+	background: color-mix(in srgb, var(--color-on-primary) 55%, transparent);
+	transform-origin: left center;
+	animation: rc-tv-rise 400ms var(--ease-out) calc(var(--bar-delay, 0ms) + var(--tv-offset, 0ms))
+		both;
+}
+.rc-tv__row--mine .rc-tv__fill {
+	background: var(--color-tricolor-red);
+}
+.rc-tv__value {
+	text-align: right;
+	font-family: var(--font-display);
+	font-variant-numeric: tabular-nums;
+	animation: rc-tv-value 200ms ease-out calc(var(--bar-delay, 0ms) + var(--tv-offset, 0ms)) both;
+}
+@keyframes rc-tv-rise {
+	from {
+		scale: 0 1;
+	}
+	to {
+		scale: 1 1;
+	}
+}
+@keyframes rc-tv-value {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+.rc-tv__stamp {
+	flex: none;
+	background: var(--color-paper-note);
+	animation: rc-stamp var(--dur-stamp) var(--ease-stamp)
+		calc(var(--stamp-delay, 0ms) + var(--tv-offset, 0ms)) both;
+}
+
+/* ---------- Mauvaise nouvelle : la coupure critique arrive froissée ---------- */
+.rc-press--crumpled {
+	rotate: -1.4deg;
+	background-image:
+		linear-gradient(
+			115deg,
+			transparent 30%,
+			color-mix(in srgb, var(--color-ink) 7%, transparent) 31%,
+			transparent 34%
+		),
+		linear-gradient(
+			200deg,
+			transparent 55%,
+			color-mix(in srgb, var(--color-ink) 6%, transparent) 56%,
+			transparent 59%
+		);
+	animation: rc-crumple 340ms var(--ease-out) var(--odo-delay, 0ms) both;
+}
+@keyframes rc-crumple {
+	from {
+		scale: 0.92;
+		rotate: -5deg;
+		opacity: 0;
+	}
+	to {
+		scale: 1;
+		rotate: -1.4deg;
+		opacity: 1;
+	}
+}

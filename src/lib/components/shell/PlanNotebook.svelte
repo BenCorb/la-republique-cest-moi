@@ -15,6 +15,7 @@
 	} from '@lucide/svelte';
 	import TimeBar from '#lib/components/agenda/TimeBar.svelte';
 	import { actionIcon } from '#lib/components/common/action-icons.ts';
+	import { slideIntoPlan } from '#lib/components/common/motion.ts';
 	import { identityOf, themeIdentity } from '#lib/components/common/identity.ts';
 	import { pinLabel, planSegments, reservedText } from '#lib/components/agenda/plan-segments.ts';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
@@ -94,6 +95,7 @@
 						: ''} {error ? '!border-danger !shadow-[0_0_0_1px_var(--color-danger)]' : ''}"
 					style:--theme={identity.color}
 					data-testid="notebook-step"
+					in:slideIntoPlan
 					use:tip={error ? `${step.label} — ${error}` : step.label}
 				>
 					<span class="rc-mini__band" aria-hidden="true">
