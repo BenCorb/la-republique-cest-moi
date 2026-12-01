@@ -7,6 +7,7 @@ import {
 	commitTurn,
 	createGame,
 	drawOutcome,
+	fieldworkEffects,
 	forecastAction,
 	forecastReaders,
 	leverContext,
@@ -62,6 +63,8 @@ describe('leviers du catalogue réel', () => {
 		expect(canvass.filter((effect) => effect.op === 'prepareCampaign')).toEqual([
 			{ op: 'prepareCampaign', value: 6 }
 		]);
+		// Ni le bonus de palier militant (P3-19) : une seule préparation, même au plus haut palier.
+		expect(fieldworkEffects(real.actions['campaign.canvass']!, 2_000, real)).toEqual([]);
 	});
 
 	it('multiplie les Médias par l’influence, sauf l’influence, qui suit le rang', () => {
