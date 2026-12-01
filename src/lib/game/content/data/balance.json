@@ -305,7 +305,7 @@
 		"primeMinisterChancePercent": 3,
 		"leaderPrimeMinisterPercent": 10,
 		"primeMinisterKeepPercent": 40,
-		"leaderPrimeMinisterStature": 95,
+		"leaderPrimeMinisterStature": 85,
 		"reshuffleStability": 55,
 		"reshuffleChancePercent": 10,
 		"keepPopularity": 30,
@@ -427,9 +427,9 @@
 		"grantCents": {
 			"member": [0, 50000, 100000],
 			"cadre": [150000, 300000, 500000],
-			"leader": [600000, 1200000, 2500000]
+			"leader": [400000, 800000, 1500000]
 		},
-		"campaignMultiplier": 3,
+		"campaignMultiplier": 2,
 		"topUp": { "minCents": 100000, "cooldownTurns": 4, "minApparatus": 30 },
 		"campaignLoan": {
 			"feePercent": 2,

@@ -218,7 +218,13 @@ const turnEntry = z.strictObject({
 		})
 	),
 	economy: z.strictObject({
-		lifestyle: z.strictObject({ lifestyleId: id, costCents: int, unpaid: z.boolean() }),
+		lifestyle: z.strictObject({
+			lifestyleId: id,
+			costCents: int,
+			unpaid: z.boolean(),
+			livedId: id,
+			paidCents: int
+		}),
 		producers: z.array(
 			z.strictObject({
 				upgradeId: id,

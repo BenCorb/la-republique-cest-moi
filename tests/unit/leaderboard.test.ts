@@ -30,12 +30,12 @@ import { playCareer } from '../support/play.ts';
 const content = loadContentFromFiles();
 const VERSION = '0.2.1';
 
-/** Partie réelle qui atteint l'objectif « député » en dix trimestres (stratégie ambitieuse). */
+/** Partie réelle qui atteint l'objectif « député » en une trentaine de trimestres (stratégie ambitieuse). */
 let deputy: GameState;
 beforeAll(() => {
 	deputy = playCareer(
 		{
-			seed: 'a1',
+			seed: 'a5',
 			ambition: 'ambition.deputy',
 			origin: 'origin.political_dynasty',
 			identity: { firstName: 'Zoé', lastName: 'Martin', gender: 'female' }
@@ -112,7 +112,7 @@ describe('score d’un record (B-27)', () => {
 			encodeChallenge(
 				{
 					version: '0.2',
-					seed: 'a1',
+					seed: 'a5',
 					origin: 'origin.political_dynasty',
 					engagement: deputy.player.engagement,
 					region: content.defaultProfile.region,

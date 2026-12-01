@@ -1148,11 +1148,18 @@ export interface ProducerRecord {
 }
 
 export interface EconomyRecord {
-	/** Train de vie du trimestre : dépense prélevée, ou impayée (retour au plus sobre). */
+	/**
+	 * Train de vie du trimestre : dépense prélevée, ou impayée (repli sur un train
+	 * de vie moins cher que l'argent personnel couvre, sinon le plus sobre).
+	 */
 	readonly lifestyle: {
 		readonly lifestyleId: string;
 		readonly costCents: number;
 		readonly unpaid: boolean;
+		/** Train de vie réellement vécu ce trimestre. */
+		readonly livedId: string;
+		/** Montant réellement prélevé, en centimes. */
+		readonly paidCents: number;
 	};
 	readonly producers: readonly ProducerRecord[];
 	/** Variation nette de l'économie (charges et production). */

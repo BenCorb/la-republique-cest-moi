@@ -60,7 +60,13 @@ describe('scénario : passage du temps', () => {
 				turn: 0,
 				steps: [],
 				economy: {
-					lifestyle: { lifestyleId: 'lifestyle.test_modest', costCents: 0, unpaid: false },
+					lifestyle: {
+						lifestyleId: 'lifestyle.test_modest',
+						costCents: 0,
+						unpaid: false,
+						livedId: 'lifestyle.test_modest',
+						paidCents: 0
+					},
 					producers: [],
 					changes: []
 				},

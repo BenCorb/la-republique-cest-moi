@@ -67,13 +67,30 @@ describe('barème économique validé (B-08)', () => {
 		expect(issues.some((message) => message.includes('le gain des formats décroît'))).toBe(true);
 	});
 
-	it('exige un train de vie le plus sobre gratuit et des trains de vie croissants', () => {
+	it('fait payer un minimum incompressible, même au train de vie le plus sobre (créateur, 1er décembre 2026)', () => {
+		const sorted = content.lifestyleIds
+			.map((id) => content.lifestyles[id]!)
+			.sort((left, right) => left.level - right.level);
+		expect(sorted[0]!.id).toBe(content.wealth.defaultLifestyle);
+		expect(sorted[0]!.costCents).toBeGreaterThan(0);
+		// Le mi-temps le moins payé ne couvre pas le train de vie modeste : l'emploi compte.
+		const cheapestJob = Math.min(
+			...content.jobIds
+				.map((id) => content.jobs[id]!)
+				.filter((job) => !job.sinecure)
+				.map((job) => job.salaryCents)
+		);
+		const modest = content.lifestyles['lifestyle.modest']!.costCents;
+		expect(cheapestJob / 2).toBeLessThan(modest);
+		expect(cheapestJob).toBeGreaterThanOrEqual(modest);
+	});
+
+	it('exige des trains de vie croissants', () => {
 		const issues = validateWith({
 			'wealth.json': (data: { lifestyles: { level: number; costCents: number }[] }) => {
 				for (const lifestyle of data.lifestyles) lifestyle.costCents = 100_000;
 			}
 		});
-		expect(issues.some((message) => message.includes('le plus sobre est gratuit'))).toBe(true);
 		expect(issues.some((message) => message.includes('ne croît pas avec le niveau'))).toBe(true);
 	});
 

@@ -36,8 +36,43 @@ export interface ProducerForecast {
 export interface LifestyleCharge {
 	readonly lifestyleId: string;
 	readonly costCents: number;
-	/** Argent personnel insuffisant : rien n'est prélevé, le joueur revient au plus sobre. */
+	/**
+	 * Argent personnel insuffisant pour le train de vie choisi : le joueur se
+	 * replie sur le plus coûteux des trains de vie moins chers qu'il peut payer,
+	 * ou, sans rien pouvoir payer, vit au plus sobre sans rien prélever.
+	 */
 	readonly unpaid: boolean;
+	/** Train de vie réellement vécu ce trimestre (le choisi, ou celui du repli). */
+	readonly livedId: string;
+	/** Montant réellement prélevé, en centimes. */
+	readonly paidCents: number;
+}
+
+/**
+ * Train de vie du trimestre (passe d'équilibrage du 1er décembre 2026) : il se
+ * paie en entier ; à défaut, repli sur le plus coûteux des trains de vie moins
+ * chers que l'argent personnel couvre ; sans aucun, le plus sobre, impayé.
+ */
+export function lifestyleCharge(
+	lifestyleId: string,
+	cashCents: number,
+	content: Content
+): LifestyleCharge {
+	const costCents = content.lifestyles[lifestyleId]?.costCents ?? 0;
+	if (costCents <= cashCents) {
+		return { lifestyleId, costCents, unpaid: false, livedId: lifestyleId, paidCents: costCents };
+	}
+	const fallback = content.lifestyleIds
+		.map((id) => content.lifestyles[id]!)
+		.filter((option) => option.costCents < costCents && option.costCents <= cashCents)
+		.sort((left, right) => right.costCents - left.costCents)[0];
+	return {
+		lifestyleId,
+		costCents,
+		unpaid: true,
+		livedId: fallback?.id ?? content.wealth.defaultLifestyle,
+		paidCents: fallback?.costCents ?? 0
+	};
 }
 
 export interface EconomyResult {
@@ -68,6 +103,15 @@ export function assetIncome(upgrade: OwnedUpgrade, content: Content): number {
 	return Math.floor((upgrade.valueCents * asset.annualYieldPercent) / 400 / 100) * 100;
 }
 
+/** Avertissement d'un train de vie que l'argent personnel ne couvre pas. */
+export function lifestyleWarning(charge: LifestyleCharge, content: Content): string {
+	const label = (id: string): string => content.lifestyles[id]?.label ?? id;
+	if (charge.paidCents > 0) {
+		return `« ${label(charge.lifestyleId)} » n’est pas couvert par votre argent personnel : repli sur « ${label(charge.livedId).toLocaleLowerCase('fr')} », et du stress en plus.`;
+	}
+	return `Même « ${label(charge.livedId).toLocaleLowerCase('fr')} » n’est pas couvert par votre argent personnel : fins de mois impossibles, et du stress en plus. Un emploi ou des missions vous renfloueraient.`;
+}
+
 export function resolveEconomy(
 	resources: Resources,
 	upgrades: readonly OwnedUpgrade[],
@@ -82,11 +126,9 @@ export function resolveEconomy(
 		deltas.set(resource, (deltas.get(resource) ?? 0) + delta);
 	};
 
-	// 0. Train de vie, payé en entier ou pas du tout.
-	const costCents = content.lifestyles[lifestyleId]?.costCents ?? 0;
-	const unpaid = costCents > current.personalCashCents;
-	if (!unpaid && costCents > 0) add('personalCashCents', -costCents);
-	const lifestyle: LifestyleCharge = { lifestyleId, costCents, unpaid };
+	// 0. Train de vie, payé en entier, sinon repli sur un train de vie moins cher.
+	const lifestyle = lifestyleCharge(lifestyleId, current.personalCashCents, content);
+	if (lifestyle.paidCents > 0) add('personalCashCents', -lifestyle.paidCents);
 
 	// 1. Charges, dans l'ordre d'acquisition.
 	const producers: ProducerForecast[] = upgrades.map((owned) => {

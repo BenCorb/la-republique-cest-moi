@@ -209,15 +209,26 @@ describe('simulateur automatique', () => {
 		);
 	});
 
-	it('fait signer un emploi à la prudente sans le sou, puis démissionner une fois à l’aise (B-17)', () => {
+	it('fait signer un emploi à qui manque d’argent, puis démissionner une fois à l’aise (B-17)', () => {
 		const base = createGame({ seed: 'emploi', origin: 'origin.working_class' }, content);
 		const poor: GameState = { ...base, resources: { ...base.resources, personalCashCents: 0 } };
 		const take = chooseSimulationPlan(poor, 'prudent', 'emploi', content).steps.find(
 			(step) => step.kind === 'action' && step.id === 'job.take_half'
 		);
 		expect(take).toMatchObject({ kind: 'action', id: 'job.take_half' });
+		// Sans revenus réguliers, l'ambitieuse signe aussi un mi-temps (train de vie incompressible).
 		expect(
 			chooseSimulationPlan(poor, 'ambitious', 'emploi', content).steps.some(
+				(step) => step.kind === 'action' && step.id === 'job.take_half'
+			)
+		).toBe(true);
+		// À l'aise, elle ne cherche pas d'emploi.
+		const wealthy: GameState = {
+			...base,
+			resources: { ...base.resources, personalCashCents: 10_000_000 }
+		};
+		expect(
+			chooseSimulationPlan(wealthy, 'ambitious', 'emploi', content).steps.some(
 				(step) => step.kind === 'action' && step.id.startsWith('job.')
 			)
 		).toBe(false);

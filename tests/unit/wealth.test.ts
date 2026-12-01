@@ -261,7 +261,7 @@ describe('actifs patrimoniaux', () => {
 });
 
 describe('train de vie', () => {
-	it('commence au plus sobre, gratuit', () => {
+	it('commence au train de vie naturel de l’origine', () => {
 		const state = createGame({ seed: 'train' }, content);
 		expect(state.player.lifestyle).toBe('lifestyle.test_modest');
 		expect(evaluateCondition(state, { op: 'lifestyle', lifestyle: 'lifestyle.test_modest' })).toBe(
@@ -276,7 +276,9 @@ describe('train de vie', () => {
 		expect(quarterLog(lavish).economy.lifestyle).toEqual({
 			lifestyleId: 'lifestyle.test_lavish',
 			costCents: 50_000,
-			unpaid: false
+			unpaid: false,
+			livedId: 'lifestyle.test_lavish',
+			paidCents: 50_000
 		});
 		expect(lavish.state.resources.personalCashCents).toBe(
 			state.resources.personalCashCents - 50_000
@@ -331,11 +333,9 @@ describe('validation du patrimoine', () => {
 		);
 	});
 
-	it('exige un train de vie par défaut gratuit et le plus sobre', () => {
+	it('exige un train de vie par défaut le plus sobre', () => {
 		const wealth = { ...fixtureWealth, defaultLifestyle: 'lifestyle.test_lavish' };
-		expect(messages({ wealth })).toContain(
-			'le train de vie par défaut doit être le plus sobre et gratuit'
-		);
+		expect(messages({ wealth })).toContain('le train de vie par défaut doit être le plus sobre');
 	});
 
 	it('refuse un train de vie inconnu dans un effet', () => {

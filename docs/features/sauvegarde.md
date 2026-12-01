@@ -23,7 +23,7 @@ La fiabilité de la partie : sauvegarde automatique après chaque transition, co
 ## Règles en vigueur
 
 - **Enveloppe** : `format: 'republique-save'`, `saveVersion` (`SAVE_VERSION = 2`, format de la V1), `rulesVersion` et `contentVersion` (informatifs), `savedAt` (affichage seulement : aucune progression hors ligne), `state` complet (PRNG, décisions en attente, journal).
-- **Pendant la beta, toute évolution de `GameState` incrémente `SAVE_VERSION`, sans migration** (décision 0002). Version 12 (B-27) : journal de rejeu (`state.replay` : configuration de départ et commandes), validé par `persistence/replay-schema.ts`, schéma partagé avec le service du classement. Version 13 : place de colistier renégociée dans le journal (`listRank`).
+- **Pendant la beta, toute évolution de `GameState` incrémente `SAVE_VERSION`, sans migration** (décision 0002). Version 12 (B-27) : journal de rejeu (`state.replay` : configuration de départ et commandes), validé par `persistence/replay-schema.ts`, schéma partagé avec le service du classement. Version 13 : place de colistier renégociée dans le journal (`listRank`). Version 14 : train de vie réellement vécu et montant prélevé dans le journal (`economy.lifestyle.livedId`, `paidCents`).
 - **Lecture validée, dans l’ordre, sans aucune réparation** : taille ≤ 5 Mo (`too_large`) → JSON (`unreadable`) → format (`wrong_format`) → version → schéma Zod strict, invariants, références au catalogue (`invalid_state`, `incompatible_content`). Contrôle de la version :
   - future : `future_version`, « Cette sauvegarde provient d’une version plus récente du jeu. Elle n’a pas été modifiée. » ;
   - 1 (préversion : prototype, alpha, rush) : `outdated_rules`, message « préversion » ;

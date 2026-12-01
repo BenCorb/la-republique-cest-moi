@@ -32,7 +32,13 @@ function game(
 			turn: index,
 			steps: [],
 			economy: {
-				lifestyle: { lifestyleId: 'lifestyle.test_modest', costCents: 0, unpaid: false },
+				lifestyle: {
+					lifestyleId: 'lifestyle.test_modest',
+					costCents: 0,
+					unpaid: false,
+					livedId: 'lifestyle.test_modest',
+					paidCents: 0
+				},
 				producers: [],
 				changes: []
 			},
@@ -110,7 +116,13 @@ describe('achat d’une amélioration', () => {
 		]);
 		// Trimestre T : aucune production.
 		expect(quarterLog(bought).economy).toEqual({
-			lifestyle: { lifestyleId: 'lifestyle.test_modest', costCents: 0, unpaid: false },
+			lifestyle: {
+				lifestyleId: 'lifestyle.test_modest',
+				costCents: 0,
+				unpaid: false,
+				livedId: 'lifestyle.test_modest',
+				paidCents: 0
+			},
 			producers: [],
 			changes: []
 		});

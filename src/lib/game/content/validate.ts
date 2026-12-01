@@ -3172,13 +3172,6 @@ function crossCheckEconomy(
 		}
 	});
 	const lifestyles = [...wealth.lifestyles].sort((left, right) => left.level - right.level);
-	if (lifestyles[0] && lifestyles[0].costCents !== 0) {
-		issues.push({
-			source: 'wealth.json',
-			path: 'lifestyles',
-			message: 'le train de vie le plus sobre est gratuit (D-11)'
-		});
-	}
 	lifestyles.forEach((lifestyle, index) => {
 		if (index > 0 && lifestyle.costCents <= lifestyles[index - 1]!.costCents) {
 			issues.push({
@@ -3485,11 +3478,11 @@ function crossCheckWealth(
 			path: 'defaultLifestyle',
 			message: `train de vie inconnu : ${wealth.defaultLifestyle}`
 		});
-	} else if (fallback.level !== 0 || fallback.costCents !== 0) {
+	} else if (fallback.level !== 0) {
 		issues.push({
 			source: 'wealth.json',
 			path: 'defaultLifestyle',
-			message: 'le train de vie par défaut doit être le plus sobre et gratuit'
+			message: 'le train de vie par défaut doit être le plus sobre'
 		});
 	}
 	upgrades.forEach((upgrade, index) => {
