@@ -64,6 +64,7 @@ import {
 	mandateGroup
 } from './view/agenda.ts';
 import type { CareerView } from './view/career.ts';
+import { placementOffer } from './view/candidacy.ts';
 import { ballotReportView, buildCareer } from './view/career.ts';
 import type { FirstStepsView, TerritoryView } from './view/creation.ts';
 import { buildFirstSteps, buildTerritory, originBonusText } from './view/creation.ts';
@@ -153,6 +154,7 @@ export type {
 	PartyCareerView
 } from './view/career.ts';
 export { ballotReportView } from './view/career.ts';
+export type { CandidacyTicketView, PlacementOfferView, TicketStatus } from './view/candidacy.ts';
 export type {
 	CareerChoices,
 	FirstStepView,
@@ -696,7 +698,8 @@ export function projectView(
 				merge:
 					pending.eventId === content.balance.elections.contests.runoffEvent
 						? buildMergeChoice(state, mergeChoiceId(content.events[pending.eventId]), content)
-						: null
+						: null,
+				placement: placementOffer(pending.eventId, state, content)
 			}
 		: null;
 

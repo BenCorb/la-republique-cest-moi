@@ -321,7 +321,9 @@ export type Effect =
 	 * (qui nourrit les extrêmes). Sans crise en cours, aucun effet.
 	 */
 	| { readonly op: 'steerCrisis'; readonly turns: number; readonly anger: number }
-	| { readonly op: 'investitureDecision'; readonly decision: 'dissident' | 'renounce' }
+	| { readonly op: 'investitureDecision'; readonly decision: 'dissident' | 'renounce' | 'join' }
+	/** Place sur la liste de son parti : en prendre la tête (si l'appareil suit) ou la garder. */
+	| { readonly op: 'listPlacement'; readonly decision: 'lead' | 'stay' }
 	/** Préparation ajoutée à chaque campagne en cours. */
 	| { readonly op: 'prepareCampaign'; readonly value: number }
 	/**
@@ -1900,6 +1902,8 @@ export interface InvestitureBalance {
 	readonly dissidentApparatus: number;
 	/** Événement bloquant après un refus (`followUp`). */
 	readonly refusedEvent: string;
+	/** Événement bloquant après une place demandée sur la liste de son parti (`followUp`). */
+	readonly listPlaceEvent: string;
 }
 
 export interface CampaignsBalance {

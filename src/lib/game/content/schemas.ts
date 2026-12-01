@@ -241,7 +241,11 @@ export const effectSchema: z.ZodType<Effect> = z.union([
 		}),
 	z.strictObject({
 		op: z.literal('investitureDecision'),
-		decision: z.enum(['dissident', 'renounce'])
+		decision: z.enum(['dissident', 'renounce', 'join'])
+	}),
+	z.strictObject({
+		op: z.literal('listPlacement'),
+		decision: z.enum(['lead', 'stay'])
 	}),
 	z.strictObject({
 		op: z.literal('runoffDecision'),
@@ -1458,7 +1462,8 @@ export const campaignsBalanceSchema: z.ZodType<CampaignsBalance> = z.strictObjec
 		supportedFrom: nonNegativeInt,
 		disputedFrom: nonNegativeInt,
 		dissidentApparatus: nonNegativeInt,
-		refusedEvent: contentId
+		refusedEvent: contentId,
+		listPlaceEvent: contentId
 	})
 });
 

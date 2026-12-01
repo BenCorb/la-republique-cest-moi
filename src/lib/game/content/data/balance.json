@@ -188,7 +188,8 @@
 			"supportedFrom": 65,
 			"disputedFrom": 40,
 			"dissidentApparatus": 10,
-			"refusedEvent": "election.investiture_refused"
+			"refusedEvent": "election.investiture_refused",
+			"listPlaceEvent": "election.list_place"
 		}
 	},
 	"entourage": {

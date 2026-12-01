@@ -24,7 +24,7 @@ Le calendrier électoral, les candidatures libres, l’investiture, la campagne,
 - Contenu (`src/lib/game/content/data/`) : `career.json`
 - Projection (`src/lib/game/app/`, modules `view/career.ts`, `view/merges.ts`) : `CareerView`, `BallotView`, `CampaignView`, `MandateView`, `BallotReportView`, `ballotReportView`, `MergeChoiceView`, `MergePartnerView`
 - Interface (`src/lib/components/`) : `career/ElectionsBoard.svelte`, `career/MandatesBoard.svelte`, `career/BallotReport.svelte`, `events/DecisionDialog.svelte` (choix de la liste partenaire)
-- Tests (`tests/`) : `unit/career.test.ts`, `unit/campaigns.test.ts`, `unit/ballots.test.ts`, `unit/merges.test.ts`, `unit/investiture.test.ts`, `unit/list-negotiation.test.ts`, `scenarios/alpha.test.ts`
+- Tests (`tests/`) : `unit/career.test.ts`, `unit/campaigns.test.ts`, `unit/ballots.test.ts`, `unit/merges.test.ts`, `unit/investiture.test.ts`, `unit/list-negotiation.test.ts`, `unit/list-placement.test.ts`, `scenarios/alpha.test.ts`
 
 ## État V1
 
@@ -41,6 +41,12 @@ _Les règles des scrutins hors fusion restent à condenser (calendrier, forces, 
 
 **Négocier une meilleure place.** Carte de contexte du thème Parti (`party.negotiate_list_rank`), 15 points de temps et 100 € de budget politique (le déjeuner), une fois par trimestre, tant qu’une liste en campagne place le joueur au-delà de la 2e place et que les candidatures ne sont pas closes (la liste déposée, l’ordre ne bouge plus ; stat `player.listNegotiable`). Effet `negotiateListRank` sur la liste négociable dont le dépôt est le plus proche : le joueur regagne 25 % + appui × 50 % de l’écart à la 2e place (au moins une place, arrondi au supérieur ; `listNegotiation`). Issue contrastée de l’étape (B-24) : un heureux hasard multiplie les places gagnées par 2, un raté n’en fait gagner aucune ; le coût est payé dans tous les cas. Phrases d’issue propres à la carte (`outcomes` de l’action). Le journal note `listRank` (rang avant, après) ; la fiche de la candidature (Politique › Élections) rappelle la date de dépôt et la carte.
 
+**Investiture et place sur la liste (1er décembre 2026, demande de Ben).** Le joueur choisit toujours ce qu’il fait quand son parti ne le suit pas, au lieu d’une dissidence automatique :
+
+- **Conduire sa liste sans l’appui du parti.** Encarté avec moins de 15 d’appui de l’appareil (`investitureMinApparatus`), « Conduire sa liste ou se présenter » ne crée plus de candidature : c’est une demande au parti (`InvestitureRequest`), tranchée en fin de trimestre sans tirage (appui suffisant à ce moment-là ou non ; aux législatives et sénatoriales, l’investiture nationale reste tirée). Refusée, l’événement « L’investiture vous échappe » propose au début du trimestre suivant : **se rattacher à la liste du parti** (colistier investi, au rang qu’une place demandée aurait donné, `partyListOffer` ; indisponible à un scrutin uninominal), **partir en dissidence** (tête de sa propre liste, sans étiquette ni moyens, appareil − 10) ou **s’incliner** (appareil + 4). Une seconde candidature en tête au même scrutin est ensuite refusée.
+- **Place demandée sur la liste de son parti.** Hors investiture nationale, la candidature porte `placementPending` ; l’événement « Votre place sur la liste » propose au trimestre suivant de **prendre la tête de liste** (si l’appui de l’appareil atteint 15, `listHeadIssue` ; sinon le choix est grisé avec le chiffre manquant) ou de **garder la place proposée**. Sans carte du parti de la liste, pas de décision.
+- **Bulletin de candidature.** La note de cabinet ouvre sur « Votre candidature » : rang en gros chiffre sur le bandeau à la couleur du parti (« Tête », « 7e sur 33 sièges »), tampon Investi / Dissident / Sans étiquette / Sans carte / À trancher / Non investi / Retiré, et une phrase. Le même bulletin figure dans la décision (place proposée, motifs du refus) et dans son résultat (`view/candidacy.ts`, `ListTicket.svelte`).
+
 **Entre les deux tours.** Le joueur qualifié (10 % des suffrages au scrutin de liste, 12,5 % des inscrits à l’uninominal) ou fusionnable (5 % au scrutin de liste) décide dans l’événement bloquant « Entre les deux tours » : se maintenir, proposer une fusion, se désister. Les listes de l’ordinateur suivent leurs affinités (écart de positions ≤ 55) : un troisième se retire ou fusionne avec un allié mieux placé, une liste fusionnable rejoint l’allié qualifié le plus proche.
 
 **Fusion proposée par le joueur (B-15, D-01).**
@@ -55,6 +61,8 @@ _Les règles des scrutins hors fusion restent à condenser (calendrier, forces, 
 Côté moteur, la commande `chooseEvent` porte la liste sollicitée (`target`) ; le journal garde la tentative (`runoff.merge` : partenaire, proximité, interdiction, réponse). Chiffres dans `balance.json` (`elections.contests.merge`).
 
 ## Décisions provisoires à confirmer
+
+- Tête de liste locale au même seuil d’appareil (15) que « Conduire sa liste » ; rattachement sans effet sur l’appareil ; décision « Votre place sur la liste » posée même quand la tête est fermée (pour montrer pourquoi). Décision déléguée, provisoire.
 
 - Seuils de proximité (25 / 55 / 90) et chances de base (85 / 60 / 25 %) : décision déléguée, provisoire, à équilibrer en B-17.
 - « Position du parti » lue comme l’interdiction du parti du joueur (− 15 points), pas comme une stratégie nationale du parti partenaire. Décision déléguée, provisoire.

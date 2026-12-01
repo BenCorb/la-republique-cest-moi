@@ -264,13 +264,26 @@ const PARTY_RANK_REASONS: Readonly<
 	confirmed: 'congrès : votre direction est reconduite'
 };
 
+/** Décisions d'investiture et de place sur la liste, en mots (choix et activités). */
+const INVESTITURE_DECISION_LABELS: Readonly<
+	Record<'request' | 'dissident' | 'renounce' | 'join' | 'lead' | 'stay', string>
+> = {
+	request: 'Demande d’investiture',
+	dissident: 'Candidature dissidente',
+	renounce: 'Renoncement à la candidature',
+	join: 'Place sur la liste du parti',
+	lead: 'Tête de liste',
+	stay: 'Place sur la liste gardée'
+};
+
 /** Étapes d'une investiture, au journal (P3-30). */
 export const INVESTITURE_STATUS_TEXT: Readonly<Record<InvestitureRequest['status'], string>> = {
 	pending: 'investiture demandée au parti',
 	granted: 'investiture accordée : candidature déposée sous l’étiquette du parti',
 	refused: 'investiture refusée par le parti',
 	dissident: 'candidature dissidente, sans étiquette ni moyens du parti',
-	renounced: 'renoncement à la candidature, discipline saluée par l’appareil'
+	renounced: 'renoncement à la candidature, discipline saluée par l’appareil',
+	joined: 'rattachement à la liste du parti, sans en être la tête'
 };
 
 /** Issue d'une candidature après le second tour (P3-29). */
@@ -352,11 +365,7 @@ export function describeEffect(range: EffectRange, content: Content): string {
 		case 'crisis':
 			return describeCrisisSteer(range.turns, range.anger);
 		case 'investiture':
-			return range.decision === 'request'
-				? 'Demande d’investiture'
-				: range.decision === 'dissident'
-					? 'Candidature dissidente'
-					: 'Renoncement à la candidature';
+			return INVESTITURE_DECISION_LABELS[range.decision];
 		case 'fact':
 			return `Fait inscrit au registre : ${content.offenses[range.offense]?.label ?? range.offense}`;
 		case 'lifestyle':
@@ -489,6 +498,10 @@ export function politicsText(changes: readonly PoliticalChange[], content: Conte
 					return describeCrisisSteer(change.turns, change.anger).replace('Crise : ', 'crise : ');
 				case 'campaignAdvance':
 					return `avance personnelle de ${formatMoney(change.cents)} à la campagne`;
+				case 'listPlacement':
+					return change.decision === 'lead'
+						? 'tête de liste, avec l’investiture du parti'
+						: `place sur la liste gardée (${change.rank}e)`;
 				case 'listRank':
 					return change.to < change.from
 						? `place sur la liste renégociée : ${change.from}e → ${change.to}e`

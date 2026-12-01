@@ -127,6 +127,7 @@ function colistier(rank: number, seed = 'colistier'): GameState {
 		reason: null,
 		role: 'colistier',
 		listRank: rank,
+		placementPending: false,
 		resultTurn: null
 	};
 	return {

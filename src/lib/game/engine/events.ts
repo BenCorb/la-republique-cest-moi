@@ -64,6 +64,7 @@ import {
 	applyCareerEffect,
 	careerEffectIssue,
 	decideInvestiture,
+	decidePlacement,
 	pendingRunoff,
 	resolveRunoff,
 	runoffIssue,
@@ -392,9 +393,22 @@ function applyAutomaticEffects(
 			politics.push(...outcome.changes);
 		} else if (resolved.kind === 'reform') {
 			throw new Error('Proposition de réforme hors du plan.');
+		} else if (resolved.kind === 'investiture' && resolved.effect.op === 'listPlacement') {
+			// Place demandée sur la liste de son parti : en prendre la tête ou la garder.
+			const outcome = decidePlacement(career, resolved.effect.decision, player, content);
+			career = outcome.parts;
+			politics.push(...outcome.changes);
 		} else if (resolved.kind === 'investiture') {
-			// Après un refus d'investiture (P3-30) : renoncer ou se présenter en dissident.
-			const outcome = decideInvestiture(career, resolved.effect.decision, turn, content);
+			// Après un refus (P3-30) : liste du parti, dissidence ou renoncement.
+			const effect = resolved.effect as Extract<
+				typeof resolved.effect,
+				{ op: 'investitureDecision' }
+			>;
+			const outcome = decideInvestiture(career, effect.decision, turn, content, {
+				player,
+				world,
+				influence: current.influence
+			});
 			career = outcome.parts;
 			politics.push(...outcome.changes);
 			if (outcome.apparatusDelta !== 0) {

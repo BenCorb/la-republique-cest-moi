@@ -9,6 +9,7 @@ import type { EffectRange, GameState } from '../../engine/index.ts';
 import { activeStaff, displayName, effectRange, hashSeed } from '../../engine/index.ts';
 import { GAUGE_NAMES, INDICATOR_NAMES, RESOURCE_NAMES } from '../format.ts';
 import type { BallotReportView } from './career.ts';
+import type { PlacementOfferView } from './candidacy.ts';
 import type { MergeChoiceView } from './merges.ts';
 import { describeEffect, partyLabel } from './shared.ts';
 
@@ -85,6 +86,8 @@ export interface DecisionView {
 	readonly appointment: string | null;
 	/** Listes qu'une fusion d'entre-deux-tours peut solliciter (B-15), sinon `null`. */
 	readonly merge: MergeChoiceView | null;
+	/** Place sur la liste en jeu (refus du parti, place demandée), sinon `null`. */
+	readonly placement: PlacementOfferView | null;
 }
 
 /** Effets d'un choix que peut chiffrer un conseiller (ni relations, ni traits, ni carrière). */

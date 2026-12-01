@@ -66,7 +66,10 @@ export type EffectRange =
 	/** Décision d'entre-deux-tours (P3-29). */
 	| { readonly kind: 'runoff'; readonly decision: RunoffDecision }
 	/** Investiture demandée, ou décision après un refus (P3-30). */
-	| { readonly kind: 'investiture'; readonly decision: 'request' | 'dissident' | 'renounce' }
+	| {
+			readonly kind: 'investiture';
+			readonly decision: 'request' | 'dissident' | 'renounce' | 'join' | 'lead' | 'stay';
+	  }
 	| {
 			readonly kind: 'staff';
 			readonly change:
@@ -154,7 +157,7 @@ export type ResolvedEffect =
 	  }
 	| {
 			readonly kind: 'investiture';
-			readonly effect: Extract<Effect, { op: 'investitureDecision' }>;
+			readonly effect: Extract<Effect, { op: 'investitureDecision' | 'listPlacement' }>;
 			readonly rng: RngState;
 	  };
 
@@ -233,6 +236,7 @@ export function effectRange(effect: Effect): EffectRange {
 		case 'retire':
 			return { kind: 'retire' };
 		case 'investitureDecision':
+		case 'listPlacement':
 			return { kind: 'investiture', decision: effect.decision };
 		case 'hireStaff':
 			return { kind: 'staff', change: 'hire' };
@@ -326,6 +330,7 @@ export function resolveEffect(effect: Effect, rng: RngState): ResolvedEffect {
 		case 'appointment':
 			return { kind: 'career', effect, rng };
 		case 'investitureDecision':
+		case 'listPlacement':
 			return { kind: 'investiture', effect, rng };
 		case 'addRelation':
 		case 'revealTraits':

@@ -19,6 +19,8 @@ import {
 import type { ActionIcon } from '../../content/types.ts';
 import { formatCompactRange, formatResource, quoteLabel } from '../format.ts';
 import type { BallotReportView } from './career.ts';
+import type { CandidacyTicketView } from './candidacy.ts';
+import { quarterTickets, ticketsOf } from './candidacy.ts';
 import { ballotReportView, runoffReport } from './career.ts';
 import { mergeRefusalText } from './merges.ts';
 import type { PlanAdjustment } from './journal.ts';
@@ -64,6 +66,8 @@ export interface OutcomeView {
 	readonly details: readonly string[];
 	/** Procès-verbal définitif après une décision d'entre-deux-tours (P3-29). */
 	readonly report: BallotReportView | null;
+	/** Candidature tranchée par ce choix (place sur la liste, dissidence…). */
+	readonly tickets: readonly CandidacyTicketView[];
 }
 
 /** Statistique de la note : variation du trimestre et valeur atteinte (P3-14). */
@@ -189,6 +193,8 @@ export interface QuarterNoteView {
 	readonly played: readonly PlayedCardView[];
 	/** Palier le plus marquant du trimestre (B-26), sinon `null`. */
 	readonly milestone: NoteMilestoneView | null;
+	/** Candidatures déclarées ou tranchées au trimestre : rang, parti, investiture. */
+	readonly candidacies: readonly CandidacyTicketView[];
 }
 
 /** Activités du trimestre en cartes (B-26), dans l'ordre d'exécution. */
@@ -319,7 +325,8 @@ export function buildOutcome(state: GameState, content: Content): OutcomeView | 
 		written,
 		chips,
 		details,
-		report: runoffReport(entry, state, content)
+		report: runoffReport(entry, state, content),
+		tickets: ticketsOf(entry.politics, state, content)
 	};
 }
 
@@ -755,6 +762,7 @@ export function buildQuarterNote(
 		journalLines: Math.max(0, journalLines - shown.length),
 		adjustments: adjustments.find((adjustment) => adjustment.turn === state.turn)?.lines ?? [],
 		played: playedCards(entry, state, content),
-		milestone: quarterMilestone(entry, content)
+		milestone: quarterMilestone(entry, content),
+		candidacies: quarterTickets(entry, state, content)
 	};
 }

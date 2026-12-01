@@ -4,7 +4,7 @@
 			"id": "election.investiture_refused",
 			"category": "campaign",
 			"title": "L’investiture vous échappe",
-			"text": "La commission d’investiture a tranché, entre deux sandwichs et un vote à main levée : un autre portera les couleurs du parti. Le courrier est poli, les motifs le sont moins. Il reste deux chemins : se ranger, ou se présenter quand même, sans étiquette ni moyens, et avec un appareil qui ne l’oubliera pas.",
+			"text": "La commission d’investiture a tranché, entre deux sandwichs et un vote à main levée : un autre portera les couleurs du parti. Le courrier est poli, les motifs le sont moins. Trois chemins s’offrent à vous : prendre la place qu’on vous laisse sur la liste du parti, partir quand même, sans étiquette ni moyens, avec un appareil qui ne l’oubliera pas, ou vous ranger.",
 			"blocking": true,
 			"trigger": "followUp",
 			"weight": 0,
@@ -24,16 +24,64 @@
 					]
 				},
 				{
+					"id": "join",
+					"label": "Se rattacher à la liste du parti",
+					"hints": ["Une place sur la liste, pas la tête", "Investi : les moyens du parti suivent"],
+					"costs": [],
+					"effects": [{ "op": "investitureDecision", "decision": "join" }],
+					"outcome": [
+						"Vous serrez la main de la tête de liste devant les photographes. Votre nom figurera plus bas sur l’affiche, mais il y figurera, en caractères officiels."
+					]
+				},
+				{
 					"id": "dissident",
-					"label": "Se présenter en dissident",
+					"label": "Partir en dissidence",
 					"hints": [
-						"Candidature sans étiquette ni moyens du parti",
-						"L’appareil vous tourne le dos"
+						"Vous menez votre propre liste ou candidature",
+						"Sans étiquette ni moyens du parti ; l’appareil vous tourne le dos"
 					],
 					"costs": [],
 					"effects": [{ "op": "investitureDecision", "decision": "dissident" }],
 					"outcome": [
 						"Vous déposez votre candidature à la préfecture, {seul|seule}. Le parti publie un communiqué sec ; vos affiches, elles, sont déjà imprimées."
+					]
+				}
+			]
+		},
+		{
+			"id": "election.list_place",
+			"category": "campaign",
+			"title": "Votre place sur la liste",
+			"text": "La tête de liste pressentie vous reçoit entre deux cartons d’affiches. Votre place est notée au crayon : rien n’est encore imprimé. Si l’appareil vous suit, la fédération vous laisserait conduire la liste vous-même ; sinon, il faudra vous contenter du rang proposé.",
+			"blocking": true,
+			"trigger": "followUp",
+			"weight": 0,
+			"priority": 44,
+			"cooldownTurns": 0,
+			"unique": false,
+			"actors": [],
+			"choices": [
+				{
+					"id": "lead",
+					"label": "Prendre la tête de liste",
+					"hints": ["Investi par le parti, en haut de l’affiche", "La campagne repose sur vous"],
+					"costs": [],
+					"effects": [{ "op": "listPlacement", "decision": "lead" }],
+					"outcome": [
+						"La tête de liste pressentie découvre dans la presse qu’elle « a souhaité passer la main ». Votre photo remplace la sienne sur l’affiche, en plus grand."
+					]
+				},
+				{
+					"id": "stay",
+					"label": "Garder la place proposée",
+					"hints": [
+						"Campagne collective, risques partagés",
+						"Place renégociable jusqu’au dépôt de la liste"
+					],
+					"costs": [],
+					"effects": [{ "op": "listPlacement", "decision": "stay" }],
+					"outcome": [
+						"Vous acceptez la place proposée avec le sourire de qui compte bien monter. La tête de liste vous remercie de votre « esprit d’équipe »."
 					]
 				}
 			]

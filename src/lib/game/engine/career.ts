@@ -387,6 +387,14 @@ export function candidacyIssue(
 	if (role === 'head' && definition.investiture && player.partyId !== null && !viaInvestiture) {
 		return 'Encarté, demandez d’abord l’investiture de votre parti.';
 	}
+	// Le parti a déjà tranché (ou tranche) pour ce scrutin : la décision a suivi.
+	if (
+		role === 'head' &&
+		!viaInvestiture &&
+		parts.investitures.some((request) => request.ballotId === ballot.ballotId)
+	) {
+		return 'Le parti a déjà examiné votre candidature à ce scrutin.';
+	}
 	if (role === 'colistier' && !listSystem(effectiveSystem(definition, player.territory, content))) {
 		return 'Ce scrutin n’a pas de listes : seule une candidature personnelle est possible.';
 	}
@@ -434,6 +442,16 @@ export function applyCareerEffect(
 			const ballot = parts.ballots.find((entry) => entry.ballotId === target)!;
 			const apparatus = player.supports[content.balance.campaigns.apparatusGroup] ?? 0;
 			const definition = content.elections[ballot.electionId]!;
+			// Encarté sans l'appui suffisant pour conduire la liste : le parti tranche
+			// en fin de trimestre ; refusé, le joueur choisira au trimestre suivant
+			// (place sur la liste du parti, dissidence ou renoncement).
+			if (
+				role === 'head' &&
+				player.partyId !== null &&
+				apparatus < content.balance.campaigns.investitureMinApparatus
+			) {
+				return requestParty(parts, ballot, player.partyId, turn);
+			}
 			const listPartyId =
 				role !== 'colistier'
 					? null
@@ -469,6 +487,13 @@ export function applyCareerEffect(
 								content,
 								world ? partyShareOf(world, listPartyId) : null
 							),
+				// Sur la liste de son parti, hors investiture nationale : le joueur
+				// choisira au trimestre suivant entre la tête de liste et cette place.
+				placementPending:
+					role === 'colistier' &&
+					!definition.investiture &&
+					player.partyId !== null &&
+					player.partyId === listPartyId,
 				resultTurn: null
 			};
 			return {
@@ -533,27 +558,7 @@ export function applyCareerEffect(
 				return { parts, changes: [] };
 			}
 			const ballot = parts.ballots.find((entry) => entry.ballotId === target)!;
-			const request: InvestitureRequest = {
-				requestId: `investiture.${parts.investitures.length + 1}`,
-				ballotId: ballot.ballotId,
-				electionId: ballot.electionId,
-				partyId: player.partyId!,
-				requestedTurn: turn,
-				status: 'pending',
-				resolvedTurn: null,
-				reasons: []
-			};
-			return {
-				parts: { ...parts, investitures: [...parts.investitures, request] },
-				changes: [
-					{
-						kind: 'investiture',
-						requestId: request.requestId,
-						ballotId: ballot.ballotId,
-						status: 'pending'
-					}
-				]
-			};
+			return requestParty(parts, ballot, player.partyId!, turn);
 		}
 		case 'advanceCampaign': {
 			if (target === null || advanceIssue(target, parts)) return { parts, changes: [] };
@@ -722,9 +727,23 @@ export function careerEffectIssue(
 	effect: Effect,
 	parts: CareerParts,
 	content: Content | null,
-	player: Pick<PlayerState, 'ineligibleUntil' | 'territory' | 'partyId'> | null = null,
+	player: Pick<PlayerState, 'ineligibleUntil' | 'territory' | 'partyId' | 'supports'> | null = null,
 	turn: Turn = 0
 ): string | null {
+	if (effect.op === 'investitureDecision' && effect.decision === 'join') {
+		const request = refusedInvestiture(parts);
+		const definition = request ? content?.elections[request.electionId] : undefined;
+		if (!request || !definition || !player || !content) return null;
+		return listSystem(effectiveSystem(definition, player.territory, content))
+			? null
+			: 'Scrutin à un seul candidat par parti : pas de liste à rejoindre.';
+	}
+	if (effect.op === 'listPlacement' && effect.decision === 'lead') {
+		const campaign = pendingPlacement(parts);
+		return campaign && player && content
+			? listHeadIssue(campaign.electionId, player, content)
+			: null;
+	}
 	if (effect.op === 'appointment') {
 		if (effect.decision === 'decline' || !parts.appointment) return null;
 		if (player && isIneligible(player, turn)) return INELIGIBLE;
@@ -1918,8 +1937,87 @@ function headCampaign(
 		reason: null,
 		role: 'head',
 		listRank: 1,
+		placementPending: false,
 		resultTurn: null
 	};
+}
+
+/** Demande adressée au parti (investiture ou tête de liste), tranchée en fin de trimestre. */
+function requestParty(
+	parts: CareerParts,
+	ballot: Ballot,
+	partyId: string,
+	turn: Turn
+): { parts: CareerParts; changes: PoliticalChange[] } {
+	const request: InvestitureRequest = {
+		requestId: `investiture.${parts.investitures.length + 1}`,
+		ballotId: ballot.ballotId,
+		electionId: ballot.electionId,
+		partyId,
+		requestedTurn: turn,
+		status: 'pending',
+		resolvedTurn: null,
+		reasons: []
+	};
+	return {
+		parts: { ...parts, investitures: [...parts.investitures, request] },
+		changes: [
+			{
+				kind: 'investiture',
+				requestId: request.requestId,
+				ballotId: ballot.ballotId,
+				status: 'pending'
+			}
+		]
+	};
+}
+
+/**
+ * Raison pour laquelle le parti ne confie pas la tête de sa liste au joueur,
+ * ou `null` : scrutin de liste sans investiture nationale et appui suffisant
+ * de l'appareil (le même seuil que pour conduire sa liste d'emblée).
+ */
+export function listHeadIssue(
+	electionId: string,
+	player: Pick<PlayerState, 'supports' | 'partyId'>,
+	content: Content
+): string | null {
+	const definition = content.elections[electionId];
+	if (!definition) return `Élection inconnue : ${electionId}.`;
+	if (player.partyId === null) return 'Il faut être membre du parti de la liste.';
+	if (definition.investiture) return 'Ici, la tête de liste passe par l’investiture nationale.';
+	const apparatus = player.supports[content.balance.campaigns.apparatusGroup] ?? 0;
+	const need = content.balance.campaigns.investitureMinApparatus;
+	return apparatus >= need
+		? null
+		: `Il faut l’appui de l’appareil (${need}) ; vous en avez ${apparatus}.`;
+}
+
+/**
+ * Place proposée sur la liste de son parti à un encarté qui n'en a pas la tête
+ * (rattachement après un refus) : même calcul que pour une place demandée.
+ * `null` si le scrutin n'a pas de listes sur le territoire du joueur.
+ */
+export function partyListOffer(
+	ballot: Pick<Ballot, 'electionId'>,
+	partyId: string,
+	player: PlayerState,
+	influence: number,
+	world: WorldState | null,
+	content: Content
+): number | null {
+	const definition = content.elections[ballot.electionId];
+	if (!definition || !listSystem(effectiveSystem(definition, player.territory, content))) {
+		return null;
+	}
+	return colistierRank(
+		seatsFor(definition, player.territory, content),
+		player,
+		influence,
+		partyId,
+		content,
+		world ? partyShareOf(world, partyId) : null
+	);
 }
 
 /**
@@ -1947,25 +2045,40 @@ function resolveInvestitures(
 	for (const request of career.investitures) {
 		if (request.status !== 'pending') continue;
 		const ballot = parts.ballots.find((entry) => entry.ballotId === request.ballotId);
-		const appraisal = investitureAppraisal(
-			request.ballotId,
-			player,
-			influence,
-			parts.mandates,
-			content
-		);
-		const draw = nextInt(current, 1, 100);
-		current = draw.rng;
 		const open =
 			ballot?.status === 'scheduled' &&
 			player.partyId === request.partyId &&
 			candidacyIssue(request.ballotId, parts, player, turn, content, 'head', true) === null;
-		const granted = open && draw.value <= appraisal.chancePercent;
-		const reasons = granted
-			? []
-			: open
-				? appraisal.factors.filter((factor) => !factor.favorable).map((factor) => factor.label)
-				: ['votre candidature n’est plus recevable'];
+		let granted: boolean;
+		let reasons: string[];
+		if (content.elections[request.electionId]?.investiture) {
+			const appraisal = investitureAppraisal(
+				request.ballotId,
+				player,
+				influence,
+				parts.mandates,
+				content
+			);
+			const draw = nextInt(current, 1, 100);
+			current = draw.rng;
+			granted = open && draw.value <= appraisal.chancePercent;
+			reasons = granted
+				? []
+				: open
+					? appraisal.factors.filter((factor) => !factor.favorable).map((factor) => factor.label)
+					: ['votre candidature n’est plus recevable'];
+		} else {
+			// Tête d'une liste locale : l'appui de l'appareil en fin de trimestre, sans tirage.
+			granted = open && listHeadIssue(request.electionId, player, content) === null;
+			const apparatus = player.supports[content.balance.campaigns.apparatusGroup] ?? 0;
+			reasons = granted
+				? []
+				: open
+					? [
+							`l’appareil ne vous suit pas pour conduire la liste (appui ${apparatus}, il en faut ${content.balance.campaigns.investitureMinApparatus})`
+						]
+					: ['votre candidature n’est plus recevable'];
+		}
 		const status: InvestitureRequest['status'] = granted ? 'granted' : 'refused';
 		parts = {
 			...parts,
@@ -2004,22 +2117,36 @@ export function refusedInvestiture(
 }
 
 /**
- * Décision après un refus : renoncer (l'appareil apprécie la discipline) ou se
+ * Décision après un refus : se rattacher à la liste du parti sans en être la
+ * tête (scrutin de liste), renoncer (l'appareil apprécie la discipline) ou se
  * présenter en dissident, sans étiquette ni moyens du parti (l'appareil s'en
  * détourne). Renvoie la variation d'appui de l'appareil à appliquer.
  */
 export function decideInvestiture(
 	parts: CareerParts,
-	decision: 'dissident' | 'renounce',
+	decision: 'dissident' | 'renounce' | 'join',
 	turn: Turn,
-	content: Content
+	content: Content,
+	context: { player: PlayerState; world: WorldState | null; influence: number } | null = null
 ): { parts: CareerParts; changes: PoliticalChange[]; apparatusDelta: number } {
 	const request = refusedInvestiture(parts);
 	if (!request) return { parts, changes: [], apparatusDelta: 0 };
 	const rules = content.balance.campaigns.investiture;
 	const ballot = parts.ballots.find((entry) => entry.ballotId === request.ballotId);
-	const dissident = decision === 'dissident' && ballot?.status === 'scheduled';
-	const status: InvestitureRequest['status'] = dissident ? 'dissident' : 'renounced';
+	const scheduled = ballot?.status === 'scheduled';
+	const rank =
+		decision === 'join' && scheduled && context
+			? partyListOffer(
+					ballot,
+					request.partyId,
+					context.player,
+					context.influence,
+					context.world,
+					content
+				)
+			: null;
+	const status: InvestitureRequest['status'] =
+		rank !== null ? 'joined' : decision === 'dissident' && scheduled ? 'dissident' : 'renounced';
 	let career: CareerParts = {
 		...parts,
 		investitures: parts.investitures.map((entry) =>
@@ -2029,19 +2156,65 @@ export function decideInvestiture(
 	const changes: PoliticalChange[] = [
 		{ kind: 'investiture', requestId: request.requestId, ballotId: request.ballotId, status }
 	];
-	if (dissident) {
-		const campaign = headCampaign(career, ballot, request.partyId, false, turn);
+	if (status === 'dissident' || status === 'joined') {
+		const head = headCampaign(career, ballot!, request.partyId, false, turn);
+		const campaign: Campaign =
+			status === 'joined' ? { ...head, role: 'colistier', invested: true, listRank: rank! } : head;
 		career = { ...career, campaigns: [...career.campaigns, campaign] };
 		changes.push({
 			kind: 'candidacy',
 			campaignId: campaign.campaignId,
-			ballotId: ballot.ballotId,
-			invested: false
+			ballotId: ballot!.ballotId,
+			invested: campaign.invested
 		});
 	}
 	return {
 		parts: career,
 		changes,
-		apparatusDelta: dissident ? -rules.dissidentApparatus : Math.ceil(rules.dissidentApparatus / 3)
+		apparatusDelta:
+			status === 'dissident'
+				? -rules.dissidentApparatus
+				: status === 'renounced'
+					? Math.ceil(rules.dissidentApparatus / 3)
+					: 0
+	};
+}
+
+/** Place de colistier sur la liste de son parti en attente de décision, sinon `null`. */
+export function pendingPlacement(parts: Pick<CareerParts, 'campaigns'>): Campaign | null {
+	return runningCampaigns(parts.campaigns).find((campaign) => campaign.placementPending) ?? null;
+}
+
+/**
+ * Décision sur une place demandée sur la liste de son parti : en prendre la
+ * tête si l'appareil suit (investi, rang 1), ou garder la place proposée.
+ */
+export function decidePlacement(
+	parts: CareerParts,
+	decision: 'lead' | 'stay',
+	player: Pick<PlayerState, 'supports' | 'partyId'>,
+	content: Content
+): { parts: CareerParts; changes: PoliticalChange[] } {
+	const campaign = pendingPlacement(parts);
+	if (!campaign) return { parts, changes: [] };
+	const lead = decision === 'lead' && listHeadIssue(campaign.electionId, player, content) === null;
+	const updated: Campaign = lead
+		? { ...campaign, role: 'head', listRank: 1, invested: true, placementPending: false }
+		: { ...campaign, placementPending: false };
+	return {
+		parts: {
+			...parts,
+			campaigns: parts.campaigns.map((entry) =>
+				entry.campaignId === campaign.campaignId ? updated : entry
+			)
+		},
+		changes: [
+			{
+				kind: 'listPlacement',
+				campaignId: campaign.campaignId,
+				decision: lead ? 'lead' : 'stay',
+				rank: updated.listRank
+			}
+		]
 	};
 }

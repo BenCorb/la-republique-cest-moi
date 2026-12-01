@@ -477,7 +477,8 @@ export interface InvestitureRequest {
 	readonly electionId: string;
 	readonly partyId: string;
 	readonly requestedTurn: Turn;
-	readonly status: 'pending' | 'granted' | 'refused' | 'dissident' | 'renounced';
+	/** `joined` : après un refus, rattaché à la liste du parti sans en être la tête. */
+	readonly status: 'pending' | 'granted' | 'refused' | 'dissident' | 'renounced' | 'joined';
 	readonly resolvedTurn: Turn | null;
 	/** Motifs publics de la décision (facteurs défavorables), rédigés. */
 	readonly reasons: readonly string[];
@@ -514,6 +515,11 @@ export interface Campaign {
 	readonly role: 'head' | 'colistier';
 	/** Rang sur la liste, fixé à la déclaration (1 pour une tête de liste). */
 	readonly listRank: number;
+	/**
+	 * Place de colistier sur la liste de son propre parti en attente de la
+	 * décision du joueur (prendre la tête si l'appareil suit, ou garder la place).
+	 */
+	readonly placementPending: boolean;
 	/** Trimestre où le résultat est connu (fin du second tour), `null` en campagne. */
 	readonly resultTurn: Turn | null;
 }
@@ -685,6 +691,13 @@ export type PoliticalChange =
 	| { readonly kind: 'crisis'; readonly turns: number; readonly anger: number }
 	/** Avance personnelle versée à une campagne (P3-23). */
 	| { readonly kind: 'campaignAdvance'; readonly campaignId: string; readonly cents: number }
+	/** Place sur la liste du parti tranchée par le joueur : tête de liste ou place gardée. */
+	| {
+			readonly kind: 'listPlacement';
+			readonly campaignId: string;
+			readonly decision: 'lead' | 'stay';
+			readonly rank: number;
+	  }
 	/** Place de colistier renégociée : rang avant et après (inchangé après un raté). */
 	| {
 			readonly kind: 'listRank';

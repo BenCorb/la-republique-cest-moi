@@ -202,8 +202,15 @@ describe('candidature', () => {
 			'Vous êtes déjà {candidat|candidate} à cette élection.'
 		);
 
-		const dissident = commit(member(base, 'party.left'), [declare('ballot.1')]);
-		expect(dissident.state.campaigns[0]?.invested).toBe(false);
+		// Encarté sans l'appui de l'appareil : le parti refuse la tête de liste en fin
+		// de trimestre, et la décision (liste du parti, dissidence, renoncement) suit.
+		const refused = commit(member(base, 'party.left'), [declare('ballot.1')]);
+		expect(refused.state.campaigns).toEqual([]);
+		expect(refused.state.investitures[0]).toMatchObject({
+			ballotId: 'ballot.1',
+			status: 'refused'
+		});
+		expect(refused.state.events.pending[0]?.eventId).toBe('test.investiture_refused');
 		const invested = commit(withSupport(member(base, 'party.left'), 'support.members', 15), [
 			declare('ballot.1')
 		]);
@@ -403,6 +410,7 @@ describe('invariants des campagnes', () => {
 					reason: null,
 					role: 'head',
 					listRank: 1,
+					placementPending: false,
 					resultTurn: null
 				}
 			],
