@@ -224,7 +224,11 @@ describe('évolution autonome', () => {
 	it('reste immobile avec un équilibrage neutre', () => {
 		let state = createGame({ seed: 'immobile' }, content);
 		for (let turn = 0; turn < 8; turn += 1) state = commit(state, []).state;
-		expect(state.world).toStrictEqual(createGame({ seed: 'immobile' }, content).world);
+		const start = createGame({ seed: 'immobile' }, content).world;
+		// Seul le relevé des intentions de vote s'allonge, toujours identique (B-23).
+		expect({ ...state.world, polls: [] }).toStrictEqual({ ...start, polls: [] });
+		expect(state.world.polls).toHaveLength(9);
+		expect(new Set(state.world.polls.map((poll) => JSON.stringify(poll.shares))).size).toBe(1);
 	});
 
 	it('évolue sans action du joueur, dans les bornes, de façon reproductible', () => {
@@ -530,7 +534,7 @@ describe('invariants du monde', () => {
 					...base.world,
 					parties: {
 						...base.world.parties,
-						'party.left': { strength: 30, leaderId: 'character.99' }
+						'party.left': { strength: 30, trend: 30, leaderId: 'character.99' }
 					}
 				}
 			},

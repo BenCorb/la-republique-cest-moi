@@ -1,10 +1,20 @@
 <script lang="ts">
-	import { ChevronRight, Crown, Flag, Gavel, Newspaper, Plus, Vote } from '@lucide/svelte';
+	import {
+		ChartLine,
+		ChevronRight,
+		Crown,
+		Flag,
+		Gavel,
+		Newspaper,
+		Plus,
+		Vote
+	} from '@lucide/svelte';
 	import ProcedureButton from '#lib/components/common/ProcedureButton.svelte';
 	import Sheet from '#lib/components/common/Sheet.svelte';
 	import StatBar from '#lib/components/common/StatBar.svelte';
 	import NewsPanel from '#lib/components/news/NewsPanel.svelte';
 	import InstitutionsCard from '#lib/components/world/InstitutionsCard.svelte';
+	import PollCurve from '#lib/components/world/PollCurve.svelte';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
 	import { isOpen, setOpen } from './sections.svelte.ts';
 	import Tile from './Tile.svelte';
@@ -172,6 +182,16 @@
 				<p class="text-xs text-muted">
 					Barres à l’échelle de 50 %. Un clic ouvre le programme et l’adhésion.
 				</p>
+			</Tile>
+
+			<Tile
+				id="polls"
+				title="Intentions de vote depuis 2000"
+				icon={ChartLine}
+				summary={view.sections.polls}
+				wide
+			>
+				<PollCurve polls={world.polls} />
 			</Tile>
 
 			<Tile id="context" title="Contexte national" icon={Flag} summary={view.sections.context} wide>

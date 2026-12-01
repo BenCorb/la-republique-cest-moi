@@ -43,6 +43,8 @@ import {
 	type ActionDefinition,
 	type AgeBand,
 	type AxisDefinition,
+	type PartyShockDefinition,
+	type WaveDefinition,
 	type CampaignsBalance,
 	type CandidateProfileDefinition,
 	type EntourageBalance,
@@ -759,7 +761,16 @@ export const worldBalanceSchema: z.ZodType<WorldBalance> = z
 		leaderChangeChance: probability,
 		leaderMinAge: positiveInt,
 		leaderMaxAge: positiveInt,
-		leaderRetirementAge: positiveInt
+		leaderRetirementAge: positiveInt,
+		startingStrengthJitter: nonNegativeInt,
+		startingGoverningBonus: nonNegativeInt,
+		graceTurns: nonNegativeInt,
+		wearIntervalTurns: positiveInt,
+		trendBand: nonNegativeInt,
+		locomotiveDivisor: positiveInt,
+		locomotiveMax: nonNegativeInt,
+		themeMinWeight: nonNegativeInt,
+		themeMaxBonus: nonNegativeInt
 	})
 	.refine((world) => world.minPartyStrength <= world.maxPartyStrength, {
 		message: 'force minimale supérieure à la force maximale',
@@ -809,11 +820,41 @@ export const eraSchema: z.ZodType<EraDefinition> = z.strictObject({
 	fromYear: safeInt
 });
 
+const waveSchema: z.ZodType<WaveDefinition> = z
+	.strictObject({
+		id: contentId,
+		label: frenchText,
+		headline: frenchText,
+		partyId: contentId,
+		from: z.array(contentId),
+		fromYear: safeInt,
+		toYear: safeInt,
+		chancePerMille: z.number().int().min(0).max(1000),
+		turns: positiveInt,
+		gain: safeInt
+	})
+	.refine((wave) => wave.fromYear <= wave.toYear, {
+		message: 'fenêtre de vague inversée',
+		path: ['toYear']
+	});
+
+const shockSchema: z.ZodType<PartyShockDefinition> = z.strictObject({
+	id: contentId,
+	label: frenchText,
+	headline: frenchText,
+	chancePerMille: z.number().int().min(0).max(1000),
+	loss: positiveInt,
+	minTrend: nonNegativeInt
+});
+
 export const worldSchema: z.ZodType<WorldDefinition> = z.strictObject({
 	eras: z.array(eraSchema).min(1),
 	axes: z.array(axisSchema).length(AXIS_IDS.length),
 	parties: z.array(partySchema).min(2),
-	startingGoverningParty: contentId,
+	startingGoverningParties: z.array(contentId).min(1),
+	waves: z.array(waveSchema),
+	shocks: z.array(shockSchema),
+	themeOwners: z.record(contentId, z.array(contentId).min(1)),
 	names: z.strictObject({
 		female: z.array(frenchText).min(1),
 		male: z.array(frenchText).min(1),

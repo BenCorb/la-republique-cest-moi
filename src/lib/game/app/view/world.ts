@@ -17,7 +17,8 @@ import {
 	evaluateCondition,
 	formatTurn,
 	partyLedByPlayer,
-	primeMinisterId
+	primeMinisterId,
+	yearOf
 } from '../../engine/index.ts';
 import type { GaugeDescription } from '../format.ts';
 import { INDICATOR_NAMES, describeAxisPosition, describeIndicator } from '../format.ts';
@@ -78,6 +79,33 @@ export interface WorldView {
 	readonly era: { readonly label: string; readonly description: string };
 	/** Institutions modifiables (P3-05). */
 	readonly institutions: InstitutionsView;
+	/** Courbe des intentions de vote (B-23). */
+	readonly polls: PollCurveView;
+}
+
+/** Courbe des intentions de vote depuis 2000 (B-23), un point par trimestre. */
+export interface PollCurveView {
+	/** Partis dans l'ordre du catalogue (couleur fixe par parti). */
+	readonly parties: readonly {
+		readonly id: string;
+		readonly acronym: string;
+		readonly name: string;
+		readonly member: boolean;
+		readonly governing: boolean;
+		/** Dernière intention de vote, en %. */
+		readonly latest: number;
+	}[];
+	readonly points: readonly {
+		readonly turn: number;
+		readonly label: string;
+		readonly year: number;
+		/** Sigle du parti au gouvernement. */
+		readonly governing: string;
+		readonly governingPartyId: string;
+		readonly shares: Readonly<Record<string, number>>;
+	}[];
+	/** Changements de majorité depuis le début de la partie. */
+	readonly alternances: number;
 }
 
 /** Réforme possible d'un paramètre : passage au niveau voisin. */
@@ -227,7 +255,40 @@ export function buildWorld(
 		joinTimeCost: joinAction?.timeCost ?? 0,
 		joinCosts: joinAction ? amounts(joinAction.costs, -1) : [],
 		era: (({ label, description }) => ({ label, description }))(eraAt(state.turn, content)),
-		institutions: buildInstitutions(state, plan, content)
+		institutions: buildInstitutions(state, plan, content),
+		polls: buildPollCurve(state, content)
+	};
+}
+
+/** Courbe des intentions de vote depuis le début de la partie (B-23). */
+export function buildPollCurve(state: GameState, content: Content): PollCurveView {
+	const { world, player } = state;
+	const acronym = (partyId: string): string => content.parties[partyId]?.acronym ?? partyId;
+	const points = world.polls.map((poll) => ({
+		turn: poll.turn,
+		label: formatTurn(poll.turn),
+		year: yearOf(poll.turn),
+		governing: acronym(poll.governingPartyId),
+		governingPartyId: poll.governingPartyId,
+		shares: poll.shares
+	}));
+	let alternances = 0;
+	points.forEach((point, index) => {
+		if (index > 0 && point.governingPartyId !== points[index - 1]!.governingPartyId)
+			alternances += 1;
+	});
+	const latest = points.at(-1);
+	return {
+		parties: content.partyIds.map((partyId) => ({
+			id: partyId,
+			acronym: acronym(partyId),
+			name: content.parties[partyId]?.name ?? partyId,
+			member: player.partyId === partyId,
+			governing: world.governingPartyId === partyId,
+			latest: latest?.shares[partyId] ?? 0
+		})),
+		points,
+		alternances
 	};
 }
 

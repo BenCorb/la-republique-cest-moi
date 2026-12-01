@@ -257,6 +257,7 @@ export type SectionId =
 	| 'promises'
 	| 'mandates'
 	| 'party'
+	| 'polls'
 	| 'media'
 	| 'health'
 	| 'justice'
@@ -347,6 +348,7 @@ export function buildSectionSummaries(
 		relations: `${plural(view.people.filter((person) => person.active).length, 'personne connue', 'personnes connues')} · ${plural(allies, 'favorable')}.`,
 		context: `Gouvernement : ${world.governingParty}${world.executive.cohabitation ? ', cohabitation' : ''} · ${world.era.label}.`,
 		parties: `${plural(world.parties.length, 'parti')} · vous : ${world.partyAcronym ?? 'sans étiquette'}.`,
+		polls: `Depuis ${world.polls.points[0]?.year ?? 2000} · ${plural(world.polls.alternances, 'alternance')}.`,
 		institutions:
 			world.institutions.history.length === 0
 				? 'Aucune réforme depuis 2000.'

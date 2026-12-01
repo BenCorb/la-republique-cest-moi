@@ -219,6 +219,7 @@ export type {
 	InstitutionParameterView,
 	InstitutionsView,
 	PartyView,
+	PollCurveView,
 	ReformOptionView,
 	WorldView
 } from './view/world.ts';

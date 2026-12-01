@@ -44,6 +44,7 @@ import { resolvePress } from './press.ts';
 import { effectiveContent, resolveReforms } from './reforms.ts';
 import { resolveActivists } from './activists.ts';
 import { partyLedByPlayer } from './party.ts';
+import { partyPull } from './landscape.ts';
 import { resolveGovernment } from './government.ts';
 import { updateAmbition } from './ambition.ts';
 import { resolveStaffFrontier, resolveStaffProduction } from './staff.ts';
@@ -236,7 +237,15 @@ function commitTurn(
 				nextTurn,
 				people.rng,
 				content,
-				partyLedByPlayer(production.player)
+				partyLedByPlayer(production.player),
+				// Joueur locomotive et thèmes imposés (B-23).
+				partyPull(
+					wellbeing.player,
+					production.resources.influence,
+					production.career.mandates,
+					production.career.promises,
+					content
+				)
 			)
 		: null;
 

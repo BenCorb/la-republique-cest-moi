@@ -226,7 +226,19 @@ export function worldLines(
 	content: Content
 ): JournalLine[] {
 	if (!record) return [];
-	return record.leaderChanges.map((change) => {
+	// Vagues et secousses (B-23), avant les directions des partis.
+	const waves: JournalLine[] = record.waves.flatMap((waveId) => {
+		const wave = content.world.waves.find((entry) => entry.id === waveId);
+		return wave ? [{ kind: 'world' as const, text: wave.headline }] : [];
+	});
+	const shocks: JournalLine[] = record.shocks.flatMap((entry) => {
+		const shock = content.world.shocks.find((candidate) => candidate.id === entry.shockId);
+		const party = content.parties[entry.partyId]?.name ?? entry.partyId;
+		return shock
+			? [{ kind: 'world' as const, text: shock.headline.replace('{party}', party) }]
+			: [];
+	});
+	const leaders: JournalLine[] = record.leaderChanges.map((change) => {
 		const party = content.parties[change.partyId]?.name ?? change.partyId;
 		const previous = state.characters[change.previousLeaderId]?.name ?? change.previousLeaderId;
 		const leader = state.characters[change.leaderId]?.name ?? change.leaderId;
@@ -241,6 +253,7 @@ export function worldLines(
 			text: `${party} : ${previous} ${why} ; ${leader} prend la tête du parti.`
 		};
 	});
+	return [...waves, ...shocks, ...leaders];
 }
 
 function changesText(changes: readonly { resource: ResourceId; delta: number }[]): string {

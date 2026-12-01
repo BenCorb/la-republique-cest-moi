@@ -1260,6 +1260,8 @@ export function resolveDeadlines(
 			...currentWorld,
 			parties,
 			governingPartyId: governingAfter,
+			// Usure du pouvoir (B-23) : le compteur repart à l'alternance.
+			governingSince: governingAfter !== governingBefore ? turn : currentWorld.governingSince,
 			indicators: { ...currentWorld.indicators, stability }
 		};
 		if (governingAfter !== governingBefore) {

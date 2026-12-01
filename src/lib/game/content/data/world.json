@@ -160,7 +160,97 @@
 			"rebatePercent": 10
 		}
 	],
-	"startingGoverningParty": "party.ps",
+	"startingGoverningParties": ["party.ps", "party.rpr"],
+	"waves": [
+		{
+			"id": "wave.no_surge",
+			"label": "Poussée du Non",
+			"headline": "Poussée du Non : le Front du Non progresse partout, même là où personne n’avoue voter pour lui.",
+			"partyId": "party.fn",
+			"from": ["party.rpr", "party.pcf"],
+			"fromYear": 2001,
+			"toYear": 2016,
+			"chancePerMille": 19,
+			"turns": 12,
+			"gain": 7
+		},
+		{
+			"id": "wave.green",
+			"label": "Vague verte",
+			"headline": "Vague verte : Les Verts Divisés gagnent des voix, et découvrent qu’il faudra se mettre d’accord pour s’en servir.",
+			"partyId": "party.lvd",
+			"from": ["party.ps"],
+			"fromYear": 2007,
+			"toYear": 2024,
+			"chancePerMille": 17,
+			"turns": 8,
+			"gain": 8
+		},
+		{
+			"id": "wave.center",
+			"label": "Ni gauche ni droite",
+			"headline": "« Ni gauche ni droite, bien au contraire » : le centre flottant attire les déçus des deux camps.",
+			"partyId": "party.udf",
+			"from": ["party.ps", "party.rpr"],
+			"fromYear": 2006,
+			"toYear": 2020,
+			"chancePerMille": 20,
+			"turns": 8,
+			"gain": 14
+		},
+		{
+			"id": "wave.angry_left",
+			"label": "Colère à gauche",
+			"headline": "Colère à gauche : le Parti Camarade Français ressort les drapeaux et remplit de nouveau ses salles.",
+			"partyId": "party.pcf",
+			"from": ["party.ps"],
+			"fromYear": 2009,
+			"toYear": 2022,
+			"chancePerMille": 21,
+			"turns": 8,
+			"gain": 5
+		},
+		{
+			"id": "wave.roundabouts",
+			"label": "Révolte des ronds-points",
+			"headline": "Révolte des ronds-points : gilets fluo et barbecues de carrefour font les affaires de Chasse, Pêche, Nature et Apéro.",
+			"partyId": "party.cpna",
+			"from": ["party.rpr"],
+			"fromYear": 2017,
+			"toYear": 2030,
+			"chancePerMille": 21,
+			"turns": 6,
+			"gain": 5
+		}
+	],
+	"shocks": [
+		{
+			"id": "shock.scandal",
+			"label": "Affaire au sommet",
+			"headline": "Affaire au sommet ({party}) : la direction jure tout ignorer de ses propres comptes ; ses électeurs vont voir ailleurs.",
+			"chancePerMille": 25,
+			"loss": 3,
+			"minTrend": 6
+		},
+		{
+			"id": "shock.split",
+			"label": "Scission",
+			"headline": "Scission ({party}) : une aile claque la porte avec ses élus, son fichier et la photocopieuse.",
+			"chancePerMille": 8,
+			"loss": 5,
+			"minTrend": 10
+		}
+	],
+	"themeOwners": {
+		"theme.taxes": ["party.rpr", "party.udf"],
+		"theme.security": ["party.rpr", "party.fn"],
+		"theme.ecology": ["party.lvd"],
+		"theme.public_services": ["party.ps", "party.pcf"],
+		"theme.institutions": ["party.udf"],
+		"theme.housing": ["party.ps"],
+		"theme.employment": ["party.ps", "party.pcf"],
+		"theme.transports": ["party.lvd", "party.cpna"]
+	},
 	"names": {
 		"female": [
 			"Agnès",
