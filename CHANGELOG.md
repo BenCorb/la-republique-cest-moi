@@ -2,6 +2,17 @@
 
 Le jeu suit des versions `0.x` pendant la beta. Les sauvegardes ne sont pas conservées d’une version de la beta à l’autre ([décision 0002](docs/decisions/0002-sauvegardes-beta.md)) : une partie d’une version précédente est refusée avec un message, jamais effacée. L’avancement détaillé fait foi dans [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## 0.2.3 — Équilibrage et correctifs (1er décembre 2026)
+
+Retours de la partie du créateur en 0.2.2. Règles `0.65.0`, sauvegarde format 14 : les parties de la 0.2.2 ne se chargent plus.
+
+- **Agenda** : toute carte injouable est grisée, même déjà au plan (#99) ; deux préparations au porte-à-porte ne se cumulent plus (#100) ; la pastille de la carte additionne le bonus de palier militant (#105).
+- **Interface** : le « Fixe ce trimestre » détaille chaque montant, frais d’accueil compris (#101) ; une décision ne présélectionne plus le premier choix à l’ouverture (#102).
+- **Campagne** : l’issue suit la préparation de campagne (#103).
+- **Soutiens électoraux** : rendements décroissants, chaque palier plus long à franchir que le précédent (#104).
+- **Listes** : rang de départ d’un colistier borné par les sièges que la liste peut espérer, et nouvelle carte « Négocier une meilleure place » (#106).
+- **Équilibrage global** (#107) : train de vie incompressible (nouveau train de vie spartiate, « fins de mois impossibles » sans argent), appareil du parti à l’adhésion, stature exigée pour Matignon, dotation du parti revues.
+
 ## 0.2.2 — Retours du créateur (1er décembre 2026)
 
 Les chantiers B-22 à B-27, issus des retours du 1er décembre 2026. Règles `0.62.0`, sauvegarde format 12 : les parties de la 0.2.1 ne se chargent plus.
