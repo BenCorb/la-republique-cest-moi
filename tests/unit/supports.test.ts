@@ -159,7 +159,8 @@ describe('référence et évolution', () => {
 			reversionPercent: 50,
 			partyAlignmentMax: 10,
 			influencePerPoint: 10,
-			notorietyMax: 20
+			notorietyMax: 20,
+			climb: { thresholds: [0], percent: [100] }
 		}
 	});
 	const base = createGame({ seed: 'référence' }, moving);
@@ -187,8 +188,10 @@ describe('référence et évolution', () => {
 			side: null,
 			portfolio: null
 		};
-		// Mandat (+2) et notoriété plafonnée (influence 500 : +20 au lieu de +50).
-		expect(supportReference('support.workers', base.player, [mandate], 500, moving)).toBe(42);
+		// Mandat (+2) et notoriété en racine carrée (influence 500 : √50, soit +7).
+		expect(supportReference('support.workers', base.player, [mandate], 500, moving)).toBe(29);
+		// Plafonnée : influence 10 000, √1 000 ≈ 31, ramené à +20.
+		expect(supportReference('support.workers', base.player, [mandate], 10_000, moving)).toBe(42);
 		// Les groupes d'influence n'ont pas de notoriété.
 		expect(supportReference('support.members', base.player, [], 500, moving)).toBe(0);
 	});

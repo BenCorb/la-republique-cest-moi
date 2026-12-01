@@ -64,6 +64,7 @@ export function leverNote(
 ): string | null {
 	const levers = actionLevers(definition, context, content);
 	if (levers.length === 0) return null;
+	const climbing = climbNote(definition, context, content);
 	const groups = new Map<string, { percent: number; source: LeverSource; names: string[] }>();
 	for (const lever of levers) {
 		const key = `${lever.source}:${lever.percent}`;
@@ -76,7 +77,30 @@ export function leverNote(
 			? `${formatTimes(percent)} grâce à ${sourceText(source, state, content)} : ${names.join(', ')}`
 			: `${names.join(', ')} : ${formatTimes(percent)}, grandit avec ${sourceText(source, state, content)}`
 	);
-	return `Levier ${parts.join(' ; ')}. Gains et pertes déjà multipliés.`;
+	return `Levier ${parts.join(' ; ')}. Gains et pertes déjà multipliés.${climbing ? ` ${climbing}` : ''}`;
+}
+
+/**
+ * Rendements décroissants (B-28) : groupes électoraux dont un gain de cette
+ * activité est freiné parce qu'ils vous soutiennent déjà beaucoup.
+ */
+function climbNote(
+	definition: ActionDefinition,
+	context: LeverContext,
+	content: Content
+): string | null {
+	const slowed = new Map<string, number>();
+	for (const effect of definition.effects) {
+		if (effect.op !== 'addSupport' || effect.value <= 0) continue;
+		const percent = context.climb?.[effect.group] ?? 100;
+		if (percent < 100) slowed.set(effect.group, percent);
+	}
+	if (slowed.size === 0) return null;
+	const parts = [...slowed].map(
+		([groupId, percent]) =>
+			`${(content.supportGroups[groupId]?.label ?? groupId).toLocaleLowerCase('fr')} (gains à ${percent} %)`
+	);
+	return `Soutien déjà acquis, plus long à faire grandir : ${parts.join(', ')}.`;
 }
 
 /**

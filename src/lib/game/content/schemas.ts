@@ -1111,7 +1111,24 @@ export const supportsBalanceSchema: z.ZodType<SupportsBalance> = z.strictObject(
 	reversionPercent: percent,
 	partyAlignmentMax: gaugeValue,
 	influencePerPoint: positiveInt,
-	notorietyMax: gaugeValue
+	notorietyMax: gaugeValue,
+	climb: z
+		.strictObject({
+			thresholds: z.array(gaugeValue).min(1),
+			percent: z.array(percent).min(1)
+		})
+		.refine(
+			(climb) =>
+				climb.thresholds.length === climb.percent.length &&
+				climb.thresholds[0] === 0 &&
+				climb.thresholds.every(
+					(value, index) => index === 0 || value > climb.thresholds[index - 1]!
+				) &&
+				climb.percent.every(
+					(value, index) => value > 0 && (index === 0 || value <= climb.percent[index - 1]!)
+				),
+			'seuils croissants depuis 0, autant de pourcentages, décroissants et non nuls'
+		)
 });
 
 export const supportGroupSchema: z.ZodType<SupportGroupDefinition> = z

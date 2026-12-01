@@ -144,8 +144,12 @@
 	"supports": {
 		"reversionPercent": 6,
 		"partyAlignmentMax": 12,
-		"influencePerPoint": 5,
-		"notorietyMax": 30
+		"influencePerPoint": 1,
+		"notorietyMax": 30,
+		"climb": {
+			"thresholds": [0, 20, 35, 50, 65, 80],
+			"percent": [100, 75, 50, 35, 25, 15]
+		}
 	},
 	"campaigns": {
 		"popularityWeightPercent": 40,

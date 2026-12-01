@@ -10,7 +10,7 @@
  */
 
 /** Version des règles du moteur, enregistrée plus tard dans les sauvegardes. */
-export const RULES_VERSION = '0.62.2';
+export const RULES_VERSION = '0.63.0';
 
 export { candidacyRoleOf } from './plan.ts';
 export {
@@ -40,6 +40,8 @@ export {
 	leverContext,
 	leveredAction,
 	leverLevels,
+	supportClimb,
+	supportClimbPercent,
 	type ActionLever,
 	type LeverContext,
 	type LeverLevels

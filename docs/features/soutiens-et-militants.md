@@ -31,9 +31,12 @@ Popularité auprès des groupes électoraux, appuis d’influence (militants, ap
 
 _À condenser lors de l’audit : les règles et chiffres actuels, tirés du code et des sections d’archive ci-dessus, de façon à ne plus avoir besoin de l’archive._
 
+- **Rendements décroissants** (1er décembre 2026) : plus un groupe électoral vous soutient, moins un gain d’activité y compte (100 % sous 20, jusqu’à 15 % à partir de 80) ; notoriété en racine carrée de l’influence. Détail et mesures : [equilibrage](equilibrage.md).
+
 ## Décisions provisoires à confirmer
 
 - Forme d’interface des leviers militants (P3-32) à juger en jeu.
+- Seuils et parts des rendements décroissants des soutiens électoraux : délégué, provisoire ([equilibrage](equilibrage.md)).
 
 ## Limites connues
 

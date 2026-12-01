@@ -97,7 +97,13 @@ export const fixtureBalance = {
 		}
 	},
 	// Soutiens immobiles par défaut : les tests de soutiens activent le retour à la référence.
-	supports: { reversionPercent: 0, partyAlignmentMax: 10, influencePerPoint: 10, notorietyMax: 20 },
+	supports: {
+		reversionPercent: 0,
+		partyAlignmentMax: 10,
+		influencePerPoint: 10,
+		notorietyMax: 20,
+		climb: { thresholds: [0], percent: [100] }
+	},
 	// Scrutin du joueur sans aléa par défaut ; préparation passive et stress de campagne nuls.
 	campaigns: {
 		popularityWeightPercent: 50,

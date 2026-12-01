@@ -40,6 +40,33 @@ export interface LeverContext {
 	readonly levels: LeverLevels;
 	/** Une candidature est en cours : les activités Terrain préparent la campagne. */
 	readonly campaigning: boolean;
+	/**
+	 * Rendements décroissants (B-28) : part (en %) des gains de soutien encore
+	 * comptée pour chaque groupe électoral, selon son niveau au début du trimestre.
+	 * Absent ou 100 : gain entier.
+	 */
+	readonly climb?: Readonly<Record<string, number>>;
+}
+
+/** Part (en %) d'un gain de soutien comptée pour un groupe à ce niveau (B-28). */
+export function supportClimbPercent(groupId: string, level: number, content: Content): number {
+	const group = content.supportGroups[groupId];
+	if (!group || group.kind !== 'electoral') return 100;
+	const { thresholds, percent } = content.balance.supports.climb;
+	return percent[levelOf(level, thresholds)] ?? 100;
+}
+
+/** Rendements décroissants de chaque groupe électoral pour ces soutiens (B-28). */
+export function supportClimb(
+	player: PlayerState,
+	content: Content
+): Readonly<Record<string, number>> {
+	const climb: Record<string, number> = {};
+	for (const groupId of content.supportGroupIds) {
+		const value = supportClimbPercent(groupId, player.supports[groupId] ?? 0, content);
+		if (value !== 100) climb[groupId] = value;
+	}
+	return climb;
 }
 
 function levelOf(value: number, thresholds: readonly number[]): number {
@@ -116,7 +143,8 @@ export function leverContext(
 			},
 			content
 		),
-		campaigning: isCampaigning(campaigns)
+		campaigning: isCampaigning(campaigns),
+		climb: supportClimb(state.player, content)
 	};
 }
 
@@ -230,7 +258,24 @@ const cache = new WeakMap<ActionDefinition, Map<string, ActionDefinition>>();
 
 function contextKey(context: LeverContext): string {
 	const { activists, influence, rank, media } = context.levels;
-	return `${activists}:${influence}:${rank}:${media}:${context.campaigning ? 1 : 0}`;
+	const climb = Object.entries(context.climb ?? {})
+		.map(([groupId, percent]) => `${groupId}=${percent}`)
+		.join(',');
+	return `${activists}:${influence}:${rank}:${media}:${context.campaigning ? 1 : 0}:${climb}`;
+}
+
+/** Multiplicateur d'un effet : levier, et rendements décroissants d'un gain de soutien (B-28). */
+function effectPercent(
+	effect: Effect,
+	quantity: LeverQuantity,
+	theme: string | null,
+	context: LeverContext,
+	content: Content
+): number {
+	const percent = leverPercent(quantity, theme, context, content);
+	if (effect.op !== 'addSupport' || effect.value <= 0) return percent;
+	const climb = context.climb?.[effect.group] ?? 100;
+	return climb === 100 ? percent : Math.round((percent * climb) / 100);
 }
 
 /**
@@ -262,7 +307,7 @@ export function leveredAction(
 		const quantity = leverQuantityOf(effect);
 		return quantity === null
 			? effect
-			: scaleEffect(effect, leverPercent(quantity, theme, context, content), content);
+			: scaleEffect(effect, effectPercent(effect, quantity, theme, context, content), content);
 	});
 	const changed = effects.some((effect, index) => effect !== definition.effects[index]);
 	const result = changed ? { ...definition, effects } : definition;

@@ -90,7 +90,7 @@ export function supportReference(
 	const { influencePerPoint, notorietyMax } = content.balance.supports;
 	const notoriety =
 		group.kind === 'electoral'
-			? Math.min(notorietyMax, Math.floor(influence / influencePerPoint))
+			? Math.min(notorietyMax, Math.floor(Math.sqrt(Math.max(0, influence) / influencePerPoint)))
 			: 0;
 	return Math.min(
 		supportCap(groupId, player.origin, content),
