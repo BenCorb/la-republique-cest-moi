@@ -45,6 +45,7 @@ import { effectiveContent, resolveReforms } from './reforms.ts';
 import { resolveActivists } from './activists.ts';
 import { partyLedByPlayer } from './party.ts';
 import { partyPull } from './landscape.ts';
+import { inPowerPosition } from './crises.ts';
 import { resolveGovernment } from './government.ts';
 import { updateAmbition } from './ambition.ts';
 import { resolveStaffFrontier, resolveStaffProduction } from './staff.ts';
@@ -245,7 +246,9 @@ function commitTurn(
 					production.career.mandates,
 					production.career.promises,
 					content
-				)
+				),
+				// Position de pouvoir : le risque de grande crise s'ouvre (B-25).
+				inPowerPosition(wellbeing.player, production.career.mandates, content)
 			)
 		: null;
 
@@ -514,6 +517,17 @@ function commitTurn(
 										sourceInstanceId: entry.requestId,
 										actors: {}
 									})),
+								// Krach d'une grande crise (B-25) : son événement au début de T+1.
+								...(world?.record.crisis?.change === 'crash'
+									? content.world.crises
+											.filter((crisis) => crisis.id === world.record.crisis?.crisisId)
+											.map((crisis) => ({
+												eventId: crisis.event,
+												dueTurn: nextTurn,
+												sourceInstanceId: 'crisis',
+												actors: {}
+											}))
+									: []),
 								// Second tour en attente (P3-29) : décision au début de T+1.
 								...(deadlines?.record.runoffs ?? []).map((campaignIdValue) => ({
 									eventId: content.balance.elections.contests.runoffEvent,

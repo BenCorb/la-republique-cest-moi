@@ -120,6 +120,7 @@ const politicalChange = z.discriminatedUnion('kind', [
 			.nullable()
 	}),
 	z.strictObject({ kind: z.literal('preparation'), delta: int }),
+	z.strictObject({ kind: z.literal('crisis'), turns: int, anger: int }),
 	z.strictObject({ kind: z.literal('campaignAdvance'), campaignId: id, cents: int }),
 	z.strictObject({ kind: z.literal('hired'), characterId: id, postId: id }),
 	z.strictObject({
@@ -302,6 +303,13 @@ const turnEntry = z.strictObject({
 			),
 			waves: z.array(id),
 			shocks: z.array(z.strictObject({ shockId: id, partyId: id, beneficiaries: z.array(id) })),
+			crisis: z
+				.strictObject({
+					crisisId: id,
+					change: z.enum(['crash', 'recession', 'recovery', 'end'])
+				})
+				.nullable(),
+			anger: z.array(z.strictObject({ partyId: id, delta: int })),
 			president: z
 				.strictObject({
 					previousId: id,
@@ -554,6 +562,22 @@ export const gameStateSchema: z.ZodType<GameState> = z.strictObject({
 		governingPartyId: id,
 		governingSince: int,
 		waves: z.record(id, int),
+		crises: z.strictObject({
+			current: z
+				.strictObject({
+					crisisId: id,
+					startTurn: int,
+					act: z.enum(['crash', 'recession', 'recovery']),
+					turnsLeft: int,
+					stoked: int,
+					swing: z.record(id, int)
+				})
+				.nullable(),
+			history: z.array(z.strictObject({ crisisId: id, startTurn: int, endTurn: int.nullable() })),
+			riskSince: int.nullable(),
+			calmUntil: int,
+			ratchet: z.record(id, int)
+		}),
 		polls: z.array(z.strictObject({ turn: int, governingPartyId: id, shares: z.record(id, int) })),
 		president: z.strictObject({
 			characterId: id,

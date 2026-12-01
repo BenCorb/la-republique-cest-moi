@@ -106,6 +106,22 @@
 	const runEnd = (index: number): number =>
 		count <= 1 || index === count - 1 ? LEFT + PLOT_W : (x(index) + x(index + 1)) / 2;
 
+	/** Grandes crises (B-25) : une plage grisée du krach à la fin de la reprise. */
+	const crisisBands = $derived(
+		polls.crises.flatMap((crisis) => {
+			const from = points.findIndex((point) => point.turn >= crisis.fromTurn);
+			if (from < 0) return [];
+			const last = points.findLastIndex(
+				(point) => crisis.toTurn === null || point.turn <= crisis.toTurn
+			);
+			return [{ ...crisis, from, to: Math.max(from, last) }];
+		})
+	);
+	const crisisAt = (turn: number): string | null =>
+		polls.crises.find(
+			(crisis) => crisis.fromTurn <= turn && (crisis.toTurn === null || turn <= crisis.toTurn)
+		)?.label ?? null;
+
 	let focus = $state<number | null>(null);
 	let svg: SVGSVGElement | undefined = $state();
 	const focused = $derived(focus === null ? null : (points[focus] ?? null));
@@ -186,6 +202,18 @@
 			onkeydown={onKey}
 			onblur={() => (focus = null)}
 		>
+			{#each crisisBands as band (band.key)}
+				<rect
+					x={runStart(band.from)}
+					y={TOP}
+					width={Math.max(2, runEnd(band.to) - runStart(band.from))}
+					height={PLOT_H}
+					fill="var(--color-warning)"
+					opacity="0.12"
+					data-testid="poll-crisis-band"
+				/>
+			{/each}
+
 			{#each gridlines as line (line)}
 				<line
 					x1={LEFT}
@@ -289,6 +317,9 @@
 			>
 				<p class="font-semibold">{focused.label}</p>
 				<p class="mb-1 text-muted">Gouvernement : {focused.governing}</p>
+				{#if crisisAt(focused.turn)}
+					<p class="mb-1 font-semibold text-warning">{crisisAt(focused.turn)}</p>
+				{/if}
 				<ul>
 					{#each ranked as entry (entry.party.id)}
 						<li class="flex items-center gap-1.5">
@@ -309,8 +340,9 @@
 	</div>
 
 	<p class="text-xs text-muted">
-		Sous la courbe, le bandeau indique le parti au gouvernement. Survolez la courbe pour le détail
-		d’un trimestre.
+		Sous la courbe, le bandeau indique le parti au gouvernement{polls.crises.length > 0
+			? ' ; les plages ocre, les grandes crises'
+			: ''}. Survolez la courbe pour le détail d’un trimestre.
 	</p>
 
 	<table class="sr-only">

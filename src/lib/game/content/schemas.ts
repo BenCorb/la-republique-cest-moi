@@ -47,6 +47,8 @@ import {
 	type AxisDefinition,
 	type PartyShockDefinition,
 	type WaveDefinition,
+	type CrisisDefinition,
+	type CrisesBalance,
 	type CampaignsBalance,
 	type CandidateProfileDefinition,
 	type EntourageBalance,
@@ -140,6 +142,13 @@ export const conditionSchema: z.ZodType<Condition> = z.lazy(() =>
 		z.strictObject({ op: z.literal('ownsUpgrade'), upgrade: contentId }),
 		z.strictObject({ op: z.literal('institution'), parameter: contentId, level: contentId }),
 		z.strictObject({ op: z.literal('capability'), capability: z.enum(CAPABILITY_IDS) }),
+		z.strictObject({ op: z.literal('crisis'), crisis: contentId }),
+		z.strictObject({
+			op: z.literal('partyShare'),
+			party: contentId,
+			cmp: z.enum(COMPARISON_OPS),
+			value: z.number().int().min(0).max(100)
+		}),
 		z.strictObject({
 			op: z.literal('support'),
 			group: contentId,
@@ -225,6 +234,11 @@ export const effectSchema: z.ZodType<Effect> = z.union([
 	z.strictObject({ op: z.literal('retire') }),
 	z.strictObject({ op: z.literal('appointment'), decision: z.enum(['accept', 'decline']) }),
 	z.strictObject({ op: z.literal('rallySupport'), value: positiveInt }),
+	z
+		.strictObject({ op: z.literal('steerCrisis'), turns: safeInt, anger: safeInt })
+		.refine((effect) => effect.turns !== 0 || effect.anger !== 0, {
+			message: 'effet de crise sans effet'
+		}),
 	z.strictObject({
 		op: z.literal('investitureDecision'),
 		decision: z.enum(['dissident', 'renounce'])
@@ -856,6 +870,72 @@ const shockSchema: z.ZodType<PartyShockDefinition> = z.strictObject({
 	minTrend: nonNegativeInt
 });
 
+const indicatorShift = z.strictObject({
+	economy: safeInt.optional(),
+	socialClimate: safeInt.optional(),
+	stability: safeInt.optional()
+});
+
+const crisisSchema: z.ZodType<CrisisDefinition> = z
+	.strictObject({
+		id: contentId,
+		label: frenchText,
+		description: frenchText,
+		year: safeInt,
+		fromYear: safeInt,
+		headlines: z.strictObject({
+			crash: frenchText,
+			recession: frenchText,
+			recovery: frenchText,
+			end: frenchText
+		}),
+		crash: indicatorShift,
+		recession: indicatorShift,
+		recovery: indicatorShift,
+		recessionTurns: z.strictObject({ min: positiveInt, max: positiveInt }),
+		event: contentId
+	})
+	.refine((crisis) => crisis.recessionTurns.min <= crisis.recessionTurns.max, {
+		message: 'durée de récession inversée',
+		path: ['recessionTurns']
+	})
+	.refine((crisis) => crisis.fromYear <= crisis.year, {
+		message: 'année de référence avant l’année d’ouverture',
+		path: ['year']
+	});
+
+export const crisesBalanceSchema: z.ZodType<CrisesBalance> = z
+	.strictObject({
+		firstYear: safeInt,
+		openYear: safeInt,
+		powerMandateRank: nonNegativeInt,
+		powerMayorTownSizes: z.array(contentId),
+		powerPartyRank: z.number().int().min(0).max(4),
+		baseRiskPerMille: z.number().int().min(0).max(1000),
+		riskGrowthPerMille: z.number().int().min(0).max(1000),
+		maxRiskPerMille: z.number().int().min(0).max(1000),
+		respiteTurns: z.strictObject({ min: nonNegativeInt, max: nonNegativeInt }),
+		recoveryTurns: positiveInt,
+		worryPerMille: nonNegativeInt,
+		alarmPerMille: nonNegativeInt,
+		angerThreshold: nonNegativeInt,
+		angerDivisor: positiveInt,
+		angerMaxPerTurn: nonNegativeInt,
+		ratchetGiveBackPercent: z.number().int().min(0).max(100)
+	})
+	.refine((crises) => crises.firstYear <= crises.openYear, {
+		message: 'ouverture générale avant la première année possible',
+		path: ['openYear']
+	})
+	.refine((crises) => crises.respiteTurns.min <= crises.respiteTurns.max, {
+		message: 'répit inversé',
+		path: ['respiteTurns']
+	})
+	.refine((crises) => crises.worryPerMille <= crises.alarmPerMille, {
+		message: 'seuil d’alarme sous le seuil d’inquiétude',
+		path: ['alarmPerMille']
+	});
+
 export const worldSchema: z.ZodType<WorldDefinition> = z.strictObject({
 	eras: z.array(eraSchema).min(1),
 	axes: z.array(axisSchema).length(AXIS_IDS.length),
@@ -864,6 +944,11 @@ export const worldSchema: z.ZodType<WorldDefinition> = z.strictObject({
 	waves: z.array(waveSchema),
 	shocks: z.array(shockSchema),
 	themeOwners: z.record(contentId, z.array(contentId).min(1)),
+	crises: z.array(crisisSchema),
+	crisisParties: z.strictObject({
+		farRight: contentId,
+		anger: z.array(z.strictObject({ partyId: contentId, weight: positiveInt }))
+	}),
 	names: z.strictObject({
 		female: z.array(frenchText).min(1),
 		male: z.array(frenchText).min(1),
@@ -1884,6 +1969,7 @@ export const balanceSchema: z.ZodType<Balance> = z.strictObject({
 		handSize: z.number().int().min(1).max(10)
 	}),
 	levers: leversBalanceSchema,
+	crises: crisesBalanceSchema,
 	outcomes: z
 		.strictObject({
 			luckyChancePercent: z.number().int().min(0).max(100),

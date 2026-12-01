@@ -61,6 +61,8 @@ export type EffectRange =
 	/** Candidature à la direction du parti et ralliements (P3-34). */
 	| { readonly kind: 'partyBid'; readonly posture: PartyPosture }
 	| { readonly kind: 'rally'; readonly value: number }
+	/** Poids sur la grande crise en cours (B-25). */
+	| { readonly kind: 'crisis'; readonly turns: number; readonly anger: number }
 	/** Décision d'entre-deux-tours (P3-29). */
 	| { readonly kind: 'runoff'; readonly decision: RunoffDecision }
 	/** Investiture demandée, ou décision après un refus (P3-30). */
@@ -280,6 +282,8 @@ export function effectRange(effect: Effect): EffectRange {
 			return { kind: 'partyBid', posture: effect.posture };
 		case 'rallySupport':
 			return { kind: 'rally', value: effect.value };
+		case 'steerCrisis':
+			return { kind: 'crisis', turns: effect.turns, anger: effect.anger };
 		case 'proposeReform':
 			return { kind: 'reform' };
 		default: {
@@ -308,6 +312,7 @@ export function resolveEffect(effect: Effect, rng: RngState): ResolvedEffect {
 		case 'giveInterview':
 		case 'partyBid':
 		case 'rallySupport':
+		case 'steerCrisis':
 			return { kind: 'politics', effect, rng };
 		case 'proposeReform':
 			return { kind: 'reform', effect, rng };

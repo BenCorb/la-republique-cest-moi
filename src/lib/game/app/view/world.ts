@@ -10,6 +10,9 @@ import type { GameState, PlanStep } from '../../engine/index.ts';
 import {
 	activationLabel,
 	adoptionPercent,
+	angerIndex,
+	crisisRisk,
+	partyShare,
 	cohabitation,
 	displayName,
 	effectRange,
@@ -81,6 +84,114 @@ export interface WorldView {
 	readonly institutions: InstitutionsView;
 	/** Courbe des intentions de vote (B-23). */
 	readonly polls: PollCurveView;
+	/** Conjoncture : grande crise, colère, risque flou, extrême droite (B-25). */
+	readonly crisis: CrisisView;
+}
+
+/** Niveau d'alerte, du plus calme au plus tendu (couleur de la carte). */
+export type AlertLevel = 'calm' | 'worry' | 'alarm';
+
+/**
+ * Conjoncture (B-25) : la grande crise en cours et son acte, l'indice de colère,
+ * le risque de krach dit de façon floue (jamais en chiffres), les crises passées
+ * et la question du cordon sanitaire.
+ */
+export interface CrisisView {
+	readonly current: {
+		readonly label: string;
+		readonly description: string;
+		/** Acte en cours : 1 krach, 2 récession, 3 reprise. */
+		readonly step: 1 | 2 | 3;
+		readonly actLabel: string;
+		readonly since: string;
+	} | null;
+	/** Phrase floue sur le risque de krach, hors crise. */
+	readonly outlook: string;
+	readonly outlookLevel: AlertLevel;
+	readonly anger: {
+		readonly value: number;
+		readonly label: string;
+		readonly level: AlertLevel;
+		/** La colère profite aux extrêmes ce trimestre. */
+		readonly spilling: boolean;
+	};
+	readonly past: readonly { readonly key: string; readonly text: string }[];
+	readonly farRight: {
+		readonly acronym: string;
+		readonly name: string;
+		readonly share: number;
+		/** Au-delà du seuil, cartes et événements proposent de rompre le cordon sanitaire. */
+		readonly cordonQuestion: boolean;
+	};
+}
+
+/** Seuil d'intentions de vote de l'extrême droite à partir duquel le cordon sanitaire est en question. */
+export const CORDON_SHARE = 20;
+
+const ACT_LABELS = { crash: 'Krach', recession: 'Récession', recovery: 'Reprise' } as const;
+const ACT_STEPS = { crash: 1, recession: 2, recovery: 3 } as const;
+
+/** Conjoncture (B-25), sans information cachée : le risque n'est dit qu'en trois niveaux. */
+export function buildCrisis(state: GameState, content: Content): CrisisView {
+	const { world } = state;
+	const crises = world.crises;
+	const balance = content.balance.crises;
+	const current = crises.current;
+	const definition = current
+		? content.world.crises.find((crisis) => crisis.id === current.crisisId)
+		: undefined;
+	const risk = crisisRisk(crises, state.turn + 1, content);
+	const outlookLevel: AlertLevel =
+		risk >= balance.alarmPerMille ? 'alarm' : risk >= balance.worryPerMille ? 'worry' : 'calm';
+	const anger = angerIndex(world.indicators, crises);
+	const farRightId = content.world.crisisParties.farRight;
+	const farRight = content.parties[farRightId];
+	const share = partyShare(world, farRightId);
+	return {
+		current:
+			current && definition
+				? {
+						label: definition.label,
+						description: definition.description,
+						step: ACT_STEPS[current.act],
+						actLabel: ACT_LABELS[current.act],
+						since: `depuis le ${formatTurn(current.startTurn)}`
+					}
+				: null,
+		outlook: current
+			? 'La crise occupe tous les économistes.'
+			: outlookLevel === 'alarm'
+				? 'Les économistes s’affolent : on parle de bulle, de krach, de fin du monde.'
+				: outlookLevel === 'worry'
+					? 'Les économistes s’inquiètent ; certains ont déjà écrit leur livre sur la crise.'
+					: 'Les économistes sont sereins, ce qui inquiète un peu les historiens.',
+		outlookLevel: current ? 'alarm' : outlookLevel,
+		anger: {
+			value: anger,
+			label:
+				anger >= 40
+					? 'Explosive'
+					: anger >= balance.angerThreshold
+						? 'Vive'
+						: anger >= 10
+							? 'Montante'
+							: 'Faible',
+			level: anger >= 40 ? 'alarm' : anger >= balance.angerThreshold ? 'worry' : 'calm',
+			spilling: anger >= balance.angerThreshold && balance.angerMaxPerTurn > 0
+		},
+		past: crises.history
+			.filter((entry) => entry.endTurn !== null)
+			.map((entry) => ({
+				key: `${entry.crisisId}-${entry.startTurn}`,
+				text: `${content.world.crises.find((crisis) => crisis.id === entry.crisisId)?.label ?? entry.crisisId} (${yearOf(entry.startTurn)}–${yearOf(entry.endTurn!)})`
+			})),
+		farRight: {
+			acronym: farRight?.acronym ?? farRightId,
+			name: farRight?.name ?? farRightId,
+			share,
+			cordonQuestion: share >= CORDON_SHARE
+		}
+	};
 }
 
 /** Courbe des intentions de vote depuis 2000 (B-23), un point par trimestre. */
@@ -106,6 +217,13 @@ export interface PollCurveView {
 	}[];
 	/** Changements de majorité depuis le début de la partie. */
 	readonly alternances: number;
+	/** Grandes crises (B-25), du krach à la fin de la reprise (`toTurn` nul : en cours). */
+	readonly crises: readonly {
+		readonly key: string;
+		readonly label: string;
+		readonly fromTurn: number;
+		readonly toTurn: number | null;
+	}[];
 }
 
 /** Réforme possible d'un paramètre : passage au niveau voisin. */
@@ -256,7 +374,8 @@ export function buildWorld(
 		joinCosts: joinAction ? amounts(joinAction.costs, -1) : [],
 		era: (({ label, description }) => ({ label, description }))(eraAt(state.turn, content)),
 		institutions: buildInstitutions(state, plan, content),
-		polls: buildPollCurve(state, content)
+		polls: buildPollCurve(state, content),
+		crisis: buildCrisis(state, content)
 	};
 }
 
@@ -288,7 +407,15 @@ export function buildPollCurve(state: GameState, content: Content): PollCurveVie
 			latest: latest?.shares[partyId] ?? 0
 		})),
 		points,
-		alternances
+		alternances,
+		crises: world.crises.history.map((entry) => ({
+			key: `${entry.crisisId}-${entry.startTurn}`,
+			label:
+				content.world.crises.find((crisis) => crisis.id === entry.crisisId)?.label ??
+				entry.crisisId,
+			fromTurn: entry.startTurn,
+			toTurn: entry.endTurn
+		}))
 	};
 }
 

@@ -87,7 +87,9 @@ describe('agenda regroupé par thème', () => {
 			'activism.agricultural_show',
 			'activism.public_meeting',
 			'activism.home_estate',
-			'activism.family_round'
+			'activism.family_round',
+			// Grande crise (B-25) : collecte solidaire, seulement pendant une crise.
+			'activism.crisis_solidarity'
 		]);
 		expect(activism.outOfReach[1]?.outOfReach).toBe(true);
 		expect(activism.outOfReach[1]?.reason).toContain('10 points d’influence');

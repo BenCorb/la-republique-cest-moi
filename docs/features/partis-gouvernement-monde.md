@@ -18,11 +18,11 @@ La France alternative qui vit sans le joueur : huit partis fictifs, contexte nat
 
 ## Code
 
-- Moteur (`src/lib/game/engine/`) : `world.ts` (dont `driftTrends`, B-23), `landscape.ts` (joueur locomotive et thèmes, B-23), `party.ts`, `government.ts`
-- Contenu (`src/lib/game/content/data/`) : `world.json` (dont `rebatePercent` ; `startingGoverningParties`, `waves`, `shocks`, `themeOwners`, B-23), `balance.json` (`world`) ; dotation et rallonge : `balance.json` (`finance`), moteur `engine/finance.ts`
-- Projection (`src/lib/game/app/`, module `view/world.ts`) : `WorldView`, `PollCurveView` (B-23), `PartyView`, `PartyCareerView`, `AdvanceOfferView`, `IndicatorView`
+- Moteur (`src/lib/game/engine/`) : `world.ts` (dont `driftTrends`, B-23), `landscape.ts` (joueur locomotive et thèmes, B-23), `crises.ts` (grandes crises, colère, cliquet, B-25), `party.ts`, `government.ts`
+- Contenu (`src/lib/game/content/data/`) : `world.json` (dont `rebatePercent` ; `startingGoverningParties`, `waves`, `shocks`, `themeOwners`, B-23 ; `crises`, `crisisParties`, B-25), `balance.json` (`world`, `crises`), `events/crises.json` (krachs, cordon sanitaire), cartes de crise dans `actions.json` ; dotation et rallonge : `balance.json` (`finance`), moteur `engine/finance.ts`
+- Projection (`src/lib/game/app/`, module `view/world.ts`) : `WorldView`, `PollCurveView` (B-23, plages des crises B-25), `CrisisView` (B-25), `PartyView`, `PartyCareerView`, `AdvanceOfferView`, `IndicatorView`
 - Interface (`src/lib/components/`) : `tabs/FranceTab.svelte`, `world/PollCurve.svelte` (B-23), `career/PartyBoard.svelte`, `world/InstitutionsCard.svelte`
-- Tests (`tests/`) : `unit/landscape.test.ts` (B-23), `unit/world.test.ts`, `unit/party.test.ts`, `unit/government.test.ts`
+- Tests (`tests/`) : `unit/landscape.test.ts` (B-23), `unit/crises.test.ts` (B-25), `unit/world.test.ts`, `unit/party.test.ts`, `unit/government.test.ts`
 
 ## État V1
 
@@ -43,6 +43,16 @@ _Audit partiel (B-09, 29 novembre 2026) : carrière partisane et argent, à jour
   - **joueur locomotive** : bonus de cible de son parti = (popularité − 50) × poids public / 300, borné à ± 10 ; poids public = influence / 4 (au plus 25) + rang du mandat principal / 2 + 15 (chef) ou 5 (cadre) ;
   - **thèmes imposés** : avec un poids public d’au moins 15, chaque promesse annoncée ou en cours donne + 1 (au plus + 3) aux partis qui possèdent son thème (`themeOwners`) ;
   - vagues et secousses s’inscrivent au journal ; intentions de vote relevées chaque trimestre (`world.polls`) et tracées dans La France (« Intentions de vote depuis 2000 »), avec le bandeau du parti au gouvernement.
+- **Grandes crises (B-25, `engine/crises.ts`, `balance.crises`, `world.json` `crises`)** :
+  - ouverture : jamais avant 2007 ; ensuite dès que le joueur tient une position de pouvoir (mandat principal de rang 40 ou plus : député, sénateur, gouvernement ; mairie d’une commune moyenne ; cadre ou chef de parti), et en tout cas à partir de 2015 ;
+  - risque cumulatif : 2 ‰ à l’ouverture, + 1 ‰ par trimestre, plafond 50 ‰ ; retombe à zéro au krach, puis répit tiré de 24 à 32 trimestres compté depuis le krach ; une fois ouvert, le risque court même si le joueur perd sa position ;
+  - catalogue (une fois au plus chacun, poids 12 − écart à l’année de référence, au moins 1, parmi les types ouverts) : prêts pourris (2008), dettes souveraines (2011), grande pandémie (2020), flambée des prix (2022), puis anticipation : bulle de l’IA (2031), choc climatique (2034), pénurie d’eau (2037) ;
+  - arc en trois actes : krach (choc sur les indicateurs, de − 10 à − 20 d’économie, événement bloquant du type au début du trimestre suivant), récession (dérive trimestrielle, durée tirée de 4 à 10 trimestres selon le type), reprise (4 trimestres de remontée) ; l’effet `steerCrisis` avance ou prolonge la récession (jamais pendant la reprise) ou attise la colère ;
+  - cartes de crise (contexte) : « Défendre un plan de relance » (gouvernement, récession − 1 trimestre), « Annoncer un tour de vis budgétaire » (gouvernement, + 1 trimestre, patronat et aisés contents), « Surfer sur la colère » (parti dans l’opposition, colère + 3), « Organiser une collecte solidaire » (colère − 2), et une carte locale par type pour les élus ; au krach, le joueur choisit : mesure d’urgence (gouvernement), défendre ou dénoncer le gouvernement, appel à l’union nationale (repli) ;
+  - indice de colère = écart sous 50 de l’économie + écart sous 50 du climat social + colère attisée ; à partir de 25, le parti au pouvoir cède 1 point de tendance par tranche de 10, au plus 2 par trimestre, répartis à la plus forte moyenne entre FN (poids 3), PCF et LTI (poids 1) ; vrai aussi hors crise ; pendant une crise, ces partis échappent au retour borné ;
+  - effet cliquet : à la fin d’une crise, chaque bénéficiaire rend la moitié de ses gains aux partis qui les ont perdus ; l’autre moitié s’ajoute à sa force de référence (la référence du retour borné devient base + marche) ;
+  - cordon sanitaire : au-delà de 20 % pour le Front du Non, carte « Courtiser les électeurs du Front du Non » et événement d’accord local pendant une campagne ; au-delà de 24 %, proposition d’alliance nationale au chef de parti ;
+  - La France : carte « Conjoncture et colère » (acte en cours sur trois étapes, tampon de l’acte, risque dit en trois niveaux flous, colère sociale en quatre niveaux, Front du Non et cordon sanitaire, crises passées) et plages ocre des crises sur la courbe des intentions de vote ; au journal, une phrase par acte.
 - Mesure (40 carrières ambitieuses simulées, B-23) : environ 5 alternances par carrière ; un troisième parti (UDF, FN, LVD) passe en tête au moins une fois dans une carrière sur quatre et gouverne environ 3 % du temps.
 - Carrière partisane (`engine/party.ts`, `balance.partyCareer`) :
   - militant à l’adhésion ;
@@ -61,6 +71,8 @@ _Audit partiel (B-09, 29 novembre 2026) : carrière partisane et argent, à jour
 
 ## Décisions provisoires à confirmer
 
+- Grandes crises (B-25, décision déléguée, provisoire, à valider au playtest B-18) : tous les chiffres ci-dessus ; position de pouvoir (mairie d’une commune moyenne, la plus grande taille du jeu, pour « grande ville » ; cadre de parti pour « cadre national ») ; répit compté depuis le krach ; colère active aussi hors crise ; seuils du cordon (20 % et 24 %) ; ton des textes de crise à relire en jeu. Mesure (150 carrières, toutes stratégies, graine `b25`, 1er décembre 2026), sans crise → avec : grandes crises par carrière 0 → 1,8 en moyenne (aucune dans 11 % des carrières, une dans 27 %, deux dans 35 %, trois ou quatre dans 27 %) ; pic du Front du Non 20 % → 25 % en médiane (p90 25 → 30 %) ; alternances 4,5 → 5,4 ; durée estimée inchangée (63 min en médiane) ; aucune erreur ni violation d’invariant.
+
 - Partis vivants (B-23, décision déléguée, provisoire, à valider au playtest B-18) : tous les chiffres ci-dessus ; liste et dates des vagues ; partis propriétaires des thèmes ; président du même bord au départ ; le joueur impopulaire fait aussi baisser son parti (choix symétrique, cohérent avec « les pertes suivent le levier »).
 
 - Accès à Matignon (B-17, décision déléguée, provisoire, à valider par le créateur) : cible d’environ une carrière persévérante (ambitieuse ou mixte) sur cinq à quatre, durée moyenne en poste de quelques années ; chiffres ci-dessus et mesure dans [equilibrage](equilibrage.md).
@@ -78,4 +90,5 @@ _Audit partiel (B-09, 29 novembre 2026) : carrière partisane et argent, à jour
 - [x] Plan B-09 (dotation, rallonge, reversement) validé par le créateur le 29 novembre 2026 : barèmes dans [economie-et-organisation](economie-et-organisation.md#plan-b-09-validé-par-le-créateur-29-novembre-2026)
 - [ ] Mise en œuvre, tests et fiche à jour
 - [x] B-23 (partis vivants) : départ tiré, tendances de fond, joueur locomotive, thèmes, courbe des intentions de vote ; tests et fiche à jour
+- [x] B-25 (grandes crises) : risque cumulatif, catalogue, arc en trois actes, colère, effet cliquet, cordon sanitaire, conjoncture dans La France ; tests et fiche à jour
 - [x] Mise en œuvre B-09 (dotation, reversement, rallonge), tests et fiche à jour

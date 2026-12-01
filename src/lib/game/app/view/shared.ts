@@ -207,6 +207,19 @@ export function effectChip(range: EffectRange, content: Content): ChipView {
 			};
 		case 'fact':
 			return { identity: 'justice.risk', value: 'Risque', sense: 'risk', variable: false, text };
+		case 'crisis':
+			// Reprise avancée : gain ; récession prolongée ou colère attisée : coût pour le pays.
+			return {
+				...textChip(text, range.turns < 0 || range.anger < 0 ? 'gain' : 'cost'),
+				value:
+					range.turns < 0
+						? 'Reprise plus tôt'
+						: range.turns > 0
+							? 'Récession prolongée'
+							: range.anger > 0
+								? 'Colère attisée'
+								: 'Colère apaisée'
+			};
 		case 'media':
 			// Valeur courte sur la pastille (carte de l'agenda) ; la phrase complète reste en infobulle.
 			return range.change === 'interview'
@@ -277,6 +290,24 @@ export function partyLabel(party: string | null, content: Content): string {
 	return content.parties[party]?.name ?? PARTY_REFERENCE_LABELS[party] ?? party;
 }
 
+/** Poids d'une carte sur la grande crise (B-25), en clair et sans chiffre caché. */
+export function describeCrisisSteer(turns: number, anger: number): string {
+	const parts: string[] = [];
+	if (turns < 0)
+		parts.push(
+			turns === -1 ? 'reprise avancée d’un trimestre' : `reprise avancée de ${-turns} trimestres`
+		);
+	if (turns > 0)
+		parts.push(
+			turns === 1
+				? 'récession prolongée d’un trimestre'
+				: `récession prolongée de ${turns} trimestres`
+		);
+	if (anger > 0) parts.push(`colère attisée + ${anger}`);
+	if (anger < 0) parts.push(`colère apaisée ${anger}`.replace('-', '− '));
+	return `Crise : ${parts.join(', ') || 'sans effet'}`;
+}
+
 export function describeEffect(range: EffectRange, content: Content): string {
 	switch (range.kind) {
 		case 'resource':
@@ -315,6 +346,8 @@ export function describeEffect(range: EffectRange, content: Content): string {
 			return `Candidature à la direction : ${PARTY_POSTURE_LABELS[range.posture]}`;
 		case 'rally':
 			return `Ralliements au congrès + ${range.value}`;
+		case 'crisis':
+			return describeCrisisSteer(range.turns, range.anger);
 		case 'investiture':
 			return range.decision === 'request'
 				? 'Demande d’investiture'
@@ -447,6 +480,8 @@ export function politicsText(changes: readonly PoliticalChange[], content: Conte
 				}
 				case 'preparation':
 					return `préparation de campagne + ${change.delta}`;
+				case 'crisis':
+					return describeCrisisSteer(change.turns, change.anger).replace('Crise : ', 'crise : ');
 				case 'campaignAdvance':
 					return `avance personnelle de ${formatMoney(change.cents)} à la campagne`;
 				case 'familyJoined':

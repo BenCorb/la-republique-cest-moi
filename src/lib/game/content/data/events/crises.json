@@ -1,0 +1,1322 @@
+{
+	"events": [
+		{
+			"id": "crisis.subprime.crash",
+			"category": "national",
+			"title": "Krach boursier",
+			"text": "Les écrans de la Bourse virent au rouge, une banque centenaire ferme en une nuit et votre conseiller financier ne répond plus. {governing_party} promet que « les fondamentaux sont sains ». Le téléphone sonne : on attend votre réaction.",
+			"blocking": true,
+			"trigger": "followUp",
+			"weight": 0,
+			"priority": 12,
+			"cooldownTurns": 0,
+			"unique": true,
+			"when": {
+				"op": "crisis",
+				"crisis": "crisis.subprime"
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "rescue",
+					"label": "Garantir les dépôts des épargnants",
+					"hints": ["La récession pourrait durer moins", "Une charge écrasante"],
+					"costs": [],
+					"requires": {
+						"op": "any",
+						"conditions": [
+							{
+								"op": "holdsMandate",
+								"mandate": "mandate.minister"
+							},
+							{
+								"op": "holdsMandate",
+								"mandate": "mandate.prime_minister"
+							},
+							{
+								"op": "holdsMandate",
+								"mandate": "mandate.secretary_of_state"
+							}
+						]
+					},
+					"unavailableReason": "Il faut siéger au gouvernement pour décider des mesures d’urgence.",
+					"effects": [
+						{
+							"op": "steerCrisis",
+							"turns": -1,
+							"anger": 0
+						},
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": 2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 6
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 5
+						}
+					],
+					"outcome": [
+						"Les guichets restent ouverts, les files d’attente aussi, mais elles avancent."
+					]
+				},
+				{
+					"id": "defend",
+					"label": "Défendre l’action du gouvernement",
+					"hints": ["L’appareil apprécie", "Les électeurs moins"],
+					"costs": [],
+					"requires": {
+						"op": "eq",
+						"stat": "player.partyGoverning",
+						"value": 1
+					},
+					"unavailableReason": "Votre parti n’est pas au gouvernement.",
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": 3
+						},
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": -2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 2
+						}
+					],
+					"outcome": [
+						"Vous expliquez que tout était prévu. Le parti applaudit ; dans la salle, quelqu’un demande prévu par qui."
+					]
+				},
+				{
+					"id": "denounce",
+					"label": "Dénoncer l’incurie du gouvernement",
+					"hints": ["La colère vous écoute", "Elle profite aussi aux extrêmes"],
+					"costs": [],
+					"requires": {
+						"op": "eq",
+						"stat": "player.partyGoverning",
+						"value": 0
+					},
+					"unavailableReason": "Votre parti gouverne : difficile de dénoncer ses propres ministres.",
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": 3
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 3
+						},
+						{
+							"op": "steerCrisis",
+							"turns": 0,
+							"anger": 2
+						}
+					],
+					"outcome": [
+						"Votre colère fait le tour des chaînes d’information. D’autres, moins regardants, la reprennent à leur compte."
+					]
+				},
+				{
+					"id": "unity",
+					"label": "Appeler à l’union nationale",
+					"hints": ["Une posture présidentielle", "Personne ne vous remerciera"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addIndicator",
+							"indicator": "stability",
+							"value": 1
+						},
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": 1
+						},
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": 1
+						}
+					],
+					"outcome": [
+						"Votre appel à l’union est salué par tous ceux qui ne comptaient pas y répondre."
+					]
+				}
+			]
+		},
+		{
+			"id": "crisis.sovereign_debt.crash",
+			"category": "national",
+			"title": "Les marchés doutent de la France",
+			"text": "Une agence de notation retire un « A » à la France, comme on retire un point de permis. {governing_party} parle de « choix courageux » ; les marchés parlent de taux. On attend votre réaction.",
+			"blocking": true,
+			"trigger": "followUp",
+			"weight": 0,
+			"priority": 12,
+			"cooldownTurns": 0,
+			"unique": true,
+			"when": {
+				"op": "crisis",
+				"crisis": "crisis.sovereign_debt"
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "rescue",
+					"label": "Présenter un plan de redressement",
+					"hints": ["La récession pourrait durer moins", "Une charge écrasante"],
+					"costs": [],
+					"requires": {
+						"op": "any",
+						"conditions": [
+							{
+								"op": "holdsMandate",
+								"mandate": "mandate.minister"
+							},
+							{
+								"op": "holdsMandate",
+								"mandate": "mandate.prime_minister"
+							},
+							{
+								"op": "holdsMandate",
+								"mandate": "mandate.secretary_of_state"
+							}
+						]
+					},
+					"unavailableReason": "Il faut siéger au gouvernement pour décider des mesures d’urgence.",
+					"effects": [
+						{
+							"op": "steerCrisis",
+							"turns": -1,
+							"anger": 0
+						},
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": 2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 6
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 5
+						}
+					],
+					"outcome": ["Les marchés saluent un plan qu’ils n’ont pas lu ; les syndicats l’ont lu."]
+				},
+				{
+					"id": "defend",
+					"label": "Défendre l’action du gouvernement",
+					"hints": ["L’appareil apprécie", "Les électeurs moins"],
+					"costs": [],
+					"requires": {
+						"op": "eq",
+						"stat": "player.partyGoverning",
+						"value": 1
+					},
+					"unavailableReason": "Votre parti n’est pas au gouvernement.",
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": 3
+						},
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": -2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 2
+						}
+					],
+					"outcome": [
+						"Vous expliquez que tout était prévu. Le parti applaudit ; dans la salle, quelqu’un demande prévu par qui."
+					]
+				},
+				{
+					"id": "denounce",
+					"label": "Dénoncer l’incurie du gouvernement",
+					"hints": ["La colère vous écoute", "Elle profite aussi aux extrêmes"],
+					"costs": [],
+					"requires": {
+						"op": "eq",
+						"stat": "player.partyGoverning",
+						"value": 0
+					},
+					"unavailableReason": "Votre parti gouverne : difficile de dénoncer ses propres ministres.",
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": 3
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 3
+						},
+						{
+							"op": "steerCrisis",
+							"turns": 0,
+							"anger": 2
+						}
+					],
+					"outcome": [
+						"Votre colère fait le tour des chaînes d’information. D’autres, moins regardants, la reprennent à leur compte."
+					]
+				},
+				{
+					"id": "unity",
+					"label": "Appeler à l’union nationale",
+					"hints": ["Une posture présidentielle", "Personne ne vous remerciera"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addIndicator",
+							"indicator": "stability",
+							"value": 1
+						},
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": 1
+						},
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": 1
+						}
+					],
+					"outcome": [
+						"Votre appel à l’union est salué par tous ceux qui ne comptaient pas y répondre."
+					]
+				}
+			]
+		},
+		{
+			"id": "crisis.pandemic.crash",
+			"category": "national",
+			"title": "Le pays sous cloche",
+			"text": "Écoles fermées, rues vides, applaudissements à 20 h. {governing_party} annonce un « effort de guerre » contre un ennemi invisible et sans programme. On attend votre réaction.",
+			"blocking": true,
+			"trigger": "followUp",
+			"weight": 0,
+			"priority": 12,
+			"cooldownTurns": 0,
+			"unique": true,
+			"when": {
+				"op": "crisis",
+				"crisis": "crisis.pandemic"
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "rescue",
+					"label": "Commander des masques en urgence",
+					"hints": ["La récession pourrait durer moins", "Une charge écrasante"],
+					"costs": [],
+					"requires": {
+						"op": "any",
+						"conditions": [
+							{
+								"op": "holdsMandate",
+								"mandate": "mandate.minister"
+							},
+							{
+								"op": "holdsMandate",
+								"mandate": "mandate.prime_minister"
+							},
+							{
+								"op": "holdsMandate",
+								"mandate": "mandate.secretary_of_state"
+							}
+						]
+					},
+					"unavailableReason": "Il faut siéger au gouvernement pour décider des mesures d’urgence.",
+					"effects": [
+						{
+							"op": "steerCrisis",
+							"turns": -1,
+							"anger": 0
+						},
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": 2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 6
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 5
+						}
+					],
+					"outcome": [
+						"Les masques arrivent par avion-cargo, puis par camion, puis enfin là où il fallait."
+					]
+				},
+				{
+					"id": "defend",
+					"label": "Défendre l’action du gouvernement",
+					"hints": ["L’appareil apprécie", "Les électeurs moins"],
+					"costs": [],
+					"requires": {
+						"op": "eq",
+						"stat": "player.partyGoverning",
+						"value": 1
+					},
+					"unavailableReason": "Votre parti n’est pas au gouvernement.",
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": 3
+						},
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": -2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 2
+						}
+					],
+					"outcome": [
+						"Vous expliquez que tout était prévu. Le parti applaudit ; dans la salle, quelqu’un demande prévu par qui."
+					]
+				},
+				{
+					"id": "denounce",
+					"label": "Dénoncer l’incurie du gouvernement",
+					"hints": ["La colère vous écoute", "Elle profite aussi aux extrêmes"],
+					"costs": [],
+					"requires": {
+						"op": "eq",
+						"stat": "player.partyGoverning",
+						"value": 0
+					},
+					"unavailableReason": "Votre parti gouverne : difficile de dénoncer ses propres ministres.",
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": 3
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 3
+						},
+						{
+							"op": "steerCrisis",
+							"turns": 0,
+							"anger": 2
+						}
+					],
+					"outcome": [
+						"Votre colère fait le tour des chaînes d’information. D’autres, moins regardants, la reprennent à leur compte."
+					]
+				},
+				{
+					"id": "unity",
+					"label": "Appeler à l’union nationale",
+					"hints": ["Une posture présidentielle", "Personne ne vous remerciera"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addIndicator",
+							"indicator": "stability",
+							"value": 1
+						},
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": 1
+						},
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": 1
+						}
+					],
+					"outcome": [
+						"Votre appel à l’union est salué par tous ceux qui ne comptaient pas y répondre."
+					]
+				}
+			]
+		},
+		{
+			"id": "crisis.inflation.crash",
+			"category": "national",
+			"title": "Les prix s’envolent",
+			"text": "Le plein coûte désormais un déjeuner, et le déjeuner un plein. {governing_party} invite les Français à « la sobriété », que beaucoup pratiquaient déjà sans le savoir. On attend votre réaction.",
+			"blocking": true,
+			"trigger": "followUp",
+			"weight": 0,
+			"priority": 12,
+			"cooldownTurns": 0,
+			"unique": true,
+			"when": {
+				"op": "crisis",
+				"crisis": "crisis.inflation"
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "rescue",
+					"label": "Bloquer le prix de l’essence",
+					"hints": ["La récession pourrait durer moins", "Une charge écrasante"],
+					"costs": [],
+					"requires": {
+						"op": "any",
+						"conditions": [
+							{
+								"op": "holdsMandate",
+								"mandate": "mandate.minister"
+							},
+							{
+								"op": "holdsMandate",
+								"mandate": "mandate.prime_minister"
+							},
+							{
+								"op": "holdsMandate",
+								"mandate": "mandate.secretary_of_state"
+							}
+						]
+					},
+					"unavailableReason": "Il faut siéger au gouvernement pour décider des mesures d’urgence.",
+					"effects": [
+						{
+							"op": "steerCrisis",
+							"turns": -1,
+							"anger": 0
+						},
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": 2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 6
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 5
+						}
+					],
+					"outcome": ["Les stations affichent un prix plafonné et une file de trois kilomètres."]
+				},
+				{
+					"id": "defend",
+					"label": "Défendre l’action du gouvernement",
+					"hints": ["L’appareil apprécie", "Les électeurs moins"],
+					"costs": [],
+					"requires": {
+						"op": "eq",
+						"stat": "player.partyGoverning",
+						"value": 1
+					},
+					"unavailableReason": "Votre parti n’est pas au gouvernement.",
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": 3
+						},
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": -2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 2
+						}
+					],
+					"outcome": [
+						"Vous expliquez que tout était prévu. Le parti applaudit ; dans la salle, quelqu’un demande prévu par qui."
+					]
+				},
+				{
+					"id": "denounce",
+					"label": "Dénoncer l’incurie du gouvernement",
+					"hints": ["La colère vous écoute", "Elle profite aussi aux extrêmes"],
+					"costs": [],
+					"requires": {
+						"op": "eq",
+						"stat": "player.partyGoverning",
+						"value": 0
+					},
+					"unavailableReason": "Votre parti gouverne : difficile de dénoncer ses propres ministres.",
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": 3
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 3
+						},
+						{
+							"op": "steerCrisis",
+							"turns": 0,
+							"anger": 2
+						}
+					],
+					"outcome": [
+						"Votre colère fait le tour des chaînes d’information. D’autres, moins regardants, la reprennent à leur compte."
+					]
+				},
+				{
+					"id": "unity",
+					"label": "Appeler à l’union nationale",
+					"hints": ["Une posture présidentielle", "Personne ne vous remerciera"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addIndicator",
+							"indicator": "stability",
+							"value": 1
+						},
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": 1
+						},
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": 1
+						}
+					],
+					"outcome": [
+						"Votre appel à l’union est salué par tous ceux qui ne comptaient pas y répondre."
+					]
+				}
+			]
+		},
+		{
+			"id": "crisis.ai_bubble.crash",
+			"category": "national",
+			"title": "La bulle de l’IA éclate",
+			"text": "Le champion national de l’intelligence artificielle perd les trois quarts de sa valeur en une séance : son assistant avait, semble-t-il, rédigé lui-même ses prévisions de croissance. On attend votre réaction.",
+			"blocking": true,
+			"trigger": "followUp",
+			"weight": 0,
+			"priority": 12,
+			"cooldownTurns": 0,
+			"unique": true,
+			"when": {
+				"op": "crisis",
+				"crisis": "crisis.ai_bubble"
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "rescue",
+					"label": "Sauver les entreprises du numérique",
+					"hints": ["La récession pourrait durer moins", "Une charge écrasante"],
+					"costs": [],
+					"requires": {
+						"op": "any",
+						"conditions": [
+							{
+								"op": "holdsMandate",
+								"mandate": "mandate.minister"
+							},
+							{
+								"op": "holdsMandate",
+								"mandate": "mandate.prime_minister"
+							},
+							{
+								"op": "holdsMandate",
+								"mandate": "mandate.secretary_of_state"
+							}
+						]
+					},
+					"unavailableReason": "Il faut siéger au gouvernement pour décider des mesures d’urgence.",
+					"effects": [
+						{
+							"op": "steerCrisis",
+							"turns": -1,
+							"anger": 0
+						},
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": 2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 6
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 5
+						}
+					],
+					"outcome": [
+						"Un fonds de soutien est créé ; ses dossiers sont, ironie du sort, triés à la main."
+					]
+				},
+				{
+					"id": "defend",
+					"label": "Défendre l’action du gouvernement",
+					"hints": ["L’appareil apprécie", "Les électeurs moins"],
+					"costs": [],
+					"requires": {
+						"op": "eq",
+						"stat": "player.partyGoverning",
+						"value": 1
+					},
+					"unavailableReason": "Votre parti n’est pas au gouvernement.",
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": 3
+						},
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": -2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 2
+						}
+					],
+					"outcome": [
+						"Vous expliquez que tout était prévu. Le parti applaudit ; dans la salle, quelqu’un demande prévu par qui."
+					]
+				},
+				{
+					"id": "denounce",
+					"label": "Dénoncer l’incurie du gouvernement",
+					"hints": ["La colère vous écoute", "Elle profite aussi aux extrêmes"],
+					"costs": [],
+					"requires": {
+						"op": "eq",
+						"stat": "player.partyGoverning",
+						"value": 0
+					},
+					"unavailableReason": "Votre parti gouverne : difficile de dénoncer ses propres ministres.",
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": 3
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 3
+						},
+						{
+							"op": "steerCrisis",
+							"turns": 0,
+							"anger": 2
+						}
+					],
+					"outcome": [
+						"Votre colère fait le tour des chaînes d’information. D’autres, moins regardants, la reprennent à leur compte."
+					]
+				},
+				{
+					"id": "unity",
+					"label": "Appeler à l’union nationale",
+					"hints": ["Une posture présidentielle", "Personne ne vous remerciera"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addIndicator",
+							"indicator": "stability",
+							"value": 1
+						},
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": 1
+						},
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": 1
+						}
+					],
+					"outcome": [
+						"Votre appel à l’union est salué par tous ceux qui ne comptaient pas y répondre."
+					]
+				}
+			]
+		},
+		{
+			"id": "crisis.climate_shock.crash",
+			"category": "national",
+			"title": "Un été hors normes",
+			"text": "Quarante-six degrés à l’ombre, quand il en reste. Les récoltes brûlent, les voies ferrées se dilatent et {governing_party} promet un « plan canicule » rédigé dans un bureau climatisé. On attend votre réaction.",
+			"blocking": true,
+			"trigger": "followUp",
+			"weight": 0,
+			"priority": 12,
+			"cooldownTurns": 0,
+			"unique": true,
+			"when": {
+				"op": "crisis",
+				"crisis": "crisis.climate_shock"
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "rescue",
+					"label": "Décréter l’état de catastrophe naturelle",
+					"hints": ["La récession pourrait durer moins", "Une charge écrasante"],
+					"costs": [],
+					"requires": {
+						"op": "any",
+						"conditions": [
+							{
+								"op": "holdsMandate",
+								"mandate": "mandate.minister"
+							},
+							{
+								"op": "holdsMandate",
+								"mandate": "mandate.prime_minister"
+							},
+							{
+								"op": "holdsMandate",
+								"mandate": "mandate.secretary_of_state"
+							}
+						]
+					},
+					"unavailableReason": "Il faut siéger au gouvernement pour décider des mesures d’urgence.",
+					"effects": [
+						{
+							"op": "steerCrisis",
+							"turns": -1,
+							"anger": 0
+						},
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": 2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 6
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 5
+						}
+					],
+					"outcome": [
+						"Les indemnisations partent ; les assureurs, eux, révisent leurs tarifs pour l’été prochain."
+					]
+				},
+				{
+					"id": "defend",
+					"label": "Défendre l’action du gouvernement",
+					"hints": ["L’appareil apprécie", "Les électeurs moins"],
+					"costs": [],
+					"requires": {
+						"op": "eq",
+						"stat": "player.partyGoverning",
+						"value": 1
+					},
+					"unavailableReason": "Votre parti n’est pas au gouvernement.",
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": 3
+						},
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": -2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 2
+						}
+					],
+					"outcome": [
+						"Vous expliquez que tout était prévu. Le parti applaudit ; dans la salle, quelqu’un demande prévu par qui."
+					]
+				},
+				{
+					"id": "denounce",
+					"label": "Dénoncer l’incurie du gouvernement",
+					"hints": ["La colère vous écoute", "Elle profite aussi aux extrêmes"],
+					"costs": [],
+					"requires": {
+						"op": "eq",
+						"stat": "player.partyGoverning",
+						"value": 0
+					},
+					"unavailableReason": "Votre parti gouverne : difficile de dénoncer ses propres ministres.",
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": 3
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 3
+						},
+						{
+							"op": "steerCrisis",
+							"turns": 0,
+							"anger": 2
+						}
+					],
+					"outcome": [
+						"Votre colère fait le tour des chaînes d’information. D’autres, moins regardants, la reprennent à leur compte."
+					]
+				},
+				{
+					"id": "unity",
+					"label": "Appeler à l’union nationale",
+					"hints": ["Une posture présidentielle", "Personne ne vous remerciera"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addIndicator",
+							"indicator": "stability",
+							"value": 1
+						},
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": 1
+						},
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": 1
+						}
+					],
+					"outcome": [
+						"Votre appel à l’union est salué par tous ceux qui ne comptaient pas y répondre."
+					]
+				}
+			]
+		},
+		{
+			"id": "crisis.water_shortage.crash",
+			"category": "national",
+			"title": "Robinets à sec",
+			"text": "Les nappes phréatiques sont vides et les préfets interdisent l’arrosage, le lavage des voitures et, dans un département, les larmes en public. {governing_party} appelle au civisme. On attend votre réaction.",
+			"blocking": true,
+			"trigger": "followUp",
+			"weight": 0,
+			"priority": 12,
+			"cooldownTurns": 0,
+			"unique": true,
+			"when": {
+				"op": "crisis",
+				"crisis": "crisis.water_shortage"
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "rescue",
+					"label": "Instaurer un partage de l’eau",
+					"hints": ["La récession pourrait durer moins", "Une charge écrasante"],
+					"costs": [],
+					"requires": {
+						"op": "any",
+						"conditions": [
+							{
+								"op": "holdsMandate",
+								"mandate": "mandate.minister"
+							},
+							{
+								"op": "holdsMandate",
+								"mandate": "mandate.prime_minister"
+							},
+							{
+								"op": "holdsMandate",
+								"mandate": "mandate.secretary_of_state"
+							}
+						]
+					},
+					"unavailableReason": "Il faut siéger au gouvernement pour décider des mesures d’urgence.",
+					"effects": [
+						{
+							"op": "steerCrisis",
+							"turns": -1,
+							"anger": 0
+						},
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": 2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 6
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 5
+						}
+					],
+					"outcome": [
+						"L’eau est répartie au compte-gouttes ; les golfs, curieusement, restent verts."
+					]
+				},
+				{
+					"id": "defend",
+					"label": "Défendre l’action du gouvernement",
+					"hints": ["L’appareil apprécie", "Les électeurs moins"],
+					"costs": [],
+					"requires": {
+						"op": "eq",
+						"stat": "player.partyGoverning",
+						"value": 1
+					},
+					"unavailableReason": "Votre parti n’est pas au gouvernement.",
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": 3
+						},
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": -2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 2
+						}
+					],
+					"outcome": [
+						"Vous expliquez que tout était prévu. Le parti applaudit ; dans la salle, quelqu’un demande prévu par qui."
+					]
+				},
+				{
+					"id": "denounce",
+					"label": "Dénoncer l’incurie du gouvernement",
+					"hints": ["La colère vous écoute", "Elle profite aussi aux extrêmes"],
+					"costs": [],
+					"requires": {
+						"op": "eq",
+						"stat": "player.partyGoverning",
+						"value": 0
+					},
+					"unavailableReason": "Votre parti gouverne : difficile de dénoncer ses propres ministres.",
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": 3
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 3
+						},
+						{
+							"op": "steerCrisis",
+							"turns": 0,
+							"anger": 2
+						}
+					],
+					"outcome": [
+						"Votre colère fait le tour des chaînes d’information. D’autres, moins regardants, la reprennent à leur compte."
+					]
+				},
+				{
+					"id": "unity",
+					"label": "Appeler à l’union nationale",
+					"hints": ["Une posture présidentielle", "Personne ne vous remerciera"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addIndicator",
+							"indicator": "stability",
+							"value": 1
+						},
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": 1
+						},
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": 1
+						}
+					],
+					"outcome": [
+						"Votre appel à l’union est salué par tous ceux qui ne comptaient pas y répondre."
+					]
+				}
+			]
+		},
+		{
+			"id": "crisis.cordon_local",
+			"category": "national",
+			"title": "Une main tendue d’extrême droite",
+			"text": "Le Front du Non pèse désormais un électeur sur cinq. Son responsable local vous propose un « accord technique » : il retire son candidat, vous oubliez de le critiquer. Rien d’écrit, tout de compris.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 6,
+			"cooldownTurns": 16,
+			"unique": false,
+			"maxOccurrences": 2,
+			"when": {
+				"op": "all",
+				"conditions": [
+					{
+						"op": "partyShare",
+						"party": "party.fn",
+						"cmp": "gte",
+						"value": 20
+					},
+					{
+						"op": "not",
+						"condition": {
+							"op": "memberOf",
+							"party": "party.fn"
+						}
+					},
+					{
+						"op": "gte",
+						"stat": "player.affiliated",
+						"value": 1
+					},
+					{
+						"op": "gte",
+						"stat": "player.campaigning",
+						"value": 1
+					}
+				]
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "accept",
+					"label": "Accepter l’accord en silence",
+					"hints": ["Des voix en plus au scrutin", "Le parti et la presse ont de la mémoire"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "prepareCampaign",
+							"value": 6
+						},
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": 3
+						},
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": -6
+						},
+						{
+							"op": "addSupport",
+							"group": "support.activists",
+							"value": -3
+						},
+						{
+							"op": "addPartyStrength",
+							"party": "party.fn",
+							"value": 1
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 4
+						}
+					],
+					"outcome": [
+						"L’accord tient sans être signé. Le cordon sanitaire, lui, a désormais une maille de moins."
+					]
+				},
+				{
+					"id": "refuse",
+					"label": "Refuser publiquement",
+					"hints": ["Le parti approuve", "Des voix restent ailleurs"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": 2
+						},
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": 1
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 2
+						}
+					],
+					"outcome": [
+						"Vous refusez devant les caméras. Le candidat du Front du Non reste en lice, et vous remercie de la publicité."
+					]
+				}
+			]
+		},
+		{
+			"id": "crisis.cordon_national",
+			"category": "national",
+			"title": "L’alliance des droites… ou d’ailleurs",
+			"text": "Le Front du Non frôle le quart des intentions de vote et propose à votre parti un accord de gouvernement. Les sondeurs jurent qu’à deux, vous seriez majoritaires. Le bureau national attend votre position de chef.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 4,
+			"priority": 8,
+			"cooldownTurns": 20,
+			"unique": false,
+			"maxOccurrences": 2,
+			"when": {
+				"op": "all",
+				"conditions": [
+					{
+						"op": "partyShare",
+						"party": "party.fn",
+						"cmp": "gte",
+						"value": 24
+					},
+					{
+						"op": "not",
+						"condition": {
+							"op": "memberOf",
+							"party": "party.fn"
+						}
+					},
+					{
+						"op": "eq",
+						"stat": "player.partyRank",
+						"value": 3
+					}
+				]
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "ally",
+					"label": "Rompre le cordon sanitaire",
+					"hints": ["Une majorité à portée", "Une partie du parti claque la porte"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addPartyStrength",
+							"party": "player",
+							"value": 3
+						},
+						{
+							"op": "addPartyStrength",
+							"party": "party.fn",
+							"value": 2
+						},
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": -8
+						},
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": 3
+						},
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": -3
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 6
+						}
+					],
+					"outcome": [
+						"L’accord est annoncé un dimanche soir. Lundi matin, trois vice-présidents du parti découvrent qu’ils avaient des engagements ailleurs."
+					]
+				},
+				{
+					"id": "hold",
+					"label": "Maintenir le cordon sanitaire",
+					"hints": ["Le parti reste uni", "La majorité s’éloigne"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": 3
+						},
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": 2
+						},
+						{
+							"op": "addPartyStrength",
+							"party": "party.fn",
+							"value": 1
+						}
+					],
+					"outcome": [
+						"Vous refusez au nom des principes. Le Front du Non s’en sert pour expliquer qu’il est le seul à ne pas en avoir besoin."
+					]
+				}
+			]
+		}
+	]
+}

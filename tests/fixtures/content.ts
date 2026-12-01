@@ -348,6 +348,25 @@ export const fixtureBalance = {
 	},
 	// Sans issue contrastée (B-24) : les tests d'issue règlent leurs chances.
 	outcomes: { luckyChancePercent: 0, luckyPercent: 200, flopChancePercent: 0, flopPercent: 0 },
+	// Grandes crises (B-25) : aucun risque ni colère par défaut (catalogue vide, seuil inaccessible).
+	crises: {
+		firstYear: 2007,
+		openYear: 2015,
+		powerMandateRank: 40,
+		powerMayorTownSizes: [],
+		powerPartyRank: 2,
+		baseRiskPerMille: 0,
+		riskGrowthPerMille: 0,
+		maxRiskPerMille: 0,
+		respiteTurns: { min: 24, max: 32 },
+		recoveryTurns: 4,
+		worryPerMille: 15,
+		alarmPerMille: 35,
+		angerThreshold: 1000,
+		angerDivisor: 10,
+		angerMaxPerTurn: 0,
+		ratchetGiveBackPercent: 50
+	},
 	economy: {
 		moneyBands: [
 			{
@@ -881,6 +900,9 @@ export const fixtureWorld = {
 	waves: [],
 	shocks: [],
 	themeOwners: {},
+	// B-25 : aucune grande crise par défaut (les tests de crise l'activent, `withCrises`).
+	crises: [],
+	crisisParties: { farRight: 'party.small', anger: [{ partyId: 'party.small', weight: 1 }] },
 	names: {
 		female: ['Alix', 'Camille', 'Sacha'],
 		male: ['Dominique', 'Claude', 'Maxime'],

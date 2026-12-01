@@ -55,6 +55,7 @@ import {
 	type Balance,
 	type CastMember,
 	type CapabilityId,
+	type CrisesBalance,
 	type Condition,
 	type Content,
 	type Effect,
@@ -387,6 +388,27 @@ function crossCheckWorld(
 		}
 		knownIds.add(shock.id);
 	});
+	// Grandes crises (B-25) : identifiants uniques, partis de la colère connus.
+	world.crises.forEach((crisis, index) => {
+		if (knownIds.has(crisis.id)) {
+			issues.push({
+				source,
+				path: `crises[${index}].id`,
+				message: `identifiant en double : ${crisis.id}`
+			});
+		}
+		knownIds.add(crisis.id);
+	});
+	for (const [path, partyId] of [
+		['crisisParties.farRight', world.crisisParties.farRight],
+		...world.crisisParties.anger.map(
+			(entry, index) => [`crisisParties.anger[${index}].partyId`, entry.partyId] as const
+		)
+	] as const) {
+		if (!partyIds.has(partyId)) {
+			issues.push({ source, path, message: `parti inconnu : ${partyId}` });
+		}
+	}
 	for (const [themeId, owners] of Object.entries(world.themeOwners)) {
 		if (!themeIds.has(themeId)) {
 			issues.push({
@@ -516,6 +538,8 @@ interface Refs {
 	readonly upgrades: ReadonlySet<string>;
 	/** Niveaux institutionnels, par paramètre. */
 	readonly institutions: ReadonlyMap<string, ReadonlySet<string>>;
+	/** Grandes crises (B-25). */
+	readonly crises: ReadonlySet<string>;
 }
 
 /** Vérifie les partis et mandats cités par une condition. */
@@ -623,6 +647,14 @@ function conditionIssues(
 							message: `portefeuille inconnu : ${condition.portfolio}`
 						}
 					];
+		case 'crisis':
+			return refs.crises.has(condition.crisis)
+				? []
+				: [{ source, path: `${path}.crisis`, message: `crise inconnue : ${condition.crisis}` }];
+		case 'partyShare':
+			return refs.parties.has(condition.party)
+				? []
+				: [{ source, path: `${path}.party`, message: `parti inconnu : ${condition.party}` }];
 		case 'holdsMandate':
 		case 'canHoldMandate':
 			return refs.mandates.has(condition.mandate)
@@ -2125,7 +2157,9 @@ export function validateContent(raw: RawContent): ContentValidation {
 				...(balance.data.entourage.renegotiation.variants ?? []),
 				balance.data.elections.contests.runoffEvent,
 				balance.data.campaigns.investiture.refusedEvent,
-				balance.data.government.appointmentEvent
+				balance.data.government.appointmentEvent,
+				// Krach d'une grande crise (B-25), programmé par le monde.
+				...world.data.crises.map((crisis) => crisis.event)
 			])
 		)
 	);
@@ -2290,8 +2324,17 @@ export function validateContent(raw: RawContent): ContentValidation {
 				parameter.id,
 				new Set(parameter.levels.map((level) => level.id))
 			])
-		)
+		),
+		crises: new Set(world.data.crises.map((crisis) => crisis.id))
 	};
+	issues.push(
+		...crossCheckCrises(
+			world.data,
+			balance.data.crises,
+			sourcedEvents,
+			new Set(profileData.territory.sizes.map((size) => size.id))
+		)
+	);
 	issues.push(...crossCheckWealth(wealthCatalog.data, upgradeList, knownIds));
 	issues.push(
 		...crossCheckEmployment(
@@ -3479,6 +3522,42 @@ function crossCheckWealth(
 }
 
 /** Infractions uniques, mandats connus dans les expositions de référence. */
+/** Grandes crises (B-25) : événement du krach bloquant et « followUp », tailles de commune connues. */
+function crossCheckCrises(
+	world: WorldDefinition,
+	balance: CrisesBalance,
+	events: readonly SourcedEvent[],
+	townSizes: ReadonlySet<string>
+): ContentIssue[] {
+	const issues: ContentIssue[] = [];
+	world.crises.forEach((crisis, index) => {
+		const event = events.find((entry) => entry.event.id === crisis.event)?.event;
+		if (!event) {
+			issues.push({
+				source: 'world.json',
+				path: `crises[${index}].event`,
+				message: `événement inconnu : ${crisis.event}`
+			});
+		} else if (!event.blocking || event.trigger !== 'followUp') {
+			issues.push({
+				source: 'world.json',
+				path: `crises[${index}].event`,
+				message: 'le krach doit être un événement bloquant de type « followUp »'
+			});
+		}
+	});
+	balance.powerMayorTownSizes.forEach((sizeId, index) => {
+		if (!townSizes.has(sizeId)) {
+			issues.push({
+				source: 'balance.json',
+				path: `crises.powerMayorTownSizes[${index}]`,
+				message: `taille de commune inconnue : ${sizeId}`
+			});
+		}
+	});
+	return issues;
+}
+
 function crossCheckJustice(
 	justice: JusticeDefinition,
 	refs: Refs,

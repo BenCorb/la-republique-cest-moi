@@ -227,6 +227,14 @@ export function worldLines(
 	content: Content
 ): JournalLine[] {
 	if (!record) return [];
+	// Grande crise (B-25) : acte ouvert à ce trimestre, en tête.
+	const crisisDefinition = record.crisis
+		? content.world.crises.find((entry) => entry.id === record.crisis?.crisisId)
+		: undefined;
+	const crisis: JournalLine[] =
+		record.crisis && crisisDefinition
+			? [{ kind: 'world' as const, text: crisisDefinition.headlines[record.crisis.change] }]
+			: [];
 	// Vagues et secousses (B-23), avant les directions des partis.
 	const waves: JournalLine[] = record.waves.flatMap((waveId) => {
 		const wave = content.world.waves.find((entry) => entry.id === waveId);
@@ -254,7 +262,7 @@ export function worldLines(
 			text: `${party} : ${previous} ${why} ; ${leader} prend la tête du parti.`
 		};
 	});
-	return [...waves, ...shocks, ...leaders];
+	return [...crisis, ...waves, ...shocks, ...leaders];
 }
 
 function changesText(changes: readonly { resource: ResourceId; delta: number }[]): string {
