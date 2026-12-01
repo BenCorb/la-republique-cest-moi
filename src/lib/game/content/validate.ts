@@ -275,7 +275,8 @@ function crossCheck(
 function crossCheckWorld(
 	world: WorldDefinition,
 	balance: Balance,
-	knownIds: Set<string>
+	knownIds: Set<string>,
+	themeIds: ReadonlySet<string>
 ): ContentIssue[] {
 	const issues: ContentIssue[] = [];
 	const source = 'world.json';
@@ -340,11 +341,68 @@ function crossCheckWorld(
 			});
 		}
 	});
-	if (!partyIds.has(world.startingGoverningParty)) {
-		issues.push({
-			source,
-			path: 'startingGoverningParty',
-			message: `parti inconnu : ${world.startingGoverningParty}`
+	world.startingGoverningParties.forEach((partyId, index) => {
+		if (!partyIds.has(partyId)) {
+			issues.push({
+				source,
+				path: `startingGoverningParties[${index}]`,
+				message: `parti inconnu : ${partyId}`
+			});
+		}
+	});
+	// Vagues et secousses (B-23) : identifiants uniques, partis et thèmes connus.
+	world.waves.forEach((wave, index) => {
+		if (knownIds.has(wave.id)) {
+			issues.push({
+				source,
+				path: `waves[${index}].id`,
+				message: `identifiant en double : ${wave.id}`
+			});
+		}
+		knownIds.add(wave.id);
+		if (!partyIds.has(wave.partyId)) {
+			issues.push({
+				source,
+				path: `waves[${index}].partyId`,
+				message: `parti inconnu : ${wave.partyId}`
+			});
+		}
+		wave.from.forEach((partyId, position) => {
+			if (!partyIds.has(partyId) || partyId === wave.partyId) {
+				issues.push({
+					source,
+					path: `waves[${index}].from[${position}]`,
+					message: `parti inconnu ou identique au bénéficiaire : ${partyId}`
+				});
+			}
+		});
+	});
+	world.shocks.forEach((shock, index) => {
+		if (knownIds.has(shock.id)) {
+			issues.push({
+				source,
+				path: `shocks[${index}].id`,
+				message: `identifiant en double : ${shock.id}`
+			});
+		}
+		knownIds.add(shock.id);
+	});
+	for (const [themeId, owners] of Object.entries(world.themeOwners)) {
+		if (!themeIds.has(themeId)) {
+			issues.push({
+				source,
+				path: `themeOwners.${themeId}`,
+				message: `thème de promesse inconnu : ${themeId}`
+			});
+		}
+		owners.forEach((partyId, index) => {
+			if (!partyIds.has(partyId)) {
+				issues.push({
+					source,
+					path: `themeOwners.${themeId}[${index}]`,
+					message: `parti inconnu : ${partyId}`
+				});
+			}
 		});
 	}
 	issues.push(...checkNames(world.names, world.parties.length, source));
@@ -2071,7 +2129,14 @@ export function validateContent(raw: RawContent): ContentValidation {
 			])
 		)
 	);
-	issues.push(...crossCheckWorld(world.data, balance.data, knownIds));
+	issues.push(
+		...crossCheckWorld(
+			world.data,
+			balance.data,
+			knownIds,
+			new Set(promisesCatalog.data.themes.map((theme) => theme.id))
+		)
+	);
 	issues.push(
 		...checkRealPeople(
 			world.data.names,

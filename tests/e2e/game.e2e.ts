@@ -434,7 +434,17 @@ test.describe('parcours de jeu', () => {
 		await expect(page.getByTestId('header-party')).toHaveText('sans étiquette');
 		await openTab(page, 'La France', 'context', 'parties');
 		await expect(page.getByRole('heading', { name: 'Contexte national' }).first()).toBeVisible();
-		await expect(page.getByText('Gouvernement conduit par Parti des Synthèses.')).toBeVisible();
+		// Départ tiré selon la graine (B-23) : le RPR gouverne avec cette graine.
+		await expect(
+			page.getByText('Gouvernement conduit par Rassemblement pour la Réélection.')
+		).toBeVisible();
+		// Courbe des intentions de vote (B-23) : un relevé dès le départ, détail au clavier.
+		await openTab(page, 'La France', 'polls');
+		const curve = page.getByTestId('poll-curve');
+		await expect(curve.getByTestId('poll-legend-party.rpr')).toContainText('RPR');
+		await curve.getByRole('slider').focus();
+		await page.keyboard.press('End');
+		await expect(curve.getByTestId('poll-tooltip')).toContainText('Gouvernement : RPR');
 		await expect(page.getByTestId('party-party.fn')).toContainText('Front du Non');
 
 		// Démarche (B-05) : signée, annulable avant le tour, puis signée de nouveau. Les
@@ -892,7 +902,7 @@ test.describe('parcours de jeu', () => {
 				['Politique', 'elections', 'mandates', 'party', 'media'],
 				['Vie privée', 'wealth'],
 				['Mon réseau', 'team', 'organisation', 'relations'],
-				['La France', 'parties', 'context', 'press', 'institutions']
+				['La France', 'parties', 'polls', 'context', 'press', 'institutions']
 			] as const) {
 				await openTab(page, tab, ...sections);
 				const failures = await page.evaluate(() => {
@@ -987,7 +997,7 @@ test.describe('parcours de jeu', () => {
 				['Politique', 'elections', 'mandates', 'party', 'media'],
 				['Vie privée', 'employment', 'health', 'justice', 'wealth'],
 				['Mon réseau', 'team', 'organisation', 'relations'],
-				['La France', 'context', 'parties', 'institutions', 'press'],
+				['La France', 'context', 'parties', 'polls', 'institutions', 'press'],
 				['Journal']
 			]) {
 				await openTab(page, ...(tab as [string, ...string[]]));

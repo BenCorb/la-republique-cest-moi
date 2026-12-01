@@ -1,11 +1,14 @@
 /**
- * Monde politique autonome (GDD §8, ARCHITECTURE.md §4.2 et §8.3 bis) — P2-01.
+ * Monde politique autonome (GDD §8, ARCHITECTURE.md §4.2 et §8.3 bis) — P2-01, B-23.
  *
- * - `createWorld` : paysage initial fixe (partis, indicateurs du catalogue) et
- *   dirigeants tirés au sort, seule part variable d'une partie à l'autre.
+ * - `createWorld` : parti au pouvoir tiré parmi les candidats du catalogue (PS ou
+ *   RPR), président du même bord, forces de départ légèrement variables,
+ *   dirigeants tirés au sort.
  * - `resolveWorld` : évolution autonome à la frontière T/T+1, dans un ordre fixe :
- *   indicateurs (ordre du registre), forces des partis (ordre du catalogue), puis
- *   directions des partis (retraite d'office, puis renouvellement aléatoire).
+ *   indicateurs (ordre du registre), tendances de fond (usure, vagues, secousses),
+ *   forces des partis (ordre du catalogue), directions des partis (retraite
+ *   d'office, puis renouvellement aléatoire), présidentielle, relevé des
+ *   intentions de vote.
  * - `applyPoliticalEffect` : effets déclaratifs sur le monde et l'adhésion du
  *   joueur, déterministes (aucun tirage).
  *
@@ -22,7 +25,7 @@ import {
 	type Effect,
 	type IndicatorId
 } from '../content/types.ts';
-import { ageAt, type Turn } from './calendar.ts';
+import { ageAt, yearOf, type Turn } from './calendar.ts';
 import { generatePerson } from './characters.ts';
 import { withPopularity } from './supports.ts';
 import { supportCap } from './origins.ts';
@@ -33,6 +36,7 @@ import type {
 	LeaderChange,
 	PartyState,
 	PlayerState,
+	PollEntry,
 	PoliticalChange,
 	WorldRecord,
 	WorldState
@@ -118,6 +122,13 @@ export interface WorldCreation {
 export function createWorld(rng: RngState, turn: Turn, content: Content): WorldCreation {
 	const characters: Record<string, Character> = {};
 	const parties: Record<string, PartyState> = {};
+	const balance = content.balance.world;
+	// Départ (B-23) tiré sur un PRNG dérivé : aucun autre tirage n'en est décalé.
+	let startRng = createRng(`${rng.seed}#start`);
+	const candidates = content.world.startingGoverningParties;
+	const pick = nextInt(startRng, 0, candidates.length - 1);
+	startRng = pick.rng;
+	const governingPartyId = candidates[pick.value]!;
 	let currentRng = rng;
 	for (const partyId of content.partyIds) {
 		const party = content.parties[partyId];
@@ -125,48 +136,93 @@ export function createWorld(rng: RngState, turn: Turn, content: Content): WorldC
 		const generated = newLeader(partyId, turn, characters, currentRng, content);
 		characters[generated.character.id] = generated.character;
 		currentRng = generated.rng;
-		parties[partyId] = { strength: party.baseStrength, leaderId: generated.character.id };
+		const drift = jitter(startRng, balance.startingStrengthJitter);
+		startRng = drift.rng;
+		const strength = clamp(
+			party.baseStrength +
+				drift.value +
+				(partyId === governingPartyId ? balance.startingGoverningBonus : 0),
+			balance.minPartyStrength,
+			balance.maxPartyStrength
+		);
+		parties[partyId] = { strength, trend: strength, leaderId: generated.character.id };
 	}
-	// Président de la République (P3-35) : élu du premier parti d'opposition, d'où
-	// une cohabitation possible dès le départ.
-	const presidentParty =
-		[...content.partyIds]
-			.filter((id) => id !== content.world.startingGoverningParty)
-			.sort(
-				(left, right) =>
-					(content.parties[right]?.baseStrength ?? 0) - (content.parties[left]?.baseStrength ?? 0)
-			)[0] ?? content.world.startingGoverningParty;
+	// Président de la République (P3-35) : du même bord que la majorité tirée (B-23).
 	// PRNG dérivé : le président ne décale aucun autre tirage de la partie.
 	const president = newPresident(
-		presidentParty,
+		governingPartyId,
 		turn,
 		characters,
 		createRng(`${rng.seed}#president`),
 		content
 	);
 	characters[president.character.id] = president.character;
-	return {
-		world: {
-			indicators: { ...content.balance.world.startingIndicators },
-			parties,
-			governingPartyId: content.world.startingGoverningParty,
-			president: {
-				characterId: president.character.id,
-				partyId: presidentParty,
-				electedTurn: turn,
-				termEndTurn: content.balance.government.firstPresidentialTurn
-			},
-			media: Object.fromEntries(
-				content.mediaIds.map((mediaId) => [
-					mediaId,
-					{ relation: content.media[mediaId]?.baseRelation ?? 0, interviewTurn: null }
-				])
-			),
-			press: { usedHeadlines: {}, recentAngles: [] }
+	const world: WorldState = {
+		indicators: { ...balance.startingIndicators },
+		parties,
+		governingPartyId,
+		governingSince: turn,
+		waves: {},
+		polls: [],
+		president: {
+			characterId: president.character.id,
+			partyId: governingPartyId,
+			electedTurn: turn,
+			termEndTurn: content.balance.government.firstPresidentialTurn
 		},
+		media: Object.fromEntries(
+			content.mediaIds.map((mediaId) => [
+				mediaId,
+				{ relation: content.media[mediaId]?.baseRelation ?? 0, interviewTurn: null }
+			])
+		),
+		press: { usedHeadlines: {}, recentAngles: [] }
+	};
+	return {
+		world: { ...world, polls: [pollEntry(world, turn, content)] },
 		characters,
 		rng: currentRng
 	};
+}
+
+/** Intentions de vote du trimestre (B-23), mêmes arrondis que `partyPollShare`. */
+export function pollEntry(world: WorldState, turn: Turn, content: Content): PollEntry {
+	const total = content.partyIds.reduce((sum, id) => sum + (world.parties[id]?.strength ?? 0), 0);
+	return {
+		turn,
+		governingPartyId: world.governingPartyId,
+		shares: Object.fromEntries(
+			content.partyIds.map((partyId) => [
+				partyId,
+				total > 0 ? Math.round(((world.parties[partyId]?.strength ?? 0) * 100) / total) : 0
+			])
+		)
+	};
+}
+
+/**
+ * Influence du joueur sur le paysage (B-23), calculée par le tour : bonus de
+ * cible par parti (joueur locomotive, thèmes imposés). Absent : aucun effet.
+ */
+export type PartyPull = Readonly<Record<string, number>>;
+
+/** Deux partis les plus proches d'un parti sur les trois axes (ordre du catalogue en cas d'égalité). */
+export function neighbourParties(partyId: string, content: Content, count = 2): string[] {
+	const origin = content.parties[partyId];
+	if (!origin) return [];
+	const distance = (id: string): number => {
+		const other = content.parties[id]!;
+		return content.world.axes.reduce(
+			(sum, axis) => sum + (origin.positions[axis.id] - other.positions[axis.id]) ** 2,
+			0
+		);
+	};
+	return content.partyIds
+		.filter((id) => id !== partyId)
+		.map((id, index) => ({ id, index, distance: distance(id) }))
+		.sort((left, right) => left.distance - right.distance || left.index - right.index)
+		.slice(0, count)
+		.map((entry) => entry.id);
 }
 
 /** Premier parti d'opposition : le plus fort hors gouvernement (ordre du catalogue en cas d'égalité). */
@@ -207,6 +263,123 @@ export interface FrontierWorld {
 	readonly record: WorldRecord;
 }
 
+interface TrendDrift {
+	readonly parties: Readonly<Record<string, PartyState>>;
+	readonly waves: Readonly<Record<string, Turn>>;
+	readonly started: readonly string[];
+	readonly shocks: WorldRecord['shocks'];
+}
+
+/**
+ * Dérive des tendances de fond (B-23), dans un ordre fixe : usure du pouvoir,
+ * vagues d'époque (catalogue), secousses, puis retour borné vers la force de
+ * référence. Tirages sur un PRNG dérivé du trimestre.
+ */
+export function driftTrends(
+	world: WorldState,
+	turn: Turn,
+	/** Graine de la partie, d'où le PRNG dérivé du trimestre. */
+	seed: string,
+	content: Content,
+	ledByPlayer: string | null = null
+): TrendDrift {
+	const balance = content.balance.world;
+	let rng = createRng(`${seed}#trend-${turn}`);
+	const trends: Record<string, number> = Object.fromEntries(
+		content.partyIds.map((partyId) => [partyId, world.parties[partyId]?.trend ?? 0])
+	);
+	const bound = (value: number): number =>
+		clamp(value, balance.minPartyStrength, balance.maxPartyStrength);
+
+	// Usure du pouvoir : après la grâce, le parti au pouvoir cède régulièrement
+	// un point au premier opposant, d'où l'alternance.
+	const inPower = turn - world.governingSince;
+	if (
+		inPower > balance.graceTurns &&
+		(inPower - balance.graceTurns) % balance.wearIntervalTurns === 0
+	) {
+		const opponent = oppositionPartyId(world, content);
+		const governing = world.governingPartyId;
+		if (trends[governing]! > balance.minPartyStrength) {
+			trends[governing] = bound(trends[governing]! - 1);
+			trends[opponent] = bound(trends[opponent]! + 1);
+		}
+	}
+
+	// Vagues d'époque : une fois au plus, tirées dans leur fenêtre.
+	const waves: Record<string, Turn> = { ...world.waves };
+	const started: string[] = [];
+	/** Partis portés ou entamés par une vague en cours : pas de retour à la référence. */
+	const riding = new Set<string>();
+	const year = yearOf(turn);
+	for (const wave of content.world.waves) {
+		const start = waves[wave.id];
+		if (start === undefined) {
+			if (year < wave.fromYear || year > wave.toYear) continue;
+			const roll = nextInt(rng, 1, 1000);
+			rng = roll.rng;
+			if (roll.value > wave.chancePerMille) continue;
+			waves[wave.id] = turn;
+			started.push(wave.id);
+		}
+		const step = turn - (waves[wave.id] ?? turn);
+		if (step >= wave.turns) continue;
+		riding.add(wave.partyId);
+		for (const partyId of wave.from) riding.add(partyId);
+		const gained =
+			Math.round((wave.gain * (step + 1)) / wave.turns) -
+			Math.round((wave.gain * step) / wave.turns);
+		trends[wave.partyId] = bound(trends[wave.partyId]! + gained);
+		wave.from.forEach((partyId, index) => {
+			const share =
+				Math.floor(gained / wave.from.length) + (index < gained % wave.from.length ? 1 : 0);
+			trends[partyId] = bound(trends[partyId]! - share);
+		});
+	}
+
+	// Secousses : un parti frappé, tiré selon sa tendance ; ses électeurs vont à ses deux voisins.
+	const shocks: { shockId: string; partyId: string; beneficiaries: string[] }[] = [];
+	for (const shock of content.world.shocks) {
+		const roll = nextInt(rng, 1, 1000);
+		rng = roll.rng;
+		if (roll.value > shock.chancePerMille) continue;
+		const exposed = content.partyIds.filter(
+			(partyId) => partyId !== ledByPlayer && trends[partyId]! >= shock.minTrend
+		);
+		const weight = exposed.reduce((sum, partyId) => sum + trends[partyId]!, 0);
+		if (weight <= 0) continue;
+		const draw = nextInt(rng, 1, weight);
+		rng = draw.rng;
+		let cursor = draw.value;
+		const partyId = exposed.find((id) => (cursor -= trends[id]!) <= 0) ?? exposed[0]!;
+		const beneficiaries = neighbourParties(partyId, content);
+		const before = trends[partyId]!;
+		trends[partyId] = bound(before - shock.loss);
+		const lost = before - trends[partyId];
+		beneficiaries.forEach((id, index) => {
+			const share = index === 0 ? Math.ceil(lost / 2) : Math.floor(lost / 2);
+			trends[id] = bound(trends[id]! + share);
+		});
+		shocks.push({ shockId: shock.id, partyId, beneficiaries });
+	}
+
+	// Retour borné vers la référence : au-delà de l'écart toléré, un point par
+	// trimestre, sauf pour les partis pris dans une vague en cours.
+	const parties: Record<string, PartyState> = {};
+	for (const partyId of content.partyIds) {
+		const base = content.parties[partyId]!.baseStrength;
+		let trend = trends[partyId]!;
+		if (riding.has(partyId)) {
+			parties[partyId] = { ...world.parties[partyId]!, trend };
+			continue;
+		}
+		if (trend > base + balance.trendBand) trend -= 1;
+		else if (trend < base - balance.trendBand) trend += 1;
+		parties[partyId] = { ...world.parties[partyId]!, trend };
+	}
+	return { parties, waves, started, shocks };
+}
+
 /** Évolution autonome du monde à la frontière, `turn` étant le nouveau trimestre (T+1). */
 export function resolveWorld(
 	world: WorldState,
@@ -215,7 +388,9 @@ export function resolveWorld(
 	rng: RngState,
 	content: Content,
 	/** Parti dirigé par le joueur (P3-34) : sa direction n'est pas renouvelée par le monde. */
-	ledByPlayer: string | null = null
+	ledByPlayer: string | null = null,
+	/** Influence du joueur sur les partis (B-23). */
+	pull: PartyPull = {}
 ): FrontierWorld {
 	const balance = content.balance.world;
 	let currentRng = rng;
@@ -235,19 +410,25 @@ export function resolveWorld(
 		if (next !== value) indicatorChanges.push({ indicator, delta: next - value });
 	}
 
-	// 2. Forces : retour vers la référence, usure ou état de grâce du gouvernement.
+	// 2. Tendances de fond (B-23), sur un PRNG dérivé du trimestre : les tirages
+	// du monde ne décalent pas ceux du joueur.
+	const trends = driftTrends(world, turn, rng.seed, content, ledByPlayer);
+
+	// 3. Forces : retour vers la tendance, usure ou état de grâce du gouvernement,
+	// influence du joueur (locomotive, thèmes).
 	const mood =
 		indicators.economy -
 		balance.indicatorBaseline +
 		(indicators.socialClimate - balance.indicatorBaseline);
-	const parties: Record<string, PartyState> = { ...world.parties };
+	const parties: Record<string, PartyState> = { ...trends.parties };
 	const partyChanges: { partyId: string; delta: number }[] = [];
 	for (const partyId of content.partyIds) {
 		const party = parties[partyId];
-		const definition = content.parties[partyId];
-		if (!party || !definition) throw new Error(`Parti inconnu : ${partyId}`);
+		const previous = world.parties[partyId];
+		if (!party || !previous) throw new Error(`Parti inconnu : ${partyId}`);
 		const target =
-			definition.baseStrength +
+			party.trend +
+			(pull[partyId] ?? 0) +
 			(partyId === world.governingPartyId
 				? Math.round(mood / balance.governingIndicatorDivisor)
 				: 0);
@@ -262,10 +443,10 @@ export function resolveWorld(
 			balance.maxPartyStrength
 		);
 		parties[partyId] = { ...party, strength: next };
-		if (next !== party.strength) partyChanges.push({ partyId, delta: next - party.strength });
+		if (next !== previous.strength) partyChanges.push({ partyId, delta: next - previous.strength });
 	}
 
-	// 3. Directions : décès (constaté par le vieillissement), retraite d'office,
+	// 4. Directions : décès (constaté par le vieillissement), retraite d'office,
 	// sinon renouvellement aléatoire. Un dirigeant remplacé garde son étiquette ;
 	// à la retraite, il quitte la vie publique.
 	const updatedCharacters: Record<string, Character> = { ...characters };
@@ -304,7 +485,7 @@ export function resolveWorld(
 		});
 	}
 
-	// 4. Présidentielle (P3-35), sans élection jouable en V1 : le sortant, en forme et
+	// 5. Présidentielle (P3-35), sans élection jouable en V1 : le sortant, en forme et
 	// d'un des deux premiers partis, peut être réélu ; sinon le premier parti l'emporte.
 	let president = world.president;
 	let presidentRecord: WorldRecord['president'] = null;
@@ -346,14 +527,23 @@ export function resolveWorld(
 		};
 	}
 
+	const next: WorldState = {
+		...world,
+		indicators,
+		parties,
+		president,
+		waves: trends.waves
+	};
 	return {
-		world: { ...world, indicators, parties, president },
+		world: { ...next, polls: [...world.polls, pollEntry(next, turn, content)] },
 		characters: updatedCharacters,
 		rng: currentRng,
 		record: {
 			indicators: indicatorChanges,
 			parties: partyChanges,
 			leaderChanges,
+			waves: trends.started,
+			shocks: trends.shocks,
 			president: presidentRecord
 		}
 	};

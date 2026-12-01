@@ -295,7 +295,7 @@ describe('scénario : catalogue réel', { timeout: LONG_SCENARIO_TIMEOUT }, () =
 				],
 				// Militant encarté au parti du gouvernement de départ (P2-01), candidat (P2-03).
 				[
-					{ kind: 'action', id: 'party.join', target: content.world.startingGoverningParty },
+					{ kind: 'action', id: 'party.join', target: content.world.startingGoverningParties[0]! },
 					CANDIDACY,
 					REFORM,
 					INSTITUTION,

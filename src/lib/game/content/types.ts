@@ -1290,6 +1290,24 @@ export interface WorldBalance {
 	readonly leaderMaxAge: number;
 	/** Âge auquel un dirigeant quitte d'office la direction de son parti. */
 	readonly leaderRetirementAge: number;
+	/** Variation maximale, de part et d'autre, de la force de départ de chaque parti (B-23). */
+	readonly startingStrengthJitter: number;
+	/** Avance de départ du parti tiré pour gouverner (B-23). */
+	readonly startingGoverningBonus: number;
+	/** Trimestres d'état de grâce d'un gouvernement, sans usure (B-23). */
+	readonly graceTurns: number;
+	/** Après la grâce, la tendance du parti au pouvoir perd 1 point tous les N trimestres, au profit du premier opposant (B-23). */
+	readonly wearIntervalTurns: number;
+	/** Écart toléré entre tendance et force de référence ; au-delà, la tendance y revient d'un point par trimestre (B-23). */
+	readonly trendBand: number;
+	/** Joueur locomotive (B-23) : (popularité − 50) × poids public / diviseur. */
+	readonly locomotiveDivisor: number;
+	/** Bonus ou malus maximal que le joueur apporte à son parti (B-23). */
+	readonly locomotiveMax: number;
+	/** Poids public minimal pour que les promesses du joueur imposent leurs thèmes (B-23). */
+	readonly themeMinWeight: number;
+	/** Bonus maximal qu'un parti tire des thèmes imposés par le joueur (B-23). */
+	readonly themeMaxBonus: number;
 }
 
 /** Portée d'une fourchette de montants (B-08) : actions de l'agenda ou événements. */
@@ -2326,13 +2344,56 @@ export interface EraDefinition {
 	readonly fromYear: number;
 }
 
+/**
+ * Vague d'époque (B-23) : inspirée du réel mais tirée, elle peut venir tôt, tard
+ * ou jamais. Elle ne survient qu'une fois, et pousse la tendance d'un parti.
+ */
+export interface WaveDefinition {
+	readonly id: string;
+	readonly label: string;
+	/** Phrase du journal à son déclenchement. */
+	readonly headline: string;
+	readonly partyId: string;
+	/** Partis qui perdent ce que la vague gagne, à parts égales (l'électorat vient de quelque part). */
+	readonly from: readonly string[];
+	/** Fenêtre de déclenchement, années incluses. */
+	readonly fromYear: number;
+	readonly toYear: number;
+	/** Chance de déclenchement à chaque trimestre de la fenêtre, en ‰. */
+	readonly chancePerMille: number;
+	/** Durée de la vague, en trimestres. */
+	readonly turns: number;
+	/** Points de tendance gagnés sur la durée. */
+	readonly gain: number;
+}
+
+/** Secousse d'un parti (B-23) : il perd de la tendance, ses deux voisins sur les axes la récupèrent. */
+export interface PartyShockDefinition {
+	readonly id: string;
+	readonly label: string;
+	/** Phrase du journal ; `{party}` est remplacé par le nom du parti. */
+	readonly headline: string;
+	/** Chance trimestrielle qu'une telle secousse frappe un parti, en ‰. */
+	readonly chancePerMille: number;
+	/** Points de tendance perdus. */
+	readonly loss: number;
+	/** Tendance minimale du parti frappé. */
+	readonly minTrend: number;
+}
+
 export interface WorldDefinition {
 	/** Époques, par année de début croissante ; la première commence avec la partie. */
 	readonly eras: readonly EraDefinition[];
 	readonly axes: readonly AxisDefinition[];
 	readonly parties: readonly PartyDefinition[];
-	/** Parti qui conduit le gouvernement au début de la partie. */
-	readonly startingGoverningParty: string;
+	/** Partis dont l'un, tiré selon la graine, conduit le gouvernement au départ (B-23). */
+	readonly startingGoverningParties: readonly string[];
+	/** Vagues d'époque, tirées dans leur fenêtre (B-23). */
+	readonly waves: readonly WaveDefinition[];
+	/** Secousses d'un parti (scandale, scission), électeurs reportés vers ses voisins (B-23). */
+	readonly shocks: readonly PartyShockDefinition[];
+	/** Partis qui « possèdent » chaque thème de promesse (B-23). */
+	readonly themeOwners: Readonly<Record<string, readonly string[]>>;
 	/** Prénoms et noms combinés pour nommer le joueur et les personnages générés (B-07). */
 	readonly names: NameCatalog;
 }

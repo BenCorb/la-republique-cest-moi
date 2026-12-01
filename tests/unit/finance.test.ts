@@ -162,7 +162,17 @@ describe('dotation du parti et reversement (D-11)', () => {
 	});
 
 	it('crédite la dotation avant les salaires et journalise dotation et reversement', () => {
-		const state = { ...member(base(), 'party.pcf'), mandates: [deputy] };
+		const joined = member(base(), 'party.pcf');
+		// Petit parti (sans dotation) quelle que soit la force de départ tirée (B-23).
+		const pcf = joined.world.parties['party.pcf']!;
+		const state = {
+			...joined,
+			world: {
+				...joined.world,
+				parties: { ...joined.world.parties, 'party.pcf': { ...pcf, strength: 5 } }
+			},
+			mandates: [deputy]
+		};
 		const before = state.resources;
 		const preview = previewPlan(state, { steps: [] }, content);
 		const next = commit(state);

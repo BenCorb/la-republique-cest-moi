@@ -18,11 +18,11 @@ La France alternative qui vit sans le joueur : huit partis fictifs, contexte nat
 
 ## Code
 
-- Moteur (`src/lib/game/engine/`) : `world.ts`, `party.ts`, `government.ts`
-- Contenu (`src/lib/game/content/data/`) : `world.json` (dont `rebatePercent`) ; dotation et rallonge : `balance.json` (`finance`), moteur `engine/finance.ts`
-- Projection (`src/lib/game/app/`, module `view/world.ts`) : `WorldView`, `PartyView`, `PartyCareerView`, `AdvanceOfferView`, `IndicatorView`
-- Interface (`src/lib/components/`) : `tabs/FranceTab.svelte`, `career/PartyBoard.svelte`, `world/InstitutionsCard.svelte`
-- Tests (`tests/`) : `unit/world.test.ts`, `unit/party.test.ts`, `unit/government.test.ts`
+- Moteur (`src/lib/game/engine/`) : `world.ts` (dont `driftTrends`, B-23), `landscape.ts` (joueur locomotive et thèmes, B-23), `party.ts`, `government.ts`
+- Contenu (`src/lib/game/content/data/`) : `world.json` (dont `rebatePercent` ; `startingGoverningParties`, `waves`, `shocks`, `themeOwners`, B-23), `balance.json` (`world`) ; dotation et rallonge : `balance.json` (`finance`), moteur `engine/finance.ts`
+- Projection (`src/lib/game/app/`, module `view/world.ts`) : `WorldView`, `PollCurveView` (B-23), `PartyView`, `PartyCareerView`, `AdvanceOfferView`, `IndicatorView`
+- Interface (`src/lib/components/`) : `tabs/FranceTab.svelte`, `world/PollCurve.svelte` (B-23), `career/PartyBoard.svelte`, `world/InstitutionsCard.svelte`
+- Tests (`tests/`) : `unit/landscape.test.ts` (B-23), `unit/world.test.ts`, `unit/party.test.ts`, `unit/government.test.ts`
 
 ## État V1
 
@@ -32,7 +32,18 @@ La France alternative qui vit sans le joueur : huit partis fictifs, contexte nat
 
 _Audit partiel (B-09, 29 novembre 2026) : carrière partisane et argent, à jour de B-09 ; accès à Matignon réglé en B-17. Le reste (monde, gouvernement) sera condensé après la beta v2._
 
-- Huit partis fictifs (`world.json`), force de départ (`baseStrength`) de 3 à 25 ; la force évolue avec le contexte et sert aux intentions de vote (`partyPollShare`).
+- Huit partis fictifs (`world.json`), force de référence (`baseStrength`) de 3 à 25 ; la force sert aux intentions de vote (`partyPollShare`).
+- **Partis vivants (B-23, `balance.world`, `world.json`)** :
+  - départ : PS ou RPR au pouvoir selon la graine (`startingGoverningParties`), président du même bord (plus de cohabitation au départ) ; forces de départ à ± 2 de la référence, + 2 pour le parti au pouvoir ;
+  - chaque parti a une **tendance** vers laquelle sa force revient (10 % de l’écart par trimestre, ± 1 d’aléa) ; s’y ajoutent, pour le parti au pouvoir, l’humeur (économie et climat social) et, pour tous, l’influence du joueur ;
+  - **usure du pouvoir** : après 4 trimestres de grâce, le parti au pouvoir cède 1 point de tendance au premier opposant tous les 3 trimestres ; le compteur repart à chaque alternance ;
+  - **vagues d’époque** (5, une fois au plus, de 1,7 à 2,1 % de chance par trimestre dans leur fenêtre, soit environ trois chances sur quatre par carrière) : poussée du Non (FN, 2001–2016, + 7), « ni gauche ni droite » (UDF, 2006–2020, + 14), vague verte (LVD, 2007–2024, + 8), colère à gauche (PCF, 2009–2022, + 5), révolte des ronds-points (CPNA, 2017–2030, + 5) ; les points viennent de partis désignés (`from`) ;
+  - **secousses** : affaire (2,5 % par trimestre, − 3) et scission (0,8 %, − 5), sur un parti tiré selon sa tendance (jamais celui que dirige le joueur) ; ses deux voisins les plus proches sur les trois axes récupèrent les points ;
+  - **retour borné** : au-delà de ± 5 de la référence, la tendance y revient d’un point par trimestre, sauf pendant une vague ; une vague laisse donc une marche ;
+  - **joueur locomotive** : bonus de cible de son parti = (popularité − 50) × poids public / 300, borné à ± 10 ; poids public = influence / 4 (au plus 25) + rang du mandat principal / 2 + 15 (chef) ou 5 (cadre) ;
+  - **thèmes imposés** : avec un poids public d’au moins 15, chaque promesse annoncée ou en cours donne + 1 (au plus + 3) aux partis qui possèdent son thème (`themeOwners`) ;
+  - vagues et secousses s’inscrivent au journal ; intentions de vote relevées chaque trimestre (`world.polls`) et tracées dans La France (« Intentions de vote depuis 2000 »), avec le bandeau du parti au gouvernement.
+- Mesure (40 carrières ambitieuses simulées, B-23) : environ 5 alternances par carrière ; un troisième parti (UDF, FN, LVD) passe en tête au moins une fois dans une carrière sur quatre et gouverne environ 3 % du temps.
 - Carrière partisane (`engine/party.ts`, `balance.partyCareer`) :
   - militant à l’adhésion ;
   - cadre par opportunité : appui de l’appareil ≥ 40, 30 militants, quatre trimestres d’ancienneté, puis 25 % de chance par trimestre ;
@@ -50,6 +61,8 @@ _Audit partiel (B-09, 29 novembre 2026) : carrière partisane et argent, à jour
 
 ## Décisions provisoires à confirmer
 
+- Partis vivants (B-23, décision déléguée, provisoire, à valider au playtest B-18) : tous les chiffres ci-dessus ; liste et dates des vagues ; partis propriétaires des thèmes ; président du même bord au départ ; le joueur impopulaire fait aussi baisser son parti (choix symétrique, cohérent avec « les pertes suivent le levier »).
+
 - Accès à Matignon (B-17, décision déléguée, provisoire, à valider par le créateur) : cible d’environ une carrière persévérante (ambitieuse ou mixte) sur cinq à quatre, durée moyenne en poste de quelques années ; chiffres ci-dessus et mesure dans [equilibrage](equilibrage.md).
 
 ## Limites connues
@@ -64,4 +77,5 @@ _Audit partiel (B-09, 29 novembre 2026) : carrière partisane et argent, à jour
 - [ ] Plan de consolidation validé par le créateur
 - [x] Plan B-09 (dotation, rallonge, reversement) validé par le créateur le 29 novembre 2026 : barèmes dans [economie-et-organisation](economie-et-organisation.md#plan-b-09-validé-par-le-créateur-29-novembre-2026)
 - [ ] Mise en œuvre, tests et fiche à jour
+- [x] B-23 (partis vivants) : départ tiré, tendances de fond, joueur locomotive, thèmes, courbe des intentions de vote ; tests et fiche à jour
 - [x] Mise en œuvre B-09 (dotation, reversement, rallonge), tests et fiche à jour

@@ -85,7 +85,16 @@
 		"leaderChangeChance": 0.012,
 		"leaderMinAge": 42,
 		"leaderMaxAge": 66,
-		"leaderRetirementAge": 77
+		"leaderRetirementAge": 77,
+		"startingStrengthJitter": 2,
+		"startingGoverningBonus": 2,
+		"graceTurns": 4,
+		"wearIntervalTurns": 3,
+		"trendBand": 5,
+		"locomotiveDivisor": 300,
+		"locomotiveMax": 10,
+		"themeMinWeight": 15,
+		"themeMaxBonus": 3
 	},
 	"characters": {
 		"traitsPerCharacter": 2,

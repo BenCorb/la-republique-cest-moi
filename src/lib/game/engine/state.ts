@@ -230,8 +230,21 @@ export interface CharactersRecord {
 export interface PartyState {
 	/** Force électorale relative, entière, dans les bornes de l'équilibrage. */
 	readonly strength: number;
+	/**
+	 * Tendance de fond (B-23) vers laquelle la force revient : elle dérive avec
+	 * l'usure du pouvoir, les vagues d'époque et les secousses.
+	 */
+	readonly trend: number;
 	/** Personnage à la tête du parti. */
 	readonly leaderId: string;
+}
+
+/** Relevé des intentions de vote d'un trimestre (B-23). */
+export interface PollEntry {
+	readonly turn: Turn;
+	/** Parti au gouvernement à ce relevé. */
+	readonly governingPartyId: string;
+	readonly shares: Readonly<Record<string, number>>;
 }
 
 /** Contexte national abstrait (ARCHITECTURE.md §4.2) : indicateurs et partis. */
@@ -240,6 +253,15 @@ export interface WorldState {
 	/** États des partis du catalogue, par identifiant. */
 	readonly parties: Readonly<Record<string, PartyState>>;
 	readonly governingPartyId: string;
+	/** Trimestre d'arrivée au pouvoir du parti qui gouverne, pour l'usure (B-23). */
+	readonly governingSince: Turn;
+	/** Vagues d'époque déjà déclenchées et leur trimestre de départ (B-23). */
+	readonly waves: Readonly<Record<string, Turn>>;
+	/**
+	 * Intentions de vote nationales à chaque trimestre (B-23), en % entiers par
+	 * parti, de la plus ancienne à la plus récente : la courbe de La France.
+	 */
+	readonly polls: readonly PollEntry[];
 	/**
 	 * Président de la République (P3-35), personnage du monde réélu ou remplacé
 	 * à chaque échéance ; il nomme le Premier ministre dans la majorité.
@@ -993,6 +1015,14 @@ export interface WorldRecord {
 	readonly indicators: readonly { readonly indicator: IndicatorId; readonly delta: number }[];
 	readonly parties: readonly { readonly partyId: string; readonly delta: number }[];
 	readonly leaderChanges: readonly LeaderChange[];
+	/** Vagues d'époque déclenchées à ce trimestre (B-23). */
+	readonly waves: readonly string[];
+	/** Secousses de ce trimestre (B-23) : parti frappé et voisins qui récupèrent ses électeurs. */
+	readonly shocks: readonly {
+		readonly shockId: string;
+		readonly partyId: string;
+		readonly beneficiaries: readonly string[];
+	}[];
 	/** Présidentielle de ce trimestre (P3-35), sinon `null`. */
 	readonly president: {
 		readonly previousId: string;

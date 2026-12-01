@@ -236,6 +236,9 @@ describe('calendrier électoral', () => {
 		);
 		const result = commit(state);
 		expect(result.state.world.governingPartyId).toBe('party.right');
+		// Usure du pouvoir (B-23) : le compteur repart à l'alternance.
+		expect(state.world.governingSince).toBe(0);
+		expect(result.state.world.governingSince).toBe(60);
 		expect(result.state.world.indicators.stability).toBe(60);
 		expect(result.state.mandates[0]).toMatchObject({
 			status: 'ended',

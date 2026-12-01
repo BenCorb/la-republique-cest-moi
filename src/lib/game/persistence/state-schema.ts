@@ -299,6 +299,8 @@ const turnEntry = z.strictObject({
 					reason: z.enum(['retirement', 'internal_vote', 'death'])
 				})
 			),
+			waves: z.array(id),
+			shocks: z.array(z.strictObject({ shockId: id, partyId: id, beneficiaries: z.array(id) })),
 			president: z
 				.strictObject({
 					previousId: id,
@@ -547,8 +549,11 @@ export const gameStateSchema: z.ZodType<GameState> = z.strictObject({
 	}),
 	world: z.strictObject({
 		indicators: z.strictObject({ economy: int, socialClimate: int, stability: int }),
-		parties: z.record(id, z.strictObject({ strength: int, leaderId: id })),
+		parties: z.record(id, z.strictObject({ strength: int, trend: int, leaderId: id })),
 		governingPartyId: id,
+		governingSince: int,
+		waves: z.record(id, int),
+		polls: z.array(z.strictObject({ turn: int, governingPartyId: id, shares: z.record(id, int) })),
 		president: z.strictObject({
 			characterId: id,
 			partyId: id,

@@ -86,7 +86,14 @@ describe('scénario : passage du temps', () => {
 				},
 				wellbeing: { contributions: [], deathCause: null },
 				characters: { departures: [], arrivals: [] },
-				world: { indicators: [], parties: [], leaderChanges: [], president: null },
+				world: {
+					indicators: [],
+					parties: [],
+					leaderChanges: [],
+					waves: [],
+					shocks: [],
+					president: null
+				},
 				supports: [],
 				deadlines: {
 					mandates: [],

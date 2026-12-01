@@ -784,7 +784,17 @@ export function neutralWorld() {
 		leaderChangeChance: 0,
 		leaderMinAge: 40,
 		leaderMaxAge: 60,
-		leaderRetirementAge: 200
+		leaderRetirementAge: 200,
+		// B-23 : paysage neutre par défaut (aucune usure, vague, locomotive ni thème).
+		startingStrengthJitter: 0,
+		startingGoverningBonus: 0,
+		graceTurns: 1000,
+		wearIntervalTurns: 1,
+		trendBand: 0,
+		locomotiveDivisor: 300,
+		locomotiveMax: 0,
+		themeMinWeight: 0,
+		themeMaxBonus: 0
 	};
 }
 
@@ -846,7 +856,10 @@ export const fixtureWorld = {
 			rebatePercent: 60
 		}
 	],
-	startingGoverningParty: 'party.left',
+	startingGoverningParties: ['party.left'],
+	waves: [],
+	shocks: [],
+	themeOwners: {},
 	names: {
 		female: ['Alix', 'Camille', 'Sacha'],
 		male: ['Dominique', 'Claude', 'Maxime'],

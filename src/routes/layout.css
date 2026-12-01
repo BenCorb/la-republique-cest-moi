@@ -65,6 +65,20 @@
 	--color-cat-justice: #6b4a33;
 	--color-cat-other: #565e68;
 
+	/*
+	 * Courbe des intentions de vote (B-23) : une couleur fixe par parti, dans
+	 * l'ordre du catalogue (LTI, PCF, PS, LVD, UDF, RPR, CPNA, FN) ; palette
+	 * catégorielle validée (luminance, chroma, daltonisme entre voisins).
+	 */
+	--color-series-1: #ec4647;
+	--color-series-2: #6a4ce2;
+	--color-series-3: #ee7fac;
+	--color-series-4: #008a17;
+	--color-series-5: #f2a600;
+	--color-series-6: #257de0;
+	--color-series-7: #f47230;
+	--color-series-8: #00b894;
+
 	/* Accent tricolore de marque, jamais pour le sens gain/perte. */
 	--color-tricolor-blue: #203957;
 	--color-tricolor-red: #b8293b;
