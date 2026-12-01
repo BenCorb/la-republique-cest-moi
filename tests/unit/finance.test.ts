@@ -36,7 +36,7 @@ import type {
 import { gameStateSchema } from '../../src/lib/game/persistence/state-schema.ts';
 import { SAVE_KEY, createEnvelope, exportSave } from '../../src/lib/game/persistence/index.ts';
 import { GameController } from '../../src/lib/game/app/controller.ts';
-import { buildFixedLines } from '../../src/lib/game/app/view/shell.ts';
+import { buildFixedLines, fixedBalance } from '../../src/lib/game/app/view/shell.ts';
 
 const content = loadContentFromFiles();
 const rules = content.balance.finance;
@@ -505,6 +505,38 @@ describe('projection : Fixe ce trimestre et payer de sa poche', () => {
 		expect(loan.chips).toHaveLength(1);
 		// Dotation avant les salaires, échéances après : l'ordre du tour.
 		expect(keys.indexOf('party-grant')).toBeLessThan(keys.indexOf('loan.loan.1'));
+	});
+
+	it('donne sa ligne à chaque montant : le solde est la somme des montants affichés', () => {
+		// Retour du créateur (0.2.2) : 35 militants, comité local, simple adhérent d'un petit parti.
+		const small = Object.keys(content.parties).find(
+			(id) => partySize(id, base().world, content) === 0
+		)!;
+		const joined = member(base(), small);
+		const state = { ...joined, player: { ...joined.player, activists: 35 } };
+		const lines = buildFixedLines(state, content);
+		const budget = (key: string) =>
+			lines
+				.find((line) => line.key === key)!
+				.chips.filter((chip) => chip.identity === 'politicalBudgetCents');
+		expect(budget('activists.dues').map((chip) => chip.delta)).toEqual([175_00]);
+		expect(lines.find((line) => line.key === 'activists.dues')!.label).toContain('35 militants');
+		expect(budget('activists.upkeep').map((chip) => chip.delta)).toEqual([-150_00]);
+		expect(lines.find((line) => line.key === 'activists.upkeep')!.label).toContain('comité local');
+		// Dotation nulle d'un simple adhérent : « 0 € », pas une case vide.
+		expect(budget('party-grant').map((chip) => chip.delta)).toEqual([0]);
+		// Le tableau n'affiche qu'un montant par ressource et par ligne : jamais deux.
+		for (const line of lines) {
+			const identities = line.chips.map((chip) => chip.identity).filter((id) => id !== null);
+			expect(new Set(identities).size, line.key).toBe(identities.length);
+		}
+		const shown = lines
+			.flatMap((line) => line.chips)
+			.filter((chip) => chip.identity === 'politicalBudgetCents')
+			.reduce((sum, chip) => sum + (chip.delta ?? 0), 0);
+		const total = fixedBalance(lines).find((chip) => chip.identity === 'politicalBudgetCents')!;
+		expect(total.delta).toBe(shown);
+		expect(total.delta).toBe(25_00);
 	});
 
 	it('propose au contrôleur de payer la différence, puis l’ajoute au plan', () => {
