@@ -6,7 +6,7 @@ import type {
 	Gender
 } from '../content/types.ts';
 import { RESOURCE_IDS } from '../content/types.ts';
-import type { GameState, PlanStep } from '../engine/index.ts';
+import type { EffectRange, GameState, PlanStep } from '../engine/index.ts';
 import {
 	agreeDeep,
 	fullName,
@@ -415,17 +415,48 @@ export function projectView(
 	const levers = leverContext(state, content);
 	const lived = (action: ActionDefinition): ActionDefinition =>
 		leveredAction(originAction(action, state.player.origin, content), levers, content);
-	const effectChipsOf = (catalogAction: ActionDefinition) => {
+	/**
+	 * Pastilles d'effet d'une action. Le bonus de terrain du palier militant (P3-19)
+	 * s'additionne à la pastille de la même ressource (une seule pastille par
+	 * grandeur) ; un bonus sans pastille correspondante garde la sienne.
+	 */
+	const effectChipsOf = (catalogAction: ActionDefinition, bonus: readonly Effect[] = []) => {
 		const action = lived(catalogAction);
 		const forecasts = forecastAction(action, readers, content, reading);
-		return action.effects.map((effect, position) => {
+		const pending = [...bonus];
+		const chips = action.effects.map((effect, position) => {
 			const forecast = forecasts[position] ?? null;
-			return forecastChip(
-				forecast ? forecastRange(effect, forecast) : effectRange(effect),
-				forecast,
+			const range = forecast ? forecastRange(effect, forecast) : effectRange(effect);
+			const index =
+				range.kind === 'resource'
+					? pending.findIndex(
+							(extra) => extra.op === 'addResource' && extra.resource === range.resource
+						)
+					: -1;
+			if (index < 0) return forecastChip(range, forecast, content);
+			const extra = pending.splice(index, 1)[0] as Extract<Effect, { op: 'addResource' }>;
+			const shift = <T extends { min: number; max: number }>(value: T): T => ({
+				...value,
+				min: value.min + extra.value,
+				max: value.max + extra.value
+			});
+			const chip = forecastChip(
+				shift(range as Extract<EffectRange, { kind: 'resource' }>),
+				forecast ? shift(forecast) : null,
 				content
 			);
+			return {
+				...chip,
+				text: `${chip.text}, dont base militante : ${describeEffect(effectRange(extra), content)}`
+			};
 		});
+		return [
+			...chips,
+			...pending.map((effect) => ({
+				...effectChip(effectRange(effect), content),
+				text: `Base militante : ${describeEffect(effectRange(effect), content)}`
+			}))
+		];
 	};
 	// Totaux du plan : une ressource dont une part n'est lue par personne n'est pas chiffrée.
 	const unread = unreadResources(preview.steps);
@@ -518,13 +549,7 @@ export function projectView(
 			costs: amounts(action.costs, -1),
 			effects: effectChipsOf(action).map((chip) => chip.text),
 			costChips: amountChips(action.costs, -1),
-			effectChips: [
-				...effectChipsOf(action),
-				...bonus.map((effect) => ({
-					...effectChip(effectRange(effect), content),
-					text: `Base militante : ${describeEffect(effectRange(effect), content)}`
-				}))
-			],
+			effectChips: effectChipsOf(action, bonus),
 			fieldBonus:
 				bonus.length > 0
 					? `Base militante (${activistTier(state.player.activists, content).label}) : ${bonus.map((effect) => describeEffect(effectRange(effect), content)).join(', ')}`
