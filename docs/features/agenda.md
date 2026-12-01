@@ -60,7 +60,7 @@ Inventaire validé par le créateur le 28 novembre 2026 ; vingt-sept actions du 
 | Demander l’investiture | `campaign.request_investiture` (5) | Politique › Élections |
 | Offre d’embauche | `staff.hire_low`, `staff.hire`, `staff.hire_generous` (10), `staff.hire_counter` (5) | Mon réseau › Équipe |
 | Licenciement | `staff.dismiss` (5) | Mon réseau › Équipe |
-| Train de vie | `lifestyle.adopt_modest`, `_comfortable`, `_lavish` (5) | Vie privée › Patrimoine, et agenda |
+| Train de vie | `lifestyle.adopt_frugal`, `_modest`, `_comfortable`, `_lavish` (5) | Vie privée › Patrimoine, et agenda |
 | Vendre | `wealth.sell` (5) | Vie privée › Patrimoine |
 | Donner | famille `family.donation` : `personal.donate`, `_sustained` (5), `_major` (10) | agenda (Finances politiques) |
 | Démissionner | `mandate.resign` (5), `matignon.resign` (10) | Politique › Mandats ; agenda (Mandats) |

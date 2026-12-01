@@ -1,11 +1,20 @@
 {
 	"lifestyles": [
 		{
+			"id": "lifestyle.frugal",
+			"label": "Train de vie spartiate",
+			"description": "Une chambre en colocation, des pâtes au beurre et le bus de nuit. On économise tout, sauf ses nerfs.",
+			"level": 0,
+			"costCents": 120000,
+			"stressPerTurn": 0,
+			"exposure": 0
+		},
+		{
 			"id": "lifestyle.modest",
 			"label": "Train de vie modeste",
 			"description": "Un deux-pièces, une voiture d’occasion et des vacances chez la belle-famille. Les électeurs vous trouvent proche d’eux ; votre banquier aussi.",
-			"level": 0,
-			"costCents": 0,
+			"level": 1,
+			"costCents": 270000,
 			"stressPerTurn": 0,
 			"exposure": 0
 		},
@@ -13,7 +22,7 @@
 			"id": "lifestyle.comfortable",
 			"label": "Train de vie confortable",
 			"description": "Un bel appartement, une table réservée au bistrot du coin et des week-ends qui reposent vraiment.",
-			"level": 1,
+			"level": 2,
 			"costCents": 900000,
 			"stressPerTurn": -3,
 			"exposure": 0
@@ -22,13 +31,13 @@
 			"id": "lifestyle.lavish",
 			"label": "Train de vie fastueux",
 			"description": "Chauffeur, montre de collection et dîners dont les photographes raffolent. On se détend beaucoup, on se fait remarquer davantage.",
-			"level": 2,
+			"level": 3,
 			"costCents": 3000000,
 			"stressPerTurn": -5,
 			"exposure": 8
 		}
 	],
-	"defaultLifestyle": "lifestyle.modest",
+	"defaultLifestyle": "lifestyle.frugal",
 	"unpaidLifestyleStress": 6,
 	"downgradeStressPerLevel": 3,
 	"employment": {

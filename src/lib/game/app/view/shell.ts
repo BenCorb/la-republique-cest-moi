@@ -234,11 +234,7 @@ export function buildFixedLines(state: GameState, content: Content): FixedLineVi
 			chips: amountChips([{ resource: 'personalCashCents', amount: familyIncome }], 1)
 		});
 	}
-	const downgrade = downgradeStress(
-		economy.lifestyle.unpaid ? content.wealth.defaultLifestyle : state.player.lifestyle,
-		state.player.origin,
-		content
-	);
+	const downgrade = downgradeStress(economy.lifestyle.livedId, state.player.origin, content);
 	if (downgrade > 0) {
 		lines.push({
 			key: 'downgrade',

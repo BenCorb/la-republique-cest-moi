@@ -104,20 +104,22 @@ describe('origines dans la durée (B-13, D-10)', () => {
 	it('fait payer le déclassement en stress, par niveau sous le train de vie naturel', () => {
 		const perLevel = content.wealth.downgradeStressPerLevel;
 		expect(downgradeStress('lifestyle.modest', 'origin.upper_class', content)).toBe(perLevel);
+		expect(downgradeStress('lifestyle.frugal', 'origin.upper_class', content)).toBe(2 * perLevel);
 		expect(downgradeStress('lifestyle.comfortable', 'origin.upper_class', content)).toBe(0);
 		expect(downgradeStress('lifestyle.lavish', 'origin.upper_class', content)).toBe(0);
 		expect(downgradeStress('lifestyle.modest', 'origin.working_class', content)).toBe(0);
+		expect(downgradeStress('lifestyle.frugal', 'origin.working_class', content)).toBe(perLevel);
 		const economy = {
-			lifestyle: { lifestyleId: 'lifestyle.modest', unpaid: false },
+			lifestyle: { lifestyleId: 'lifestyle.modest', unpaid: false, livedId: 'lifestyle.modest' },
 			producers: []
 		};
 		expect(comfortStress(economy, content, 'origin.upper_class')).toBe(
 			comfortStress(economy, content) + perLevel
 		);
-		// Un train de vie impayé ramène au plus sobre : le déclassement s'ajoute.
+		// Un train de vie impayé replie sur un plus sobre : le déclassement s'ajoute.
 		const unpaid = {
 			...economy,
-			lifestyle: { lifestyleId: 'lifestyle.comfortable', unpaid: true }
+			lifestyle: { lifestyleId: 'lifestyle.comfortable', unpaid: true, livedId: 'lifestyle.modest' }
 		};
 		expect(comfortStress(unpaid, content, 'origin.upper_class')).toBe(
 			content.wealth.unpaidLifestyleStress + perLevel

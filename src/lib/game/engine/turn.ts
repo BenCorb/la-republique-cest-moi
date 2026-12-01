@@ -132,9 +132,9 @@ function commitTurn(
 		content,
 		execution.player.lifestyle
 	);
-	// Train de vie impayé : retour au plus sobre (P3-02).
+	// Train de vie impayé : repli sur celui que l'argent personnel couvre (P3-02).
 	const householdPlayer = economy.lifestyle.unpaid
-		? { ...execution.player, lifestyle: content.wealth.defaultLifestyle }
+		? { ...execution.player, lifestyle: economy.lifestyle.livedId }
 		: execution.player;
 
 	// 3 bis. Revenus et stress des mandats exercés pendant T (démissions du plan comprises).

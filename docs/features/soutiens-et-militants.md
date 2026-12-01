@@ -32,6 +32,7 @@ Popularité auprès des groupes électoraux, appuis d’influence (militants, ap
 _À condenser lors de l’audit : les règles et chiffres actuels, tirés du code et des sections d’archive ci-dessus, de façon à ne plus avoir besoin de l’archive._
 
 - **Rendements décroissants** (1er décembre 2026) : plus un groupe électoral vous soutient, moins un gain d’activité y compte (100 % sous 20, jusqu’à 15 % à partir de 80) ; notoriété en racine carrée de l’influence. Détail et mesures : [equilibrage](equilibrage.md).
+- **Appareil du parti** (passe d’équilibrage du 1er décembre 2026, provisoire) : l’adhésion apporte 8 points d’appui (3 avant) et la référence d’un adhérent passe à 20 (15 avant, soit le seuil d’investiture locale, `investitureMinApparatus`) : un adhérent qui ne fait rien pour le parti finit désormais au-dessus du seuil, au lieu d’y rester collé ; il l’atteint en environ sept trimestres au lieu de douze. Les mandats ajoutent toujours 4 points de référence chacun.
 
 ## Décisions provisoires à confirmer
 

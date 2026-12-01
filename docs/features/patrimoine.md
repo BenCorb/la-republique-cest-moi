@@ -24,7 +24,7 @@ Ce que devient l’argent personnel : emploi et salaire, actifs, revenus passifs
 
 ## État V1
 
-- Six actifs dont un média local ; trois trains de vie, le modeste gratuit.
+- Six actifs dont un média local ; trois trains de vie, le modeste gratuit (remplacé le 1er décembre 2026 : quatre trains de vie, tous payants).
 
 ## Règles en vigueur
 
@@ -39,12 +39,15 @@ Ce que devient l’argent personnel : emploi et salaire, actifs, revenus passifs
   - **Gouvernement** : une nomination met fin à l’emploi immédiatement (dernier trimestre travaillé : celui d’avant la fonction) ; un emploi signé qui n’a pas commencé est retiré ; aucune offre au gouvernement.
   - **Salaire** versé à l’étape 3 bis, après les indemnités, sur l’argent personnel ; il n’est pas reversé au parti, il compte comme un revenu pour le prêt personnel. Il figure dans « Fixe ce trimestre » et au journal ; le temps réservé apparaît dans la barre du plan (« Emploi (réservé) »).
   - Les **missions ponctuelles** payées de « Métier et revenus » (heures à l’atelier, piges, petits boulots…) sont réservées à qui n’a pas d’emploi (`player.employed`).
-- Train de vie payé chaque trimestre sur l’argent personnel ; impayé : retour au modeste et stress (+ 6). La partie démarre au train de vie naturel de l’origine ; vivre en dessous coûte 3 de stress par niveau et par trimestre (déclassement, B-13). Le modeste est gratuit (D-11, contrôlé par la validation) : les revenus affichés sont ce qui reste une fois la vie courante payée. Enfants à charge : 1 500 € par trimestre jusqu’à 20 ans.
+- **Train de vie** (décision du créateur du 1er décembre 2026 : un minimum incompressible, pour que l’argent et l’emploi comptent ; montants délégués, provisoires) : quatre niveaux, spartiate 1 200 €, modeste 2 700 €, confortable 9 000 €, fastueux 30 000 € par trimestre, payés sur l’argent personnel avant les charges (`engine/economy.ts`, `lifestyleCharge`).
+  - Le spartiate (colocation) est le plus sobre : il ne coûte que du stress, par le déclassement, puisque toutes les origines vivent au moins en modeste (B-13 : 3 de stress par niveau et par trimestre sous le train de vie naturel). Le confortable et le fastueux apaisent (− 3, − 5) ; le fastueux expose (+ 8) et la presse le remarque à partir du confortable.
+  - **Impayé** : repli sur le plus coûteux des trains de vie moins chers que l’argent personnel couvre (prélevé, il devient le train de vie du joueur) ; sans rien pouvoir payer, le joueur vit au spartiate sans prélèvement, « fins de mois impossibles ». Dans les deux cas, + 6 de stress ce trimestre, déclassement en plus. L’avertissement du plan dit lequel, et propose l’emploi ou les missions.
+  - Repères : l’intérim à plein temps (3 600 €) couvre le modeste avec une petite marge ; un mi-temps ne le couvre qu’avec le revenu de famille ou un mandat. Enfants à charge : 1 500 € par trimestre jusqu’à 20 ans.
 - Barème réaliste (B-08, [décision 0003](../decisions/0003-bareme-realiste.md)), par trimestre ou à l’achat :
 
 | Poste | Montant |
 | --- | --- |
-| Train de vie modeste / confortable / fastueux | 0 / 9 000 / 30 000 € |
+| Train de vie spartiate / modeste / confortable / fastueux | 1 200 / 2 700 / 9 000 / 30 000 € |
 | Appartement en ville / maison de campagne (charges) | 150 000 € (1 500 €) / 200 000 € (2 500 €) |
 | Portefeuille, parts de PME | 10 000 / 50 000 € |
 | Vignoble, fondation (charges) | 600 000 € (9 000 €) / 300 000 € (6 000 €) |

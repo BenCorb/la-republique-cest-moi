@@ -2117,7 +2117,7 @@
 		"ownedEffectPercent": 50,
 		"relationDriftPercent": 10,
 		"lifestylePercent": 15,
-		"lifestyleLevel": 1,
+		"lifestyleLevel": 2,
 		"ambientPercent": 60,
 		"interviewCooldownTurns": 4,
 		"angleRepeatLimit": 2

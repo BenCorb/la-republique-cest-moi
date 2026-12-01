@@ -1812,7 +1812,7 @@
 				{
 					"op": "addSupport",
 					"group": "support.apparatus",
-					"value": 3
+					"value": 8
 				}
 			],
 			"target": "party"
@@ -3192,6 +3192,30 @@
 				}
 			],
 			"target": "asset"
+		},
+		{
+			"id": "lifestyle.adopt_frugal",
+			"category": "wealth",
+			"label": "Adopter un train de vie spartiate",
+			"description": "Rendre l’appartement, vendre la voiture et retrouver le canapé d’un ami. Le compte en banque respire ; vous, beaucoup moins.",
+			"timeCost": 0,
+			"maxPerTurn": 1,
+			"procedure": true,
+			"costs": [],
+			"requires": {
+				"op": "not",
+				"condition": {
+					"op": "lifestyle",
+					"lifestyle": "lifestyle.frugal"
+				}
+			},
+			"unavailableReason": "C’est déjà votre train de vie.",
+			"effects": [
+				{
+					"op": "setLifestyle",
+					"lifestyle": "lifestyle.frugal"
+				}
+			]
 		},
 		{
 			"id": "lifestyle.adopt_modest",

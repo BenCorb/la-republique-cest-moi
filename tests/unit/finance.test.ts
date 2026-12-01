@@ -134,7 +134,7 @@ describe('dotation du parti et reversement (D-11)', () => {
 		expect(partySize('party.cpna', world, content)).toBe(0);
 	});
 
-	it('verse une dotation selon la taille et la place, triplée en campagne investie', () => {
+	it('verse une dotation selon la taille et la place, doublée en campagne investie', () => {
 		const state = base();
 		const grant = (
 			partyId: string,
@@ -145,9 +145,9 @@ describe('dotation du parti et reversement (D-11)', () => {
 		expect(grant('party.udf', 'member')).toBe(50_000);
 		expect(grant('party.ps', 'member')).toBe(100_000);
 		expect(grant('party.ps', 'cadre')).toBe(500_000);
-		expect(grant('party.ps', 'leader')).toBe(2_500_000);
-		expect(grant('party.cpna', 'leader')).toBe(600_000);
-		expect(grant('party.ps', 'member', [running()])).toBe(300_000);
+		expect(grant('party.ps', 'leader')).toBe(1_500_000);
+		expect(grant('party.cpna', 'leader')).toBe(400_000);
+		expect(grant('party.ps', 'member', [running()])).toBe(200_000);
 		// Ni dissident (sans investiture) ni candidature d'un autre parti.
 		expect(grant('party.ps', 'member', [running({ invested: false })])).toBe(100_000);
 		expect(grant('party.ps', 'member', [running({ partyId: 'party.rpr' })])).toBe(100_000);
@@ -222,7 +222,7 @@ describe('rallonge du parti (D-11)', () => {
 		const leader = member(base(), 'party.ps', 'leader');
 		const granted = commit(leader, [step]);
 		expect(lastEntry(granted).steps[0]!.changes).toEqual([
-			{ resource: 'politicalBudgetCents', delta: 2_500_000 }
+			{ resource: 'politicalBudgetCents', delta: 1_500_000 }
 		]);
 	});
 });

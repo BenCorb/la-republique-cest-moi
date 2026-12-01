@@ -91,16 +91,18 @@ export function revalueAssets(
  */
 export function comfortStress(
 	economy: {
-		readonly lifestyle: { readonly lifestyleId: string; readonly unpaid: boolean };
+		readonly lifestyle: {
+			readonly lifestyleId: string;
+			readonly unpaid: boolean;
+			readonly livedId: string;
+		};
 		readonly producers: readonly { readonly upgradeId: string; readonly status: string }[];
 	},
 	content: Content,
 	/** Origine du joueur : vivre sous son train de vie naturel coûte du stress (B-13). */
 	originId: string | null = null
 ): number {
-	const lived = economy.lifestyle.unpaid
-		? content.wealth.defaultLifestyle
-		: economy.lifestyle.lifestyleId;
+	const lived = economy.lifestyle.livedId;
 	const lifestyle =
 		(economy.lifestyle.unpaid
 			? content.wealth.unpaidLifestyleStress

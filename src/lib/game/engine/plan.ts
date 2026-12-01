@@ -33,7 +33,7 @@ import {
 } from '../content/types.ts';
 import type { PlanStep, TurnPlan } from './commands.ts';
 import { evaluateCondition, type ConditionContext } from './conditions.ts';
-import { resolveEconomy, type ProducerForecast } from './economy.ts';
+import { lifestyleWarning, resolveEconomy, type ProducerForecast } from './economy.ts';
 import { applyGauge, effectRange, gaugeKey, resolveEffect, type EffectRange } from './effects.ts';
 import {
 	drawForecast,
@@ -1119,7 +1119,7 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 			code: 'lifestyle_unpaid',
 			instanceId: null,
 			upgradeId: null,
-			message: `« ${content.lifestyles[economy.lifestyle.lifestyleId]?.label ?? economy.lifestyle.lifestyleId} » n’est pas couvert par votre argent personnel : retour au train de vie le plus sobre, et du stress en plus.`
+			message: lifestyleWarning(economy.lifestyle, content)
 		});
 	}
 

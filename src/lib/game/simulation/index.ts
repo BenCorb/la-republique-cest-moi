@@ -46,6 +46,7 @@ import {
 	type PlanStep,
 	type TurnPlan,
 	eligibleRandomEvents,
+	familyIncomeCents,
 	netWorth,
 	upcomingJob
 } from '../engine/index.ts';
@@ -715,24 +716,53 @@ function hireWish(strategy: SimulationStrategy, state: GameState, content: Conte
 
 /** Argent personnel sous lequel la prudente et la patrimoniale cherchent un emploi (30 000 €). */
 const JOB_CASH_BELOW = 3_000_000;
-/** Argent personnel à partir duquel elles le quittent (150 000 €). */
+/** Argent personnel à partir duquel toutes les politiques le quittent (150 000 €). */
 const JOB_CASH_ABOVE = 15_000_000;
+/** Réserve, en trimestres de train de vie, sous laquelle les autres politiques prennent un emploi. */
+const JOB_RUNWAY_QUARTERS = 8;
+/** Réserve, en trimestres de train de vie, à partir de laquelle un élu bien payé démissionne. */
+const LEAVE_RUNWAY_QUARTERS = 12;
+
+/** Revenus personnels réguliers du trimestre : indemnités des mandats en cours et revenu de famille. */
+function regularIncome(state: GameState, content: Content): number {
+	const indemnities = state.mandates
+		.filter((mandate) => mandate.status === 'active')
+		.reduce(
+			(total, mandate) =>
+				total +
+				(content.mandates[mandate.mandateId]?.income ?? [])
+					.filter((amount) => amount.resource === 'personalCashCents')
+					.reduce((sum, amount) => sum + amount.amount, 0),
+			0
+		);
+	return indemnities + familyIncomeCents(state.player, state.characters, state.turn, content);
+}
 
 /**
- * Emploi (B-17) : la prudente et la patrimoniale, à court d'argent personnel et
- * sans emploi, signent un mi-temps à l'offre la mieux payée qui leur est faite,
- * et démissionnent une fois à l'aise. Les autres stratégies vivent de leurs mandats.
+ * Emploi (B-17, passe d'équilibrage du 1er décembre 2026) : la prudente et la
+ * patrimoniale, à court d'argent personnel, signent un mi-temps et démissionnent
+ * une fois à l'aise ; les autres politiques en signent un quand leurs revenus
+ * réguliers ne couvrent pas leur train de vie et que leur réserve fond, et le
+ * quittent dès que leurs indemnités suffisent.
  */
 function jobWish(strategy: SimulationStrategy, state: GameState, content: Content): PlanStep[] {
-	if (strategy !== 'prudent' && strategy !== 'patrimonial') return [];
 	const cash = state.resources.personalCashCents;
+	const living = lifestyleCost(state.player.lifestyle, content);
+	const income = regularIncome(state, content);
+	const careful = strategy === 'prudent' || strategy === 'patrimonial';
 	if (upcomingJob(state.player, state.turn)) {
 		const leaveId = content.actionIds.find(
 			(id) => content.actions[id]?.employment?.kind === 'leave'
 		);
-		return cash >= JOB_CASH_ABOVE && leaveId ? [action(leaveId)] : [];
+		const comfortable =
+			cash >= JOB_CASH_ABOVE ||
+			(!careful && income >= 2 * living && cash >= LEAVE_RUNWAY_QUARTERS * living);
+		return comfortable && leaveId ? [action(leaveId)] : [];
 	}
-	if (cash >= JOB_CASH_BELOW) return [];
+	const short = careful
+		? cash < JOB_CASH_BELOW
+		: income < living && cash < JOB_RUNWAY_QUARTERS * living;
+	if (!short) return [];
 	const takeId = content.actionIds.find(
 		(id) =>
 			content.actions[id]?.employment?.kind === 'take' &&
@@ -749,6 +779,21 @@ function jobWish(strategy: SimulationStrategy, state: GameState, content: Conten
 		if (previewPlan(state, { steps: [step] }, content).valid) return [step];
 	}
 	return [];
+}
+
+/**
+ * Train de vie (passe d'équilibrage du 1er décembre 2026) : replié faute
+ * d'argent, chaque politique revient au train de vie naturel de son origine dès
+ * qu'elle en a dix trimestres d'avance.
+ */
+function lifestyleWish(state: GameState, content: Content): PlanStep[] {
+	const natural = content.origins[state.player.origin]?.lasting.naturalLifestyle;
+	if (!natural || natural === state.player.lifestyle) return [];
+	const current = content.lifestyles[state.player.lifestyle]?.level ?? 0;
+	if ((content.lifestyles[natural]?.level ?? 0) <= current) return [];
+	if (state.resources.personalCashCents < 10 * lifestyleCost(natural, content)) return [];
+	const id = natural.replace('lifestyle.', 'lifestyle.adopt_');
+	return Object.hasOwn(content.actions, id) ? [action(id)] : [];
 }
 
 function recruitmentCounts(
@@ -1061,7 +1106,8 @@ function wishesFor(
 		...mediaWish(strategy, state, seed, content),
 		...reformWish(strategy, state, seed, content),
 		...hireWish(strategy, state, content),
-		...jobWish(strategy, state, content)
+		...jobWish(strategy, state, content),
+		...lifestyleWish(state, content)
 	];
 	if (strategy === 'random-valid') return [...party, ...randomWishes(seed, state.turn, content)];
 	return [

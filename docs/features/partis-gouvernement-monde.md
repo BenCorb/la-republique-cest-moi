@@ -55,18 +55,18 @@ _Audit partiel (B-09, 29 novembre 2026) : carrière partisane et argent, à jour
   - La France : carte « Conjoncture et colère » (acte en cours sur trois étapes, tampon de l’acte, risque dit en trois niveaux flous, colère sociale en quatre niveaux, Front du Non et cordon sanitaire, crises passées) et plages ocre des crises sur la courbe des intentions de vote ; au journal, une phrase par acte.
 - Mesure (40 carrières ambitieuses simulées, B-23) : environ 5 alternances par carrière ; un troisième parti (UDF, FN, LVD) passe en tête au moins une fois dans une carrière sur quatre et gouverne environ 3 % du temps.
 - Carrière partisane (`engine/party.ts`, `balance.partyCareer`) :
-  - militant à l’adhésion ;
+  - militant à l’adhésion, avec 8 points d’appui de l’appareil (référence d’un adhérent : 20 ; passe d’équilibrage du 1er décembre 2026) ;
   - cadre par opportunité : appui de l’appareil ≥ 40, 30 militants, quatre trimestres d’ancienneté, puis 25 % de chance par trimestre ;
   - chef après un congrès gagné (tous les douze trimestres ; chance de 5 à 50 %) ; chef contesté sous 25 d’appareil, renversé à 35 %.
   - Bonus d’investiture : cadre + 10, chef + 30.
 - **Argent** (B-09, D-11 ; barèmes dans [economie-et-organisation](economie-et-organisation.md#financement-politique-b-09)) :
   - taille d’un parti selon ses intentions de vote (`partySize` : petit < 8 %, moyen 8–18 %, grand ≥ 18 %) ;
-  - dotation trimestrielle au budget politique selon la taille et la place (adhérent, cadre, direction), triplée pendant une candidature investie par le parti ;
+  - dotation trimestrielle au budget politique selon la taille et la place (adhérent, cadre, direction), doublée pendant une candidature investie par le parti ;
   - reversement d’une part des indemnités, taux propre à chaque parti (`world.json`, `rebatePercent` : de 5 % à 70 %) ;
   - « Solliciter une rallonge » (démarche au parti) : une dotation de plus, une fois tous les quatre trimestres, si l’appui de l’appareil atteint 30, au prix de 2 points d’appui.
 
 - **Matignon** (`engine/government.ts`, `balance.government`, réglé en B-17) :
-  - à la formation d’un gouvernement (législatives), le chef du parti majoritaire n’est appelé qu’avec une stature d’au moins 95 et une fois sur dix (`leaderPrimeMinisterStature`, `leaderPrimeMinisterPercent`) ; un ministre de stature 100 peut l’être à 3 % à chaque formation ou remaniement (`primeMinisterStature`, `primeMinisterChancePercent`) ;
+  - à la formation d’un gouvernement (législatives), le chef du parti majoritaire n’est appelé qu’avec une stature d’au moins 85 et une fois sur dix (`leaderPrimeMinisterStature`, `leaderPrimeMinisterPercent` ; passe d’équilibrage du 1er décembre 2026, provisoire : avant, stature 95, devenue presque inaccessible après les rendements décroissants des soutiens) ; un ministre de stature 100 peut l’être à 3 % à chaque formation ou remaniement (`primeMinisterStature`, `primeMinisterChancePercent`) ;
   - à chaque formation ou remaniement, le Premier ministre en place n’est reconduit que quatre fois sur dix (`primeMinisterKeepPercent`) ; sinon il quitte Matignon (fin « remercié ») et redevient éligible à la formation suivante.
 
 ## Décisions provisoires à confirmer

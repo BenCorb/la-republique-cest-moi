@@ -75,9 +75,9 @@ Barèmes validés par le créateur le 29 novembre 2026 (D-04, D-11), dans `balan
 | --- | --- | --- | --- |
 | Adhérent | 0 € | 500 € | 1 000 € |
 | Cadre | 1 500 € | 3 000 € | 5 000 € |
-| Direction | 6 000 € | 12 000 € | 25 000 € |
+| Direction | 4 000 € | 8 000 € | 15 000 € |
 
-  × 3 pendant une candidature investie par le parti ; rien pour un dissident ou un indépendant. Repère : aide publique de l’État aux partis de 80,3 M€ en 2002, en deux fractions, voix et parlementaires ([décret du 11 février 2002](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000000403104)).
+  × 2 pendant une candidature investie par le parti (direction et × 2 : passe d’équilibrage du 1er décembre 2026, provisoire ; avant, 6 000 / 12 000 / 25 000 € et × 3) ; rien pour un dissident ou un indépendant. Repère : aide publique de l’État aux partis de 80,3 M€ en 2002, en deux fractions, voix et parlementaires ([décret du 11 février 2002](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000000403104)).
 - **Rallonge** (démarche) : une dotation trimestrielle (au moins 1 000 €), une fois tous les quatre trimestres, accordée si l’appui de l’appareil atteint 30 (refus motivé sinon), − 2 d’appui de l’appareil.
 - **Reversement des indemnités au parti** : LTI 70 %, PCF 60 %, LVD 15 %, PS et FN 10 %, UDF, RPR et CPNA 5 %.
 - **Prêt de campagne** (démarche) : candidature en cours remboursable (pas les sénatoriales), jusqu’au remboursement public de l’élection ; accordé si l’estimation donne au moins 5 % ou si le patrimoine net couvre le montant ; frais de dossier 2 %, intérêts 1,5 % par trimestre ; soldé d’abord par le remboursement public, le reste en dette personnelle payée en huit échéances.
