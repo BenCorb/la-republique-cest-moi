@@ -25,6 +25,8 @@
 		/** Ajout direct possible (ni cible ni format à choisir). */
 		direct: boolean;
 		addable: boolean;
+		/** Jouable : un format ou une cible peut s'ajouter (voir `card-state.ts`). */
+		playable: boolean;
 		/** Libellé de l'action ajoutée par le « + » (format modeste d'une famille). */
 		addLabel: string;
 		reason: string | null;
@@ -40,6 +42,7 @@
 		effects,
 		direct,
 		addable,
+		playable,
 		addLabel,
 		reason,
 		onOpen,
@@ -57,8 +60,11 @@
 	);
 	const extraEffects = $derived(iconEffects.length - shownEffects.length);
 	const money = $derived(costs[0] ?? null);
-	/** Hors de portée : grisée, motif en infobulle ; reste ouvrable pour le détail. */
-	const locked = $derived(direct && !addable && !entry.item.pocket && planned === 0);
+	/**
+	 * Injouable (temps, budget, condition), même déjà au plan : grisée, motif en
+	 * infobulle ; reste ouvrable pour le détail.
+	 */
+	const locked = $derived(!playable);
 
 	/**
 	 * Coût en argent pour la pastille étroite : sans signe, et en milliers dès
