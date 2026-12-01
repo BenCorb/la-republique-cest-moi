@@ -1786,6 +1786,8 @@ export interface ContestsBalance {
 	readonly runoffSwing: number;
 	/** Part de la préparation du joueur colistier qui renforce sa liste, en %. */
 	readonly colistierPreparationPercent: number;
+	/** Part de la popularité du joueur colistier qui renforce sa liste, en %. */
+	readonly colistierPopularityPercent: number;
 	/** Prime des grands électeurs par mandat local exercé (sénatoriales). */
 	readonly grandElectorBonus: number;
 	/** Étendue des rangs possibles d'un colistier, en % des sièges. */

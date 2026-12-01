@@ -73,6 +73,7 @@ export const fixtureBalance = {
 			allyDistance: 55,
 			runoffSwing: 0,
 			colistierPreparationPercent: 50,
+			colistierPopularityPercent: 5,
 			grandElectorBonus: 6,
 			rankSpreadPercent: 40,
 			rankReachPercent: 80,

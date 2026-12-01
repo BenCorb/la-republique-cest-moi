@@ -20,6 +20,7 @@ import {
 	type ContestInput
 } from '../../src/lib/game/engine/ballots.ts';
 import { createRng } from '../../src/lib/game/engine/random.ts';
+import { playerEntry } from '../../src/lib/game/engine/career.ts';
 import { ballotReportView } from '../../src/lib/game/app/view-model.ts';
 import { buildMergeChoice } from '../../src/lib/game/app/view/merges.ts';
 import { validateContent } from '../../src/lib/game/content/validate.ts';
@@ -166,6 +167,95 @@ describe('second tour et décision du joueur', () => {
 		// La petite liste, sous 10 % mais au-dessus de 5 %, rejoint un allié ou disparaît.
 		expect(['merged', 'eliminated']).toContain(report.contestants[3]!.status);
 		expect(report.contestants.reduce((sum, c) => sum + c.seats, 0)).toBe(15);
+	});
+});
+
+describe('colistier d’une petite liste', () => {
+	const rules = contestRules(local, territory, content);
+	const pending: BallotReport = {
+		place: 'Testville',
+		system: 'list',
+		seats: 15,
+		turnout: 60,
+		contestants: [
+			['c.1', 'party.left', 450],
+			['c.2', 'party.right', 470],
+			['c.3', 'party.small', 80]
+		].map(([id, partyId, first]) => ({
+			contestantId: id as string,
+			partyId: partyId as string,
+			leaderId: null,
+			player: false,
+			dissident: false,
+			firstRound: first as number,
+			secondRound: null,
+			seats: 0,
+			status: (first as number) >= 100 ? ('qualified' as const) : ('eliminated' as const),
+			mergedInto: null
+		})),
+		stage: 'runoff_pending',
+		secondRound: true,
+		winnerId: null,
+		playerContestantId: 'c.3',
+		playerRank: 2,
+		playerElected: null
+	};
+
+	it('suit sa liste fusionnée, plus loin d’autant que sa liste pesait peu', () => {
+		const { report } = runSecondRound(pending, rules, null, createRng('suivi'), content);
+		expect(report.contestants[2]!.status).toBe('merged');
+		expect(report.contestants[2]!.mergedInto).toBe('c.1');
+		expect(report.playerContestantId).toBe('c.1');
+		// 2 + 450 / 80 arrondi par défaut.
+		expect(report.playerRank).toBe(7);
+		const host = report.contestants[0]!;
+		expect(report.playerElected).toBe(host.seats >= 7);
+	});
+
+	it('n’est jamais mieux placé que sur sa liste d’origine', () => {
+		const { report } = runSecondRound(
+			{ ...pending, playerRank: 9 },
+			rules,
+			null,
+			createRng('suivi'),
+			content
+		);
+		expect(report.playerRank).toBe(9);
+	});
+
+	it('renforce sa liste par sa popularité', () => {
+		const game = createGame({ seed: 'colistier' }, content);
+		const campaign = {
+			campaignId: 'k.1',
+			ballotId: 'b.1',
+			electionId: 'election.local',
+			declaredTurn: 0,
+			partyId: 'party.small',
+			invested: true,
+			preparation: 10,
+			advanceCents: 0,
+			opponentId: null,
+			status: 'running' as const,
+			playerPercent: null,
+			reason: null,
+			role: 'colistier' as const,
+			listRank: 2,
+			resultTurn: null
+		};
+		const weight = (popularity: number): number =>
+			playerEntry(
+				campaign,
+				[],
+				false,
+				{
+					player: { ...game.player, popularity },
+					career: { mandates: [], campaigns: [] },
+					characters: {}
+				},
+				content
+			).weight;
+		const percent = content.balance.elections.contests.colistierPopularityPercent;
+		expect(weight(60) - weight(20)).toBeCloseTo((40 * percent) / 100);
 	});
 });
 
