@@ -2122,7 +2122,7 @@
 			"id": "campaign.join_list",
 			"category": "campaign",
 			"label": "Demander une place sur une liste",
-			"description": "Un café avec la tête de liste de votre parti, ou de la liste la plus solide si vous n’en avez pas. Votre rang dépend de l’appareil, de votre influence, de votre popularité et des sièges que la liste peut espérer ; il se renégocie jusqu’au dépôt. Sur la liste de votre parti, si l’appareil vous suit, on vous proposera d’en prendre la tête.",
+			"description": "Un café avec la tête de liste de votre parti ; sans carte, avec le notable qui monte une liste divers aux municipales (ailleurs, la liste la plus solide). Votre rang dépend de l’appareil, de votre influence, de votre popularité et des sièges que la liste peut espérer ; il se renégocie jusqu’au dépôt. Sur la liste de votre parti, si l’appareil vous suit, on vous proposera d’en prendre la tête.",
 			"timeCost": 0,
 			"maxPerTurn": 1,
 			"procedure": true,

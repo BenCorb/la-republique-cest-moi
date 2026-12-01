@@ -1005,6 +1005,7 @@ export const electionsBalanceSchema: z.ZodType<ElectionsBalance> = z.strictObjec
 		rankSpreadPercent: z.number().int().min(0).max(100),
 		rankReachPercent: z.number().int().min(0).max(200),
 		outsiderRankPenalty: z.number().int().min(0).max(100),
+		independentReachPercent: z.number().int().min(0).max(100),
 		listNegotiation: z.strictObject({
 			baseGainPercent: z.number().int().min(0).max(100),
 			standingGainPercent: z.number().int().min(0).max(100)
@@ -1073,7 +1074,8 @@ export const electionSchema: z.ZodType<ElectionDefinition> = z
 		requiresAnyMandate: z.array(contentId),
 		rivalStrength: gaugeValue,
 		campaignRefundCents: nonNegativeInt.optional(),
-		mobilizationNeed: nonNegativeInt
+		mobilizationNeed: nonNegativeInt,
+		independentList: z.boolean().optional()
 	})
 	.refine((election) => election.filingLeadTurns < election.cycleTurns, {
 		message: 'la clôture des candidatures doit précéder le scrutin dans le cycle',
@@ -1732,6 +1734,7 @@ const territorySchema: z.ZodType<TerritoryDefinition> = z.strictObject({
 				weight: positiveInt,
 				rivalStrengthModifier: safeInt,
 				councilSeats: positiveInt,
+				independentListWeight: nonNegativeInt,
 				effects: z.array(effectSchema)
 			})
 		)

@@ -35,6 +35,8 @@ import {
 	canMerge,
 	colistierParty,
 	colistierRank,
+	independentListWeight,
+	independentRank,
 	listStanding,
 	negotiatedRank,
 	contestDrafts,
@@ -452,8 +454,13 @@ export function applyCareerEffect(
 			) {
 				return requestParty(parts, ballot, player.partyId, turn);
 			}
+			// Sans parti, une place sur la liste divers sans étiquette si le scrutin en a une.
+			const independent =
+				role === 'colistier' &&
+				player.partyId === null &&
+				independentListWeight(definition, player.territory, content) > 0;
 			const listPartyId =
-				role !== 'colistier'
+				role !== 'colistier' || independent
 					? null
 					: world
 						? colistierParty(player, world, content)
@@ -476,8 +483,14 @@ export function applyCareerEffect(
 				playerPercent: null,
 				reason: null,
 				role,
-				listRank:
-					listPartyId === null
+				listRank: independent
+					? independentRank(
+							seatsFor(definition, player.territory, content),
+							player,
+							influence,
+							content
+						)
+					: listPartyId === null
 						? 1
 						: colistierRank(
 								seatsFor(definition, player.territory, content),
@@ -974,7 +987,9 @@ function canOppose(
  * celui déjà affronté au même type d'élection s'il est toujours éligible
  * (rival récurrent), sinon un personnage portant l'étiquette `rival` tiré au
  * sort, sinon un nouveau personnage politique généré. Jamais un personnage
- * parti, retraité ou décédé.
+ * parti, retraité ou décédé. Au scrutin qui a une liste divers, le joueur sans
+ * parti tête de liste affronte un notable sans étiquette qui la conduit ; son
+ * colistier, un adversaire encarté.
  */
 function assignOpponent(
 	campaign: Campaign,
@@ -993,9 +1008,17 @@ function assignOpponent(
 			other.campaignId !== campaign.campaignId && other.opponentId ? [other.opponentId] : []
 		)
 	);
+	const definition = content.elections[campaign.electionId]!;
+	const independent =
+		campaign.partyId === null && independentListWeight(definition, player.territory, content) > 0;
+	const duel = independent && campaign.role === 'head';
 	const fits = (id: string | null): boolean => {
 		const character = id ? characters[id] : undefined;
-		return character !== undefined && canOppose(character, ballot, player, engaged, content);
+		return (
+			character !== undefined &&
+			canOppose(character, ballot, player, engaged, content) &&
+			(!independent || (character.partyId === null) === duel)
+		);
 	};
 	const previous = [...career.campaigns]
 		.reverse()
@@ -1015,14 +1038,14 @@ function assignOpponent(
 		const draw = nextInt(rng, 0, rivals.length - 1);
 		return { opponentId: rivals[draw.value]!, characters, rng: draw.rng };
 	}
-	const definition = content.elections[campaign.electionId]!;
-	const partyId =
-		[...content.partyIds]
-			.filter((id) => id !== player.partyId)
-			.sort(
-				(left, right) =>
-					(world.parties[right]?.strength ?? 0) - (world.parties[left]?.strength ?? 0)
-			)[0] ?? null;
+	const partyId = duel
+		? null
+		: ([...content.partyIds]
+				.filter((id) => id !== player.partyId)
+				.sort(
+					(left, right) =>
+						(world.parties[right]?.strength ?? 0) - (world.parties[left]?.strength ?? 0)
+				)[0] ?? null);
 	// Âgé d'au moins l'âge requis dès aujourd'hui, et assez jeune pour rester éligible au scrutin.
 	const minAge = Math.min(definition.minAge + 2, content.balance.campaigns.opponentMaxAge - 12);
 	const maxAge = Math.max(minAge, Math.min(60, content.balance.campaigns.opponentMaxAge - 12));

@@ -207,9 +207,41 @@ export function colistierRank(
 }
 
 /**
+ * Rang d'un colistier sans parti sur la liste divers sans étiquette : de la
+ * 2e place (appui 100) aux sièges qu'une telle liste peut espérer
+ * (`independentReachPercent` des sièges).
+ */
+export function independentRank(
+	seats: number,
+	player: Pick<PlayerState, 'supports' | 'popularity' | 'partyId'>,
+	influence: number,
+	content: Content
+): number {
+	const contests = content.balance.elections.contests;
+	const standing = listStanding(player, influence, null, content);
+	const reach = Math.max(2, Math.ceil((seats * contests.independentReachPercent) / 100));
+	const rank = 2 + Math.floor(((reach - 2) * (100 - standing)) / 100);
+	return Math.max(2, Math.min(Math.max(2, seats), rank));
+}
+
+/** Force de la liste divers sans étiquette de ce scrutin sur ce territoire (0 : aucune). */
+export function independentListWeight(
+	definition: ElectionDefinition,
+	territory: TerritoryState,
+	content: Content
+): number {
+	if (definition.independentList !== true) return 0;
+	return (
+		content.territory.sizes.find((size) => size.id === territory.homeTown.sizeId)
+			?.independentListWeight ?? 0
+	);
+}
+
+/**
  * Appui d'un colistier auprès de la tête de liste, de 0 à 100 : appareil du
  * parti (50 %), influence (30 %), popularité (20 %), moins une pénalité s'il
- * n'a pas la carte du parti de la liste.
+ * n'a pas la carte du parti de la liste. Sur la liste divers sans étiquette
+ * (`listPartyId` nul), seules comptent l'influence et la popularité, à parts égales.
  */
 export function listStanding(
 	player: Pick<PlayerState, 'supports' | 'popularity' | 'partyId'>,
@@ -218,6 +250,9 @@ export function listStanding(
 	content: Content
 ): number {
 	const contests = content.balance.elections.contests;
+	if (listPartyId === null) {
+		return Math.min(100, Math.round(Math.min(100, influence) * 0.5 + player.popularity * 0.5));
+	}
 	const apparatus = player.supports[content.balance.campaigns.apparatusGroup] ?? 0;
 	const outsider = player.partyId !== listPartyId ? contests.outsiderRankPenalty : 0;
 	return Math.min(
@@ -253,13 +288,18 @@ export function negotiatedRank(
 	return Math.max(2, rank - total);
 }
 
-/** Liste d'accueil d'un colistier : celle de son parti, sinon celle du premier parti. */
+/**
+ * Liste d'accueil d'un colistier : celle de son parti ; sans parti, la liste
+ * divers sans étiquette (`null`) si le scrutin en a une, sinon celle du premier parti.
+ */
 export function colistierParty(
 	player: Pick<PlayerState, 'partyId'>,
 	world: WorldState,
-	content: Content
-): string {
+	content: Content,
+	independent = false
+): string | null {
 	if (player.partyId !== null) return player.partyId;
+	if (independent) return null;
 	return (
 		[...content.partyIds].sort(
 			(left, right) =>
@@ -351,13 +391,25 @@ export function contestDrafts(input: ContestInput, content: Content): Draft[] {
 			weight: (led ? opponent.weight : partyWeight(percent)) + (colistier ? entry!.weight : 0)
 		});
 	}
+	// Liste sans étiquette : celle de l'adversaire nommé sans parti, sinon la liste
+	// divers du scrutin, qui accueille le colistier sans parti.
+	const independentColistier = campaign !== null && !head && campaign.partyId === null;
+	const independent = independentListWeight(definition, input.territory, content);
 	if (opponent && opponent.partyId === null) {
 		drafts.push({
 			partyId: null,
 			leaderId: opponent.id,
 			player: false,
 			dissident: false,
-			weight: opponent.weight
+			weight: opponent.weight + (independentColistier ? entry!.weight : 0)
+		});
+	} else if (independent > 0 || independentColistier) {
+		drafts.push({
+			partyId: null,
+			leaderId: null,
+			player: false,
+			dissident: false,
+			weight: independent + (independentColistier ? entry!.weight : 0)
 		});
 	}
 	return drafts;
