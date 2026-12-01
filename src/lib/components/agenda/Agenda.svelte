@@ -3,6 +3,7 @@
 	import { CircleCheck, Hourglass, Lock, Minus, Plus, X } from '@lucide/svelte';
 	import AgendaCard from './AgendaCard.svelte';
 	import { cardMark } from './card-mark.ts';
+	import { cardPlayable } from './card-state.ts';
 	import EffectChip from '#lib/components/common/EffectChip.svelte';
 	import { actionIcon } from '#lib/components/common/action-icons.ts';
 	import { themeIdentity, type Identity } from '#lib/components/common/identity.ts';
@@ -160,6 +161,7 @@
 					effects={shown.effects}
 					direct={!entry.item.targets && (entry.item.formats?.length ?? 0) <= 1}
 					addable={format ? format.addable : entry.item.addable}
+					playable={cardPlayable(entry)}
 					addLabel={format ? format.label : entry.item.label}
 					reason={format ? format.reason : entry.item.reason}
 					onOpen={() => openCard(entry.id)}

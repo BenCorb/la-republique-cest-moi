@@ -699,6 +699,14 @@ button.rc-card:not(:disabled) .rc-tip,
 	box-shadow: var(--shadow-card-lift);
 	border-color: var(--color-primary);
 }
+/* Focus clavier : la bordure et le soulèvement suffisent, sans second contour. */
+.rc-root .rc-choice:focus-visible {
+	outline: none;
+}
+/* Fenêtre focalisable par programme (tabindex -1) : jamais de contour. */
+.rc-root .rc-window[tabindex='-1']:focus {
+	outline: none;
+}
 .rc-choice__key {
 	position: absolute;
 	top: 10px;

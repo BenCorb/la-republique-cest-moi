@@ -24,6 +24,7 @@ export {
 	forecastReaders,
 	hasOutcomes,
 	originReading,
+	outcomePreparation,
 	outcomeValue,
 	worstValue,
 	type ActivityOutcome,

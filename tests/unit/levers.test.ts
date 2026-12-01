@@ -13,6 +13,7 @@ import {
 	leverContext,
 	leveredAction,
 	leverLevels,
+	outcomePreparation,
 	outcomeValue,
 	supportClimbPercent,
 	transition,
@@ -224,6 +225,16 @@ describe('issues contrastées', () => {
 		expect(outcomeValue(-2, influence, 'lucky', real)).toBe(-2);
 		// La prévision compte le raté : un gain incertain ne finance rien d'avance.
 		expect(worstValue(influence, real)).toBe(0);
+	});
+
+	it('fait aussi doubler ou annuler la préparation de campagne par l’issue', () => {
+		const preparation = { op: 'prepareCampaign', value: 6 } as const;
+		expect(outcomePreparation(preparation, 'flop', real)).toEqual({ ...preparation, value: 0 });
+		expect(outcomePreparation(preparation, 'lucky', real)).toEqual({ ...preparation, value: 12 });
+		expect(outcomePreparation(preparation, null, real)).toBe(preparation);
+		// Les autres effets exacts ne sont pas touchés.
+		const stress = { op: 'addStat', stat: 'player.stress', value: 2 } as const;
+		expect(outcomePreparation(stress, 'flop', real)).toBe(stress);
 	});
 
 	it('tire environ 15 % d’heureux hasards et 15 % de ratés, de façon reproductible', () => {
