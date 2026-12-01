@@ -33,6 +33,8 @@
 	let { decision, dateLabel, outcome, disabled, onChoose, onContinue }: Props = $props();
 	let dialog: HTMLDialogElement | undefined = $state();
 	let continueButton: HTMLButtonElement | undefined = $state();
+	/** Fenêtre de la note : reçoit le focus à l'ouverture, pour qu'aucun choix ne semble présélectionné. */
+	let note: HTMLDivElement | undefined = $state();
 	let showDetail = $state(false);
 	/** Choix de la liste partenaire ouvert (B-15). */
 	let picking = $state(false);
@@ -82,10 +84,12 @@
 		onChoose(choiceId);
 	}
 
-	// Une nouvelle décision repart de la liste des choix.
+	// Une nouvelle décision repart de la liste des choix, sans choix sous le focus :
+	// le focus va à la fenêtre (Tab atteint ensuite le premier choix, 1-9 choisissent).
 	$effect(() => {
 		void decision?.instanceId;
 		picking = false;
+		note?.focus({ preventScroll: true });
 	});
 
 	/** Variations visibles d'emblée ; le reste sous « Détail ». */
@@ -98,7 +102,11 @@
 	);
 
 	$effect(() => {
-		if (dialog && !dialog.open) dialog.showModal();
+		if (dialog && !dialog.open) {
+			// `showModal` donne le focus au premier bouton, soit le premier choix : on le reprend.
+			dialog.showModal();
+			note?.focus({ preventScroll: true });
+		}
 	});
 
 	// Le résultat remplace les choix : le focus passe au bouton qui poursuit.
@@ -120,7 +128,7 @@
 	onkeydown={onKey}
 >
 	<!-- Note de service (B-21, `rc-window--note`) : date en calendrier, tampon, cartes de choix. -->
-	<div class="rc-window rc-window--note w-[min(860px,94vw)]">
+	<div bind:this={note} tabindex="-1" class="rc-window rc-window--note w-[min(860px,94vw)]">
 		<div class="rc-tricolor rc-window__rule" aria-hidden="true"></div>
 		{#if outcome}
 			<div class="contents" data-testid="decision-outcome">
