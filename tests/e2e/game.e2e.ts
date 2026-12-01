@@ -795,7 +795,9 @@ test.describe('parcours de jeu', () => {
 		// La fenêtre de décision ne se ferme pas avec Échap ; le choix se fait au clavier.
 		await page.keyboard.press('Escape');
 		await expect(page.getByRole('dialog')).toBeVisible();
-		await page.keyboard.press('Enter');
+		// Aucun choix n'est présélectionné à l'ouverture : le focus est sur la fenêtre.
+		await expect(dialog.locator('.rc-choice:focus')).toHaveCount(0);
+		await page.keyboard.press('1');
 		// Résultat dans la même fenêtre (P3-14), focus sur « Continuer ».
 		await expect(page.getByTestId('decision-outcome')).toBeVisible();
 		await expect(
