@@ -351,9 +351,19 @@ describe('actions de terrain', () => {
 		expect(field.sort()).toEqual([
 			'activism.leaflets',
 			'activism.public_meeting',
-			'campaign.canvass',
 			'organization.fundraising'
 		]);
+		// Le porte-à-porte prépare la campagne par lui-même, multiplié par le levier
+		// militant (B-24) : le palier ne lui ajoute pas une seconde préparation.
+		expect(
+			real.actionIds.filter((id) => {
+				const action = real.actions[id]!;
+				return (
+					action.fieldwork?.op === 'prepareCampaign' &&
+					action.effects.some((effect) => effect.op === 'prepareCampaign')
+				);
+			})
+		).toEqual([]);
 		expect(real.upgradeIds).not.toContain('organization.volunteer');
 		expect(real.upgrades['organization.local_office']?.production).toEqual([]);
 		expect(real.upgrades['organization.local_office']?.activists?.capacity).toBeGreaterThan(0);
