@@ -1428,6 +1428,28 @@ test.describe('retraite et carnet des carrières (P3-37, P3-41)', () => {
 		await logbook.getByRole('button', { name: 'Vider le carnet' }).click();
 		await expect(logbook.getByTestId('logbook-entry')).toHaveCount(0);
 	});
+
+	test('garde toute la barre du bas après une décision qui bloquait la retraite', async ({
+		page
+	}) => {
+		await startCareer(page, 'e2e-decision');
+		await advanceUntilDecision(page);
+		// Décision en attente : retraite indisponible, motif en infobulle (« Pourquoi ? »).
+		const footer = page.getByTestId('turn-controls');
+		await expect(
+			footer.getByRole('button', { name: 'Se retirer de la vie politique' })
+		).toBeDisabled();
+		await expect(footer.getByText('Pourquoi ?')).toHaveCount(1);
+		await settleDecisions(page);
+		// L'infobulle disparaît avec son motif : le reste de la barre doit rester en place
+		// (la bulle déplacée dans `body` emportait tout ce qui la suivait).
+		await expect(footer.getByText('Pourquoi ?')).toHaveCount(0);
+		await expect(footer.getByRole('button', { name: 'Trimestre suivant' })).toBeEnabled();
+		await expect(footer.getByRole('button', { name: 'Exporter' })).toBeVisible();
+		await expect(footer.getByTestId('save-status')).toBeVisible();
+		await nextQuarter(page);
+		await expect(footer.getByRole('button', { name: 'Trimestre suivant' })).toBeVisible();
+	});
 });
 
 test.describe('rejouer une partie (P3-42)', () => {
