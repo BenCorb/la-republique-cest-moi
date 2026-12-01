@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { tip } from '#lib/components/common/tip.ts';
 	import {
 		Armchair,
 		Briefcase,
@@ -7,14 +6,22 @@
 		Clock,
 		Coins,
 		Compass,
+		Castle,
 		Crown,
 		Dices,
-		Footprints,
+		Gem,
+		Factory,
+		GraduationCap,
+		Hammer,
 		Hand,
+		HandHeart,
 		House,
 		Landmark,
+		Megaphone,
 		MapPin,
+		Newspaper,
 		Play,
+		School,
 		Sprout,
 		Target,
 		UserRound
@@ -150,8 +157,22 @@
 	const regionDetail = $derived(regions.find((entry) => entry.id === region));
 	const originDetail = $derived(origins.find((entry) => entry.id === origin));
 	const engagementDetail = $derived(engagements.find((entry) => entry.id === engagement));
-	/** Couleurs des terrains, dans l'ordre du catalogue (identité seule, sans hiérarchie). */
-	const TERRAIN = ['field', 'party', 'media', 'money', 'justice', 'personal', 'institution'];
+	/** Une icône par origine et par terrain (audit visuel global) : les cartes se distinguent d'un coup d'œil. */
+	const ORIGIN_ICONS: Readonly<Record<string, typeof House>> = {
+		'origin.working_class': Hammer,
+		'origin.middle_class': House,
+		'origin.upper_class': Gem,
+		'origin.political_dynasty': Castle
+	};
+	/** Couleur de famille de cartes la plus proche des premières cartes du terrain. */
+	const TERRAIN: Readonly<Record<string, { theme: string; icon: typeof House }>> = {
+		'engagement.union': { theme: 'field', icon: Megaphone },
+		'engagement.association': { theme: 'personal', icon: HandHeart },
+		'engagement.student': { theme: 'party', icon: GraduationCap },
+		'engagement.public_service': { theme: 'institution', icon: School },
+		'engagement.business': { theme: 'money', icon: Factory },
+		'engagement.press': { theme: 'media', icon: Newspaper }
+	};
 	const fullName = $derived(`${firstName} ${lastName}`.trim() || 'Votre nom');
 </script>
 
@@ -165,11 +186,10 @@
 	select: () => void
 )}
 	<label
-		class="rc-card relative {checked
+		class="rc-card relative !h-auto min-h-[var(--size-card-h)] {checked
 			? '!border-ink shadow-[0_0_0_2px_var(--color-ink)]'
 			: ''} has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary"
 		style:--theme={theme}
-		use:tip={option.description}
 	>
 		<input
 			type="radio"
@@ -182,12 +202,12 @@
 		<span class="rc-card__band">
 			<span class="rc-ico"><Icon class="size-11" strokeWidth={1.6} aria-hidden="true" /></span>
 		</span>
-		<span class="rc-card__body">
+		<span class="rc-card__body gap-2">
 			<span class="flex min-w-0 flex-col gap-0.5">
 				<span class="rc-card__kicker">{kicker}</span>
 				<span class="rc-card__title" lang="fr">{option.label}</span>
 			</span>
-			<span class="line-clamp-3 text-xs text-muted">{option.description}</span>
+			<span class="text-xs text-muted">{option.description}</span>
 		</span>
 	</label>
 {/snippet}
@@ -245,13 +265,13 @@
 						>
 							{#each [['female', 'Féminin'], ['male', 'Masculin']] as const as [value, label] (value)}
 								<label
-									class="relative flex cursor-pointer items-center px-4 text-sm font-semibold has-[:checked]:bg-primary has-[:checked]:text-on-primary has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-primary"
+									class="relative flex items-center px-4 text-sm font-semibold has-[:checked]:bg-primary has-[:checked]:text-on-primary has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-primary"
 								>
 									<input
 										type="radio"
 										name="gender"
 										{value}
-										class="absolute inset-0 cursor-pointer appearance-none rounded-[inherit] focus:outline-none"
+										class="absolute inset-0 cursor-default appearance-none rounded-[inherit] focus:outline-none"
 										checked={gender === value}
 										onchange={() => changeGender(value)}
 									/>
@@ -308,7 +328,7 @@
 							option,
 							'Origine',
 							'var(--color-cat-personal)',
-							House,
+							ORIGIN_ICONS[option.id] ?? House,
 							origin === option.id,
 							() => (origin = option.id)
 						)}
@@ -324,13 +344,13 @@
 					</span>
 				</legend>
 				<div class="rc-hand">
-					{#each engagements as option, index (option.id)}
+					{#each engagements as option (option.id)}
 						{@render choice(
 							'engagement',
 							option,
 							'Terrain',
-							`var(--color-cat-${TERRAIN[index % TERRAIN.length]})`,
-							Footprints,
+							`var(--color-cat-${TERRAIN[option.id]?.theme ?? 'other'})`,
+							TERRAIN[option.id]?.icon ?? Compass,
 							engagement === option.id,
 							() => (engagement = option.id)
 						)}

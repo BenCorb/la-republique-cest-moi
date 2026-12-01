@@ -256,7 +256,9 @@
 		</header>
 
 		<div
-			class="grid min-h-0 grid-cols-[var(--size-nav-w)_minmax(0,1fr)] min-[1100px]:grid-cols-[var(--size-nav-w)_minmax(0,1fr)_var(--size-notebook-w)]"
+			class="grid min-h-0 grid-cols-[var(--size-nav-w)_minmax(0,1fr)] {view.phase === 'ended'
+				? ''
+				: 'min-[1100px]:grid-cols-[var(--size-nav-w)_minmax(0,1fr)_var(--size-notebook-w)]'}"
 		>
 			<nav
 				aria-label="Écrans de la partie"
@@ -336,17 +338,23 @@
 				</div>
 			</main>
 
-			<aside
-				class="relative hidden min-h-0 overflow-y-auto border-l border-line bg-sidebar p-4 min-[1100px]:block"
-				aria-label="Plan du trimestre"
-			>
-				<PlanNotebook {session} onEdit={openPlan} />
-			</aside>
+			<!-- Carrière terminée : plus de plan à préparer, le bilan prend la place du carnet. -->
+			{#if view.phase !== 'ended'}
+				<aside
+					class="relative hidden min-h-0 overflow-y-auto border-l border-line bg-sidebar p-4 min-[1100px]:block"
+					aria-label="Plan du trimestre"
+				>
+					<PlanNotebook {session} onEdit={openPlan} />
+				</aside>
+			{/if}
 		</div>
 
 		<div>
 			<!-- Sous 1 100 px, la colonne du carnet disparaît : le plan reste à un clic (P3-13). -->
-			<div class="border-t border-line bg-surface px-4 py-2 min-[1100px]:hidden">
+			<div
+				class="border-t border-line bg-surface px-4 py-2 min-[1100px]:hidden"
+				class:hidden={view.phase === 'ended'}
+			>
 				<button
 					type="button"
 					class="btn-secondary w-full justify-between"

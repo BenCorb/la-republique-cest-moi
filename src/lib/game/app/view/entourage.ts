@@ -28,7 +28,7 @@ import {
 	staffTimeBonus
 } from '../../engine/index.ts';
 import type { GaugeDescription } from '../format.ts';
-import { formatResource } from '../format.ts';
+import { countOf, formatResource } from '../format.ts';
 import { addability } from './agenda.ts';
 import type { PersonView } from './people.ts';
 import {
@@ -497,5 +497,5 @@ function payrollCoverage(payroll: number, credit: number, budget: number): strin
 	const creditPart =
 		credit > 0 ? `Crédit collaborateurs : ${formatResource('politicalBudgetCents', credit)}. ` : '';
 	if (uncovered === 0) return `${creditPart}Salaires entièrement couverts par le crédit.`;
-	return `${creditPart}${Math.floor(budget / uncovered)} trimestre(s) couvert(s) par le budget politique`;
+	return `${creditPart}${countOf(Math.floor(budget / uncovered), 'trimestre couvert', 'trimestres couverts')} par le budget politique`;
 }

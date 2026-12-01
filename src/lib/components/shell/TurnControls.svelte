@@ -138,9 +138,15 @@
 				</span>
 			</p>
 			{#if blockedReason}
+				<!-- Une ligne au plus. Décision en attente : l'alerte « Urgent » le dit déjà dans
+				     la barre, le motif reste pour le lecteur d'écran (bouton d'avance). -->
 				<p
-					class="max-w-[50%] min-w-0 shrink-0 text-[13px] leading-4 text-warning"
+					class="min-w-0 truncate text-[13px] leading-4 whitespace-nowrap text-warning {view.phase ===
+					'decision'
+						? 'sr-only'
+						: ''}"
 					id="advance-blocked"
+					use:tip={blockedReason}
 				>
 					{blockedReason}
 				</p>

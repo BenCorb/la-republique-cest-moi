@@ -268,3 +268,16 @@ export function formatSavedAt(iso: string): string {
 export function quoteLabel(label: string): string {
 	return /[«»]/u.test(label) ? label : `« ${label} »`;
 }
+
+/**
+ * Typographie française des titres de presse (audit visuel global) : espace insécable
+ * à l'intérieur des guillemets, pour qu'un « » » ne reste jamais seul en fin de ligne.
+ */
+export function keepQuotes(text: string): string {
+	return text.replace(/« /gu, '« ').replace(/ »/gu, ' »');
+}
+
+/** Nombre et nom accordé : « 1 siège », « 3 sièges » (jamais « siège(s) »). */
+export function countOf(count: number, word: string, many = `${word}s`): string {
+	return `${count} ${count > 1 ? many : word}`;
+}

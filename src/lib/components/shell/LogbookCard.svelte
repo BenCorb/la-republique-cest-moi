@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { keepQuotes } from '#lib/game/app/format.ts';
 	import { Award, BookOpen, Trash2 } from '@lucide/svelte';
 	import { logbookDistinctions } from '#lib/game/app/logbook.ts';
 	import type { LogbookEntry } from '#lib/game/app/view-model.ts';
@@ -65,7 +66,7 @@
 							{entry.dates.split(' · ')[0]}
 						</span>
 					</div>
-					<h3 class="rc-press__head !text-lg !leading-[21px]">{entry.headline}</h3>
+					<h3 class="rc-press__head !text-lg !leading-[21px]">{keepQuotes(entry.headline)}</h3>
 					<p class="rc-press__lede">
 						<b class="text-ink">Plus haute fonction :</b>
 						{entry.office}{#if entry.ambition}
