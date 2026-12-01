@@ -10,7 +10,7 @@
  */
 
 /** Version des règles du moteur, enregistrée plus tard dans les sauvegardes. */
-export const RULES_VERSION = '0.62.1';
+export const RULES_VERSION = '0.62.2';
 
 export { candidacyRoleOf } from './plan.ts';
 export {
@@ -24,6 +24,7 @@ export {
 	forecastReaders,
 	hasOutcomes,
 	originReading,
+	outcomePreparation,
 	outcomeValue,
 	worstValue,
 	type ActivityOutcome,

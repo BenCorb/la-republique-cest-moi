@@ -215,7 +215,8 @@ export function worstValue(forecast: EffectForecast, content: Content): number {
 /**
  * Issues contrastées (B-24) : une activité dont un gain est incertain peut faire
  * un coup de chance ou un raté. L'issue multiplie les gains d'influence, d'argent,
- * de soutien et d'exposition ; jamais les pertes, le stress ni la santé.
+ * de soutien, d'exposition et de préparation de campagne ; jamais les pertes, le
+ * stress ni la santé.
  */
 export type ActivityOutcome = 'lucky' | 'flop';
 
@@ -247,6 +248,22 @@ export function outcomeValue(
 	const rules = content.balance.outcomes;
 	const percent = outcome === 'lucky' ? rules.luckyPercent : rules.flopPercent;
 	return roundTo((value * percent) / 100, stepOf(forecast.quantity, content));
+}
+
+/**
+ * Préparation de campagne corrigée par l'issue (décision du créateur, 1ᵉʳ décembre
+ * 2026) : exacte à la prévision, elle double au coup de chance et s'annule au raté,
+ * comme les gains incertains. Tout autre effet est rendu tel quel.
+ */
+export function outcomePreparation(
+	effect: Effect,
+	outcome: ActivityOutcome | null,
+	content: Content
+): Effect {
+	if (outcome === null || effect.op !== 'prepareCampaign' || effect.value <= 0) return effect;
+	const rules = content.balance.outcomes;
+	const percent = outcome === 'lucky' ? rules.luckyPercent : rules.flopPercent;
+	return { ...effect, value: roundTo((effect.value * percent) / 100, 1) };
 }
 
 /**

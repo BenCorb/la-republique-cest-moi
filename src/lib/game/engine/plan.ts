@@ -42,6 +42,7 @@ import {
 	forecastReaders,
 	hasOutcomes,
 	originReading,
+	outcomePreparation,
 	outcomeValue,
 	withValue,
 	worstValue,
@@ -1373,7 +1374,8 @@ export function executePlan(
 				player = leaveJob(player, state.turn);
 			}
 			// Fourchettes (B-12) : tirage dans la fourchette prévue, dérivé de la graine ;
-			// issue contrastée (B-24) : coup de chance ou raté sur les gains incertains.
+			// issue contrastée (B-24) : coup de chance ou raté sur les gains incertains,
+			// préparation de campagne comprise (exacte, mais touchée par l'issue).
 			const forecasts = forecastAction(definition, readers, content, reading);
 			outcome = hasOutcomes(forecasts)
 				? drawOutcome(state.rng.seed, state.turn, position, content)
@@ -1390,7 +1392,7 @@ export function executePlan(
 								content
 							)
 						)
-					: effect;
+					: outcomePreparation(effect, outcome, content);
 			});
 			const expanded = expandRelease(
 				expandPromiseEffects(
