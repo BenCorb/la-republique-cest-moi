@@ -17,6 +17,7 @@ import type { Content } from '../content/types.ts';
 import type { Turn } from './calendar.ts';
 import {
 	activeMandates,
+	townSize,
 	endMandates,
 	isIneligible,
 	mainMandate,
@@ -39,11 +40,19 @@ export function governmentStature(
 	const main = mainMandate(career.mandates, content);
 	const rank = main ? (content.mandates[main.mandateId]?.rank ?? 0) : 0;
 	const party = player.partyCareer?.rank;
+	// Tremplin national (B-35) : le maire d'une grande ville, et plus encore de Paris.
+	const town = Math.max(
+		0,
+		...activeMandates(career.mandates)
+			.filter((mandate) => mandate.mandateId === 'mandate.mayor')
+			.map((mandate) => townSize(mandate, content)?.mayorStature ?? 0)
+	);
 	// P3-09 : l'influence pèse moins (au plus 25) ; le parcours électif compte davantage.
 	return Math.round(
 		Math.min(25, influence / 4) +
 			player.popularity / 2 +
 			rank / 2 +
+			town +
 			(party === 'leader' ? 15 : party === 'cadre' ? 5 : 0)
 	);
 }

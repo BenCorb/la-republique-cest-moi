@@ -383,6 +383,8 @@ function applyAutomaticEffects(
 			throw new Error('Départ d’un élément de l’organisation hors du plan.');
 		} else if (resolved.kind === 'retire') {
 			throw new Error('Retraite hors du plan.');
+		} else if (resolved.kind === 'relocation') {
+			throw new Error('Déménagement hors du plan.');
 		} else if (resolved.kind === 'lifestyle') {
 			player = { ...player, lifestyle: resolved.effect.lifestyle };
 		} else if (resolved.kind === 'fact') {

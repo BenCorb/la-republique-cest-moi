@@ -166,6 +166,8 @@ export const STAT_IDS = [
 	'player.listNegotiable',
 	/** 1 si le joueur siège dans la majorité municipale sous un maire en place (B-32), sinon 0. */
 	'player.successorEligible',
+	/** 1 si le joueur peut adouber un dauphin dans la ville qu'il quitte (B-35), sinon 0. */
+	'player.dauphinOpen',
 	/** Nombre de collaborateurs en poste (P2-05). */
 	'player.staff',
 	/** 1 si le joueur vit en couple, sinon 0 (P2-08). */
@@ -319,6 +321,10 @@ export type Effect =
 	| { readonly op: 'rallySupport'; readonly value: number }
 	/** Se poser en successeur du maire (B-32) : poids gagné pour la succession en cours de mandat. */
 	| { readonly op: 'claimSuccession'; readonly value: number }
+	/** Viser une autre ville (B-35) : déménager dans la ville choisie (`target: 'city'`). */
+	| { readonly op: 'moveTown' }
+	/** Adouber le premier adjoint laissé dans l'ancienne ville (B-35). */
+	| { readonly op: 'anointDauphin' }
 	/**
 	 * Rivaux (B-33). Cartes ciblées (`target: 'rival'`) : enquêter (révèle un
 	 * trait caché, sinon un dossier), négocier un pacte, humilier en public,
@@ -1013,7 +1019,7 @@ export type AgendaCardKind = (typeof AGENDA_CARD_KINDS)[number];
  * Cibles qu'une carte de l'agenda sait proposer dans son panneau de détail
  * (B-11, décision du créateur) : un média, un poste à pourvoir, un candidat.
  */
-export const AGENDA_TARGETS: readonly string[] = ['media', 'search', 'candidate'];
+export const AGENDA_TARGETS: readonly string[] = ['media', 'search', 'candidate', 'city'];
 
 /**
  * Formats d'une action à l'échelle (P3-23), du plus petit au plus grand :
@@ -1121,6 +1127,8 @@ export interface ActionDefinition {
 		| 'job'
 		/** `rival` : un rival actif (B-33), par l'identifiant de son personnage. */
 		| 'rival'
+		/** `city` : une ville proposée au déménagement (B-35), `city.N`. */
+		| 'city'
 		| undefined;
 }
 
@@ -2527,6 +2535,58 @@ export interface TownSizeDefinition {
 	readonly independentListWeight: number;
 	/** Effets de départ (ressources, soutiens, jauges). */
 	readonly effects: readonly Effect[];
+	/**
+	 * Déménagement (B-35) : revenus des mandats locaux exercés ici, en % des
+	 * revenus du catalogue (100 dans les communes de départ).
+	 */
+	readonly payPercent: number;
+	/** Crédit collaborateurs (cabinet) du maire, en centimes par trimestre (B-35). */
+	readonly mayorStaffCreditCents: number;
+	/** Stature gouvernementale ajoutée au maire de la commune (B-35, tremplin national). */
+	readonly mayorStature: number;
+}
+
+/**
+ * Déménagement (B-35, M9) : aux municipales seulement, le maire vise une
+ * commune de l'échelon suivant (`ladder`) : grande ville de sa région, puis
+ * un arrondissement de Paris, puis l'Hôtel de Ville.
+ */
+export interface RelocationRules {
+	/** Tailles de l'échelle, de la grande ville à Paris ; une commune de départ est avant la première. */
+	readonly ladder: readonly string[];
+	/** Nombre de villes proposées quand l'échelon en compte plusieurs. */
+	readonly offers: { readonly min: number; readonly max: number };
+	/** Modèles de nom d'une grande ville (fragments de la région). */
+	readonly cityPatterns: readonly { readonly pattern: string; readonly weight: number }[];
+	/** Traits exclus des grandes villes et de Paris. */
+	readonly excludedTraits: readonly string[];
+	/** Paris : région, département, taille des arrondissements et nombre d'arrondissements. */
+	readonly paris: {
+		readonly regionId: string;
+		readonly departmentCode: string;
+		readonly districtSize: string;
+		readonly districts: number;
+	};
+	/** Prix du parachuté : popularité et militants gardés, en %. */
+	readonly popularityKeptPercent: number;
+	readonly activistsKeptPercent: number;
+	/** « Il ne connaît pas la ville » : points retirés à la tête parachutée au premier scrutin. */
+	readonly parachutePenalty: number;
+	/** Dauphin : premier adjoint laissé dans l'ancienne ville. */
+	readonly dauphin: {
+		readonly age: { readonly min: number; readonly max: number };
+		/** Chance d'élection, en % : base + part locale du parti × `localPercent` + popularité × `popularityPercent`. */
+		readonly baseChance: number;
+		readonly localPercent: number;
+		readonly popularityPercent: number;
+		readonly chance: { readonly min: number; readonly max: number };
+		/** Attitude gagnée à l'adoubement, puis selon l'issue. */
+		readonly anointRelation: number;
+		readonly electedRelation: number;
+		readonly beatenRelation: number;
+		/** Influence gagnée quand le dauphin tient l'ancienne mairie (un relais). */
+		readonly electedInfluence: number;
+	};
 }
 
 /** Trait d'une commune de départ (P3-16), éventuellement modulé par l'origine sociale. */
@@ -2567,6 +2627,8 @@ export interface TerritoryDefinition {
 	readonly toponymy: ToponymyDefinition;
 	/** Couleur politique de la commune et succession du maire (B-32) ; absente : aucune. */
 	readonly commune?: CommuneRules | undefined;
+	/** Déménagement (B-35) ; absent : aucun. */
+	readonly relocation?: RelocationRules | undefined;
 }
 
 /**

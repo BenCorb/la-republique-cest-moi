@@ -15,6 +15,7 @@
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
 	import type { ArenaView } from '#lib/game/app/view-model.ts';
 	import CommunePanel from './CommunePanel.svelte';
+	import RelocationPanel from './RelocationPanel.svelte';
 	import Tile from './Tile.svelte';
 
 	/**
@@ -81,6 +82,9 @@
 						</div>
 						{#if view.commune}
 							<CommunePanel commune={view.commune} />
+						{/if}
+						{#if view.relocation}
+							<RelocationPanel {session} relocation={view.relocation} />
 						{/if}
 					</div>
 				</Tile>

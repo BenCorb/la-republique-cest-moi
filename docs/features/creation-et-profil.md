@@ -79,7 +79,7 @@ _Condensé partiel : identité (B-07) et origines (B-13) ; terrain, territoire e
 
 ## Limites connues
 
-- Pas de déménagement ni de parachutage (après la V1).
+- Le territoire de départ ne change qu’en déménageant, aux municipales, pour un maire (B-35, fiche [élections](elections-et-mandats.md)).
 
 ## Chantier beta
 

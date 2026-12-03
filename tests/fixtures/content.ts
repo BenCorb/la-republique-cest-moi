@@ -537,7 +537,10 @@ export const fixtureProfiles = {
 				rivalStrengthModifier: 0,
 				councilSeats: 15,
 				independentListWeight: 0,
-				effects: []
+				effects: [],
+				payPercent: 100,
+				mayorStaffCreditCents: 0,
+				mayorStature: 0
 			}
 		],
 		traits: [

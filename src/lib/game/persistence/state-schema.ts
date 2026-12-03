@@ -162,6 +162,19 @@ const politicalChange = z.discriminatedUnion('kind', [
 	z.strictObject({ kind: z.literal('listRank'), campaignId: id, from: int, to: int }),
 	z.strictObject({ kind: z.literal('successorClaim'), delta: int }),
 	z.strictObject({
+		kind: z.literal('moved'),
+		from: text,
+		to: text,
+		sizeId: id,
+		parachute: z.boolean()
+	}),
+	z.strictObject({
+		kind: z.literal('dauphin'),
+		characterId: id,
+		town: text,
+		outcome: z.enum(['anointed', 'elected', 'beaten'])
+	}),
+	z.strictObject({
 		kind: z.literal('mayorSuccession'),
 		departedId: id,
 		reason: z.enum(['retired', 'senate', 'dead']),
@@ -512,6 +525,13 @@ const turnEntry = z.strictObject({
 	)
 });
 
+/** Territoire du joueur (P3-16), d'origine ou d'arrivée après un déménagement (B-35). */
+const territory = z.strictObject({
+	regionId: id,
+	departmentCode: z.string().regex(/^(\d{2}|2[AB])$/u),
+	homeTown: z.strictObject({ name: text, sizeId: id, traitIds: z.array(id) })
+});
+
 const choiceEntry = z.strictObject({
 	type: z.literal('event.resolved'),
 	turn: int,
@@ -568,11 +588,7 @@ export const gameStateSchema: z.ZodType<GameState> = z.strictObject({
 		popularity: int,
 		origin: id,
 		engagement: id,
-		territory: z.strictObject({
-			regionId: id,
-			departmentCode: z.string().regex(/^(\d{2}|2[AB])$/u),
-			homeTown: z.strictObject({ name: text, sizeId: id, traitIds: z.array(id) })
-		}),
+		territory,
 		family: z.strictObject({
 			partnerId: id.nullable(),
 			childrenIds: z.array(id),
@@ -593,6 +609,19 @@ export const gameStateSchema: z.ZodType<GameState> = z.strictObject({
 				startTurn: int,
 				endTurn: int.nullable(),
 				endReason: z.enum(['resigned', 'government']).nullable()
+			})
+		),
+		moves: z.array(
+			z.strictObject({
+				turn: int,
+				ballotTurn: int,
+				from: territory,
+				to: territory,
+				parachute: z.boolean(),
+				dauphinId: id.nullable(),
+				dauphinAnointed: z.boolean(),
+				dauphinOutcome: z.enum(['elected', 'beaten']).nullable(),
+				fromPartyPercent: int
 			})
 		)
 	}),
@@ -723,7 +752,8 @@ export const gameStateSchema: z.ZodType<GameState> = z.strictObject({
 			endTurn: int.nullable(),
 			endReason: mandateEndReason.nullable(),
 			side: z.enum(['majority', 'opposition']).nullable(),
-			portfolio: id.nullable()
+			portfolio: id.nullable(),
+			town: z.strictObject({ name: text, sizeId: id }).optional()
 		})
 	),
 	ballots: z.array(

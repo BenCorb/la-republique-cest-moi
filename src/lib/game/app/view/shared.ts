@@ -365,6 +365,10 @@ export function describeEffect(range: EffectRange, content: Content): string {
 			return `Ralliements au congrès + ${range.value}`;
 		case 'successorClaim':
 			return `Successeur pressenti du maire + ${range.value}`;
+		case 'relocation':
+			return range.change === 'move'
+				? 'Déménagement : la municipale se jouera dans la ville choisie'
+				: 'Dauphin adoubé : il brigue votre ancienne mairie';
 		case 'crisis':
 			return describeCrisisSteer(range.turns, range.anger);
 		case 'investiture':
@@ -609,6 +613,18 @@ export function politicsText(
 					return `avance personnelle de ${formatMoney(change.cents)} à la campagne`;
 				case 'successorClaim':
 					return `successeur pressenti du maire + ${change.delta}`;
+				case 'moved':
+					return change.parachute
+						? `déménagement de ${change.from} à ${change.to} : vous y briguerez la mairie`
+						: `de ${change.from} à l’Hôtel de Ville : vous conduirez la liste de ${change.to}`;
+				case 'dauphin': {
+					const name = characters?.[change.characterId]?.name ?? 'votre dauphin';
+					return change.outcome === 'anointed'
+						? `${name} adoubé : il brigue la mairie de ${change.town}`
+						: change.outcome === 'elected'
+							? `${name}, votre dauphin, élu maire de ${change.town}`
+							: `${name}, votre dauphin, battu à ${change.town}`;
+				}
 				case 'mayorSuccession':
 					return change.successorId === null
 						? 'le maire quitte son fauteuil : le conseil vous élit à sa place'
@@ -796,7 +812,9 @@ export function mandateName(
 	mandateId: string,
 	state: GameState,
 	content: Content,
-	portfolio: string | null = null
+	portfolio: string | null = null,
+	/** Commune d'un mandat municipal (B-35) : celle quittée reste nommée jusqu'au scrutin. */
+	town: { readonly name: string } | null = null
 ): string {
 	const mandate = content.mandates[mandateId];
 	if (!mandate) return mandateId;
@@ -805,9 +823,12 @@ export function mandateName(
 	if (ministry)
 		return `Ministre — ${ministry.title.charAt(0).toUpperCase()}${ministry.title.slice(1)}`;
 	const election = mandate.election ? content.elections[mandate.election] : undefined;
-	return election
-		? `${mandate.label} (${placeOf(election.scope, state.player.territory, content)})`
-		: mandate.label;
+	if (!election) return mandate.label;
+	const place =
+		election.scope === 'local' && town
+			? town.name
+			: placeOf(election.scope, state.player.territory, content);
+	return `${mandate.label} (${place})`;
 }
 
 export function eventTitle(

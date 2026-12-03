@@ -926,6 +926,24 @@ function effectIssues(
 					});
 				}
 				break;
+			case 'moveTown':
+				if (targetKind !== 'city') {
+					issues.push({
+						source,
+						path: at,
+						message: 'déménagement réservé aux actions ciblant une ville'
+					});
+				}
+				break;
+			case 'anointDauphin':
+				if (roles !== null) {
+					issues.push({
+						source,
+						path: at,
+						message: 'adoubement réservé aux actions du plan'
+					});
+				}
+				break;
 			case 'rivalClout':
 			case 'rivalStance':
 			case 'rivalPact':
@@ -1156,7 +1174,8 @@ function crossCheckPolitics(
 				effect.op === 'humiliateRival' ||
 				effect.op === 'rallyRival' ||
 				effect.op === 'leakDossier' ||
-				effect.op === 'fabricateScandal'
+				effect.op === 'fabricateScandal' ||
+				effect.op === 'moveTown'
 		);
 		// Démarches de financement (B-09) : forme attendue de chaque genre.
 		const finance = action.finance;
@@ -1451,6 +1470,53 @@ function crossCheckTerritory(
 	}
 	const sizeIds = new Set(territory.sizes.map((size) => size.id));
 	const traitIds = new Set(territory.traits.map((trait) => trait.id));
+	if (!territory.sizes.some((size) => size.weight > 0)) {
+		issues.push({
+			source,
+			path: 'territory.sizes',
+			message: 'aucune taille de départ (poids > 0)'
+		});
+	}
+	// Déménagement (B-35) : échelle de tailles hors départ, Paris dans sa région.
+	const relocation = territory.relocation;
+	if (relocation) {
+		relocation.ladder.forEach((sizeId, index) => {
+			const size = territory.sizes.find((entry) => entry.id === sizeId);
+			if (!size || size.weight > 0) {
+				issues.push({
+					source,
+					path: `territory.relocation.ladder[${index}]`,
+					message: size
+						? `taille de départ dans l’échelle : ${sizeId}`
+						: `taille inconnue : ${sizeId}`
+				});
+			}
+		});
+		if (!relocation.ladder.includes(relocation.paris.districtSize)) {
+			issues.push({
+				source,
+				path: 'territory.relocation.paris.districtSize',
+				message: 'les arrondissements doivent figurer dans l’échelle'
+			});
+		}
+		const paris = territory.regions.find((region) => region.id === relocation.paris.regionId);
+		if (!paris?.departments.some((entry) => entry.code === relocation.paris.departmentCode)) {
+			issues.push({
+				source,
+				path: 'territory.relocation.paris',
+				message: 'département de Paris absent de sa région'
+			});
+		}
+		relocation.excludedTraits.forEach((traitId, index) => {
+			if (!traitIds.has(traitId)) {
+				issues.push({
+					source,
+					path: `territory.relocation.excludedTraits[${index}]`,
+					message: `trait inconnu : ${traitId}`
+				});
+			}
+		});
+	}
 	const checkEffects = (effects: readonly Effect[], path: string): void => {
 		effects.forEach((effect, effectIndex) => {
 			if (!PROFILE_EFFECTS.has(effect.op)) {

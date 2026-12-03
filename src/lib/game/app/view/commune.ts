@@ -66,7 +66,7 @@ export interface CommuneView {
 const VOWEL = /^[AEIOUYÉ]/u;
 
 /** Remplit un gabarit de couleur avec le sigle du parti, articles élidés (« de l’UDF »). */
-function fillParty(text: string, acronym: string): string {
+export function fillParty(text: string, acronym: string): string {
 	const elided = VOWEL.test(acronym);
 	return text
 		.replaceAll('du {party}', elided ? `de l’${acronym}` : `du ${acronym}`)

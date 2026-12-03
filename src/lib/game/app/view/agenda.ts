@@ -11,6 +11,7 @@ import {
 	isDrawnCard,
 	pocketWarning,
 	previewPlan,
+	relocationOffers,
 	searchTarget
 } from '../../engine/index.ts';
 import { formatMoney } from '../format.ts';
@@ -438,6 +439,38 @@ export function buildAgenda(
 	return { themes };
 }
 
+/** Villes proposées au déménagement (B-35) : taille, maire sortant. */
+function cityTargets(
+	state: GameState,
+	content: Content
+): { target: string; label: string; detail: string | null }[] {
+	return relocationOffers(
+		{
+			turn: state.turn,
+			player: state.player,
+			mandates: state.mandates,
+			campaigns: state.campaigns,
+			ballots: state.ballots,
+			seed: state.rng.seed,
+			world: state.world,
+			characters: state.characters
+		},
+		content
+	).map((offer) => {
+		const size = content.territory.sizes.find(
+			(entry) => entry.id === offer.territory.homeTown.sizeId
+		);
+		const party = offer.mayor.partyId
+			? (content.parties[offer.mayor.partyId]?.acronym ?? offer.mayor.partyId)
+			: 'sans étiquette';
+		return {
+			target: offer.offerId,
+			label: offer.territory.homeTown.name,
+			detail: `${size?.label ?? ''} · maire ${offer.mayor.name} (${party}), ${offer.commune.mayorStandsDown ? 'ne se représente pas' : 'se représente'}`
+		};
+	});
+}
+
 /**
  * Cibles d'une carte ciblée (B-11) : médias de la région et nationaux non
  * possédés, postes à pourvoir (recherche sans trait exigé : le trait se choisit
@@ -476,7 +509,9 @@ export function agendaTargets(
 								detail: `Candidat au poste : ${post.label}`
 							}))
 						)
-					: [];
+					: kind === 'city'
+						? cityTargets(state, content)
+						: [];
 	// Cibles possibles d'abord, dans l'ordre de leur fiche.
 	return options
 		.map((option) => {

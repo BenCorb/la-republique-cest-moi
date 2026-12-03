@@ -2025,6 +2025,37 @@
 			]
 		},
 		{
+			"id": "commune.target_city",
+			"category": "mandate",
+			"card": "context",
+			"icon": "train-front",
+			"contextNote": "Maire, l’année des municipales",
+			"label": "Viser une autre ville",
+			"description": "Les cartons, la plaque de la permanence, une photo devant la gare : vous briguerez la mairie d’une ville plus grande. Plus de budget, plus d’écho, plus de coups. Vos mandats d’ici courent jusqu’au scrutin ; si vous perdez là-bas, il ne vous restera plus rien en local. Une candidature déjà déposée ici vous suit là-bas. Et la moitié de vos militants ne vous suivra pas.",
+			"timeCost": 20,
+			"maxPerTurn": 1,
+			"costs": [{ "resource": "personalCashCents", "amount": 300000 }],
+			"requires": { "op": "holdsMandate", "mandate": "mandate.mayor" },
+			"unavailableReason": "Il faut d’abord être maire : on ne brûle pas les étapes.",
+			"effects": [{ "op": "moveTown" }, { "op": "addStat", "stat": "player.stress", "value": 3 }],
+			"target": "city"
+		},
+		{
+			"id": "commune.anoint_dauphin",
+			"category": "mandate",
+			"card": "context",
+			"icon": "hand-heart",
+			"contextNote": "Avant de quitter sa ville",
+			"label": "Adouber un dauphin",
+			"description": "Une main sur l’épaule au conseil municipal, un discours ému sur « la relève » : votre premier adjoint brigue la mairie que vous quittez, avec votre bénédiction. Élu, il vous devra tout. Pour l’instant.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [{ "resource": "politicalBudgetCents", "amount": 30000 }],
+			"requires": { "op": "eq", "stat": "player.dauphinOpen", "value": 1 },
+			"unavailableReason": "Il faut avoir choisi une autre ville, avant les municipales.",
+			"effects": [{ "op": "anointDauphin" }]
+		},
+		{
 			"id": "party.negotiate_list_rank",
 			"category": "party",
 			"card": "context",

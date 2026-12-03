@@ -813,9 +813,18 @@ export function resolveRivals(input: RivalFrontierInput, content: Content): Riva
 		const rival = rivals[index]!;
 		update(index, { ...rival, status: 'ended', endTurn: turn, endReason: reason });
 		changes.push(change(rival, 'ended', reason));
-		// Battu ou retiré : il quitte la vie publique et ne sera plus acteur.
+		// Battu ou retiré : il quitte la vie publique et ne sera plus acteur, sauf
+		// s'il affronte encore le joueur dans une campagne en cours (par exemple
+		// l'ancien rival local d'un joueur qui a déménagé, B-35).
 		const character = characters[rival.characterId];
-		if ((reason === 'beaten' || reason === 'retired') && character?.status === 'active') {
+		const campaigning = input.campaigns.some(
+			(campaign) => campaign.status === 'running' && campaign.opponentId === rival.characterId
+		);
+		if (
+			(reason === 'beaten' || reason === 'retired') &&
+			character?.status === 'active' &&
+			!(reason === 'beaten' && campaigning)
+		) {
 			characters = {
 				...characters,
 				[character.id]: { ...character, status: 'retired', leftTurn: turn }
