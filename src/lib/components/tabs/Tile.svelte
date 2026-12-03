@@ -3,13 +3,17 @@
 	import type { Snippet } from 'svelte';
 	import type { SectionId } from '#lib/game/app/view-model.ts';
 
+	/** Sections propres aux onglets d'arène (B-30). */
+	type ArenaSectionId = 'commune' | 'investitures';
+
 	/**
 	 * Section d'un onglet en tableau de bord (B-19, D-02 ; gabarit B-21) : titre
 	 * `rc-section` et ligne de résumé, l'essentiel en panneau ou en cartes. Sans
 	 * dépliant (refonte B-21) : le détail s'ouvre dans une fiche (`common/Sheet.svelte`).
 	 */
 	interface Props {
-		id: SectionId;
+		/** Identifiant de section (`SectionId`, ou section propre à une arène). */
+		id: SectionId | ArenaSectionId;
 		title: string;
 		icon: typeof ChevronDown;
 		/** Ligne de résumé calculée par la projection (`PlayerView.sections`). */

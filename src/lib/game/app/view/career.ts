@@ -39,6 +39,7 @@ import type { MediaView } from './media.ts';
 import { buildMedia } from './media.ts';
 import type { PromisesView } from './promises.ts';
 import { buildPromises } from './promises.ts';
+import type { ElectoralArena } from './shared.ts';
 import {
 	ACTION_FORMAT_LABELS,
 	INVESTITURE_STATUS_TEXT,
@@ -48,14 +49,18 @@ import {
 	REPORT_SYSTEMS,
 	advanceLabel,
 	amounts,
+	electionArena,
 	electionName,
 	formatPerMille,
+	mandateArena,
 	mandateName,
 	sharesText
 } from './shared.ts';
 
 export interface MandateView {
 	readonly instanceId: string;
+	/** Arène où s'exerce le mandat (onglet de la coque, chantier B-30). */
+	readonly arena: ElectoralArena;
 	readonly label: string;
 	readonly since: string;
 	/** Échéance du mandat, en clair. */
@@ -75,10 +80,14 @@ export interface MandateView {
 
 export interface BallotView {
 	readonly ballotId: string;
+	/** Arène du scrutin (onglet de la coque, chantier B-30). */
+	readonly arena: ElectoralArena;
 	readonly label: string;
 	readonly dateLabel: string;
 	readonly turnsLeft: number;
 	readonly filing: string;
+	/** Trimestres avant la clôture des candidatures (0 : dernier trimestre, négatif : close). */
+	readonly filingTurnsLeft: number;
 	readonly early: boolean;
 	/** Le joueur exerce un mandat qui prend fin à ce scrutin. */
 	readonly endsMandate: boolean;
@@ -562,6 +571,7 @@ export function buildCareer(
 				: { addable: false, reason: null };
 			return {
 				instanceId: mandate.instanceId,
+				arena: mandateArena(mandate.mandateId, content),
 				label: mandateName(mandate.mandateId, state, content, mandate.portfolio),
 				since: formatTurn(mandate.startTurn),
 				ends:
@@ -682,10 +692,12 @@ export function buildCareer(
 				candidacyAddable: declare.addable,
 				candidacyReason: declare.reason,
 				ballotId: ballot.ballotId,
+				arena: electionArena(ballot.electionId, content),
 				label: definition?.label ?? ballot.electionId,
 				dateLabel: formatTurn(ballot.turn),
 				turnsLeft: ballot.turn - state.turn,
 				filing: `Candidatures closes au ${formatTurn(ballot.filingClosesTurn)}`,
+				filingTurnsLeft: ballot.filingClosesTurn - state.turn,
 				refund: definition?.campaignRefundCents
 					? `Frais de campagne remboursés ${formatMoney(definition.campaignRefundCents)} à partir de ${content.balance.campaigns.refundMinPercent} % des voix`
 					: null,

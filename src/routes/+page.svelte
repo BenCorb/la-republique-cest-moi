@@ -8,14 +8,15 @@
 	import Journal from '#lib/components/journal/Journal.svelte';
 	import FranceTab from '#lib/components/tabs/FranceTab.svelte';
 	import NetworkTab from '#lib/components/tabs/NetworkTab.svelte';
-	import PoliticsTab from '#lib/components/tabs/PoliticsTab.svelte';
+	import ArenaTab from '#lib/components/tabs/ArenaTab.svelte';
+	import PartyTab from '#lib/components/tabs/PartyTab.svelte';
 	import PrivateTab from '#lib/components/tabs/PrivateTab.svelte';
 	import QuarterTab from '#lib/components/tabs/QuarterTab.svelte';
 	import GameLayout from '#lib/components/shell/GameLayout.svelte';
 	import GameShell from '#lib/components/shell/GameShell.svelte';
 	import HomeScreen from '#lib/components/shell/HomeScreen.svelte';
 	import CreationScreen from '#lib/components/shell/CreationScreen.svelte';
-	import type { GameTab, HomeTab } from '#lib/components/shell/tabs.ts';
+	import { isArenaTab, type GameTab, type HomeTab } from '#lib/components/shell/tabs.ts';
 	import FirstSteps from '#lib/components/shell/FirstSteps.svelte';
 	import {
 		browserLeaderboard,
@@ -110,6 +111,11 @@
 	}
 
 	const snapshot = $derived(session?.snapshot ?? null);
+	/** Arène de l'onglet courant (B-30) ; une arène qui se referme renvoie au Trimestre. */
+	const openArena = $derived(snapshot?.view?.arenas.find((arena) => arena.id === tab) ?? null);
+	$effect(() => {
+		if (isArenaTab(tab) && snapshot?.view && !openArena) tab = 'quarter';
+	});
 
 	function startCareer(): void {
 		if (session) creating = true;
@@ -305,8 +311,10 @@
 			</CareerEnd>
 		{:else if tab === 'quarter'}
 			<QuarterTab {session} />
-		{:else if tab === 'politics'}
-			<PoliticsTab {session} onJournal={() => (tab = 'journal')} />
+		{:else if openArena?.id === 'party'}
+			<PartyTab {session} arena={openArena} />
+		{:else if openArena}
+			<ArenaTab {session} arena={openArena} onJournal={() => (tab = 'journal')} />
 		{:else if tab === 'private'}
 			<PrivateTab {session} />
 		{:else if tab === 'network'}

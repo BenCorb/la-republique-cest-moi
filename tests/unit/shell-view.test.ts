@@ -134,7 +134,6 @@ describe('pastilles des onglets (B-19)', () => {
 	it('restent éteintes en début de carrière', () => {
 		const view = projectView(createGame({ seed: 'pastilles' }, content), [], content);
 		expect(view.tabBadges).toEqual({
-			politics: null,
 			private: null,
 			network: null,
 			france: null
@@ -150,7 +149,7 @@ describe('pastilles des onglets (B-19)', () => {
 		});
 	});
 
-	it('signalent la campagne en cours dans Politique', () => {
+	it('signalent la campagne en cours sur l’onglet de son arène', () => {
 		const state = createGame({ seed: 'e2e-carriere' }, content);
 		const view = projectView(state, [], content);
 		const ballot = view.career.calendar.find((entry) => entry.candidacyAddable);
@@ -163,9 +162,83 @@ describe('pastilles des onglets (B-19)', () => {
 			content
 		);
 		if (!declared.ok) throw new Error(declared.error.message);
-		expect(projectView(declared.state, [], content).tabBadges.politics).toEqual({
+		const arenas = projectView(declared.state, [], content).arenas;
+		expect(arenas.find((arena) => arena.id === ballot!.arena)?.badge).toEqual({
 			label: 'Campagne',
 			level: 'danger'
 		});
+	});
+});
+
+describe('onglets par arène (B-30)', () => {
+	it('ouvrent la commune seule en début de carrière, avec ses municipales', () => {
+		const state = createGame({ seed: 'e2e-carriere' }, content);
+		const view = projectView(state, [], content);
+		expect(view.arenas.map((arena) => arena.id)).toEqual(['commune']);
+		const commune = view.arenas[0]!;
+		expect(commune.reason).toContain(view.territory.town);
+		expect(commune.ballots.map((ballot) => ballot.label)).toEqual(['Élections municipales']);
+		expect(commune.summaries.mandates).toContain('conseil municipal');
+		// Chaque scrutin du calendrier a son arène.
+		expect(
+			Object.fromEntries(view.career.calendar.map((ballot) => [ballot.label, ballot.arena]))
+		).toEqual({
+			'Élections municipales': 'commune',
+			'Élections sénatoriales': 'parliament',
+			'Élections législatives': 'parliament',
+			'Élections régionales': 'region'
+		});
+	});
+
+	it('ouvrent le Parlement dès qu’une candidature y est signée', () => {
+		const state = createGame({ seed: 'e2e-carriere' }, content);
+		const view = projectView(state, [], content);
+		const legislative = view.career.calendar.find((ballot) =>
+			ballot.label.includes('législatives')
+		)!;
+		const planned = projectView(
+			state,
+			[{ kind: 'action', id: view.career.declareActionId!, target: legislative.ballotId }],
+			content
+		);
+		const parliament = planned.arenas.find((arena) => arena.id === 'parliament');
+		expect(parliament?.reason).toBe('Candidature signée : Élections législatives.');
+		expect(parliament?.badge).toBeNull();
+		expect(planned.arenas.map((arena) => arena.id)).toEqual(['commune', 'parliament']);
+	});
+
+	it('rangent chaque mandat dans son arène et ouvrent le parti à l’adhésion', () => {
+		const base = createGame({ seed: 'arenes' }, content);
+		const partyId = projectView(base, [], content).world.parties[0]!.id;
+		const joined = transition(
+			base,
+			commitTurn({ steps: [{ kind: 'action', id: 'party.join', target: partyId }] }),
+			content
+		);
+		if (!joined.ok) throw new Error(joined.error.message);
+		const mandate = (instanceId: string, mandateId: string) => ({
+			instanceId,
+			mandateId,
+			startTurn: 0,
+			access: 'election' as const,
+			status: 'active' as const,
+			endTurn: null,
+			endReason: null,
+			side: null,
+			portfolio: null
+		});
+		const state: GameState = {
+			...joined.state,
+			mandates: [
+				mandate('term.1', 'mandate.municipal_councillor'),
+				mandate('term.2', 'mandate.deputy')
+			]
+		};
+		const view = projectView(state, [], content);
+		expect(view.arenas.map((arena) => arena.id)).toEqual(['commune', 'party', 'parliament']);
+		expect(view.arenas.find((arena) => arena.id === 'commune')?.mandates).toHaveLength(1);
+		expect(view.arenas.find((arena) => arena.id === 'parliament')?.reason).toMatch(
+			/^Mandat en cours : /u
+		);
 	});
 });

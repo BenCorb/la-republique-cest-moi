@@ -42,7 +42,7 @@ Tirées du code après B-05 et B-11 (28 novembre 2026).
 - **Ajout** (`addStep`) : une étape déjà impossible est refusée avec son motif. **Annulation** (`removeStep`, `cancelStep`) : tant que le trimestre n’est pas joué ; le plan est ensuite nettoyé, car annuler une démarche peut rendre une activité impossible. **Nettoyage** (`prunePlan`) : la première étape fautive dans l’ordre de résolution est retirée et le plan revalidé, avec notice « Plan ajusté ».
 - **Reconduction** (`carryOverPlan`) : seules les activités épinglées passent au trimestre suivant, puis sont nettoyées ; ni un achat, ni une démarche, ni une carte tirée (rotation, opportunité) ne s’épinglent : la validation les refuse et elles ne sont jamais reconduites.
 - **Familles à l’échelle** : collecte, réunion publique, don à son organisation, avance de campagne ; trois formats (modeste, soutenu, majeur) sous une seule ligne.
-- **Où l’on planifie** : l’agenda en cartes (onglet Trimestre, ci-dessous) ; la recherche de « Modifier le plan » ne couvre que les cartes sans cible du trimestre (pas de recherche de secours, décision du créateur). Interviews, déjeuners de rédaction, recherches de collaborateur, entretiens et vérifications sont des cartes dont la cible se choisit dans le détail ; ils restent aussi dans leur fiche (La France › Presse, Mon réseau › Équipe). Les autres actions ciblées (réformes, promesses, ralliements…) se planifient depuis leur fiche. **Aucune démarche** n’apparaît dans l’agenda ni dans la recherche : elles se signent depuis leur fiche — La France › Partis (adhésion), Politique › Élections (candidature, liste, investiture, promesse, avance), Politique › Mandats (démissions), Politique › Parti (rendre sa carte, motions), Vie privée › Patrimoine (train de vie, vente), Mon réseau › Équipe (offre, départ), Mon réseau › Organisation et financement (don, départ d’un élément), barre du bas (retraite).
+- **Où l’on planifie** : l’agenda en cartes (onglet Trimestre, ci-dessous) ; la recherche de « Modifier le plan » ne couvre que les cartes sans cible du trimestre (pas de recherche de secours, décision du créateur). Interviews, déjeuners de rédaction, recherches de collaborateur, entretiens et vérifications sont des cartes dont la cible se choisit dans le détail ; ils restent aussi dans leur fiche (La France › Presse, Mon réseau › Équipe). Les autres actions ciblées (réformes, promesses, ralliements…) se planifient depuis leur fiche. **Aucune démarche** n’apparaît dans l’agenda ni dans la recherche : elles se signent depuis leur fiche — La France › Partis (adhésion), fiche du scrutin, ouverte depuis l’onglet de son arène, le carnet ou la barre du bas (candidature, liste, investiture, promesse, avance ; B-30), Mandats de l’onglet d’arène (démissions), Mon parti (rendre sa carte, motions), Vie privée › Patrimoine (train de vie, vente), Mon réseau › Équipe (offre, départ), Mon réseau › Organisation et financement (don, départ d’un élément), barre du bas (retraite).
 - **Affichage** : bouton de démarche, puis « Signé · Annuler » ; au carnet, bloc « Démarches signées · n » sous les activités, hors barre de temps (nom, pastilles, Annuler), avec « Sans temps. Elles s’appliquent à la résolution du trimestre, avant les activités. » ; même liste dans « Modifier le plan ». La barre du bas compte les démarches signées à part.
 - **Retraite** (D-08) : démarche `personal.retire` (effet `retire`) signée par le bouton de la barre du bas, annulée par « Renoncer » ou depuis le carnet ; la résolution clôt la carrière à la fin du trimestre.
 
@@ -53,18 +53,18 @@ Inventaire validé par le créateur le 28 novembre 2026 ; vingt-sept actions du 
 | Démarche (D-02) | Action(s) | Fiche (avant B-05) |
 | --- | --- | --- |
 | Adhérer | `party.join` (10, 30 €) | La France › Partis |
-| Quitter un parti | `party.leave` (5) | Politique › Parti, et agenda |
+| Quitter un parti | `party.leave` (5) | Mon parti, et agenda |
 | Déposer une motion | `party.motion_dissident` (15), `party.motion_loyal` (10) | agenda (Parti) |
-| Se déclarer candidat | `campaign.declare` (10, 50 €) | Politique › Élections (décision du créateur : démarche sans temps) |
-| Rejoindre une liste | `campaign.join_list` (5) | Politique › Élections |
-| Demander l’investiture | `campaign.request_investiture` (5) | Politique › Élections |
+| Se déclarer candidat | `campaign.declare` (10, 50 €) | Fiche du scrutin (décision du créateur : démarche sans temps) |
+| Rejoindre une liste | `campaign.join_list` (5) | Fiche du scrutin |
+| Demander l’investiture | `campaign.request_investiture` (5) | Fiche du scrutin (aussi depuis Mon parti › Investitures) |
 | Offre d’embauche | `staff.hire_low`, `staff.hire`, `staff.hire_generous` (10), `staff.hire_counter` (5) | Mon réseau › Équipe |
 | Licenciement | `staff.dismiss` (5) | Mon réseau › Équipe |
 | Train de vie | `lifestyle.adopt_frugal`, `_modest`, `_comfortable`, `_lavish` (5) | Vie privée › Patrimoine, et agenda |
 | Vendre | `wealth.sell` (5) | Vie privée › Patrimoine |
 | Donner | famille `family.donation` : `personal.donate`, `_sustained` (5), `_major` (10) | agenda (Finances politiques) |
-| Démissionner | `mandate.resign` (5), `matignon.resign` (10) | Politique › Mandats ; agenda (Mandats) |
-| Annoncer une promesse | `campaign.pledge` (10) ; « Préparer une réforme » (`mandate.prepare_reform`) reste une action (D-06) | Politique › Élections |
+| Démissionner | `mandate.resign` (5), `matignon.resign` (10) | Mandats de l’onglet d’arène (Matignon : Le Gouvernement) ; agenda (Mandats) |
+| Annoncer une promesse | `campaign.pledge` (10) ; « Préparer une réforme » (`mandate.prepare_reform`) reste une action (D-06) | Fiche du scrutin |
 | Retraite | `personal.retire` (5) | barre du bas (B-04) |
 
 Aussi : `organization.release` (se séparer d’un élément de l’organisation, 2) et la famille `family.campaign_advance` (avancer des fonds à sa campagne, 5 à 10), cousins de « licenciement », « vente » et « don ». Restent des actions : recherches, entretiens et vérifications de candidats, briguer la direction du parti, solliciter des ralliements, interviews et déjeuners de presse, réformes. Emploi et prêt : démarches depuis Vie privée (B-10, B-09) ; les missions payées de « Métier et revenus » sont réservées à qui n’a pas d’emploi.
@@ -149,7 +149,7 @@ Validé par le créateur le 28 novembre 2026, puis ajusté à la mise en œuvre 
 - [x] Plan de consolidation validé par le créateur (28 novembre 2026, B-05) :
   - Créateur : la déclaration de candidature devient une démarche sans temps (ROADMAP §5).
   - Créateur : les démarches signées s’appliquent à l’étape 2 du tour, **avant les activités**, dans l’ordre de signature.
-  - Créateur : champ déclaratif `procedure` du catalogue ; carnet « Démarches signées » ; bouton de démarche puis « Signé · Annuler » dans les fiches ; motions dans Politique › Parti, dons dans Mon réseau › Organisation et financement, démission de Matignon dans Politique › Mandats.
+  - Créateur : champ déclaratif `procedure` du catalogue ; carnet « Démarches signées » ; bouton de démarche puis « Signé · Annuler » dans les fiches ; motions dans Mon parti, dons dans Mon réseau › Organisation et financement, démission de Matignon dans Le Gouvernement › Mandats (B-30).
   - Délégué par le créateur, provisoire : « Soutenir la motion de la direction », « Remettre sa démission » (Matignon), « Se séparer d’un élément » et l’avance de campagne deviennent aussi des démarches (même nature que motion, démission, licenciement, vente et don).
 - [x] Mise en œuvre, tests et fiche à jour (B-05, PR #55)
 - [x] Audit B-11 (agenda en cartes) : écart avec D-02, correspondance des thèmes, classement par type (consignés ci-dessus en règles)

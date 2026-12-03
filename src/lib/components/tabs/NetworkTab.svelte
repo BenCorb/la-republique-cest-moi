@@ -8,6 +8,7 @@
 		Handshake,
 		Lock,
 		Megaphone,
+		Newspaper,
 		PiggyBank,
 		UserRound,
 		UsersRound
@@ -15,6 +16,7 @@
 	import { RING_THEME, initialsOf, ringOf } from '#lib/components/common/avatar-ring.ts';
 	import TierBadge from '#lib/components/common/TierBadge.svelte';
 	import EntouragePanel from '#lib/components/entourage/EntouragePanel.svelte';
+	import MediaBoard from '#lib/components/career/MediaBoard.svelte';
 	import Organisation from '#lib/components/organisation/Organisation.svelte';
 	import RelationsPanel from '#lib/components/people/RelationsPanel.svelte';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
@@ -25,8 +27,8 @@
 
 	/**
 	 * Onglet Mon réseau en tableau de bord (D-02, B-19) : l'équipe en cinq postes
-	 * (titulaire ou vacance), organisation et financement, et tous les contacts, en
-	 * cartes (refonte B-21) ; chaque carte ouvre sa fiche (recruter, négocier,
+	 * (titulaire ou vacance), organisation et financement, tous les contacts, puis
+	 * les médias (rangés ici par les onglets par arène, B-30), en cartes (refonte B-21) ; chaque carte ouvre sa fiche (recruter, négocier,
 	 * acheter, traits et souvenirs). Aucun dépliant.
 	 */
 	interface Props {
@@ -422,6 +424,10 @@
 						{/each}
 					</ul>
 				{/if}
+			</Tile>
+
+			<Tile id="media" title="Médias" icon={Newspaper} summary={view.sections.media} wide bare>
+				<MediaBoard {session} />
 			</Tile>
 		</div>
 	</div>

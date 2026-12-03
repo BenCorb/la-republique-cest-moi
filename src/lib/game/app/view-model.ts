@@ -77,14 +77,23 @@ import {
 	unreadTotalChip,
 	unreadTotalText
 } from './view/forecast.ts';
-import type { BadgedTab, FixedLineView, SectionId, TabBadgeView } from './view/shell.ts';
-export type { BadgedTab, FixedLineView, SectionId, TabBadgeView } from './view/shell.ts';
+import type { ArenaView, BadgedTab, FixedLineView, SectionId, TabBadgeView } from './view/shell.ts';
+export type {
+	ArenaSummaries,
+	ArenaView,
+	BadgedTab,
+	FixedLineView,
+	SectionId,
+	TabBadgeView
+} from './view/shell.ts';
+export type { ArenaId, ElectoralArena } from './view/shared.ts';
 export type { Gender } from '../content/types.ts';
 export type { PlayerIdentity } from '../engine/index.ts';
 export { agree, validateSeed } from '../engine/index.ts';
 import {
 	buildFixedLines,
 	buildSectionSummaries,
+	buildArenas,
 	buildTabBadges,
 	fixedBalance
 } from './view/shell.ts';
@@ -240,8 +249,10 @@ export interface PlayerView {
 	readonly fixedBalance: readonly ChipView[];
 	/** Ligne de résumé de chaque section des onglets (D-02). */
 	readonly sections: Readonly<Record<SectionId, string>>;
-	/** Pastilles d'alerte des onglets (B-19), `null` quand rien ne presse. */
+	/** Pastilles d'alerte des onglets fixes (B-19), `null` quand rien ne presse. */
 	readonly tabBadges: Readonly<Record<BadgedTab, TabBadgeView | null>>;
+	/** Onglets d'arène ouverts, dans l'ordre de la navigation (chantier B-30). */
+	readonly arenas: readonly ArenaView[];
 	/** Tendances des derniers trimestres (P3-08), vides en début de carrière. */
 	readonly trends: readonly TrendView[];
 	/** Résultat du dernier choix d'événement (P3-14), `null` avant le premier. */
@@ -762,7 +773,7 @@ export function projectView(
 	}
 
 	const fixed = buildFixedLines(state, content);
-	const view: Omit<PlayerView, 'sections' | 'tabBadges'> = {
+	const view: Omit<PlayerView, 'sections' | 'tabBadges' | 'arenas'> = {
 		fixed,
 		fixedBalance: fixedBalance(fixed),
 		trends: buildTrends(state),
@@ -862,7 +873,12 @@ export function projectView(
 	};
 	// Accords (B-07) : toutes les chaînes de la projection, d'après l'accord choisi.
 	return agreeDeep(
-		{ ...view, sections: buildSectionSummaries(view), tabBadges: buildTabBadges(view) },
+		{
+			...view,
+			sections: buildSectionSummaries(view),
+			tabBadges: buildTabBadges(view),
+			arenas: buildArenas(view)
+		},
 		state.player.identity.gender
 	);
 }

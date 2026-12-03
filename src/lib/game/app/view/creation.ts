@@ -187,7 +187,7 @@ export interface FirstStepView {
 	readonly label: string;
 	readonly hint: string;
 	/** Onglet où agir. */
-	readonly tab: 'quarter' | 'politics' | 'france';
+	readonly tab: 'quarter' | 'commune' | 'france';
 	readonly done: boolean;
 }
 
@@ -229,15 +229,15 @@ export function buildFirstSteps(state: GameState, content: Content): FirstStepsV
 		{
 			id: 'municipal',
 			label: 'Préparer les municipales',
-			hint: 'Dans l’onglet Politique, conduisez votre liste ou demandez une place sur celle d’un parti avant la clôture des candidatures.',
-			tab: 'politics',
+			hint: 'Dans l’onglet Ma commune, conduisez votre liste ou demandez une place sur celle d’un parti avant la clôture des candidatures.',
+			tab: 'commune',
 			done: municipal
 		},
 		{
 			id: 'pledge',
 			label: 'Prendre un engagement de campagne',
 			hint: 'Une promesse par scrutin au moins : elle vous suivra une fois élu, et même après.',
-			tab: 'politics',
+			tab: 'commune',
 			done: state.promises.length > 0
 		},
 		{

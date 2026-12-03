@@ -47,10 +47,12 @@ Cible de travail indicative : 1440 × 900, test à 1280 × 720 et à un zoom de 
 │ T2 2004 · 29 ans │ Influence  Budget  Argent  Popularité  Santé  Stress│
 ├──────────────┬──────────────────────────────────┬─────────────────────┤
 │ Trimestre    │ AGENDA (actions du trimestre)    │ PLAN DU TRIMESTRE   │
-│ Politique    │ ▸ Fixe ce trimestre   résumé     │ Temps 55/100        │
-│ Vie privée   │ ▸ Situation           résumé     │ 1. Tracts      15   │
-│ Mon réseau   │ ▸ Soutiens et tendances résumé   │ 2. Élus        20   │
-│ La France    │                                  │ Modifier le plan    │
+│ Vos arènes   │ ▸ Fixe ce trimestre   résumé     │ Temps 55/100        │
+│  Ma commune  │ ▸ Situation           résumé     │ 1. Tracts      15   │
+│  Mon parti…  │ ▸ Soutiens et tendances résumé   │ 2. Élus        20   │
+│ Vie privée   │                                  │ Scrutins à venir    │
+│ Mon réseau   │                                  │ Modifier le plan    │
+│ La France    │                                  │                     │
 │ Journal      │                                  │                     │
 ├──────────────┴──────────────────────────────────┴─────────────────────┤
 │ [Se retirer…]  Temps 55/100 · Sauvegardé   [Accueil] [Exporter]       │
@@ -78,9 +80,9 @@ Les informations cachées restent cachées dans les données de vue : aucune jau
 | Accueil | Nouvelle carrière, reprendre, importer/exporter si disponible, réglages simples | Prototype |
 | Création | Profil fixe de 25 ans ; puis origine, terrain d’engagement (remplace la profession en V1), territoire, famille et aperçu du bagage ; âge fixe (30 ans depuis B-22), situation professionnelle, objectif de carrière et graine en cartes | Prototype puis alpha/V1 |
 | Trimestre (B-04) | Agenda, « Fixe ce trimestre » (revenus et charges certains), situation (ressources, dernier trimestre, profil), soutiens et tendances | Beta |
-| Politique (B-04) | Élections et campagnes (calendrier, candidatures, promesses, résultats), mandats, parti, médias | Beta |
+| Arènes (B-30) | Ma commune (panneau de la commune, scrutins, promesses, mandats), Mon parti (place dans le parti, investitures), Ma région, Le Parlement, Le Gouvernement : chacune ouverte avec la carrière ; remplacent l’onglet Politique (B-04) | Beta |
 | Vie privée (B-04) | Santé et stress, exposition et justice, patrimoine (emploi avec B-10) | Beta |
-| Mon réseau (B-04) | Équipe (attractivité, postes, candidats), organisation et financement (base militante, producteurs, achats), relations | Beta |
+| Mon réseau (B-04) | Équipe (attractivité, postes, candidats), organisation et financement (base militante, producteurs, achats), relations, médias (B-30) | Beta |
 | La France (B-04) | Contexte national, partis et intentions de vote, institutions, presse | Beta |
 | Journal | Trimestres résolus et décisions | Prototype |
 | Justice / institutions | Dossiers, échéances, réformes possibles selon le mandat | V1 |

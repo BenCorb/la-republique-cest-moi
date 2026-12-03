@@ -1,6 +1,6 @@
 # La République, c’est moi ! — Instructions communes de développement
 
-Ces consignes s’appliquent à Codex, Claude Code et à toute contribution au dépôt. **Phase actuelle : beta** — consolider les fonctionnalités une par une et retravailler l’UX/UI ([docs/ROADMAP.md](docs/ROADMAP.md)).
+Ces consignes s’appliquent à Codex, Claude Code et à toute contribution au dépôt. **Phase actuelle : beta v3** — la v3 ajoute des systèmes (décision du créateur du 3 décembre 2026) : huit chantiers B-30 à B-37, menés l’un après l’autre ([docs/ROADMAP.md](docs/ROADMAP.md) §2).
 
 ## Quoi lire selon la tâche
 
@@ -65,4 +65,4 @@ Le dépôt Git et les documents constituent la mémoire commune. Ne pas dépendr
 
 ## Priorité produit
 
-La carrière jouable de bout en bout existe (V1). La beta privilégie la lisibilité, la qualité des choix, la satire et la rejouabilité plutôt que de nouveaux systèmes. Durée cible : 60–90 minutes pour une carrière typique (décision du créateur du 27 novembre 2026), à vérifier par playtests.
+La carrière jouable de bout en bout existe (V1). La beta privilégie la lisibilité, la qualité des choix, la satire et la rejouabilité. **Bêta v3** (décision du créateur du 3 décembre 2026) : elle ajoute des systèmes, mais seulement ceux de sa feuille de route (rivaux, scandales offensifs, accès à la mairie et couleur de la commune, déménagement, vie du parti, Parlement et Matignon) ; tout autre système reste soumis à décision. Chaque chantier lance `npm run balance:probe` et dit ce qu’il retire s’il allonge la carrière. Durée cible : 60–90 minutes pour une carrière typique (décision du créateur du 27 novembre 2026), à vérifier par playtests.

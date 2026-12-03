@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { tip } from '#lib/components/common/tip.ts';
 	import Tip from '#lib/components/common/Tip.svelte';
-	import { Check, ChevronLeft, Download, House, LogOut, Play, Undo2 } from '@lucide/svelte';
+	import { Check, ChevronLeft, Download, House, LogOut, Play, Undo2, Vote } from '@lucide/svelte';
+	import { ballotStatus, nextBallot, shortBallot } from '#lib/components/career/ballot-status.ts';
+	import { openBallot } from '#lib/components/career/ballot-sheet.svelte.ts';
 	import CalendarDate from '#lib/components/common/CalendarDate.svelte';
 	import ResourceIcon from '#lib/components/common/ResourceIcon.svelte';
 	import AlertBar from './AlertBar.svelte';
@@ -72,6 +74,12 @@
 		return `${activities}, dont ${pinned} répétée${pinned > 1 ? 's' : ''} ensuite${procedures}`;
 	});
 
+	/** Scrutin rappelé dans la barre (B-30) : les élections n'ont plus d'onglet unique. */
+	const ballot = $derived(view && view.phase !== 'ended' ? nextBallot(view.career.calendar) : null);
+	const ballotText = $derived(
+		ballot ? `${shortBallot(ballot)} · ${ballotStatus(ballot).text}` : ''
+	);
+
 	let confirmRetire: HTMLDialogElement | undefined = $state();
 
 	/** Annonce confirmée (D-08) : la retraite entre au plan, effet à la fin du trimestre. */
@@ -137,6 +145,21 @@
 					{view.plan.timeUsed}/{view.plan.timeAvailable}
 				</span>
 			</p>
+			{#if ballot}
+				<button
+					type="button"
+					class="rc-footbar__ballot {ballotStatus(ballot).tone === 'urgent'
+						? 'rc-footbar__ballot--urgent'
+						: ''}"
+					data-testid="footbar-ballot"
+					aria-label="Voir le scrutin : {ballotText}"
+					use:tip={`${ballot.label} du ${ballot.dateLabel} : ${ballotStatus(ballot).text.toLocaleLowerCase('fr')}`}
+					onclick={() => openBallot(ballot.ballotId)}
+				>
+					<Vote class="size-[15px] shrink-0" aria-hidden="true" />
+					<span class="truncate">{ballotText}</span>
+				</button>
+			{/if}
 			{#if blockedReason}
 				<!-- Une ligne au plus. Décision en attente : l'alerte « Urgent » le dit déjà dans
 				     la barre, le motif reste pour le lecteur d'écran (bouton d'avance). -->

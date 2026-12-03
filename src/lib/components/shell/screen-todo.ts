@@ -28,15 +28,16 @@ export function screenTodos(view: PlayerView, tab: GameTab): readonly ScreenTodo
 				level: 'warning'
 			});
 	}
-	if (tab === 'politics') {
-		const campaigns = view.career.calendar.filter((ballot) => ballot.campaign !== null).length;
+	const arena = view.arenas.find((entry) => entry.id === tab);
+	if (arena && arena.id !== 'party') {
+		const campaigns = arena.ballots.filter((ballot) => ballot.campaign !== null).length;
 		if (campaigns > 0)
 			items.push({
 				label: plural(campaigns, 'campagne à mener', 'campagnes à mener'),
 				section: 'elections',
 				level: 'danger'
 			});
-		const toPrepare = view.career.promises.pledges.filter(
+		const toPrepare = arena.pledges.filter(
 			(pledge) => pledge.inProgress && pledge.prepareAddable && !pledge.preparePlanned
 		).length;
 		if (toPrepare > 0)
