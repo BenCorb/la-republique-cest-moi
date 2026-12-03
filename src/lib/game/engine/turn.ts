@@ -50,6 +50,8 @@ import { resolveGovernment } from './government.ts';
 import { updateAmbition } from './ambition.ts';
 import { resolveStaffFrontier, resolveStaffProduction } from './staff.ts';
 import { resolveFamily } from './family.ts';
+import { commitManoeuvre, resolveRivals } from './rivals.ts';
+import { evaluateCondition } from './conditions.ts';
 import {
 	personalIncome,
 	resolveLoans,
@@ -478,6 +480,49 @@ function commitTurn(
 			)
 		: null;
 
+	// 5 octies. Rivaux (B-33) : sorties, scrutins, révélations, alliances, manœuvre.
+	const rivals =
+		settled && pledges && reforms && activists && !justice!.end
+			? resolveRivals(
+					{
+						turn: nextTurn,
+						seed: state.rng.seed,
+						player: activists.player,
+						world: reforms.parts.world,
+						characters: settled.entourage.characters,
+						relationships: settled.entourage.relationships,
+						campaigns: reforms.parts.career.campaigns,
+						results: deadlines?.record.campaigns ?? [],
+						eligible: (eventId) => {
+							const definition = content.events[eventId];
+							return (
+								definition !== undefined &&
+								(definition.when === undefined ||
+									evaluateCondition(
+										{
+											turn: nextTurn,
+											player: activists.player,
+											resources: activists.resources,
+											upgrades: wealth!.upgrades,
+											world: reforms.parts.world,
+											mandates: reforms.parts.career.mandates,
+											institutions: reforms.parts.career.institutions,
+											campaigns: reforms.parts.career.campaigns,
+											ballots: reforms.parts.career.ballots,
+											staff: settled.entourage.staff,
+											facts: settled.facts,
+											cases: settled.cases,
+											promises: reforms.parts.career.promises
+										},
+										definition.when
+									))
+							);
+						}
+					},
+					content
+				)
+			: null;
+
 	// 6. Passage à T+1, puis suites dues et tirage des événements (sauf fin de carrière).
 	const frontier =
 		settled && pledges && reforms && activists
@@ -535,12 +580,16 @@ function commitTurn(
 									dueTurn: nextTurn,
 									sourceInstanceId: campaignIdValue,
 									actors: {}
-								}))
+								})),
+								// Main tendue ou trahison d'un rival (B-33), au début de T+1.
+								...(rivals?.scheduled ?? [])
 							]
 						},
-						world: reforms.parts.world,
-						characters: settled.entourage.characters,
-						relationships: settled.entourage.relationships,
+						// Manœuvre prête (B-33) : à la place d'un tirage ordinaire réussi.
+						manoeuvre: rivals?.manoeuvre?.event ?? null,
+						world: rivals?.world ?? reforms.parts.world,
+						characters: rivals?.characters ?? settled.entourage.characters,
+						relationships: rivals?.relationships ?? settled.entourage.relationships,
 						career: reforms.parts.career,
 						staff: settled.entourage.staff,
 						shortlists: settled.entourage.shortlists,
@@ -550,6 +599,13 @@ function commitTurn(
 					content
 				)
 			: null;
+
+	// Manœuvre jouée (B-33) : prochaine échéance du rival et ligne du journal.
+	const played =
+		frontier?.manoeuvreFired && rivals?.manoeuvre
+			? commitManoeuvre(frontier.world, rivals.manoeuvre, nextTurn, content)
+			: null;
+	const rivalChanges = [...(rivals?.changes ?? []), ...(played?.change ? [played.change] : [])];
 
 	const finalMandates = retired
 		? endMandates(production.career.mandates, () => true, 'resigned', resolvedTurn).mandates
@@ -602,6 +658,7 @@ function commitTurn(
 			seized: loans.record.seized
 		},
 		employment: job.record,
+		...(rivalChanges.length > 0 ? { rivals: rivalChanges } : {}),
 		events: frontier?.records ?? [],
 		snapshot: {
 			...finalResources,
@@ -633,7 +690,7 @@ function commitTurn(
 			rng: frontier?.rng ?? wealth?.rng ?? settled?.rng ?? wellbeing.rng,
 			player: finalPlayer,
 			resources: finalResources,
-			world: frontier?.world ?? settled?.world ?? production.world,
+			world: played?.world ?? frontier?.world ?? settled?.world ?? production.world,
 			characters:
 				frontier?.characters ?? settled?.entourage.characters ?? production.entourage.characters,
 			relationships:

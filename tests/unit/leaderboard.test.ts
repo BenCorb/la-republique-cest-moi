@@ -35,7 +35,7 @@ let deputy: GameState;
 beforeAll(() => {
 	deputy = playCareer(
 		{
-			seed: 'a2',
+			seed: 'a18',
 			ambition: 'ambition.deputy',
 			origin: 'origin.political_dynasty',
 			identity: { firstName: 'Zoé', lastName: 'Martin', gender: 'female' }
@@ -112,7 +112,7 @@ describe('score d’un record (B-27)', () => {
 			encodeChallenge(
 				{
 					version: '0.2',
-					seed: 'a2',
+					seed: 'a18',
 					origin: 'origin.political_dynasty',
 					engagement: deputy.player.engagement,
 					region: content.defaultProfile.region,

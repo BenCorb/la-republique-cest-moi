@@ -15,7 +15,8 @@ import type {
 	ResourceAmount,
 	ResourceId,
 	RunoffDecision,
-	SearchLevel
+	SearchLevel,
+	RivalStance
 } from '../../content/types.ts';
 import { PROMISE_PLACE_VARIABLE, REGIONAL_ANCHOR, RESOURCE_IDS } from '../../content/types.ts';
 import type {
@@ -24,6 +25,7 @@ import type {
 	BallotReport,
 	CampaignStatus,
 	CareerParts,
+	Character,
 	EffectRange,
 	EventRecord,
 	GameState,
@@ -34,6 +36,7 @@ import type {
 	PoliticalChange,
 	PromiseChange,
 	ResourceChange,
+	RivalExit,
 	StaffLeaveReason,
 	WellbeingSource
 } from '../../engine/index.ts';
@@ -398,6 +401,80 @@ export function describeEffect(range: EffectRange, content: Content): string {
 			return range.change === 'interview'
 				? 'Interview publiée à la fin du trimestre'
 				: `Relation (${range.media === 'target' ? 'média choisi' : (content.media[range.media]?.name ?? range.media)}) ${formatGaugeDelta(range.value)}`;
+		case 'rival':
+			return RIVAL_EFFECT_LABELS[range.change](range.value, range.stance);
+	}
+}
+
+/** Effets des cartes et manœuvres de rival (B-33), en clair et sans chance chiffrée. */
+const RIVAL_EFFECT_LABELS: {
+	readonly [K in Extract<EffectRange, { kind: 'rival' }>['change']]: (
+		value: number,
+		stance: RivalStance | null
+	) => string;
+} = {
+	investigate: () => 'Un trait caché ou un dossier mis au jour',
+	negotiate: () => 'Pacte de non-agression, en cas d’accord',
+	humiliate: () => 'Son poids recule, sa rancune grandit ; le coup peut se retourner',
+	rally: () => 'Ralliement à votre camp, en cas d’accord',
+	clout: (value) => `Poids du rival ${formatGaugeDelta(value)}`,
+	stance: (_value, stance) =>
+		stance === 'ally' ? 'Le rival rejoint votre camp' : 'Le rallié redevient un rival',
+	pact: (value) => `Pacte de non-agression de ${value} trimestres`
+};
+
+/** Sorties d'un rival (B-33), sans accord de genre. */
+export const RIVAL_EXIT_LABELS: { readonly [K in RivalExit]: string } = {
+	beaten: 'deux défaites, fin de la rivalité',
+	retired: 'départ à la retraite',
+	dead: 'décès',
+	left: 'n’est plus dans votre parti',
+	promoted: 'promotion loin de vous',
+	replaced: 'perte de son poste',
+	scandal: 'chute sur un scandale'
+};
+
+/** Rivaux (B-33) au journal : `who` est le nom du rival, ou « votre rival ». */
+function rivalChangeText(
+	change: Extract<PoliticalChange, { kind: 'rival' }>,
+	who: string,
+	content: Content
+): string {
+	switch (change.change) {
+		case 'revealed':
+			return `${content.rivals.arenas[change.arena].label.toLocaleLowerCase('fr')} déclaré : ${who}`;
+		case 'trait':
+			return `enquête sur ${who} : ${content.traits[change.detail ?? '']?.label ?? change.detail}`;
+		case 'dossier':
+			return `enquête sur ${who} : dossier « ${content.rivals.dossiers.find((dossier) => dossier.id === change.detail)?.label ?? change.detail} »`;
+		case 'pact':
+			return `pacte de non-agression avec ${who} (${change.value} trimestres)`;
+		case 'pactRefused':
+			return `${who} refuse le pacte`;
+		case 'humiliated':
+			return `coup porté à ${who} : son poids recule`;
+		case 'backfire':
+			return `l’attaque contre ${who} se retourne contre vous`;
+		case 'rallied':
+			return `${who} rejoint votre camp`;
+		case 'rallyRefused':
+			return `${who} refuse de vous rejoindre`;
+		case 'clout':
+			return `poids de ${who} ${change.value > 0 ? 'en hausse' : 'en baisse'}`;
+		case 'ally':
+			return `${who} passe dans votre camp`;
+		case 'betrayed':
+			return `${who} vous trahit et redevient votre rival`;
+		case 'converted':
+			return `${who} devient votre camarade de parti`;
+		case 'defeated':
+			return `défaite électorale pour ${who}`;
+		case 'won':
+			return `victoire électorale pour ${who}`;
+		case 'manoeuvre':
+			return `${who} manœuvre contre vous`;
+		case 'ended':
+			return `fin de la rivalité avec ${who} : ${RIVAL_EXIT_LABELS[(change.detail ?? 'retired') as RivalExit] ?? change.detail}`;
 	}
 }
 
@@ -451,10 +528,23 @@ export const PROMISE_STATUS_LABELS: { readonly [K in PromiseStatus]: string } = 
 	abandoned: 'Abandonnée'
 };
 
-export function politicsText(changes: readonly PoliticalChange[], content: Content): string {
+export function politicsText(
+	changes: readonly PoliticalChange[],
+	content: Content,
+	/** Personnages, pour nommer les rivaux (B-33) ; « votre rival » sinon. */
+	characters?: Readonly<Record<string, Character>>
+): string {
 	return changes
 		.map((change) => {
 			switch (change.kind) {
+				case 'rival': {
+					const character = characters?.[change.characterId];
+					return rivalChangeText(
+						change,
+						character ? displayName(character) : 'votre rival',
+						content
+					);
+				}
 				case 'indicator':
 					return `${INDICATOR_NAMES[change.indicator]} ${formatGaugeDelta(change.delta)}`;
 				case 'partyStrength':
@@ -800,7 +890,7 @@ export function effectChips(
 				variable: false,
 				text: politicsText([change], content)
 			});
-		else details.push(lowerFirstUpper(politicsText([change], content)));
+		else details.push(lowerFirstUpper(politicsText([change], content, state.characters)));
 	}
 	const people = peopleText(entry.people, state, content);
 	if (people) details.push(lowerFirstUpper(people));

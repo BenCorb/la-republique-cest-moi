@@ -100,6 +100,9 @@ import {
 	type ProgressionBalance,
 	SEARCH_LEVELS,
 	VETTING_LEVELS,
+	RIVAL_ARENAS,
+	RIVAL_STANCES,
+	type RivalCatalog,
 	type Condition,
 	type CastMember,
 	type Effect,
@@ -235,6 +238,22 @@ export const effectSchema: z.ZodType<Effect> = z.union([
 	z.strictObject({ op: z.literal('appointment'), decision: z.enum(['accept', 'decline']) }),
 	z.strictObject({ op: z.literal('rallySupport'), value: positiveInt }),
 	z.strictObject({ op: z.literal('claimSuccession'), value: positiveInt }),
+	z.strictObject({ op: z.literal('investigateRival') }),
+	z.strictObject({ op: z.literal('negotiateRival') }),
+	z.strictObject({ op: z.literal('humiliateRival') }),
+	z.strictObject({ op: z.literal('rallyRival') }),
+	z.strictObject({
+		op: z.literal('rivalClout'),
+		value: safeInt.refine(
+			(value) => value !== 0 && Math.abs(value) <= 50,
+			'variation non nulle, au plus 50'
+		)
+	}),
+	z.strictObject({ op: z.literal('rivalStance'), stance: z.enum(RIVAL_STANCES) }),
+	z.strictObject({
+		op: z.literal('rivalPact'),
+		turns: safeInt.refine((value) => value >= 1 && value <= 16, 'pacte de 1 à 16 trimestres')
+	}),
 	z
 		.strictObject({ op: z.literal('steerCrisis'), turns: safeInt, anger: safeInt })
 		.refine((effect) => effect.turns !== 0 || effect.anger !== 0, {
@@ -375,7 +394,8 @@ export const actionSchema: z.ZodType<ActionDefinition> = z
 				'reform',
 				'search',
 				'campaign',
-				'job'
+				'job',
+				'rival'
 			])
 			.optional(),
 		fromEra: contentId.optional(),
@@ -2072,3 +2092,165 @@ export const balanceSchema: z.ZodType<Balance> = z.strictObject({
 			message: 'coup de chance et raté : 100 % au plus à eux deux'
 		})
 });
+
+// ---------------------------------------------------------------------------
+// Rivaux incarnés (B-33)
+// ---------------------------------------------------------------------------
+
+const rivalPercent = z.number().int().min(0).max(100);
+const span = (min: number, max: number) =>
+	z
+		.strictObject({
+			min: z.number().int().min(min).max(max),
+			max: z.number().int().min(min).max(max)
+		})
+		.refine((value) => value.min <= value.max, { message: 'minimum au plus égal au maximum' });
+
+const rivalArenaSchema = z.strictObject({
+	label: frenchText,
+	post: frenchText,
+	withoutPost: frenchText,
+	aimHolding: frenchText,
+	aimChallenging: frenchText,
+	revealHint: frenchText,
+	election: contentId.optional()
+});
+
+export const rivalCatalogSchema: z.ZodType<RivalCatalog> = z.strictObject({
+	arenas: z.strictObject({
+		local: rivalArenaSchema,
+		national: rivalArenaSchema,
+		party: rivalArenaSchema
+	}),
+	archetypes: z.array(
+		z.strictObject({
+			id: contentId.refine(
+				(value) => value.startsWith('rival_archetype.'),
+				'identifiant « rival_archetype.nom »'
+			),
+			label: frenchText,
+			description: frenchText,
+			arenas: z.partialRecord(z.enum(RIVAL_ARENAS), positiveInt),
+			clout: rivalPercent,
+			pactPercent: rivalPercent,
+			rallyPercent: rivalPercent,
+			backfirePercent: rivalPercent,
+			olivePercent: rivalPercent,
+			betrayPercent: rivalPercent,
+			manoeuvres: z.record(contentId, positiveInt)
+		})
+	),
+	dossiers: z.array(
+		z.strictObject({
+			id: contentId.refine(
+				(value) => value.startsWith('rival_dossier.'),
+				'identifiant « rival_dossier.nom »'
+			),
+			label: frenchText,
+			description: frenchText,
+			severity: z.number().int().min(1).max(3)
+		})
+	),
+	manoeuvres: z.array(
+		z.strictObject({ event: contentId, arenas: z.array(z.enum(RIVAL_ARENAS)).min(1) })
+	),
+	rules: z.strictObject({
+		firstMoveTurns: span(1, 40),
+		moveIntervalTurns: span(1, 40),
+		moveGapTurns: z.number().int().min(0).max(40),
+		postClout: rivalPercent,
+		cloutNoise: rivalPercent,
+		revealAttitude: z.number().int().min(-100).max(100),
+		dossiers: span(0, 5),
+		opponentCloutDivisor: positiveInt,
+		winClout: rivalPercent,
+		defeatClout: rivalPercent,
+		defeatsToExit: positiveInt,
+		retirementAge: positiveInt,
+		retirementPercent: rivalPercent,
+		promotionPercent: rivalPercent,
+		pactTurns: positiveInt,
+		pactAttitude: rivalPercent,
+		refusalAttitude: rivalPercent,
+		humiliateClout: rivalPercent,
+		humiliateAttitude: rivalPercent,
+		backfireGroup: contentId,
+		backfireSupport: rivalPercent,
+		rallyAttitudePercent: rivalPercent,
+		rallyBeatenBonus: rivalPercent,
+		rallyCommonEnemyBonus: rivalPercent,
+		cloutResistancePercent: rivalPercent,
+		chance: span(0, 100),
+		congressCloutDivisor: positiveInt,
+		congressAllyBonus: rivalPercent,
+		oliveEvent: contentId,
+		betrayalEvent: contentId,
+		convertMemory: frenchText
+	})
+});
+
+/** Catalogue sans rival : contenu de test qui ne déclare pas `rivals.json`. */
+export const EMPTY_RIVAL_CATALOG: RivalCatalog = {
+	arenas: {
+		local: {
+			label: 'Rival local',
+			post: 'Maire',
+			withoutPost: 'Dans l’opposition',
+			aimHolding: 'un nouveau mandat',
+			aimChallenging: 'la mairie',
+			revealHint: 'Le maire sortant'
+		},
+		national: {
+			label: 'Rival national',
+			post: 'Député',
+			withoutPost: 'Ancien député',
+			aimHolding: 'un ministère',
+			aimChallenging: 'la circonscription',
+			revealHint: 'À vos premières législatives'
+		},
+		party: {
+			label: 'Rival au parti',
+			post: 'Numéro 2 du parti',
+			withoutPost: 'Cadre du parti',
+			aimHolding: 'la direction du parti',
+			aimChallenging: 'la direction du parti',
+			revealHint: 'Quand vous deviendrez cadre'
+		}
+	},
+	archetypes: [],
+	dossiers: [],
+	manoeuvres: [],
+	rules: {
+		firstMoveTurns: { min: 2, max: 4 },
+		moveIntervalTurns: { min: 4, max: 6 },
+		moveGapTurns: 0,
+		postClout: 15,
+		cloutNoise: 10,
+		revealAttitude: -10,
+		dossiers: { min: 1, max: 2 },
+		opponentCloutDivisor: 10,
+		winClout: 10,
+		defeatClout: 10,
+		defeatsToExit: 2,
+		retirementAge: 75,
+		retirementPercent: 25,
+		promotionPercent: 10,
+		pactTurns: 8,
+		pactAttitude: 5,
+		refusalAttitude: 3,
+		humiliateClout: 15,
+		humiliateAttitude: 15,
+		backfireGroup: 'support.middle_class',
+		backfireSupport: 3,
+		rallyAttitudePercent: 50,
+		rallyBeatenBonus: 25,
+		rallyCommonEnemyBonus: 15,
+		cloutResistancePercent: 50,
+		chance: { min: 5, max: 90 },
+		congressCloutDivisor: 6,
+		congressAllyBonus: 6,
+		oliveEvent: 'rival.olive_branch',
+		betrayalEvent: 'rival.betrayal',
+		convertMemory: 'Vous avez rejoint son camp.'
+	}
+};

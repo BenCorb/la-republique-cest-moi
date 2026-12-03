@@ -18,7 +18,9 @@ import type {
 	SearchLevel,
 	InstitutionsDefinition,
 	ResourceId,
-	Resources
+	Resources,
+	RivalArena,
+	RivalStance
 } from '../content/types.ts';
 import { TURNS_PER_YEAR, type Turn } from './calendar.ts';
 import { createRng, nextInt, type RngState } from './random.ts';
@@ -35,6 +37,7 @@ import { startingParameters } from './reforms.ts';
 import { createTerritory, territoryEffects, type TerritoryState } from './territory.ts';
 import { createCommune, type CommuneState, type MayorDeparture } from './commune.ts';
 import { resolveIdentity, type IdentityRequest, type PlayerIdentity } from './identity.ts';
+import { initialRivals } from './rivals.ts';
 
 /** Version interne du format de l'état ; la compatibilité des sauvegardes suit `SAVE_VERSION` (persistance). */
 export const STATE_SCHEMA_VERSION = 1;
@@ -318,6 +321,11 @@ export interface WorldState {
 	 * municipales et succession ; absente si le catalogue n'en décrit pas.
 	 */
 	readonly commune?: CommuneState | undefined;
+	/**
+	 * Rivaux incarnés (B-33), révélés et passés, dans l'ordre d'apparition ;
+	 * absents si le catalogue n'en décrit pas.
+	 */
+	readonly rivals?: readonly Rival[] | undefined;
 }
 
 /**
@@ -821,7 +829,73 @@ export type PoliticalChange =
 			readonly levelId: string;
 			readonly origin: 'player' | 'government';
 			readonly change: 'proposed' | 'adopted' | 'rejected' | 'enacted';
-	  };
+	  }
+	| RivalChange;
+
+/**
+ * Rival (B-33) : révélé, poste gagné ou perdu, trait ou dossier découvert,
+ * pacte, humiliation, ralliement, trahison, sortie. `detail` : trait, dossier,
+ * archétype ou motif de sortie selon le cas ; `value` : variation de poids.
+ */
+export type RivalChangeKind =
+	| 'revealed'
+	| 'trait'
+	| 'dossier'
+	| 'pact'
+	| 'pactRefused'
+	| 'humiliated'
+	| 'backfire'
+	| 'rallied'
+	| 'rallyRefused'
+	| 'clout'
+	| 'ally'
+	| 'betrayed'
+	| 'converted'
+	| 'defeated'
+	| 'won'
+	| 'manoeuvre'
+	| 'ended';
+
+export interface RivalChange {
+	readonly kind: 'rival';
+	readonly characterId: string;
+	readonly arena: RivalArena;
+	readonly change: RivalChangeKind;
+	readonly detail: string | null;
+	readonly value: number;
+}
+
+/** Motif de sortie d'un rival (B-33) ; `scandal` est réservé aux fuites (B-34). */
+export type RivalExit =
+	'beaten' | 'retired' | 'dead' | 'left' | 'promoted' | 'replaced' | 'scandal';
+
+/**
+ * Rival incarné (B-33) : un personnage par arène (commune, circonscription,
+ * parti), révélé quand son ambition croise celle du joueur. Archétype, poste
+ * réel, poids (0-100), dossiers cachés, camp, pacte, défaites face au joueur.
+ */
+export interface Rival {
+	readonly characterId: string;
+	readonly arena: RivalArena;
+	readonly archetypeId: string;
+	/** Tient le poste réel de l'arène (maire, député de la circonscription, numéro 2 du parti). */
+	readonly holdsPost: boolean;
+	readonly stance: RivalStance;
+	/** Poids politique, de 0 à 100 : force de l'adversaire, résistance aux cartes. */
+	readonly clout: number;
+	/** Dossiers cachés et ceux que l'enquête a mis au jour. */
+	readonly dossiers: readonly { readonly dossierId: string; readonly known: boolean }[];
+	readonly revealedTurn: Turn;
+	/** Pacte de non-agression jusqu'à ce trimestre inclus, sinon `null`. */
+	readonly pactUntil: Turn | null;
+	/** Prochaine manœuvre au plus tôt. */
+	readonly nextMoveTurn: Turn;
+	/** Défaites face au joueur (scrutins de son arène, congrès). */
+	readonly defeats: number;
+	readonly status: 'active' | 'ended';
+	readonly endTurn: Turn | null;
+	readonly endReason: RivalExit | null;
+}
 
 /**
  * Étapes d'une promesse : annoncée (`made`), en cours après la victoire
@@ -1303,6 +1377,8 @@ export interface HistoryEntry {
 	readonly finance: FinanceRecord;
 	/** Salaire de l'emploi exercé pendant T (B-10), `null` sans emploi. */
 	readonly employment: EmploymentRecord | null;
+	/** Rivaux à la frontière (B-33) : révélations, scrutins, sorties, manœuvres ; `null` après une fin. */
+	readonly rivals?: readonly RivalChange[] | null | undefined;
 	/** Événements créés (ou suites annulées) au passage à T+1. */
 	readonly events: readonly EventRecord[];
 	/** Situation à l'issue du trimestre, pour les tendances du tableau de bord (P3-08). */
@@ -1625,6 +1701,15 @@ function createBaseGame(config: NewGameConfig, content: Content): GameState {
 		config.seed,
 		content
 	);
+	// Rivaux (B-33) : le maire sortant est le rival local, visible d'emblée.
+	const rivals = initialRivals(
+		opened.world,
+		family.parts.characters,
+		family.parts.relationships,
+		config.seed,
+		START_TURN,
+		content
+	);
 	return {
 		schemaVersion: STATE_SCHEMA_VERSION,
 		turn: START_TURN,
@@ -1636,9 +1721,9 @@ function createBaseGame(config: NewGameConfig, content: Content): GameState {
 		upgrades: assets,
 		nextInstanceNumber: assets.length + 1,
 		events: { pending: [], scheduled: [], occurrences: {} },
-		world: opened.world,
+		world: rivals.world,
 		characters: family.parts.characters,
-		relationships: family.parts.relationships,
+		relationships: rivals.relationships,
 		mandates: [],
 		ballots: opened.ballots,
 		campaigns: [],

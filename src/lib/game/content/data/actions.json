@@ -5825,6 +5825,100 @@
 					"value": 1
 				}
 			]
+		},
+		{
+			"id": "rival.investigate",
+			"category": "network",
+			"label": "Enquêter",
+			"description": "Un ancien des renseignements généraux, payé en liquide, épluche son passé : un trait de caractère caché, puis, une fois le personnage percé à jour, un dossier. De quoi le comprendre, et un jour s’en servir.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [
+				{
+					"resource": "politicalBudgetCents",
+					"amount": 150000
+				}
+			],
+			"effects": [
+				{
+					"op": "investigateRival"
+				}
+			],
+			"target": "rival"
+		},
+		{
+			"id": "rival.negotiate",
+			"category": "network",
+			"label": "Négocier un pacte",
+			"description": "Un déjeuner discret, une poignée de main, deux ans de paix : plus de manœuvre contre vous tant que le pacte tient. Refus possible, surtout face à un adversaire qui se sent fort ou vous en veut.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [
+				{
+					"resource": "influence",
+					"amount": 10
+				}
+			],
+			"effects": [
+				{
+					"op": "negotiateRival"
+				}
+			],
+			"target": "rival"
+		},
+		{
+			"id": "rival.humiliate",
+			"category": "network",
+			"label": "Humilier en public",
+			"description": "Une question assassine en séance, une petite phrase calibrée pour le journal du soir. Son poids recule et sa rancune grandit ; face à un adversaire solide, le coup peut se retourner contre vous.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [
+				{
+					"resource": "influence",
+					"amount": 5
+				}
+			],
+			"effects": [
+				{
+					"op": "humiliateRival"
+				},
+				{
+					"op": "addSupport",
+					"group": "support.activists",
+					"value": 1
+				},
+				{
+					"op": "addStat",
+					"stat": "player.stress",
+					"value": 2
+				}
+			],
+			"target": "rival"
+		},
+		{
+			"id": "rival.rally",
+			"category": "network",
+			"label": "Rallier à votre camp",
+			"description": "Une place, une promesse, une reconnaissance : de quoi faire d’un adversaire un allié. Plus facile quand la relation est bonne, après une défaite face à vous, ou devant un ennemi commun. Un allié ne manœuvre plus contre vous, mais peut trahir.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [
+				{
+					"resource": "influence",
+					"amount": 15
+				},
+				{
+					"resource": "politicalBudgetCents",
+					"amount": 250000
+				}
+			],
+			"effects": [
+				{
+					"op": "rallyRival"
+				}
+			],
+			"target": "rival"
 		}
 	]
 }

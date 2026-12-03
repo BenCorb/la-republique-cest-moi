@@ -15,6 +15,7 @@ import {
 	type IndicatorId,
 	type PartyPosture,
 	type ResourceId,
+	type RivalStance,
 	type RunoffDecision
 } from '../content/types.ts';
 import { nextInt, type RngState } from './random.ts';
@@ -63,6 +64,14 @@ export type EffectRange =
 	| { readonly kind: 'rally'; readonly value: number }
 	/** Poids gagné pour succéder au maire (B-32). */
 	| { readonly kind: 'successorClaim'; readonly value: number }
+	/** Rival (B-33) : carte ciblée ou manœuvre. */
+	| {
+			readonly kind: 'rival';
+			readonly change:
+				'investigate' | 'negotiate' | 'humiliate' | 'rally' | 'clout' | 'stance' | 'pact';
+			readonly value: number;
+			readonly stance: RivalStance | null;
+	  }
 	/** Poids sur la grande crise en cours (B-25). */
 	| { readonly kind: 'crisis'; readonly turns: number; readonly anger: number }
 	/** Décision d'entre-deux-tours (P3-29). */
@@ -161,7 +170,35 @@ export type ResolvedEffect =
 			readonly kind: 'investiture';
 			readonly effect: Extract<Effect, { op: 'investitureDecision' }>;
 			readonly rng: RngState;
-	  };
+	  }
+	/** Rival (B-33), appliqué par `applyRivalEffect`. */
+	| { readonly kind: 'rival'; readonly effect: RivalEffect; readonly rng: RngState };
+
+export type RivalEffect = Extract<
+	Effect,
+	{
+		op:
+			| 'investigateRival'
+			| 'negotiateRival'
+			| 'humiliateRival'
+			| 'rallyRival'
+			| 'rivalClout'
+			| 'rivalStance'
+			| 'rivalPact';
+	}
+>;
+
+export function isRivalEffect(effect: Effect): effect is RivalEffect {
+	return (
+		effect.op === 'investigateRival' ||
+		effect.op === 'negotiateRival' ||
+		effect.op === 'humiliateRival' ||
+		effect.op === 'rallyRival' ||
+		effect.op === 'rivalClout' ||
+		effect.op === 'rivalStance' ||
+		effect.op === 'rivalPact'
+	);
+}
 
 export type LifestyleEffect = Extract<Effect, { op: 'setLifestyle' }>;
 
@@ -297,6 +334,20 @@ export function effectRange(effect: Effect): EffectRange {
 			return { kind: 'crisis', turns: effect.turns, anger: effect.anger };
 		case 'proposeReform':
 			return { kind: 'reform' };
+		case 'investigateRival':
+			return { kind: 'rival', change: 'investigate', value: 0, stance: null };
+		case 'negotiateRival':
+			return { kind: 'rival', change: 'negotiate', value: 0, stance: null };
+		case 'humiliateRival':
+			return { kind: 'rival', change: 'humiliate', value: 0, stance: null };
+		case 'rallyRival':
+			return { kind: 'rival', change: 'rally', value: 0, stance: null };
+		case 'rivalClout':
+			return { kind: 'rival', change: 'clout', value: effect.value, stance: null };
+		case 'rivalStance':
+			return { kind: 'rival', change: 'stance', value: 0, stance: effect.stance };
+		case 'rivalPact':
+			return { kind: 'rival', change: 'pact', value: effect.turns, stance: null };
 		default: {
 			const unknown: never = effect;
 			throw new Error(`Effet inconnu : ${JSON.stringify(unknown)}`);
@@ -375,6 +426,14 @@ export function resolveEffect(effect: Effect, rng: RngState): ResolvedEffect {
 		case 'amendPromise':
 		case 'abandonPromise':
 			return { kind: 'promise', effect, rng };
+		case 'investigateRival':
+		case 'negotiateRival':
+		case 'humiliateRival':
+		case 'rallyRival':
+		case 'rivalClout':
+		case 'rivalStance':
+		case 'rivalPact':
+			return { kind: 'rival', effect, rng };
 		default: {
 			const unknown: never = effect;
 			throw new Error(`Effet inconnu : ${JSON.stringify(unknown)}`);

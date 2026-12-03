@@ -34,7 +34,15 @@ import {
 import type { PlanStep, TurnPlan } from './commands.ts';
 import { evaluateCondition, type ConditionContext } from './conditions.ts';
 import { lifestyleWarning, resolveEconomy, type ProducerForecast } from './economy.ts';
-import { applyGauge, effectRange, gaugeKey, resolveEffect, type EffectRange } from './effects.ts';
+import {
+	applyGauge,
+	effectRange,
+	gaugeKey,
+	isRivalEffect,
+	resolveEffect,
+	type EffectRange
+} from './effects.ts';
+import { applyRivalEffect, rivalTargetIssue } from './rivals.ts';
 import {
 	drawForecast,
 	drawOutcome,
@@ -384,13 +392,38 @@ function applyStateEffects(
 	decision: HiringDecision | null = null,
 	influence = 0,
 	seed: string | null = null,
-	outcome: ActivityOutcome | null = null
+	outcome: ActivityOutcome | null = null,
+	/** Prévision : les issues incertaines d'une carte de rival restent inconnues (B-33). */
+	preview = false
 ): StateParts & { changes: PoliticalChange[] } {
 	let { player, world, career, entourage } = parts;
 	const changes: PoliticalChange[] = [];
 	const activity = outcome;
 	for (const effect of effects) {
-		if (isPoliticalEffect(effect)) {
+		if (isRivalEffect(effect)) {
+			if (seed === null || (preview && effect.op !== 'investigateRival')) continue;
+			const applied = applyRivalEffect(
+				effect,
+				{
+					player,
+					world,
+					characters: entourage.characters,
+					relationships: entourage.relationships
+				},
+				target,
+				turn,
+				seed,
+				content
+			);
+			player = applied.parts.player;
+			world = applied.parts.world;
+			entourage = {
+				...entourage,
+				characters: applied.parts.characters,
+				relationships: applied.parts.relationships
+			};
+			changes.push(...applied.changes);
+		} else if (isPoliticalEffect(effect)) {
 			const outcome = applyPoliticalEffect(effect, player, world, turn, target, content);
 			player = outcome.player;
 			world = outcome.world;
@@ -836,6 +869,13 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 					ranges = expanded.effects.map(rangeOf);
 					released = expanded.released;
 				}
+			} else if (definition.target === 'rival') {
+				// Carte ciblée sur un rival (B-33).
+				const op = definition.effects.find(isRivalEffect)?.op;
+				const issue = op
+					? rivalTargetIssue(op, target, workingWorld, workingEntourage.characters, state.turn)
+					: 'choisissez un rival';
+				if (issue) fail('invalid_target', `« ${label} » : ${issue}.`);
 			} else if (definition.target === 'job') {
 				// Offre d'emploi (B-10) : vérifiée avec la démarche ci-dessous.
 			} else if (target !== null) {
@@ -1086,7 +1126,9 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 			content,
 			null,
 			working.influence,
-			state.rng.seed
+			state.rng.seed,
+			null,
+			true
 		));
 		if (instanceId !== null) {
 			upgrades.push(newInstance(instanceId, step.id, state.turn, content));

@@ -10,7 +10,7 @@
  */
 
 /** Version des règles du moteur, enregistrée plus tard dans les sauvegardes. */
-export const RULES_VERSION = '0.69.0';
+export const RULES_VERSION = '0.70.0';
 
 export { candidacyRoleOf, negotiates } from './plan.ts';
 export {
@@ -185,6 +185,10 @@ export {
 	type MandateEndReason,
 	type MandateInstance,
 	type Character,
+	type Rival,
+	type RivalChange,
+	type RivalChangeKind,
+	type RivalExit,
 	type CharacterStatus,
 	type CharactersRecord,
 	type Memory,
@@ -430,6 +434,16 @@ export {
 	type ProducerForecast,
 	type ProducerStatus
 } from './economy.ts';
+export {
+	activeRival,
+	archetypeOf,
+	characterGender,
+	hiddenCount,
+	rivalChances,
+	rivalOf,
+	rivalsOf,
+	congressRivalPoints
+} from './rivals.ts';
 export { evaluateCondition, hasCapability, readStat, type ConditionContext } from './conditions.ts';
 export {
 	applyGauge,

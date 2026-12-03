@@ -37,6 +37,12 @@ import {
 	successionScore
 } from './commune.ts';
 import { localRivalModifier } from './territory.ts';
+import {
+	alliedRivalIds,
+	congressRivalPoints,
+	designatedRival,
+	rivalOpponentBonus
+} from './rivals.ts';
 import { resolvePartyCareer } from './party.ts';
 import { drawMerge, mergeOffers, type MergeContext } from './merges.ts';
 import type { ActivityOutcome } from './forecast.ts';
@@ -1093,11 +1099,14 @@ function assignOpponent(
 	// Le maire qui ne se représente pas n'affronte personne (B-32).
 	const retired =
 		anchoredContest(definition) && world.commune?.mayorStandsDown ? world.commune.mayorId : null;
+	// Un rival rallié (B-33) ne se présente pas contre le joueur.
+	const allied = alliedRivalIds(world);
 	const fits = (id: string | null): boolean => {
 		const character = id ? characters[id] : undefined;
 		return (
 			character !== undefined &&
 			character.id !== retired &&
+			!allied.has(character.id) &&
 			canOppose(character, ballot, player, engaged, content) &&
 			(!independent || (character.partyId === null) === duel)
 		);
@@ -1108,6 +1117,11 @@ function assignOpponent(
 		: null;
 	if (mayorId && fits(mayorId) && characters[mayorId]?.partyId !== campaign.partyId) {
 		return { opponentId: mayorId, characters, rng };
+	}
+	// Rivaux incarnés (B-33) : le rival actif de l'arène est l'adversaire désigné.
+	const designated = designatedRival(world, campaign.electionId, content);
+	if (designated && fits(designated) && characters[designated]?.partyId !== campaign.partyId) {
+		return { opponentId: designated, characters, rng };
 	}
 	const previous = [...career.campaigns]
 		.reverse()
@@ -1190,7 +1204,8 @@ export function campaignPoll(
 			player,
 			career: { mandates, campaigns },
 			characters,
-			mayorId: world.commune?.mayorId ?? null
+			mayorId: world.commune?.mayorId ?? null,
+			world
 		},
 		content,
 		true
@@ -1323,7 +1338,8 @@ export function resolveDeadlines(
 		resources.influence,
 		turn,
 		currentRng,
-		content
+		content,
+		congressRivalPoints(currentWorld, characters, player, turn, content)?.points ?? 0
 	);
 	player = party.player;
 	currentRng = party.rng;
@@ -1530,7 +1546,13 @@ export function resolveDeadlines(
 						campaign,
 						local.shares,
 						outgoing.has(definition.grants),
-						{ player, career, characters, mayorId: currentWorld.commune?.mayorId ?? null },
+						{
+							player,
+							career,
+							characters,
+							mayorId: currentWorld.commune?.mayorId ?? null,
+							world: currentWorld
+						},
 						content
 					)
 				: null;
@@ -1876,6 +1898,8 @@ export function playerEntry(
 		readonly characters: Readonly<Record<string, Character>>;
 		/** Maire sortant (B-32), prime du sortant quand il est l'adversaire nommé. */
 		readonly mayorId?: string | null;
+		/** Rivaux incarnés (B-33) : le poids du rival nommé pèse sur sa force. */
+		readonly world?: Pick<WorldState, 'rivals'>;
 	},
 	content: Content,
 	knownOnly = false
@@ -1912,7 +1936,8 @@ export function playerEntry(
 	const opponent = campaign.opponentId ? parts.characters[campaign.opponentId] : undefined;
 	const strength = opponent
 		? opponentStrength(campaign, parts.characters, parts.career.campaigns, content, knownOnly) +
-			localRivalModifier(parts.player.territory, campaign.electionId, content)
+			localRivalModifier(parts.player.territory, campaign.electionId, content) +
+			rivalOpponentBonus(parts.world, opponent.id, content)
 		: 0;
 	return {
 		campaign,

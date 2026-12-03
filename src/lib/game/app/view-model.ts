@@ -119,6 +119,8 @@ import type { ActivistsView, OrganisationGroupView, ProducerView } from './view/
 import { buildActivists, buildOrganisation } from './view/organisation.ts';
 import type { PersonView } from './view/people.ts';
 import { buildPeople } from './view/people.ts';
+import type { RivalsView } from './view/rivals.ts';
+import { buildRivals } from './view/rivals.ts';
 import type { Alert, ChipView, ResourceView } from './view/shared.ts';
 import {
 	ACTION_FORMAT_LABELS,
@@ -209,6 +211,13 @@ export type {
 	ProducerView
 } from './view/organisation.ts';
 export type { PersonView } from './view/people.ts';
+export type {
+	FormerRivalView,
+	RivalActionView,
+	RivalCardView,
+	RivalSlotView,
+	RivalsView
+} from './view/rivals.ts';
 export type {
 	PledgeView,
 	PromiseCampaignView,
@@ -311,6 +320,8 @@ export interface PlayerView {
 	readonly world: WorldView;
 	/** Personnages rencontrés : actifs d'abord, puis par date de rencontre. */
 	readonly people: readonly PersonView[];
+	/** Rivaux incarnés (B-33) : un emplacement par arène, puis les anciens rivaux. */
+	readonly rivals: RivalsView;
 	/** Premiers pas guidés (P3-40), sans aucun effet de jeu. */
 	readonly firstSteps: FirstStepsView;
 	/** Profil du personnage : origine, engagement et situation familiale. */
@@ -864,6 +875,7 @@ export function projectView(
 		summary: buildSummary(state, content),
 		world: buildWorld(state, plan, content),
 		people: buildPeople(state, content),
+		rivals: buildRivals(state, plan, content),
 		career: buildCareer(state, plan, content),
 		supports: buildSupports(state, content),
 		entourage,
