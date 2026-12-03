@@ -234,6 +234,7 @@ export const effectSchema: z.ZodType<Effect> = z.union([
 	z.strictObject({ op: z.literal('retire') }),
 	z.strictObject({ op: z.literal('appointment'), decision: z.enum(['accept', 'decline']) }),
 	z.strictObject({ op: z.literal('rallySupport'), value: positiveInt }),
+	z.strictObject({ op: z.literal('claimSuccession'), value: positiveInt }),
 	z
 		.strictObject({ op: z.literal('steerCrisis'), turns: safeInt, anger: safeInt })
 		.refine((effect) => effect.turns !== 0 || effect.anger !== 0, {
@@ -242,10 +243,6 @@ export const effectSchema: z.ZodType<Effect> = z.union([
 	z.strictObject({
 		op: z.literal('investitureDecision'),
 		decision: z.enum(['dissident', 'renounce', 'join'])
-	}),
-	z.strictObject({
-		op: z.literal('listPlacement'),
-		decision: z.enum(['lead', 'stay'])
 	}),
 	z.strictObject({
 		op: z.literal('runoffDecision'),
@@ -1007,6 +1004,14 @@ export const electionsBalanceSchema: z.ZodType<ElectionsBalance> = z.strictObjec
 		rankReachPercent: z.number().int().min(0).max(200),
 		outsiderRankPenalty: z.number().int().min(0).max(100),
 		independentReachPercent: z.number().int().min(0).max(100),
+		local: z.strictObject({
+			bigPartyMinPercent: z.number().int().min(1).max(100),
+			headPopularityPercent: z.number().int().min(0).max(100),
+			headPreparationPercent: z.number().int().min(0).max(100),
+			partyExponentPercent: z.number().int().min(50).max(300),
+			volatility: nonNegativeInt,
+			mobilizationPercent: z.number().int().min(0).max(100)
+		}),
 		listNegotiation: z.strictObject({
 			baseGainPercent: z.number().int().min(0).max(100),
 			standingGainPercent: z.number().int().min(0).max(100)
@@ -1076,7 +1081,8 @@ export const electionSchema: z.ZodType<ElectionDefinition> = z
 		rivalStrength: gaugeValue,
 		campaignRefundCents: nonNegativeInt.optional(),
 		mobilizationNeed: nonNegativeInt,
-		independentList: z.boolean().optional()
+		independentList: z.boolean().optional(),
+		localAnchor: z.boolean().optional()
 	})
 	.refine((election) => election.filingLeadTurns < election.cycleTurns, {
 		message: 'la clôture des candidatures doit précéder le scrutin dans le cycle',
@@ -1462,8 +1468,7 @@ export const campaignsBalanceSchema: z.ZodType<CampaignsBalance> = z.strictObjec
 		supportedFrom: nonNegativeInt,
 		disputedFrom: nonNegativeInt,
 		dissidentApparatus: nonNegativeInt,
-		refusedEvent: contentId,
-		listPlaceEvent: contentId
+		refusedEvent: contentId
 	})
 });
 
@@ -1746,6 +1751,9 @@ const territorySchema: z.ZodType<TerritoryDefinition> = z.strictObject({
 				description: frenchText,
 				excludes: z.array(contentId),
 				sizes: z.array(contentId).optional(),
+				leanings: z
+					.array(z.strictObject({ party: contentId, percent: z.number().int().min(-90).max(300) }))
+					.optional(),
 				effects: z.array(effectSchema),
 				origins: z.array(z.strictObject({ origin: contentId, effects: z.array(effectSchema) }))
 			})
@@ -1762,8 +1770,54 @@ const territorySchema: z.ZodType<TerritoryDefinition> = z.strictObject({
 			.min(1),
 		plurals: z.array(toponym).min(1),
 		standalone: z.array(toponym).min(1)
-	})
+	}),
+	commune: z
+		.strictObject({
+			colours: z
+				.array(
+					z.strictObject({
+						id: contentId.refine(
+							(value) => value.startsWith('commune_colour.'),
+							'identifiant « commune_colour.nom »'
+						),
+						label: frenchText,
+						description: frenchText,
+						weight: positiveInt,
+						parties: z.array(contentId),
+						localShare: range(1, 90).nullable(),
+						tenureYears: range(1, 60),
+						mayorFromParty: z.boolean(),
+						sizes: z.array(contentId).optional()
+					})
+				)
+				.min(1),
+			noisePercent: z.number().int().min(0).max(90),
+			mayorAge: range(25, 80),
+			departurePerMille: z.number().int().min(0).max(1000),
+			departureQuietTurns: nonNegativeInt,
+			standDownAge: z.number().int().min(30).max(100),
+			standDownPercent: z.number().int().min(0).max(100),
+			succession: z.strictObject({
+				rankPoints: nonNegativeInt,
+				apparatusPercent: z.number().int().min(0).max(100),
+				relationPercent: z.number().int().min(0).max(100),
+				claimPoints: positiveInt,
+				claimMax: positiveInt,
+				rival: range(0, 200)
+			})
+		})
+		.optional()
 });
+
+/** Intervalle d'entiers bornés, min ≤ max. */
+function range(lower: number, upper: number) {
+	return z
+		.strictObject({
+			min: z.number().int().min(lower).max(upper),
+			max: z.number().int().min(lower).max(upper)
+		})
+		.refine((value) => value.min <= value.max, { message: 'min supérieur à max', path: ['max'] });
+}
 
 export const engagementSchema: z.ZodType<EngagementDefinition> = z.strictObject({
 	id: contentId.refine(

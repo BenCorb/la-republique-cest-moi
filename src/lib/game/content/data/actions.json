@@ -2007,6 +2007,24 @@
 			]
 		},
 		{
+			"id": "commune.claim_succession",
+			"category": "mandate",
+			"card": "context",
+			"icon": "user-check",
+			"contextNote": "Dans la majorité municipale",
+			"label": "Se poser en successeur",
+			"description": "Présider la commission des finances, tenir le micro au repas des anciens, raccompagner le maire jusqu’à sa voiture. Si le fauteuil se libère en cours de mandat, le conseil élira le membre de la majorité le mieux placé : votre rang sur la liste, l’appareil, vos rapports avec le maire, et ce que vous aurez fait savoir.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [{ "resource": "politicalBudgetCents", "amount": 20000 }],
+			"requires": { "op": "eq", "stat": "player.successorEligible", "value": 1 },
+			"unavailableReason": "Il faut siéger dans la majorité municipale, sous un maire en place.",
+			"effects": [
+				{ "op": "claimSuccession", "value": 8 },
+				{ "op": "addStat", "stat": "player.stress", "value": 1 }
+			]
+		},
+		{
 			"id": "party.negotiate_list_rank",
 			"category": "party",
 			"card": "context",
@@ -2096,7 +2114,7 @@
 			"id": "campaign.declare",
 			"category": "campaign",
 			"label": "Conduire sa liste ou se présenter",
-			"description": "Une conférence de presse, un slogan testé auprès de trois cousins et un dépôt en préfecture : tête de liste aux municipales et aux régionales, {candidat|candidate} aux législatives et aux sénatoriales. {Encarté|Encartée} sans l’appui de l’appareil, le parti peut vous refuser la tête : vous choisirez alors entre une place sur sa liste et la dissidence. Plus tôt on se déclare, plus longtemps on est exposé.",
+			"description": "Une conférence de presse, un slogan testé auprès de trois cousins et un dépôt en préfecture : tête de liste aux municipales et aux régionales, {candidat|candidate} aux législatives et aux sénatoriales. Aux municipales, un grand parti ne confie pas sa liste à un inconnu, et un maire sortant de votre parti garde la sienne ; sans l’appui de l’appareil non plus, pas de tête : vous choisirez alors entre une place sur sa liste et la dissidence. Plus tôt on se déclare, plus longtemps on est exposé.",
 			"timeCost": 0,
 			"maxPerTurn": 1,
 			"procedure": true,
@@ -2122,7 +2140,7 @@
 			"id": "campaign.join_list",
 			"category": "campaign",
 			"label": "Demander une place sur une liste",
-			"description": "Un café avec la tête de liste de votre parti ; sans carte, avec le notable qui monte une liste divers aux municipales (ailleurs, la liste la plus solide). Votre rang dépend de l’appareil, de votre influence, de votre popularité et des sièges que la liste peut espérer ; il se renégocie jusqu’au dépôt. Sur la liste de votre parti, si l’appareil vous suit, on vous proposera d’en prendre la tête.",
+			"description": "Un café avec la tête de liste de votre parti ; sans carte, avec le notable qui monte une liste divers aux municipales (ailleurs, la liste la plus solide). Votre rang dépend de l’appareil, de votre influence, de votre popularité et des sièges que la liste peut espérer dans la commune ; il se renégocie jusqu’au dépôt. Pour la tête, c’est « Conduire sa liste ».",
 			"timeCost": 0,
 			"maxPerTurn": 1,
 			"procedure": true,

@@ -336,10 +336,11 @@ describe('scénario : catalogue réel', { timeout: LONG_SCENARIO_TIMEOUT }, () =
 				'justice.entourage_revelation',
 				// Matignon renversé ou remercié (P3-36) : `tests/unit/government.test.ts`.
 				'mandate.evening_news_gaffe',
-				// Place demandée sur la liste de son parti : `tests/unit/list-placement.test.ts`.
-				'election.list_place',
 				// Élu au-dessus de son milieu (B-31) : `tests/unit/lifestyle-milieu.test.ts`.
-				'press.lifestyle_article'
+				'press.lifestyle_article',
+				// Chef de parti face à un Front du Non au quart des voix (≈ 1 graine sur 90
+				// depuis la commune tirée, B-32) : `tests/unit/crises.test.ts`.
+				'crisis.cordon_national'
 			]);
 			// Gouvernement et Matignon, plus rares depuis P3-09 : `tests/unit/government.test.ts`.
 			// Un événement réservé à un membre du gouvernement l'est aussi (B-05 : le temps

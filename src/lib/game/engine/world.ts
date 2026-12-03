@@ -634,6 +634,7 @@ export type PoliticalEffect = Extract<
 			| 'giveInterview'
 			| 'partyBid'
 			| 'rallySupport'
+			| 'claimSuccession'
 			| 'steerCrisis';
 	}
 >;
@@ -649,6 +650,7 @@ export function isPoliticalEffect(effect: Effect): effect is PoliticalEffect {
 		effect.op === 'giveInterview' ||
 		effect.op === 'partyBid' ||
 		effect.op === 'rallySupport' ||
+		effect.op === 'claimSuccession' ||
 		effect.op === 'steerCrisis'
 	);
 }
@@ -785,6 +787,19 @@ export function applyPoliticalEffect(
 				player: { ...player, partyCareer: { ...player.partyCareer, bid: { ...bid, rallies } } },
 				world,
 				changes: [{ kind: 'partyBid', posture: bid.posture, rallies }]
+			};
+		}
+		case 'claimSuccession': {
+			// Se poser en successeur du maire (B-32) : poids gagné, plafonné, pour ce mandat.
+			const commune = world.commune;
+			const max = content.territory.commune?.succession.claimMax ?? 0;
+			if (!commune) return { player, world, changes: [] };
+			const next = Math.min(max, commune.successorClaim + effect.value);
+			if (next === commune.successorClaim) return { player, world, changes: [] };
+			return {
+				player,
+				world: { ...world, commune: { ...commune, successorClaim: next } },
+				changes: [{ kind: 'successorClaim', delta: next - commune.successorClaim }]
 			};
 		}
 		case 'steerCrisis': {

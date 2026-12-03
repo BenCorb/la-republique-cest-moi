@@ -60,11 +60,12 @@ import { applyPoliticalEffect, oppositionPartyId } from './world.ts';
 import { mergeOffers } from './merges.ts';
 import { inEras } from './eras.ts';
 import { partyLedByPlayer } from './party.ts';
+import { afterMunicipal } from './commune.ts';
+import { anchoredContest, playerHeadsWinner } from './ballots.ts';
 import {
 	applyCareerEffect,
 	careerEffectIssue,
 	decideInvestiture,
-	decidePlacement,
 	pendingRunoff,
 	resolveRunoff,
 	runoffIssue,
@@ -393,17 +394,9 @@ function applyAutomaticEffects(
 			politics.push(...outcome.changes);
 		} else if (resolved.kind === 'reform') {
 			throw new Error('Proposition de réforme hors du plan.');
-		} else if (resolved.kind === 'investiture' && resolved.effect.op === 'listPlacement') {
-			// Place demandée sur la liste de son parti : en prendre la tête ou la garder.
-			const outcome = decidePlacement(career, resolved.effect.decision, player, content);
-			career = outcome.parts;
-			politics.push(...outcome.changes);
 		} else if (resolved.kind === 'investiture') {
 			// Après un refus (P3-30) : liste du parti, dissidence ou renoncement.
-			const effect = resolved.effect as Extract<
-				typeof resolved.effect,
-				{ op: 'investitureDecision' }
-			>;
+			const effect = resolved.effect;
 			const outcome = decideInvestiture(career, effect.decision, turn, content, {
 				player,
 				world,
@@ -429,6 +422,7 @@ function applyAutomaticEffects(
 			}
 		} else if (resolved.kind === 'runoff') {
 			// Second tour après la décision du joueur (P3-29), jugé au trimestre courant.
+			const waiting = pendingRunoff(career);
 			const outcome = resolveRunoff(
 				{ player, resources: current, career, characters, relationships },
 				resolved.effect.decision,
@@ -448,6 +442,27 @@ function applyAutomaticEffects(
 			}
 			({ player, career, relationships } = outcome.parts);
 			rng = outcome.rng;
+			// Municipales (B-32) : la tête de la liste victorieuse prend la mairie.
+			const decided = waiting
+				? career.ballots.find((entry) => entry.ballotId === waiting.ballot.ballotId)
+				: undefined;
+			if (
+				decided?.report?.stage === 'final' &&
+				world.commune &&
+				anchoredContest(content.elections[decided.electionId]!)
+			) {
+				const elected = afterMunicipal(
+					world.commune,
+					decided.report,
+					playerHeadsWinner(decided.report),
+					characters,
+					decided.turn,
+					rng.seed,
+					content
+				);
+				world = { ...world, commune: elected.commune };
+				characters = elected.characters;
+			}
 			politics.push(...outcome.politics);
 			people.push(...outcome.people);
 			// Fusion (B-15) : veto du parti bravé, alliance contre-nature acceptée.

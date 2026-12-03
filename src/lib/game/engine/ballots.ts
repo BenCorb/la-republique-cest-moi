@@ -328,10 +328,31 @@ export interface PlayerEntry {
 
 export interface ContestInput {
 	readonly definition: ElectionDefinition;
-	/** Parts nationales des partis au scrutin, en % (ou forces pour un sondage). */
+	/**
+	 * Parts des partis au scrutin, en % (ou forces pour un sondage) : nationales,
+	 * ou locales aux municipales (poids local de la commune, B-32).
+	 */
 	readonly shares: readonly BallotShare[];
 	readonly territory: TerritoryState;
 	readonly entry: PlayerEntry | null;
+	/**
+	 * Maire sortant (B-32) : il conduit la liste de son parti, avec la prime du
+	 * sortant, quand il n'est pas déjà l'adversaire nommé du joueur.
+	 */
+	readonly incumbent?: {
+		readonly id: string;
+		readonly partyId: string | null;
+		readonly bonus: number;
+	} | null;
+}
+
+/**
+ * Scrutin de liste local (municipales, B-32) : chaque liste pèse le poids local
+ * de son parti, auquel s'ajoutent la campagne de sa tête (joueur) ou la valeur
+ * propre de sa tête nommée (adversaire, maire sortant).
+ */
+export function anchoredContest(definition: ElectionDefinition): boolean {
+	return definition.localAnchor === true && definition.system === 'list';
 }
 
 interface Draft {
@@ -351,10 +372,22 @@ export function contestDrafts(input: ContestInput, content: Content): Draft[] {
 	);
 	const top = Math.max(1, sorted[0]?.percent ?? 1);
 	const base = (definition.rivalStrength * contests.partyStrengthPercent) / 100;
-	const partyWeight = (percent: number): number => base * (percent / top) ** 2;
+	const anchored = anchoredContest(definition);
+	const exponent = anchored ? contests.local.partyExponentPercent / 100 : 2;
+	const partyWeight = (percent: number): number => base * (percent / top) ** exponent;
+	const percentOf = (partyId: string | null): number =>
+		partyId === null ? 0 : (shares.find((share) => share.partyId === partyId)?.percent ?? 0);
 	const campaign = entry?.campaign ?? null;
 	const head = campaign !== null && campaign.role === 'head';
 	const opponent = entry?.opponent ?? null;
+	const incumbent = input.incumbent && input.incumbent.id !== opponent?.id ? input.incumbent : null;
+	// Aux municipales, l'adversaire nommé ajoute sa valeur propre au poids de sa liste.
+	const opponentWeight = (partyId: string | null): number =>
+		anchored
+			? (partyId === null
+					? independentListWeight(definition, input.territory, content)
+					: partyWeight(percentOf(partyId))) + (opponent?.weight ?? 0)
+			: (opponent?.weight ?? 0);
 
 	const selected = sorted
 		.filter((share) => share.percent * 10 >= contests.minPartyPerMille)
@@ -362,6 +395,7 @@ export function contestDrafts(input: ContestInput, content: Content): Draft[] {
 		.map((share) => share.partyId);
 	const required = [
 		...(opponent?.partyId ? [opponent.partyId] : []),
+		...(incumbent?.partyId ? [incumbent.partyId] : []),
 		...(campaign && !head && campaign.partyId ? [campaign.partyId] : [])
 	];
 	for (const partyId of required) if (!selected.includes(partyId)) selected.push(partyId);
@@ -369,26 +403,38 @@ export function contestDrafts(input: ContestInput, content: Content): Draft[] {
 
 	const drafts: Draft[] = [];
 	if (campaign && head) {
+		// Investi aux municipales, le joueur porte le poids local de son parti en plus de sa campagne.
+		// Sans étiquette, il emmène une partie de l'électorat divers de la commune.
+		const anchor = !anchored
+			? 0
+			: campaign.partyId === null
+				? independentListWeight(definition, input.territory, content)
+				: campaign.invested
+					? partyWeight(percentOf(campaign.partyId))
+					: 0;
 		drafts.push({
 			partyId: campaign.partyId,
 			leaderId: null,
 			player: true,
 			dissident: campaign.partyId !== null && !campaign.invested,
-			weight: entry!.weight
+			weight: anchor + entry!.weight
 		});
 	}
 	for (const partyId of ordered) {
 		// Le joueur investi porte la liste de son parti.
 		if (head && campaign.invested && campaign.partyId === partyId) continue;
-		const percent = shares.find((share) => share.partyId === partyId)?.percent ?? 0;
+		const percent = percentOf(partyId);
 		const led = opponent !== null && opponent.partyId === partyId;
+		const mayor = !led && incumbent !== null && incumbent.partyId === partyId;
 		const colistier = campaign !== null && !head && campaign.partyId === partyId;
 		drafts.push({
 			partyId,
-			leaderId: led ? opponent.id : null,
+			leaderId: led ? opponent.id : mayor ? incumbent.id : null,
 			player: false,
 			dissident: false,
-			weight: (led ? opponent.weight : partyWeight(percent)) + (colistier ? entry!.weight : 0)
+			weight:
+				(led ? opponentWeight(partyId) : partyWeight(percent) + (mayor ? incumbent.bonus : 0)) +
+				(colistier ? entry!.weight : 0)
 		});
 	}
 	// Liste sans étiquette : celle de l'adversaire nommé sans parti, sinon la liste
@@ -401,7 +447,7 @@ export function contestDrafts(input: ContestInput, content: Content): Draft[] {
 			leaderId: opponent.id,
 			player: false,
 			dissident: false,
-			weight: opponent.weight + (independentColistier ? entry!.weight : 0)
+			weight: opponentWeight(null) + (independentColistier ? entry!.weight : 0)
 		});
 	} else if (independent > 0 || independentColistier) {
 		drafts.push({
@@ -413,6 +459,16 @@ export function contestDrafts(input: ContestInput, content: Content): Draft[] {
 		});
 	}
 	return drafts;
+}
+
+/**
+ * Aléa borné ajouté à chaque candidature au premier tour : aux municipales
+ * (B-32), plus faible, pour que le poids local et la campagne décident.
+ */
+export function contestVolatility(definition: ElectionDefinition, content: Content): number {
+	return anchoredContest(definition)
+		? content.balance.elections.contests.local.volatility
+		: content.balance.campaigns.volatility;
 }
 
 /** Contexte des tours : mode, sièges et seuils du territoire. */
@@ -501,7 +557,7 @@ export function runFirstRound(
 	rng: RngState,
 	content: Content
 ): { report: BallotReport; rng: RngState } {
-	const volatility = content.balance.campaigns.volatility;
+	const volatility = contestVolatility(input.definition, content);
 	let current = rng;
 	const drafts = contestDrafts(input, content);
 	const weights = drafts.map((draft) => {

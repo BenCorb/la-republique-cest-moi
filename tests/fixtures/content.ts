@@ -79,6 +79,14 @@ export const fixtureBalance = {
 			rankReachPercent: 80,
 			outsiderRankPenalty: 20,
 			independentReachPercent: 15,
+			local: {
+				bigPartyMinPercent: 16,
+				headPopularityPercent: 10,
+				headPreparationPercent: 8,
+				partyExponentPercent: 200,
+				volatility: 0,
+				mobilizationPercent: 40
+			},
 			listNegotiation: { baseGainPercent: 25, standingGainPercent: 50 },
 			runoffEvent: 'test.runoff',
 			merge: {
@@ -143,8 +151,7 @@ export const fixtureBalance = {
 			supportedFrom: 65,
 			disputedFrom: 40,
 			dissidentApparatus: 10,
-			refusedEvent: 'test.investiture_refused',
-			listPlaceEvent: 'test.list_place'
+			refusedEvent: 'test.investiture_refused'
 		}
 	},
 	entourage: {
@@ -1023,35 +1030,6 @@ export const fixtureEvents = {
 						hints: [],
 						costs: [],
 						effects: [{ op: 'investitureDecision', decision: 'join' }]
-					}
-				]
-			},
-			{
-				id: 'test.list_place',
-				category: 'campaign',
-				title: 'Place sur la liste',
-				text: 'Tête de liste ou place proposée.',
-				blocking: true,
-				trigger: 'followUp',
-				weight: 0,
-				priority: 44,
-				cooldownTurns: 0,
-				unique: false,
-				actors: [],
-				choices: [
-					{
-						id: 'lead',
-						label: 'Tête de liste',
-						hints: [],
-						costs: [],
-						effects: [{ op: 'listPlacement', decision: 'lead' }]
-					},
-					{
-						id: 'stay',
-						label: 'Garder la place',
-						hints: [],
-						costs: [],
-						effects: [{ op: 'listPlacement', decision: 'stay' }]
 					}
 				]
 			},

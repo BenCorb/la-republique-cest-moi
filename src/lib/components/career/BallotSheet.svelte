@@ -217,6 +217,9 @@
 								id: career.declareActionId,
 								target: ballot.ballotId
 							} as const}
+							{#if ballot.headNote}
+								<p class="text-sm text-muted" data-testid="head-note">{ballot.headNote}</p>
+							{/if}
 							<div class="flex flex-wrap items-center gap-2">
 								<ProcedureButton
 									label="Se présenter"

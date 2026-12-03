@@ -150,7 +150,6 @@ describe('campagne du colistier (B-31, N7)', () => {
 		reason: null,
 		role: 'colistier',
 		listRank: 4,
-		placementPending: false,
 		resultTurn: null
 	};
 
@@ -161,6 +160,17 @@ describe('campagne du colistier (B-31, N7)', () => {
 			characters: {}
 		};
 		const colistier = playerEntry(campaign, [], false, parts, content).weight;
+		// Aux municipales (B-32), la préparation pèse au taux d'une tête de liste municipale.
+		const local = content.balance.elections.contests.local;
+		expect(colistier).toBe((20 * local.headPreparationPercent) / 100);
+		// Ailleurs (régionales), comme la préparation d'une tête de liste ordinaire.
+		const regional = playerEntry(
+			{ ...campaign, electionId: 'election.regional' },
+			[],
+			false,
+			parts,
+			content
+		).weight;
 		const head = campaignScore(
 			{ ...campaign, role: 'head', invested: false },
 			0,
@@ -169,8 +179,8 @@ describe('campagne du colistier (B-31, N7)', () => {
 			false,
 			content
 		);
-		expect(colistier).toBe(head);
-		expect(colistier).toBe(10);
+		expect(regional).toBe(head);
+		expect(regional).toBe(10);
 	});
 
 	it('l’affiche sur les cartes qui préparent la campagne', () => {

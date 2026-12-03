@@ -1,6 +1,6 @@
 # Élections, campagnes et mandats
 
-> Fiche de fonctionnalité — état au 29 novembre 2026 (B-15). **Statut beta : en chantier (fusions de listes faites en B-15, carte de campagne en B-19).** Modèle et mode d’emploi : [README](README.md).
+> Fiche de fonctionnalité — état au 3 décembre 2026 (B-32). **Statut beta : en chantier (fusions de listes faites en B-15, carte de campagne en B-19).** Modèle et mode d’emploi : [README](README.md).
 
 ## Rôle dans le jeu
 
@@ -20,11 +20,11 @@ Le calendrier électoral, les candidatures libres, l’investiture, la campagne,
 
 ## Code
 
-- Moteur (`src/lib/game/engine/`) : `career.ts` (`negotiableCampaigns`), `ballots.ts` (`colistierRank`, `listStanding`, `negotiatedRank`), `merges.ts` (`mergeOffers`, `mergeProximity`, `drawMerge`)
-- Contenu (`src/lib/game/content/data/`) : `career.json`
-- Projection (`src/lib/game/app/`, modules `view/career.ts`, `view/merges.ts`) : `CareerView`, `BallotView`, `CampaignView`, `MandateView`, `BallotReportView`, `ballotReportView`, `MergeChoiceView`, `MergePartnerView`
-- Interface (`src/lib/components/`) : `career/ElectionsBoard.svelte`, `career/MandatesBoard.svelte`, `career/BallotReport.svelte`, `events/DecisionDialog.svelte` (choix de la liste partenaire)
-- Tests (`tests/`) : `unit/career.test.ts`, `unit/campaigns.test.ts`, `unit/ballots.test.ts`, `unit/merges.test.ts`, `unit/investiture.test.ts`, `unit/list-negotiation.test.ts`, `unit/list-placement.test.ts`, `scenarios/alpha.test.ts`
+- Moteur (`src/lib/game/engine/`) : `career.ts` (`negotiableCampaigns`, `listHeadIssue`, `resolveSuccession`), `commune.ts` (`createCommune`, `localShares`, `bigPartyIds`, `afterMunicipal`, `mayorDeparture`), `ballots.ts` (`anchoredContest`, (`colistierRank`, `listStanding`, `negotiatedRank`), `merges.ts` (`mergeOffers`, `mergeProximity`, `drawMerge`)
+- Contenu (`src/lib/game/content/data/`) : `career.json`, `profiles.json` (`territory.commune`, `leanings` des traits), `balance.json` (`elections.contests.local`)
+- Projection (`src/lib/game/app/`, modules `view/career.ts`, `view/merges.ts`) : `CareerView`, `BallotView`, `CampaignView`, `MandateView`, `BallotReportView`, `ballotReportView`, `MergeChoiceView`, `MergePartnerView`, `CommuneView` (`view/commune.ts`), `BallotView.headNote`
+- Interface (`src/lib/components/`) : `tabs/CommunePanel.svelte` (Ma commune), `career/ElectionsBoard.svelte`, `career/MandatesBoard.svelte`, `career/BallotReport.svelte`, `events/DecisionDialog.svelte` (choix de la liste partenaire)
+- Tests (`tests/`) : `unit/career.test.ts`, `unit/campaigns.test.ts`, `unit/ballots.test.ts`, `unit/merges.test.ts`, `unit/investiture.test.ts`, `unit/list-negotiation.test.ts`, `unit/list-placement.test.ts`, `unit/commune.test.ts`, `scenarios/alpha.test.ts` ; banc `npm run municipal:odds` (taux d’accès par profil)
 
 ## État V1
 
@@ -48,8 +48,17 @@ _Les règles des scrutins hors fusion restent à condenser (calendrier, forces, 
 **Investiture et place sur la liste (1er décembre 2026, demande de Ben).** Le joueur choisit toujours ce qu’il fait quand son parti ne le suit pas, au lieu d’une dissidence automatique :
 
 - **Conduire sa liste sans l’appui du parti.** Encarté avec moins de 15 d’appui de l’appareil (`investitureMinApparatus`), « Conduire sa liste ou se présenter » ne crée plus de candidature : c’est une demande au parti (`InvestitureRequest`), tranchée en fin de trimestre sans tirage (appui suffisant à ce moment-là ou non ; aux législatives et sénatoriales, l’investiture nationale reste tirée). Refusée, l’événement « L’investiture vous échappe » propose au début du trimestre suivant : **se rattacher à la liste du parti** (colistier investi, au rang qu’une place demandée aurait donné, `partyListOffer` ; indisponible à un scrutin uninominal), **partir en dissidence** (tête de sa propre liste, sans étiquette ni moyens, appareil − 10) ou **s’incliner** (appareil + 4). Une seconde candidature en tête au même scrutin est ensuite refusée.
-- **Place demandée sur la liste de son parti.** Hors investiture nationale, la candidature porte `placementPending` ; l’événement « Votre place sur la liste » propose au trimestre suivant de **prendre la tête de liste** (si l’appui de l’appareil atteint 15, `listHeadIssue` ; sinon le choix est grisé avec le chiffre manquant) ou de **garder la place proposée**. Sans carte du parti de la liste, pas de décision.
+- **Place demandée sur la liste de son parti.** Une seule porte vers la tête : « Conduire sa liste ». Une place demandée est prise telle quelle, sans décision (l’événement « Votre place sur la liste » est retiré, B-32).
 - **Bulletin de candidature.** La note de cabinet ouvre sur « Votre candidature » : rang en gros chiffre sur le bandeau à la couleur du parti (« Tête », « 7e sur 33 sièges »), tampon Investi / Dissident / Sans étiquette / Sans carte / À trancher / Non investi / Retiré, et une phrase. Le même bulletin figure dans la décision (place proposée, motifs du refus) et dans son résultat (`view/candidacy.ts`, `ListTicket.svelte`).
+
+**Accès à la mairie et couleur de la commune (B-32, paquet N1 du 3 décembre 2026, règles 0.69.0).**
+
+- **Couleur de la commune.** À la création, la commune tire sa couleur (`territory.commune.colours`) : bastion (PS, RPR ou PCF, 40 à 50 % localement, tenu depuis 20 à 34 ans), ville tenue (PS, RPR ou UDF, 30 à 38 %, 6 à 17 ans), percée du Front du Non (22 à 30 %, le maire est d’un autre parti) ou commune disputée. Le poids local de chaque parti (`leanings`, en % de sa part nationale) combine les penchants des traits de la commune (ouvrière, bourgeoise, rurale…) et un écart aléatoire de ± 30 % ; il suit ensuite les vagues nationales. Le maire sortant est un personnage nommé, de 48 à 64 ans ; les dernières municipales (1995) sont reconstituées, liste du maire en tête.
+- **Municipales ancrées** (`localAnchor`) : les listes pèsent selon les parts locales (exposant 2), la liste du maire sortant reçoit son bonus de sortant, et la tête de liste du joueur pèse popularité × 10 % + préparation plafonnée × 8 % (au lieu du score de campagne national), aléa ± 3. Un colistier compte sa préparation au même taux.
+- **Grand parti** : 16 % arrondis au national ou plus (soit plus de 15 %), statut figé à l’ouverture de la campagne (`Ballot.bigParties`, quatre trimestres avant le scrutin) et écrit sur la fiche du scrutin (« PS : grand parti (26 % au national) »). Un grand parti ne confie pas sa liste à un inconnu : la tête exige de siéger au conseil municipal ; sinon la demande est refusée et l’on se rattache à la liste (colistier, rang tiré sur toute la liste) ou l’on part en dissidence. Le maire sortant de son propre parti garde la tête, sauf s’il raccroche (d’office à 70 ans, sinon une chance sur 4, tiré à l’ouverture de la campagne et annoncé dans Ma commune). Petit parti : tête accessible avec l’appareil (15), place selon la part locale. Sans étiquette : sa propre liste, à ses frais, sans militants.
+- **Succession en cours de mandat.** Hors des quatre trimestres qui entourent une municipale, le maire part avec 2,5 % de chances par trimestre (retraite, Sénat, décès). Le conseil élit le membre de la majorité le mieux placé : score du joueur = 30 × place sur la liste (de la tête au dernier élu) + appareil × 30 % + attitude du maire × 20 % + prétention affichée ; contre celui du premier adjoint, tiré entre 25 et 50. Gagnant, le joueur devient maire ; sinon un adjoint du parti du maire lui succède. La carte « Se poser en successeur » (thème Mandat, 10 de temps, 200 €, majorité municipale sous un maire en place) ajoute 8 de prétention, jusqu’à 24.
+- **Ma commune** montre la couleur en une phrase, le maire (nom, parti, depuis quand, âge, se représente ou non), la bande du dernier premier tour, le rapport de forces local face à la part nationale et, pour un élu de la majorité, la prétention à la succession.
+- **Taux mesurés** (`npm run municipal:odds`, 300 mondes de départ, municipales de 2001) : débutant colistier d’un grand parti, siège 48 % ; colistier d’un petit parti 30 % ; débutant tête de liste d’un petit parti 34 % (mairie 0 %) ; sans étiquette 25 % ; conseiller sortant bien préparé d’un grand parti, mairie 27 % (petit parti 9 %). Cibles du paquet N1 : ≈ 1/2, ≈ 1/3, mairie presque jamais, ≈ 1/3. Avant : 69 %, 75 %, 100 % (mairie 47 %), 100 % de mairie au sortant.
 
 **Entre les deux tours.** Le joueur qualifié (10 % des suffrages au scrutin de liste, 12,5 % des inscrits à l’uninominal) ou fusionnable (5 % au scrutin de liste) décide dans l’événement bloquant « Entre les deux tours » : se maintenir, proposer une fusion, se désister. Les listes de l’ordinateur suivent leurs affinités (écart de positions ≤ 55) : un troisième se retire ou fusionne avec un allié mieux placé, une liste fusionnable rejoint l’allié qualifié le plus proche.
 
@@ -66,7 +75,8 @@ Côté moteur, la commande `chooseEvent` porte la liste sollicitée (`target`) ;
 
 ## Décisions provisoires à confirmer
 
-- Tête de liste locale au même seuil d’appareil (15) que « Conduire sa liste » ; rattachement sans effet sur l’appareil ; décision « Votre place sur la liste » posée même quand la tête est fermée (pour montrer pourquoi). Décision déléguée, provisoire.
+- Tête de liste locale au même seuil d’appareil (15) que « Conduire sa liste » ; rattachement sans effet sur l’appareil. Décision déléguée, provisoire.
+- B-32 : seuil de grand parti à 16 % arrondis, couleurs et leurs poids, maire qui raccroche (70 ans, 1 sur 4), départ en cours de mandat (2,5 % par trimestre), barème de succession et carte « Se poser en successeur » (8, plafond 24) ; maire sortant d’un petit parti trop rarement battu par son conseiller (9 %). Décision déléguée, provisoire, à valider au playtest.
 
 - Seuils de proximité (25 / 55 / 90) et chances de base (85 / 60 / 25 %) : décision déléguée, provisoire, à équilibrer en B-17.
 - « Position du parti » lue comme l’interdiction du parti du joueur (− 15 points), pas comme une stratégie nationale du parti partenaire. Décision déléguée, provisoire.

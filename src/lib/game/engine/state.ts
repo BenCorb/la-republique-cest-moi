@@ -23,7 +23,7 @@ import type {
 import { TURNS_PER_YEAR, type Turn } from './calendar.ts';
 import { createRng, nextInt, type RngState } from './random.ts';
 import { jobOffered } from './employment.ts';
-import { createCalendar } from './career.ts';
+import { createCalendar, openCampaignsAt } from './career.ts';
 import { createCast } from './characters.ts';
 import { computePopularity, startingSupports } from './supports.ts';
 import { EMPTY_FAMILY, createFamily, type FamilyRecord } from './family.ts';
@@ -33,6 +33,7 @@ import { gaugeKey } from './effects.ts';
 import { createWorld } from './world.ts';
 import { startingParameters } from './reforms.ts';
 import { createTerritory, territoryEffects, type TerritoryState } from './territory.ts';
+import { createCommune, type CommuneState, type MayorDeparture } from './commune.ts';
 import { resolveIdentity, type IdentityRequest, type PlayerIdentity } from './identity.ts';
 
 /** Version interne du format de l'état ; la compatibilité des sauvegardes suit `SAVE_VERSION` (persistance). */
@@ -312,6 +313,11 @@ export interface WorldState {
 	readonly media: Readonly<Record<string, MediaState>>;
 	/** Mémoire anti-répétition du fil de presse (P3-15). */
 	readonly press: PressMemory;
+	/**
+	 * Commune du joueur (B-32) : couleur politique, maire sortant, dernières
+	 * municipales et succession ; absente si le catalogue n'en décrit pas.
+	 */
+	readonly commune?: CommuneState | undefined;
 }
 
 /**
@@ -383,6 +389,11 @@ export interface Ballot {
 	readonly winnerPartyId: string | null;
 	/** Motif d'annulation (élection anticipée), sinon `null`. */
 	readonly cancelReason: string | null;
+	/**
+	 * Grands partis de ce scrutin (B-32), figés à l'ouverture de la campagne
+	 * (part nationale d'au moins `bigPartyMinPercent`), `null` avant.
+	 */
+	readonly bigParties: readonly string[] | null;
 	/**
 	 * Procès-verbal du scrutin sur le territoire du joueur (P3-29), établi au
 	 * vote, avec ou sans candidature du joueur ; `null` avant le vote.
@@ -515,11 +526,6 @@ export interface Campaign {
 	readonly role: 'head' | 'colistier';
 	/** Rang sur la liste, fixé à la déclaration (1 pour une tête de liste). */
 	readonly listRank: number;
-	/**
-	 * Place de colistier sur la liste de son propre parti en attente de la
-	 * décision du joueur (prendre la tête si l'appareil suit, ou garder la place).
-	 */
-	readonly placementPending: boolean;
 	/** Trimestre où le résultat est connu (fin du second tour), `null` en campagne. */
 	readonly resultTurn: Turn | null;
 }
@@ -691,12 +697,19 @@ export type PoliticalChange =
 	| { readonly kind: 'crisis'; readonly turns: number; readonly anger: number }
 	/** Avance personnelle versée à une campagne (P3-23). */
 	| { readonly kind: 'campaignAdvance'; readonly campaignId: string; readonly cents: number }
-	/** Place sur la liste du parti tranchée par le joueur : tête de liste ou place gardée. */
+	/** Poids gagné pour succéder au maire en cours de mandat (B-32). */
+	| { readonly kind: 'successorClaim'; readonly delta: number }
+	/**
+	 * Départ du maire en cours de mandat (B-32) : le conseil élit le joueur
+	 * (`successorId` nul) ou le premier adjoint ; scores comparés.
+	 */
 	| {
-			readonly kind: 'listPlacement';
-			readonly campaignId: string;
-			readonly decision: 'lead' | 'stay';
-			readonly rank: number;
+			readonly kind: 'mayorSuccession';
+			readonly departedId: string;
+			readonly reason: MayorDeparture;
+			readonly successorId: string | null;
+			readonly playerScore: number | null;
+			readonly rivalScore: number;
 	  }
 	/** Place de colistier renégociée : rang avant et après (inchangé après un raté). */
 	| {
@@ -1529,8 +1542,22 @@ function createBaseGame(config: NewGameConfig, content: Content): GameState {
 	const territory = createTerritory(config.seed, regionId, content);
 
 	// Paysage initial fixe ; seuls les dirigeants sont tirés (GDD §8.1).
-	const world = createWorld(createRng(config.seed), START_TURN, content);
-	const cast = createCast(world.characters, world.rng, START_TURN, content);
+	const created = createWorld(createRng(config.seed), START_TURN, content);
+	const cast = createCast(created.characters, created.rng, START_TURN, content);
+	// Commune (B-32) : couleur et maire sortant, sur un PRNG dérivé de la seed.
+	const commune = createCommune(
+		config.seed,
+		territory,
+		created.world,
+		cast.characters,
+		START_TURN,
+		content
+	);
+	const world = {
+		...created,
+		world: commune ? { ...created.world, commune: commune.commune } : created.world
+	};
+	const castCharacters = commune?.characters ?? cast.characters;
 
 	// Profil : effets de l'origine puis de le terrain d’engagement, dans cet ordre.
 	let player: PlayerState = {
@@ -1583,12 +1610,21 @@ function createBaseGame(config: NewGameConfig, content: Content): GameState {
 	// Famille d'origine : parents et fratrie générés.
 	const family = createFamily(
 		originId,
-		{ player, characters: cast.characters, relationships: {} },
+		{ player, characters: castCharacters, relationships: {} },
 		START_TURN,
 		cast.rng,
 		content
 	);
 	const assets = startingAssets(originId, 1, START_TURN, content);
+	// Campagnes déjà ouvertes au départ (B-32) : grands partis figés, maire qui raccroche ou non.
+	const opened = openCampaignsAt(
+		createCalendar(START_TURN, content),
+		world.world,
+		family.parts.characters,
+		START_TURN,
+		config.seed,
+		content
+	);
 	return {
 		schemaVersion: STATE_SCHEMA_VERSION,
 		turn: START_TURN,
@@ -1600,11 +1636,11 @@ function createBaseGame(config: NewGameConfig, content: Content): GameState {
 		upgrades: assets,
 		nextInstanceNumber: assets.length + 1,
 		events: { pending: [], scheduled: [], occurrences: {} },
-		world: world.world,
+		world: opened.world,
 		characters: family.parts.characters,
 		relationships: family.parts.relationships,
 		mandates: [],
-		ballots: createCalendar(START_TURN, content),
+		ballots: opened.ballots,
 		campaigns: [],
 		investitures: [],
 		appointment: null,

@@ -1,8 +1,10 @@
 /**
  * Investiture et place sur la liste : un encarté que le parti ne suit pas pour
- * conduire la liste choisit (liste du parti, dissidence, renoncement) ; une place
- * demandée sur la liste de son parti se tranche (tête de liste si l'appareil
- * suit, sinon la place proposée). La note de cabinet en donne le résultat.
+ * conduire la liste choisit (liste du parti, dissidence, renoncement). Aux
+ * municipales (B-32), une seule porte vers la tête, « Conduire sa liste » : un
+ * grand parti ne la confie pas à un inconnu, un maire sortant du parti garde la
+ * sienne ; une place demandée sur la liste ne propose plus la tête. La note de
+ * cabinet en donne le résultat.
  */
 import { describe, expect, it } from 'vitest';
 import { projectView } from '../../src/lib/game/app/view-model.ts';
@@ -25,18 +27,58 @@ const content = loadContent();
 const APPARATUS = content.balance.campaigns.apparatusGroup;
 const NEED = content.balance.campaigns.investitureMinApparatus;
 
-/** Partie au trimestre de départ, encarté au PS, avec cet appui de l'appareil. */
-function member(apparatus: number, seed = 'place-liste'): GameState {
+/**
+ * Partie au trimestre de départ, encarté (petit parti par défaut), avec cet appui
+ * de l'appareil ; le maire sortant est d'un autre parti et se représente.
+ */
+function member(apparatus: number, seed = 'place-liste', partyId = 'party.udf'): GameState {
 	const base = createGame({ seed }, content);
-	return {
-		...base,
-		player: {
-			...base.player,
-			partyId: 'party.ps',
-			affiliations: [{ partyId: 'party.ps', fromTurn: base.turn, toTurn: null }],
-			supports: { ...base.player.supports, [APPARATUS]: apparatus }
+	return withMayor(
+		{
+			...base,
+			player: {
+				...base.player,
+				partyId,
+				affiliations: [{ partyId, fromTurn: base.turn, toTurn: null }],
+				supports: { ...base.player.supports, [APPARATUS]: apparatus }
+			},
+			resources: { ...base.resources, influence: 30, politicalBudgetCents: 1_000_000 }
 		},
-		resources: { ...base.resources, influence: 30, politicalBudgetCents: 1_000_000 }
+		partyId === 'party.rpr' ? 'party.ps' : 'party.rpr'
+	);
+}
+
+/** Maire sortant de ce parti, qui se représente ou non. */
+function withMayor(state: GameState, partyId: string, standsDown = false): GameState {
+	const commune = state.world.commune!;
+	const mayorId = commune.mayorId!;
+	return {
+		...state,
+		world: {
+			...state.world,
+			commune: { ...commune, mayorPartyId: partyId, mayorStandsDown: standsDown }
+		},
+		characters: { ...state.characters, [mayorId]: { ...state.characters[mayorId]!, partyId } }
+	};
+}
+
+/** Conseiller municipal sortant (siège de la majorité depuis 1995). */
+function sortant(state: GameState): GameState {
+	return {
+		...state,
+		mandates: [
+			{
+				instanceId: 'term.1',
+				mandateId: 'mandate.municipal_councillor',
+				startTurn: -20,
+				access: 'election',
+				status: 'active',
+				endTurn: null,
+				endReason: null,
+				side: 'majority',
+				portfolio: null
+			}
+		]
 	};
 }
 
@@ -94,14 +136,14 @@ describe('conduire la liste sans l’appui du parti', () => {
 		]);
 		// La décision montre la place proposée sur la liste du parti.
 		const decision = projectView(refused, [], content).decision!;
-		expect(decision.placement).toMatchObject({ partyLabel: 'PS', headOpen: false });
+		expect(decision.placement).toMatchObject({ partyLabel: 'UDF', headOpen: false });
 		expect(decision.placement?.rank).toBeGreaterThan(1);
 		// Une seconde candidature en tête au même scrutin est refusée d'emblée.
 		expect(candidacyAgain(refused, ballotId)).toBe(false);
 
 		const offered = partyListOffer(
 			refused.ballots.find((entry) => entry.ballotId === ballotId)!,
-			'party.ps',
+			'party.udf',
 			refused.player,
 			refused.resources.influence,
 			refused.world,
@@ -113,10 +155,9 @@ describe('conduire la liste sans l’appui du parti', () => {
 			expect.objectContaining({
 				ballotId,
 				role: 'colistier',
-				partyId: 'party.ps',
+				partyId: 'party.udf',
 				invested: true,
-				listRank: offered,
-				placementPending: false
+				listRank: offered
 			})
 		]);
 		expect(joined.player.supports[APPARATUS]).toBe(refused.player.supports[APPARATUS]);
@@ -177,54 +218,48 @@ describe('conduire la liste sans l’appui du parti', () => {
 	});
 });
 
+describe('grand parti et maire sortant (B-32)', () => {
+	it('fige les grands partis à l’ouverture de la campagne', () => {
+		const start = member(NEED + 5);
+		const ballot = start.ballots.find((entry) => entry.ballotId === municipal(start))!;
+		expect(ballot.bigParties).toEqual(expect.arrayContaining(['party.ps', 'party.rpr']));
+		expect(ballot.bigParties).not.toContain('party.udf');
+	});
+
+	it('refuse la tête d’une liste de grand parti à un inconnu, la laisse au conseiller sortant', () => {
+		const start = member(NEED + 5, 'place-liste', 'party.ps');
+		const refused = play(start, [lead(municipal(start))]);
+		expect(refused.campaigns).toEqual([]);
+		expect(refused.investitures[0]).toMatchObject({ status: 'refused' });
+		expect(refused.investitures[0]!.reasons[0]).toContain('grand parti, le PS');
+		const seated = play(sortant(start), [lead(municipal(start))]);
+		expect(seated.investitures).toEqual([]);
+		expect(seated.campaigns[0]).toMatchObject({ role: 'head', invested: true });
+	});
+
+	it('laisse la tête au maire sortant du parti, sauf s’il ne se représente pas', () => {
+		const start = withMayor(sortant(member(NEED + 5)), 'party.udf');
+		const refused = play(start, [lead(municipal(start))]);
+		expect(refused.investitures[0]!.reasons[0]).toContain('maire sortant');
+		const open = play(withMayor(start, 'party.udf', true), [lead(municipal(start))]);
+		expect(open.campaigns[0]).toMatchObject({ role: 'head', invested: true });
+	});
+});
+
 describe('place demandée sur la liste de son parti', () => {
-	it('laisse prendre la tête de liste quand l’appareil suit', () => {
+	it('ne propose plus la tête : la place est prise, sans décision', () => {
 		const start = member(NEED + 5);
 		const asked = play(start, [join(municipal(start))]);
-		expect(asked.campaigns[0]).toMatchObject({ role: 'colistier', placementPending: true });
-		const view = describePendingEvent(asked, content)!;
-		expect(view.eventId).toBe(content.balance.campaigns.investiture.listPlaceEvent);
-		expect(view.choices.map((choice) => [choice.id, choice.available])).toEqual([
-			['lead', true],
-			['stay', true]
-		]);
-		const headed = choose(asked, 'lead');
-		expect(headed.campaigns[0]).toMatchObject({
-			role: 'head',
-			listRank: 1,
-			invested: true,
-			placementPending: false
-		});
+		expect(asked.campaigns[0]).toMatchObject({ role: 'colistier', invested: true });
+		expect(asked.campaigns[0]!.listRank).toBeGreaterThan(1);
+		expect(asked.events.pending).toEqual([]);
 	});
 
-	it('garde la place proposée, la tête restant fermée sans l’appui de l’appareil', () => {
-		const start = member(NEED - 5);
-		const asked = play(start, [join(municipal(start))]);
-		const rank = asked.campaigns[0]!.listRank;
-		const view = describePendingEvent(asked, content)!;
-		const head = view.choices.find((choice) => choice.id === 'lead')!;
-		expect(head.available).toBe(false);
-		expect(head.reason).toContain(`appui de l’appareil (${NEED})`);
-		expect(projectView(asked, [], content).decision?.placement).toMatchObject({
-			rank,
-			headOpen: false
-		});
-		const kept = choose(asked, 'stay');
-		expect(kept.campaigns[0]).toMatchObject({
-			role: 'colistier',
-			listRank: rank,
-			placementPending: false
-		});
-		expect(kept.events.pending).toEqual([]);
-	});
-
-	it('ne demande rien à un candidat sans carte, accueilli sur une autre liste', () => {
+	it('accueille un candidat sans carte sur une autre liste, sans décision', () => {
 		const base = createGame({ seed: 'sans-carte' }, content);
 		const state = play(base, [join(municipal(base))]);
-		expect(state.campaigns[0]).toMatchObject({ role: 'colistier', placementPending: false });
-		expect(state.events.pending.map((instance) => instance.eventId)).not.toContain(
-			content.balance.campaigns.investiture.listPlaceEvent
-		);
+		expect(state.campaigns[0]).toMatchObject({ role: 'colistier' });
+		expect(state.events.pending).toEqual([]);
 	});
 });
 
@@ -237,8 +272,8 @@ describe('note de cabinet', () => {
 		expect(note.candidacies).toEqual([
 			expect.objectContaining({
 				rankLabel: `${rank}e`,
-				partyLabel: 'PS',
-				status: 'pending'
+				partyLabel: 'UDF',
+				status: 'invested'
 			})
 		]);
 	});

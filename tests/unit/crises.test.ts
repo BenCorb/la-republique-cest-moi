@@ -26,6 +26,7 @@ import {
 	type MandateInstance,
 	type WorldState
 } from '../../src/lib/game/engine/index.ts';
+import { eligibleRandomEvents } from '../../src/lib/game/engine/events.ts';
 import { driftTrends } from '../../src/lib/game/engine/world.ts';
 import { buildCrisis } from '../../src/lib/game/app/view/world.ts';
 import { fixtureContent } from '../fixtures/content.ts';
@@ -399,5 +400,34 @@ describe('catalogue réel (B-25)', () => {
 			expect(real.events[crisis.event]?.blocking).toBe(true);
 		}
 		expect(real.balance.crises.respiteTurns).toEqual({ min: 24, max: 32 });
+	});
+
+	it('propose au chef d’un parti l’alliance avec un Front du Non au quart des voix', () => {
+		const base = createGame({ seed: 'cordon' }, real);
+		const parties = Object.fromEntries(
+			Object.entries(base.world.parties).map(([id, party]) => [
+				id,
+				{ ...party, strength: id === 'party.fn' ? 40 : 10 }
+			])
+		);
+		const leader: GameState = {
+			...base,
+			world: { ...base.world, parties },
+			player: {
+				...base.player,
+				partyId: 'party.rpr',
+				affiliations: [{ partyId: 'party.rpr', fromTurn: 0, toTurn: null }],
+				partyCareer: {
+					rank: 'leader',
+					rankSince: 0,
+					nextCongressTurn: 6,
+					bid: null,
+					retryTurn: null
+				}
+			}
+		};
+		expect(eligibleRandomEvents(leader, real)).toContain('crisis.cordon_national');
+		const member = { ...leader, player: { ...leader.player, partyCareer: null } };
+		expect(eligibleRandomEvents(member, real)).not.toContain('crisis.cordon_national');
 	});
 });

@@ -17,10 +17,8 @@ import type {
 import {
 	effectiveSystem,
 	formatTurn,
-	listHeadIssue,
 	listSystem,
 	partyListOffer,
-	pendingPlacement,
 	refusedInvestiture,
 	seatsFor
 } from '../../engine/index.ts';
@@ -55,7 +53,7 @@ export interface CandidacyTicketView {
 }
 
 /** Couleur d'un parti : rang au catalogue, palette `--color-series-1…8` (voir `party-color.ts`). */
-function seriesColor(partyId: string | null, content: Content): string {
+export function seriesColor(partyId: string | null, content: Content): string {
 	const index = partyId === null ? -1 : content.partyIds.indexOf(partyId);
 	return index >= 0 && index < 8 ? `var(--color-series-${index + 1})` : 'var(--color-muted)';
 }
@@ -142,14 +140,7 @@ export function campaignTicket(
 		ballot.filingClosesTurn >= state.turn;
 	let status: TicketStatus;
 	let text: string;
-	if (campaign.placementPending) {
-		const issue = listHeadIssue(campaign.electionId, state.player, content);
-		status = 'pending';
-		text =
-			issue === null
-				? `Le ${partyName} vous laisserait conduire la liste : tête de liste ou ${campaign.listRank}e place, à vous de trancher.`
-				: `Tête de liste hors de portée : ${issue.charAt(0).toLowerCase()}${issue.slice(1, -1).replace(' ; ', ', ')}. ${campaign.listRank}e place à confirmer.`;
-	} else if (campaign.role === 'colistier') {
+	if (campaign.role === 'colistier') {
 		status = campaign.invested ? 'invested' : 'guest';
 		text = campaign.invested
 			? `${campaign.listRank}e sur la liste du ${partyName}, avec les moyens du parti.`
@@ -236,11 +227,7 @@ export function ticketsOf(
 ): CandidacyTicketView[] {
 	const tickets = new Map<string, CandidacyTicketView>();
 	for (const change of changes) {
-		if (
-			change.kind === 'candidacy' ||
-			change.kind === 'listRank' ||
-			change.kind === 'listPlacement'
-		) {
+		if (change.kind === 'candidacy' || change.kind === 'listRank') {
 			const campaign = state.campaigns.find((entry) => entry.campaignId === change.campaignId);
 			if (campaign)
 				tickets.set(`campaign:${campaign.campaignId}`, campaignTicket(campaign, state, content));
@@ -280,8 +267,7 @@ export interface PlacementOfferView {
 
 /**
  * Offre de la décision en attente : après un refus du parti, la place qu'il
- * propose sur sa liste ; après une place demandée, le rang obtenu et la tête
- * de liste si l'appareil suit.
+ * propose sur sa liste (B-32 : la seule porte vers la tête est « Conduire sa liste »).
  */
 export function placementOffer(
 	eventId: string,
@@ -289,18 +275,6 @@ export function placementOffer(
 	content: Content
 ): PlacementOfferView | null {
 	const rules = content.balance.campaigns.investiture;
-	if (eventId === rules.listPlaceEvent) {
-		const campaign = pendingPlacement(state);
-		if (!campaign) return null;
-		const issue = listHeadIssue(campaign.electionId, state.player, content);
-		return {
-			ticket: campaignTicket(campaign, state, content),
-			partyLabel: content.parties[campaign.partyId ?? '']?.acronym ?? '',
-			rank: campaign.listRank,
-			headOpen: issue === null,
-			headReason: issue
-		};
-	}
 	if (eventId === rules.refusedEvent) {
 		const request = refusedInvestiture(state);
 		const ballot = request
