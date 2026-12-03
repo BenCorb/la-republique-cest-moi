@@ -9,6 +9,7 @@ import type {
 	Content,
 	GaugeId,
 	PartyPosture,
+	CongressMove,
 	PromiseDefinition,
 	PromiseMode,
 	PromiseStatus,
@@ -264,8 +265,46 @@ const PARTY_RANK_REASONS: Readonly<
 	congress_won: 'congrès gagné : vous prenez la tête du parti',
 	congress_lost: 'congrès perdu : la direction vous échappe',
 	ousted: 'congrès perdu : vous êtes {renversé|renversée} de la direction',
-	confirmed: 'congrès : votre direction est reconduite'
+	confirmed: 'congrès : votre direction est reconduite',
+	withdrew: 'congrès : candidature retirée contre une place au secrétariat national'
 };
+
+/**
+ * Courants du parti (B-36, textes provisoires) : un par posture de congrès, les
+ * mêmes noms dans tous les partis.
+ */
+export const PARTY_CURRENTS: Readonly<
+	Record<PartyPosture, { readonly label: string; readonly motto: string }>
+> = {
+	apparatus: {
+		label: 'Les Légitimistes',
+		motto: 'La maison d’abord : les statuts, les fédérations, et la direction tant qu’elle gagne.'
+	},
+	unity: {
+		label: 'Le Grand Rassemblement',
+		motto: 'Toutes les sensibilités, aucune aspérité : la synthèse comme mode de vie.'
+	},
+	rupture: {
+		label: 'Le Sursaut',
+		motto: 'Tout changer, en commençant par la direction. La base adore, le bureau national compte.'
+	}
+};
+
+/** Geste du congrès (B-36), en mots. */
+export function congressMoveText(move: CongressMove): string {
+	switch (move) {
+		case 'unity':
+		case 'apparatus':
+		case 'rupture':
+			return `Motion signée : ${PARTY_CURRENTS[move].label}`;
+		case 'synthesis':
+			return 'Synthèse négociée : votre rival ne mobilise plus contre vous';
+		case 'withdraw':
+			return 'Candidature retirée contre une place au secrétariat national';
+		case 'open':
+			return 'Direction ouverte à la minorité : la contestation s’adoucit';
+	}
+}
 
 /** Décisions d'investiture et de place sur la liste, en mots (choix et activités). */
 const INVESTITURE_DECISION_LABELS: Readonly<
@@ -360,9 +399,11 @@ export function describeEffect(range: EffectRange, content: Content): string {
 		case 'retire':
 			return 'Fin de carrière : retraite de la vie politique';
 		case 'partyBid':
-			return `Candidature à la direction : ${PARTY_POSTURE_LABELS[range.posture]}`;
+			return `Candidature à la direction : motion ${PARTY_CURRENTS[range.posture].label}`;
 		case 'rally':
 			return `Ralliements au congrès + ${range.value}`;
+		case 'congressMove':
+			return congressMoveText(range.move);
 		case 'successorClaim':
 			return `Successeur pressenti du maire + ${range.value}`;
 		case 'relocation':
@@ -592,8 +633,18 @@ export function politicsText(
 					return `${change.status === 'offered' ? 'proposition d’entrée au gouvernement' : change.status === 'accepted' ? 'entrée au gouvernement' : 'proposition du gouvernement déclinée'} : ${change.portfolio ? (content.portfolios[change.portfolio]?.title ?? change.portfolio) : (content.mandates[change.mandateId]?.label ?? change.mandateId).toLocaleLowerCase('fr')}`;
 				case 'partyRank':
 					return `${PARTY_RANK_REASONS[change.reason]} (${content.parties[change.partyId]?.acronym ?? change.partyId})`;
+				case 'congressMove':
+					return congressMoveText(change.move).toLocaleLowerCase('fr');
+				case 'congressVote':
+					return `congrès (${content.parties[change.partyId]?.acronym ?? change.partyId}) : motion ${PARTY_CURRENTS[change.winner].label} en tête (${change.weights[change.winner]} %)${
+						change.playerCurrent === null
+							? ''
+							: change.playerCurrent === change.winner
+								? ', la vôtre'
+								: `, la vôtre (${PARTY_CURRENTS[change.playerCurrent].label}) battue`
+					}`;
 				case 'partyBid':
-					return `candidature à la direction, ligne du ${PARTY_POSTURE_LABELS[change.posture].toLocaleLowerCase('fr')} (${countOf(change.rallies, 'ralliement')})`;
+					return `candidature à la direction, motion ${PARTY_CURRENTS[change.posture].label} (${countOf(change.rallies, 'ralliement')})`;
 				case 'runoff': {
 					const verdict = `second tour : ${RUNOFF_OUTCOMES[change.status]}${change.playerPercent === null ? '' : ` (${change.playerPercent} %)`}`;
 					if (!change.merge) return verdict;

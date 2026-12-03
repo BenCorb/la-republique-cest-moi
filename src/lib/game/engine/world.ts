@@ -30,6 +30,7 @@ import { generatePerson } from './characters.ts';
 import { withPopularity } from './supports.ts';
 import { supportCap } from './origins.ts';
 import { resolveMediaRef } from './territory.ts';
+import { startingCurrents } from './currents.ts';
 import { createRng, nextFloat, nextInt, type RngState } from './random.ts';
 import { NO_CRISES, angerIndex, angerTransfer, resolveCrisis, steerCrisis } from './crises.ts';
 import type {
@@ -634,6 +635,7 @@ export type PoliticalEffect = Extract<
 			| 'giveInterview'
 			| 'partyBid'
 			| 'rallySupport'
+			| 'congressMove'
 			| 'claimSuccession'
 			| 'steerCrisis';
 	}
@@ -650,6 +652,7 @@ export function isPoliticalEffect(effect: Effect): effect is PoliticalEffect {
 		effect.op === 'giveInterview' ||
 		effect.op === 'partyBid' ||
 		effect.op === 'rallySupport' ||
+		effect.op === 'congressMove' ||
 		effect.op === 'claimSuccession' ||
 		effect.op === 'steerCrisis'
 	);
@@ -673,6 +676,10 @@ export function partyBidIssue(player: PlayerState, turn: Turn): string | null {
 		return 'Après votre défaite, le parti attend un congrès avant une nouvelle candidature.';
 	}
 	if (career.nextCongressTurn < turn) return 'Aucun congrès programmé.';
+	// Le congrès s'ouvre ce trimestre (B-36) : les candidatures sont closes.
+	if (career.nextCongressTurn === turn) {
+		return 'Les candidatures sont closes : le congrès s’ouvre ce trimestre.';
+	}
 	return null;
 }
 
@@ -745,13 +752,16 @@ export function applyPoliticalEffect(
 					...left.player,
 					partyId,
 					affiliations: [...left.player.affiliations, { partyId, fromTurn: turn, toTurn: null }],
-					// Militant du parti (P3-34), jusqu'au prochain congrès.
+					// Militant du parti (P3-34), jusqu'au prochain congrès ; courants (B-36).
 					partyCareer: {
 						rank: 'member',
 						rankSince: turn,
 						nextCongressTurn: nextCongressAfter(turn, content),
 						bid: null,
-						retryTurn: null
+						retryTurn: null,
+						currents: startingCurrents(partyId, content),
+						current: null,
+						congressMove: null
 					}
 				},
 				world,
@@ -773,7 +783,12 @@ export function applyPoliticalEffect(
 			return {
 				player: {
 					...player,
-					partyCareer: { ...player.partyCareer, bid: { posture: effect.posture, rallies } }
+					// Le candidat porte la motion du courant de sa ligne (B-36).
+					partyCareer: {
+						...player.partyCareer,
+						bid: { posture: effect.posture, rallies },
+						current: effect.posture
+					}
 				},
 				world,
 				changes: [{ kind: 'partyBid', posture: effect.posture, rallies }]
@@ -787,6 +802,21 @@ export function applyPoliticalEffect(
 				player: { ...player, partyCareer: { ...player.partyCareer, bid: { ...bid, rallies } } },
 				world,
 				changes: [{ kind: 'partyBid', posture: bid.posture, rallies }]
+			};
+		}
+		case 'congressMove': {
+			// Congrès (B-36) : motion signée (courant), synthèse, retrait ou ouverture.
+			const career = player.partyCareer;
+			if (!career) return { player, world, changes: [] };
+			const move = effect.move;
+			const next =
+				move === 'synthesis' || move === 'withdraw' || move === 'open'
+					? { ...career, congressMove: move }
+					: { ...career, current: move };
+			return {
+				player: { ...player, partyCareer: next },
+				world,
+				changes: [{ kind: 'congressMove', move }]
 			};
 		}
 		case 'claimSuccession': {

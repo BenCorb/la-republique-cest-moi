@@ -58,7 +58,16 @@ function member(
 			...state.player,
 			partyId,
 			affiliations: [{ partyId, fromTurn: 0, toTurn: null }],
-			partyCareer: { rank, rankSince: 0, nextCongressTurn: 6, bid: null, retryTurn: null },
+			partyCareer: {
+				rank,
+				rankSince: 0,
+				nextCongressTurn: 6,
+				bid: null,
+				retryTurn: null,
+				currents: { unity: 35, apparatus: 45, rupture: 20 },
+				current: null,
+				congressMove: null
+			},
 			supports: { ...state.player.supports, [content.balance.campaigns.apparatusGroup]: apparatus }
 		}
 	};

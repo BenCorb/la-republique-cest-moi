@@ -20,6 +20,7 @@ import {
 	LEVER_SOURCES,
 	HIRE_OFFERS,
 	PARTY_POSTURES,
+	CONGRESS_MOVES,
 	ARTICLE_TONES,
 	REGIONAL_ANCHOR,
 	END_CAUSES,
@@ -237,6 +238,7 @@ export const effectSchema: z.ZodType<Effect> = z.union([
 	z.strictObject({ op: z.literal('retire') }),
 	z.strictObject({ op: z.literal('appointment'), decision: z.enum(['accept', 'decline']) }),
 	z.strictObject({ op: z.literal('rallySupport'), value: positiveInt }),
+	z.strictObject({ op: z.literal('congressMove'), move: z.enum(CONGRESS_MOVES) }),
 	z.strictObject({ op: z.literal('claimSuccession'), value: positiveInt }),
 	z.strictObject({ op: z.literal('moveTown') }),
 	z.strictObject({ op: z.literal('anointDauphin') }),
@@ -2065,7 +2067,33 @@ export const balanceSchema: z.ZodType<Balance> = z.strictObject({
 		leaderChallengeApparatus: nonNegativeInt,
 		leaderOustChancePercent: z.number().int().min(0).max(100),
 		cadreInvestitureBonus: nonNegativeInt,
-		leaderInvestitureBonus: nonNegativeInt
+		leaderInvestitureBonus: nonNegativeInt,
+		congress: z.strictObject({
+			memberEvent: contentId,
+			candidateEvent: contentId,
+			candidateRivalEvent: contentId,
+			leaderEvent: contentId,
+			quietBefore: nonNegativeInt,
+			quietAfter: nonNegativeInt,
+			startingWeights: z.strictObject({
+				unity: positiveInt,
+				apparatus: positiveInt,
+				rupture: positiveInt
+			}),
+			startingNoise: nonNegativeInt,
+			voteNoise: nonNegativeInt,
+			playerApparatusDivisor: positiveInt,
+			playerActivistsDivisor: positiveInt,
+			rivalCloutDivisor: positiveInt,
+			winnerGain: nonNegativeInt,
+			minWeight: nonNegativeInt,
+			wonApparatus: nonNegativeInt,
+			lostApparatus: nonNegativeInt,
+			currentWeightPercent: z.number().int().min(0).max(100),
+			synthesisBonus: nonNegativeInt,
+			withdrawApparatus: nonNegativeInt,
+			openOustPercent: z.number().int().min(0).max(100)
+		})
 	}),
 	finance: z.strictObject({
 		partySizePercent: z.strictObject({
@@ -2176,7 +2204,8 @@ export const rivalCatalogSchema: z.ZodType<RivalCatalog> = z.strictObject({
 			backfirePercent: rivalPercent,
 			olivePercent: rivalPercent,
 			betrayPercent: rivalPercent,
-			manoeuvres: z.record(contentId, positiveInt)
+			manoeuvres: z.record(contentId, positiveInt),
+			current: z.enum(PARTY_POSTURES)
 		})
 	),
 	dossiers: z.array(

@@ -225,7 +225,10 @@ describe('le joueur acteur du monde (B-23)', () => {
 			rankSince: 0,
 			nextCongressTurn: 12,
 			bid: null,
-			retryTurn: null
+			retryTurn: null,
+			currents: { unity: 35, apparatus: 45, rupture: 20 },
+			current: null,
+			congressMove: null
 		}
 	});
 

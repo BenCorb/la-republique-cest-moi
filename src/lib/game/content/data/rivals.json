@@ -44,7 +44,8 @@
 				"rival.poach": 2,
 				"rival.press_attack": 1,
 				"rival.rumour": 1
-			}
+			},
+			"current": "unity"
 		},
 		{
 			"id": "rival_archetype.young_wolf",
@@ -61,7 +62,8 @@
 				"rival.press_attack": 3,
 				"rival.on_your_turf": 3,
 				"rival.promotion": 1
-			}
+			},
+			"current": "rupture"
 		},
 		{
 			"id": "rival_archetype.baron",
@@ -79,7 +81,8 @@
 				"rival.poach": 2,
 				"rival.rumour": 2,
 				"rival.council_alliance": 1
-			}
+			},
+			"current": "apparatus"
 		},
 		{
 			"id": "rival_archetype.technocrat",
@@ -96,7 +99,8 @@
 				"rival.press_attack": 2,
 				"rival.promotion": 2,
 				"rival.rumour": 1
-			}
+			},
+			"current": "unity"
 		},
 		{
 			"id": "rival_archetype.tribune",
@@ -113,7 +117,8 @@
 				"rival.press_attack": 3,
 				"rival.rumour": 2,
 				"rival.on_your_turf": 2
-			}
+			},
+			"current": "rupture"
 		}
 	],
 	"dossiers": [

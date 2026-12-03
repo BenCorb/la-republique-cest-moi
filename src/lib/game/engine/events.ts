@@ -636,6 +636,11 @@ export interface FrontierInput {
 	 * ordinaire réussi, sinon remise au trimestre suivant (durée de partie).
 	 */
 	readonly manoeuvre?: ScheduledEvent | null | undefined;
+	/**
+	 * Trimestre de congrès du parti (B-36) : le congrès tient lieu d'événement,
+	 * aucun tirage ordinaire (durée de partie inchangée).
+	 */
+	readonly quiet?: boolean | undefined;
 }
 
 export interface FrontierResult {
@@ -874,7 +879,7 @@ export function resolveEventFrontier(input: FrontierInput, content: Content): Fr
 	let manoeuvreFired = false;
 	for (
 		let draw = 0;
-		draw < content.balance.events.ordinaryDrawsPerTurn && !death.cause;
+		draw < content.balance.events.ordinaryDrawsPerTurn && !death.cause && !input.quiet;
 		draw += 1
 	) {
 		if (content.balance.events.ordinaryEventChance <= 0) break;

@@ -10,7 +10,7 @@
  */
 
 /** Version des règles du moteur, enregistrée plus tard dans les sauvegardes. */
-export const RULES_VERSION = '0.72.0';
+export const RULES_VERSION = '0.73.0';
 
 export { candidacyRoleOf, negotiates } from './plan.ts';
 export {
@@ -70,7 +70,15 @@ export {
 } from './agenda.ts';
 export { eligibleRandomEvents } from './events.ts';
 export { ambitionVerdict, updateAmbition, type AmbitionVerdict } from './ambition.ts';
-export { congressAppraisal, partyLedByPlayer, resolvePartyCareer } from './party.ts';
+export {
+	congressAppraisal,
+	congressEvents,
+	congressQuiet,
+	motionsVote,
+	partyLedByPlayer,
+	resolvePartyCareer
+} from './party.ts';
+export { majorityCurrent, normalizeCurrents, startingCurrents } from './currents.ts';
 export { governmentPost, governmentStature, resolveGovernment } from './government.ts';
 export { cohabitation, primeMinisterId } from './world.ts';
 export { angerIndex, crisisActNumber, crisisRisk, inPowerPosition, partyShare } from './crises.ts';

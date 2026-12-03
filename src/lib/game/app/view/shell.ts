@@ -282,6 +282,7 @@ export type SectionId =
 	| 'promises'
 	| 'mandates'
 	| 'party'
+	| 'congress'
 	| 'polls'
 	| 'conjuncture'
 	| 'media'
@@ -366,6 +367,9 @@ export function buildSectionSummaries(
 		party: career.partyCareer
 			? `${career.partyCareer.rank} du ${career.partyCareer.party}.`
 			: `${world.affiliation.replace(/\.$/u, '')}.`,
+		congress: career.partyCareer
+			? `${career.partyCareer.congress} · ${career.partyCareer.currents.find((current) => current.majority)?.label ?? ''} à la direction.`
+			: 'Sans parti, pas de congrès.',
 		media: `${plural(outlets, 'média', 'médias')} · exposition nationale ${career.media.nationalExposure}.`,
 		health: `Santé ${view.health.value} (${view.health.label.toLocaleLowerCase('fr')}) · stress ${view.stress.value} (${view.stress.label.toLocaleLowerCase('fr')}).`,
 		justice:

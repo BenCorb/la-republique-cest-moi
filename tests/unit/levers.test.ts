@@ -145,7 +145,10 @@ describe('leviers du catalogue réel', () => {
 						rankSince: state.turn,
 						nextCongressTurn: state.turn + 4,
 						bid: null,
-						retryTurn: null
+						retryTurn: null,
+						currents: { unity: 35, apparatus: 45, rupture: 20 },
+						current: null,
+						congressMove: null
 					}
 				},
 				influence: 420,

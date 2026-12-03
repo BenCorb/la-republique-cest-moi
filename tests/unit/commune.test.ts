@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { loadContent } from '../../src/lib/game/content/load.ts';
-import { drawStandDown, localShares } from '../../src/lib/game/engine/commune.ts';
+import { drawStandDown, localShares, mayorDeparture } from '../../src/lib/game/engine/commune.ts';
 import {
 	checkInvariants,
 	chooseEventCommand,
@@ -167,6 +167,16 @@ describe('succession du maire en cours de mandat', () => {
 		expect(activeMandates(state.mandates).map((mandate) => mandate.mandateId)).toContain(
 			'mandate.mayor'
 		);
+	});
+
+	it('laisse la municipale du trimestre désigner le maire, même s’il est mort', () => {
+		const start = councillor('succession', 100);
+		const commune = start.world.commune!;
+		const mayor = start.characters[commune.mayorId!]!;
+		const characters = { ...start.characters, [mayor.id]: { ...mayor, status: 'dead' as const } };
+		const turn = start.turn + 20;
+		expect(mayorDeparture(commune, characters, turn, turn + 4, 's', content)).toBe('dead');
+		expect(mayorDeparture(commune, characters, turn, turn, 's', content)).toBeNull();
 	});
 
 	it('élit le premier adjoint quand le joueur ne pèse pas', () => {

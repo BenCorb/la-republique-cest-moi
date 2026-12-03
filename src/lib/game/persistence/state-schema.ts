@@ -127,12 +127,30 @@ const politicalChange = z.discriminatedUnion('kind', [
 		kind: z.literal('partyRank'),
 		partyId: id,
 		rank: z.enum(['member', 'cadre', 'leader']),
-		reason: z.enum(['promotion', 'congress_won', 'congress_lost', 'ousted', 'confirmed'])
+		reason: z.enum([
+			'promotion',
+			'congress_won',
+			'congress_lost',
+			'ousted',
+			'confirmed',
+			'withdrew'
+		])
 	}),
 	z.strictObject({
 		kind: z.literal('partyBid'),
 		posture: z.enum(['unity', 'apparatus', 'rupture']),
 		rallies: int
+	}),
+	z.strictObject({
+		kind: z.literal('congressMove'),
+		move: z.enum(['unity', 'apparatus', 'rupture', 'synthesis', 'withdraw', 'open'])
+	}),
+	z.strictObject({
+		kind: z.literal('congressVote'),
+		partyId: id,
+		winner: z.enum(['unity', 'apparatus', 'rupture']),
+		playerCurrent: z.enum(['unity', 'apparatus', 'rupture']).nullable(),
+		weights: z.strictObject({ unity: int, apparatus: int, rupture: int })
 	}),
 	z.strictObject({
 		kind: z.literal('investiture'),
@@ -579,7 +597,10 @@ export const gameStateSchema: z.ZodType<GameState> = z.strictObject({
 				bid: z
 					.strictObject({ posture: z.enum(['unity', 'apparatus', 'rupture']), rallies: int })
 					.nullable(),
-				retryTurn: int.nullable()
+				retryTurn: int.nullable(),
+				currents: z.strictObject({ unity: int, apparatus: int, rupture: int }),
+				current: z.enum(['unity', 'apparatus', 'rupture']).nullable(),
+				congressMove: z.enum(['synthesis', 'withdraw', 'open']).nullable()
 			})
 			.nullable(),
 		partyId: id.nullable(),

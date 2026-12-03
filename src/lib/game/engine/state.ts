@@ -9,6 +9,7 @@ import type { GameCommand } from './commands.ts';
 import type {
 	JobSchedule,
 	PartyPosture,
+	CongressMove,
 	ArticleTone,
 	ArticleTopic,
 	Content,
@@ -162,6 +163,15 @@ export interface PartyCareer {
 	readonly bid: { readonly posture: PartyPosture; readonly rallies: number } | null;
 	/** Premier congrès où une nouvelle candidature est possible après une défaite. */
 	readonly retryTurn: Turn | null;
+	/**
+	 * Courants du parti (B-36) : poids de chacun (somme 100), rejoués au vote des
+	 * motions de chaque congrès. Le plus lourd tient la direction.
+	 */
+	readonly currents: Readonly<Record<PartyPosture, number>>;
+	/** Courant du joueur : la dernière motion signée ou la ligne de sa candidature. */
+	readonly current: PartyPosture | null;
+	/** Geste du congrès en cours (synthèse, retrait, ouverture), remis à zéro au congrès. */
+	readonly congressMove: Exclude<CongressMove, PartyPosture> | null;
 }
 
 /** Liens familiaux du joueur : identifiants de personnages (P2-08). */
@@ -828,10 +838,21 @@ export type PoliticalChange =
 			readonly kind: 'partyRank';
 			readonly partyId: string;
 			readonly rank: PartyRank;
-			readonly reason: 'promotion' | 'congress_won' | 'congress_lost' | 'ousted' | 'confirmed';
+			readonly reason:
+				'promotion' | 'congress_won' | 'congress_lost' | 'ousted' | 'confirmed' | 'withdrew';
 	  }
 	/** Candidature à la direction déclarée ou renforcée (P3-34). */
 	| { readonly kind: 'partyBid'; readonly posture: PartyPosture; readonly rallies: number }
+	/** Geste du congrès (B-36) : motion signée, synthèse, retrait, ouverture. */
+	| { readonly kind: 'congressMove'; readonly move: CongressMove }
+	/** Vote des motions au congrès (B-36) : courant arrivé en tête et sort de la motion du joueur. */
+	| {
+			readonly kind: 'congressVote';
+			readonly partyId: string;
+			readonly winner: PartyPosture;
+			readonly playerCurrent: PartyPosture | null;
+			readonly weights: Readonly<Record<PartyPosture, number>>;
+	  }
 	/** Second tour tranché après la décision du joueur (P3-29), fusion tentée comprise (B-15). */
 	| {
 			readonly kind: 'runoff';

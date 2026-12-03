@@ -1,0 +1,399 @@
+{
+	"events": [
+		{
+			"id": "party.congress_motions",
+			"category": "party",
+			"title": "Congrès : {player_party}",
+			"text": "Le congrès s’ouvre dans un palais des congrès de province, sous une banderole « {player_party}, l’avenir ensemble ». Trois motions se disputent les militants : les Légitimistes de {player_party_leader}, le Grand Rassemblement et le Sursaut. Chaque motion vous fait les yeux doux ; le buffet aussi.",
+			"blocking": true,
+			"trigger": "followUp",
+			"weight": 0,
+			"priority": 18,
+			"cooldownTurns": 0,
+			"unique": false,
+			"when": {
+				"op": "eq",
+				"stat": "player.affiliated",
+				"value": 1
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "apparatus",
+					"label": "Signer la motion des Légitimistes",
+					"hints": ["Bien vu de la direction", "Gagnant si l’appareil l’emporte, comme d’habitude"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "congressMove",
+							"move": "apparatus"
+						},
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": 2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 2
+						}
+					],
+					"outcome": [
+						"Vous signez en bas de la page 34, juste après le trésorier fédéral. Le premier secrétaire vous serre la main sans savoir votre nom, mais il le saura."
+					]
+				},
+				{
+					"id": "unity",
+					"label": "Signer la motion du Grand Rassemblement",
+					"hints": ["Une motion qui ne fâche personne", "Votre image y gagne un peu"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "congressMove",
+							"move": "unity"
+						},
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": 2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 2
+						}
+					],
+					"outcome": [
+						"Le texte tient en quarante pages et ne contient aucune phrase avec laquelle on puisse être en désaccord. Vous voilà rassembleur, au moins sur le papier."
+					]
+				},
+				{
+					"id": "rupture",
+					"label": "Signer la motion du Sursaut",
+					"hints": [
+						"La base adore",
+						"Le bureau national prend note",
+						"Risqué si la motion est battue"
+					],
+					"costs": [],
+					"effects": [
+						{
+							"op": "congressMove",
+							"move": "rupture"
+						},
+						{
+							"op": "addSupport",
+							"group": "support.activists",
+							"value": 3
+						},
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": -2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 3
+						}
+					],
+					"outcome": [
+						"Votre nom s’affiche en tête des signataires du Sursaut. Dans la salle, les jeunes militants applaudissent ; au premier rang, on note."
+					]
+				},
+				{
+					"id": "buffet",
+					"label": "Rester près du buffet",
+					"hints": ["Repos relatif", "Aucune motion ne vous engage"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": -3
+						}
+					],
+					"outcome": [
+						"Trois jours de congrès, quatre plateaux de petits fours, aucune signature. Personne ne pourra vous reprocher d’avoir choisi le mauvais camp."
+					]
+				}
+			]
+		},
+		{
+			"id": "party.congress_candidate",
+			"category": "party",
+			"title": "Congrès : la nuit des synthèses",
+			"text": "Votre motion est déposée, vos ralliements comptés, vos fédérations briefées. Vers deux heures du matin, dans un couloir du palais des congrès, un émissaire d’une motion concurrente vous propose « de parler ». Le vote des militants est dans six heures.",
+			"blocking": true,
+			"trigger": "followUp",
+			"weight": 0,
+			"priority": 18,
+			"cooldownTurns": 0,
+			"unique": false,
+			"when": {
+				"op": "eq",
+				"stat": "player.affiliated",
+				"value": 1
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "vote",
+					"label": "Refuser toute synthèse et aller au vote",
+					"hints": ["Tout se joue sur votre motion", "Pas de dette envers personne"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 4
+						}
+					],
+					"outcome": [
+						"Vous fermez la porte de la commission des résolutions et allez dormir trois heures. Le vote des militants tranchera."
+					]
+				},
+				{
+					"id": "synthesis",
+					"label": "Négocier une synthèse de nuit",
+					"hints": ["Vos chances montent", "Il faudra partager les postes"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "congressMove",
+							"move": "synthesis"
+						},
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": -2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 3
+						}
+					],
+					"outcome": [
+						"À quatre heures du matin, la commission des résolutions accouche d’une motion de synthèse. Elle dit tout et son contraire ; elle vous rapporte des voix."
+					]
+				},
+				{
+					"id": "withdraw",
+					"label": "Se retirer contre une place au secrétariat national",
+					"hints": [
+						"Plus de défaite possible à ce congrès",
+						"L’appareil apprécie le geste",
+						"La direction vous échappe, cette fois"
+					],
+					"costs": [],
+					"effects": [
+						{
+							"op": "congressMove",
+							"move": "withdraw"
+						},
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": 3
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 1
+						}
+					],
+					"outcome": [
+						"Vous annoncez votre retrait « dans l’intérêt du parti ». Le lendemain, un secrétariat national aux « territoires de demain » vous attend, avec un bureau et une plaque."
+					]
+				}
+			]
+		},
+		{
+			"id": "party.congress_candidate_rival",
+			"category": "party",
+			"title": "Congrès : la nuit des synthèses",
+			"text": "Votre motion est déposée, vos ralliements comptés. Vers deux heures du matin, {rival} vous attend devant la machine à café de la commission des résolutions : « On pourrait éviter de s’entretuer devant les caméras. » Le vote des militants est dans six heures.",
+			"blocking": true,
+			"trigger": "followUp",
+			"weight": 0,
+			"priority": 18,
+			"cooldownTurns": 0,
+			"unique": false,
+			"when": {
+				"op": "eq",
+				"stat": "player.affiliated",
+				"value": 1
+			},
+			"actors": [
+				{
+					"role": "rival",
+					"tags": ["politician"]
+				}
+			],
+			"choices": [
+				{
+					"id": "vote",
+					"label": "Refuser toute synthèse et aller au vote",
+					"hints": ["Tout se joue sur votre motion", "Pas de dette envers personne"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 4
+						}
+					],
+					"outcome": [
+						"Vous fermez la porte de la commission des résolutions et allez dormir trois heures. Le vote des militants tranchera."
+					]
+				},
+				{
+					"id": "synthesis",
+					"label": "Négocier une synthèse avec {rival}",
+					"hints": ["Vos chances montent", "{rival} reste dans le jeu, et s’en souviendra"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "congressMove",
+							"move": "synthesis"
+						},
+						{
+							"op": "addRelation",
+							"role": "rival",
+							"value": 5,
+							"memory": "Une synthèse au congrès, à quatre heures du matin : chacun a cédé quelque chose."
+						},
+						{
+							"op": "rivalClout",
+							"value": 4
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 3
+						}
+					],
+					"outcome": [
+						"À quatre heures du matin, {rival} et vous tombez d’accord sur un texte que personne ne relira. On parle de « motion unique ». On parlera surtout du partage des secrétariats nationaux."
+					]
+				},
+				{
+					"id": "withdraw",
+					"label": "Se retirer contre une place au secrétariat national",
+					"hints": [
+						"Plus de défaite possible à ce congrès",
+						"L’appareil apprécie le geste",
+						"La direction vous échappe, cette fois"
+					],
+					"costs": [],
+					"effects": [
+						{
+							"op": "congressMove",
+							"move": "withdraw"
+						},
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": 3
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 1
+						}
+					],
+					"outcome": [
+						"Vous annoncez votre retrait « dans l’intérêt du parti ». Le lendemain, un secrétariat national aux « territoires de demain » vous attend, avec un bureau et une plaque."
+					]
+				}
+			]
+		},
+		{
+			"id": "party.congress_leader",
+			"category": "party",
+			"title": "Congrès : votre direction en jeu",
+			"text": "C’est votre congrès : votre motion d’orientation, votre discours de clôture, votre photo sur la tribune. Dans les couloirs, une minorité réclame « des places, et un peu d’air ». La presse compte déjà les signatures des frondeurs.",
+			"blocking": true,
+			"trigger": "followUp",
+			"weight": 0,
+			"priority": 18,
+			"cooldownTurns": 0,
+			"unique": false,
+			"when": {
+				"op": "eq",
+				"stat": "player.affiliated",
+				"value": 1
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "open",
+					"label": "Ouvrir la direction à la minorité",
+					"hints": ["La fronde se calme", "Votre autorité s’en ressent"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "congressMove",
+							"move": "open"
+						},
+						{
+							"op": "addSupport",
+							"group": "support.activists",
+							"value": 2
+						},
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": -2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 2
+						}
+					],
+					"outcome": [
+						"Trois frondeurs entrent au bureau national et découvrent les réunions du lundi matin. La contestation fond comme un petit four oublié au soleil."
+					]
+				},
+				{
+					"id": "hold",
+					"label": "Tenir la ligne",
+					"hints": [
+						"L’appareil vous suit",
+						"La presse parle de caporalisme",
+						"Si votre motion est battue, la contestation sera rude"
+					],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": 3
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 3
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 4
+						}
+					],
+					"outcome": [
+						"Vous refusez la moindre concession à la tribune. L’ordre règne ; un éditorialiste parle de « caporalisme », et vous découpez l’article."
+					]
+				}
+			]
+		}
+	]
+}

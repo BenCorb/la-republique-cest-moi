@@ -184,6 +184,7 @@ function run(seed: string, config: ProbeConfig, content: Content) {
 				: state.end.reason
 			: null,
 		minutes: estimateActiveMinutes(state.turn - start, decisions, alerts),
+		decisions,
 		snapshots,
 		final: snapshot(state, content),
 		unpaidQuarters: quarters.filter((entry) => entry.economy.lifestyle.unpaid).length,
@@ -258,7 +259,7 @@ if (process.argv.includes('--json')) {
 		const asked = group.reduce((sum, result) => sum + result.investitures.asked, 0);
 		const granted = group.reduce((sum, result) => sum + result.investitures.granted, 0);
 		lines.push(
-			`${name} (${group.length} carrières) : ${median(group.map((r) => r.minutes))} min, ${median(group.map((r) => r.turns))} trimestres, fin à ${median(group.map((r) => r.age))} ans ; erreurs ${count((r) => r.error !== null)}`,
+			`${name} (${group.length} carrières) : ${median(group.map((r) => r.minutes))} min, ${median(group.map((r) => r.turns))} trimestres, fin à ${median(group.map((r) => r.age))} ans, ${median(group.map((r) => r.decisions))} décisions ; erreurs ${count((r) => r.error !== null)}`,
 			`  Parlement ${count((r) => r.firstParliament !== null)}, gouvernement ${count((r) => r.firstGovernment !== null)} (médiane ${median(group.map((r) => r.firstGovernment))} trimestres), Matignon ${count((r) => r.primeMinister !== null)} ; investitures accordées ${asked ? Math.round((granted * 100) / asked) : 0} % ; trimestres en emploi ${median(group.map((r) => r.employedQuarters))}`
 		);
 		for (const checkpoint of CHECKPOINTS) {

@@ -204,7 +204,10 @@ describe('gouvernement (P3-35)', () => {
 				rankSince: 0,
 				nextCongressTurn: 6,
 				bid: null,
-				retryTurn: null
+				retryTurn: null,
+				currents: { unity: 35, apparatus: 45, rupture: 20 },
+				current: null,
+				congressMove: null
 			}
 		};
 		const formed = resolveGovernment(
@@ -260,7 +263,10 @@ describe('gouvernement (P3-35)', () => {
 				rankSince: 0,
 				nextCongressTurn: 6,
 				bid: null,
-				retryTurn: null
+				retryTurn: null,
+				currents: { unity: 35, apparatus: 45, rupture: 20 },
+				current: null,
+				congressMove: null
 			}
 		};
 		const rules = (government: Partial<Content['balance']['government']>): Content => ({

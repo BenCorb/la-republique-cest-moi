@@ -2294,6 +2294,11 @@ export function validateContent(raw: RawContent): ContentValidation {
 				balance.data.elections.contests.runoffEvent,
 				balance.data.campaigns.investiture.refusedEvent,
 				balance.data.government.appointmentEvent,
+				// Congrès du parti (B-36), programmé par la carrière partisane.
+				balance.data.partyCareer.congress.memberEvent,
+				balance.data.partyCareer.congress.candidateEvent,
+				balance.data.partyCareer.congress.candidateRivalEvent,
+				balance.data.partyCareer.congress.leaderEvent,
 				// Krach d'une grande crise (B-25), programmé par le monde.
 				...world.data.crises.map((crisis) => crisis.event),
 				// Manœuvres des rivaux (B-33), programmées par le moteur des rivaux.

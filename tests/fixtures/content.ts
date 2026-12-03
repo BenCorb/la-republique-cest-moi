@@ -295,7 +295,29 @@ export const fixtureBalance = {
 		leaderChallengeApparatus: 25,
 		leaderOustChancePercent: 35,
 		cadreInvestitureBonus: 10,
-		leaderInvestitureBonus: 30
+		leaderInvestitureBonus: 30,
+		congress: {
+			memberEvent: 'party.congress_motions',
+			candidateEvent: 'party.congress_candidate',
+			candidateRivalEvent: 'party.congress_candidate_rival',
+			leaderEvent: 'party.congress_leader',
+			quietBefore: 0,
+			quietAfter: 0,
+			startingWeights: { unity: 35, apparatus: 45, rupture: 20 },
+			startingNoise: 6,
+			voteNoise: 8,
+			playerApparatusDivisor: 10,
+			playerActivistsDivisor: 50,
+			rivalCloutDivisor: 6,
+			winnerGain: 6,
+			minWeight: 10,
+			wonApparatus: 3,
+			lostApparatus: 3,
+			currentWeightPercent: 40,
+			synthesisBonus: 5,
+			withdrawApparatus: 6,
+			openOustPercent: 50
+		}
 	},
 	finance: {
 		partySizePercent: { medium: 10, large: 40 },

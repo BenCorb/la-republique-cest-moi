@@ -1377,7 +1377,7 @@ export function resolveDeadlines(
 		turn,
 		currentRng,
 		content,
-		congressRivalPoints(currentWorld, characters, player, turn, content)?.points ?? 0
+		congressRivalPoints(currentWorld, characters, player, turn, content)
 	);
 	player = party.player;
 	currentRng = party.rng;

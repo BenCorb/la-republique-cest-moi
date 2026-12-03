@@ -32,9 +32,16 @@
 	 */
 	interface Props {
 		session: GameSession;
+		/** Arènes montrées (B-36 : le rival au parti dans Mon parti), toutes par défaut. */
+		arenas?: readonly string[] | null;
 	}
 
-	let { session }: Props = $props();
+	let { session, arenas = null }: Props = $props();
+	const slots = $derived(
+		(session.snapshot.view?.rivals?.slots ?? []).filter(
+			(slot) => arenas === null || arenas.includes(slot.arena)
+		)
+	);
 	const rivals = $derived(session.snapshot.view?.rivals ?? null);
 	let chosen = $state<string | null>(null);
 	const rival = $derived(
@@ -83,7 +90,7 @@
 
 {#if rivals?.enabled}
 	<ul class="rc-hand" aria-label="Rivaux">
-		{#each rivals.slots as slot (slot.arena)}
+		{#each slots as slot (slot.arena)}
 			{@const entry = slot.rival}
 			<li data-testid="rival-slot-{slot.arena}">
 				{#if entry}
@@ -121,7 +128,7 @@
 			</li>
 		{/each}
 	</ul>
-	{#if rivals.former.length > 0}
+	{#if arenas === null && rivals.former.length > 0}
 		<p class="text-sm text-muted" data-testid="former-rivals">
 			<span class="font-semibold text-ink">Anciens rivaux :</span>
 			{rivals.former.map((entry) => `${entry.name} (${entry.outcome})`).join(' ; ')}.

@@ -14,6 +14,7 @@ import {
 	type GaugeId,
 	type IndicatorId,
 	type PartyPosture,
+	type CongressMove,
 	type ResourceId,
 	type RivalStance,
 	type RunoffDecision
@@ -62,6 +63,8 @@ export type EffectRange =
 	/** Candidature à la direction du parti et ralliements (P3-34). */
 	| { readonly kind: 'partyBid'; readonly posture: PartyPosture }
 	| { readonly kind: 'rally'; readonly value: number }
+	/** Geste du congrès (B-36). */
+	| { readonly kind: 'congressMove'; readonly move: CongressMove }
 	/** Poids gagné pour succéder au maire (B-32). */
 	| { readonly kind: 'successorClaim'; readonly value: number }
 	/** Déménagement (B-35) : changer de ville, adouber un dauphin. */
@@ -350,6 +353,8 @@ export function effectRange(effect: Effect): EffectRange {
 			return { kind: 'partyBid', posture: effect.posture };
 		case 'rallySupport':
 			return { kind: 'rally', value: effect.value };
+		case 'congressMove':
+			return { kind: 'congressMove', move: effect.move };
 		case 'claimSuccession':
 			return { kind: 'successorClaim', value: effect.value };
 		case 'moveTown':
@@ -404,6 +409,7 @@ export function resolveEffect(effect: Effect, rng: RngState): ResolvedEffect {
 		case 'giveInterview':
 		case 'partyBid':
 		case 'rallySupport':
+		case 'congressMove':
 		case 'claimSuccession':
 		case 'steerCrisis':
 			return { kind: 'politics', effect, rng };

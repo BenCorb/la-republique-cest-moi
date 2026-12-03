@@ -43,7 +43,7 @@ import { resolvePromises } from './promises.ts';
 import { resolvePress } from './press.ts';
 import { effectiveContent, resolveReforms } from './reforms.ts';
 import { resolveActivists } from './activists.ts';
-import { partyLedByPlayer } from './party.ts';
+import { congressEvents, congressQuiet, partyLedByPlayer } from './party.ts';
 import { partyPull } from './landscape.ts';
 import { inPowerPosition } from './crises.ts';
 import { resolveGovernment } from './government.ts';
@@ -584,9 +584,19 @@ function commitTurn(
 									actors: {}
 								})),
 								// Main tendue ou trahison d'un rival (B-33), au début de T+1.
-								...(rivals?.scheduled ?? [])
+								...(rivals?.scheduled ?? []),
+								// Congrès du parti (B-36) : sa décision au début du trimestre du congrès.
+								...congressEvents(
+									activists.player,
+									rivals?.world ?? reforms.parts.world,
+									rivals?.characters ?? settled.entourage.characters,
+									nextTurn,
+									content
+								)
 							]
 						},
+						// Trimestres du congrès (B-36) : pas de tirage ordinaire.
+						quiet: congressQuiet(activists.player, nextTurn, content),
 						// Manœuvre prête (B-33) : à la place d'un tirage ordinaire réussi.
 						manoeuvre: rivals?.manoeuvre?.event ?? null,
 						world: rivals?.world ?? reforms.parts.world,

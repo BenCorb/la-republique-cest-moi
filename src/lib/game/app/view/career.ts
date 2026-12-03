@@ -4,7 +4,7 @@
  * Partie de la projection publique (`PlayerView`, ARCHITECTURE.md §9) : fonctions pures,
  * sans PRNG ni information cachée. Point d’entrée : `../view-model.ts`.
  */
-import type { Content } from '../../content/types.ts';
+import { PARTY_POSTURES, type Content, type PartyPosture } from '../../content/types.ts';
 import type {
 	Ballot,
 	BallotContestant,
@@ -37,7 +37,7 @@ import {
 import { countOf, formatMoney } from '../format.ts';
 import { anchoredContest } from '../../engine/ballots.ts';
 import { bigPartyIds } from '../../engine/commune.ts';
-import { listHeadIssue, partyShare, townSize } from '../../engine/index.ts';
+import { listHeadIssue, majorityCurrent, partyShare, townSize } from '../../engine/index.ts';
 import { addability } from './agenda.ts';
 import type { MediaView } from './media.ts';
 import { buildMedia } from './media.ts';
@@ -48,7 +48,7 @@ import {
 	ACTION_FORMAT_LABELS,
 	INVESTITURE_STATUS_TEXT,
 	MANDATE_END_LABELS,
-	PARTY_POSTURE_LABELS,
+	PARTY_CURRENTS,
 	PARTY_RANK_LABELS,
 	REPORT_SYSTEMS,
 	advanceLabel,
@@ -178,6 +178,26 @@ export interface PartyCareerView {
 	readonly factors: readonly { readonly label: string; readonly favorable: boolean }[];
 	/** Délai après une défaite, en clair, sinon `null`. */
 	readonly retry: string | null;
+	/** Où en est le congrès (B-36) : dans N trimestres, campagne des motions, ce trimestre. */
+	readonly congressPhase: string;
+	/** Ce que le joueur jouera au congrès, selon son rang. */
+	readonly congressRole: string;
+	/** Courants du parti (B-36), du plus lourd au plus léger. */
+	readonly currents: readonly PartyCurrentView[];
+	/** Dernier vote des motions, en clair, sinon `null`. */
+	readonly lastVote: string | null;
+}
+
+/** Courant du parti (B-36) : poids public, direction, courant du joueur, rival qui le porte. */
+export interface PartyCurrentView {
+	readonly id: PartyPosture;
+	readonly label: string;
+	readonly motto: string;
+	readonly weight: number;
+	readonly majority: boolean;
+	readonly mine: boolean;
+	/** Rival au parti qui porte cette motion, sinon `null`. */
+	readonly rival: string | null;
 }
 
 export interface CareerView {
@@ -771,14 +791,61 @@ export function buildCareer(
 							: null
 					)
 				: null;
+			const until = party.nextCongressTurn - state.turn;
+			const rivalName = rivalCharacter ? displayName(rivalCharacter) : null;
+			// Courant que porte le rival : celui de son archétype, ou le vôtre s'il est rallié.
+			const rivalCurrent = rival ? (rival.current ?? party.current) : null;
+			const majority = majorityCurrent(party.currents);
+			const lastVote = [...state.history]
+				.reverse()
+				.flatMap((entry) =>
+					entry.type === 'turn.resolved'
+						? (entry.deadlines?.mandates ?? []).filter((change) => change.kind === 'congressVote')
+						: []
+				)[0];
 			return {
 				party: content.parties[state.player.partyId]?.name ?? state.player.partyId,
 				rank: PARTY_RANK_LABELS[party.rank],
 				since: `depuis le ${formatTurn(party.rankSince)}`,
 				congress: `Prochain congrès : ${formatTurn(party.nextCongressTurn)}`,
 				bid: party.bid
-					? `Candidature à la direction, ligne du ${PARTY_POSTURE_LABELS[party.bid.posture].toLocaleLowerCase('fr')} · ${countOf(party.bid.rallies, 'ralliement')}`
+					? `Candidature à la direction, motion ${PARTY_CURRENTS[party.bid.posture].label} · ${countOf(party.bid.rallies, 'ralliement')}`
 					: null,
+				congressPhase:
+					until <= 0
+						? 'Congrès ce trimestre'
+						: until <= content.balance.partyCareer.congress.quietBefore
+							? 'Campagne des motions'
+							: `Dans ${countOf(until, 'trimestre')}`,
+				congressRole:
+					party.rank === 'leader'
+						? 'Votre direction se joue : ouvrir à la minorité ou tenir la ligne.'
+						: party.bid
+							? 'Votre motion contre les autres : aller au vote, négocier une synthèse ou se retirer.'
+							: party.rank === 'cadre'
+								? 'Signer une motion ; déclarer avant le congrès une candidature à la direction (agenda, thème Parti).'
+								: 'Signer une motion, ou rester près du buffet.',
+				currents: [...PARTY_POSTURES]
+					.sort((a, b) => party.currents[b] - party.currents[a])
+					.map((id) => ({
+						id,
+						label: PARTY_CURRENTS[id].label,
+						motto: PARTY_CURRENTS[id].motto,
+						weight: party.currents[id],
+						majority: id === majority,
+						mine: party.current === id,
+						rival: rivalCurrent === id ? rivalName : null
+					})),
+				lastVote:
+					lastVote?.kind === 'congressVote'
+						? `Dernier congrès : motion ${PARTY_CURRENTS[lastVote.winner].label} en tête${
+								lastVote.playerCurrent === null
+									? ''
+									: lastVote.playerCurrent === lastVote.winner
+										? ', la vôtre'
+										: ', la vôtre battue'
+							}.`
+						: null,
 				appraisal: appraisal?.label ?? null,
 				factors: appraisal?.factors ?? [],
 				retry:

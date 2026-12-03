@@ -319,6 +319,12 @@ export type Effect =
 	| { readonly op: 'retire' }
 	| { readonly op: 'appointment'; readonly decision: 'accept' | 'decline' }
 	| { readonly op: 'rallySupport'; readonly value: number }
+	/**
+	 * Congrès du parti (B-36) : signer la motion d'un courant (`unity`,
+	 * `apparatus`, `rupture`), négocier une synthèse ou se retirer (candidat),
+	 * ouvrir la direction à la minorité (chef).
+	 */
+	| { readonly op: 'congressMove'; readonly move: CongressMove }
 	/** Se poser en successeur du maire (B-32) : poids gagné pour la succession en cours de mandat. */
 	| { readonly op: 'claimSuccession'; readonly value: number }
 	/** Viser une autre ville (B-35) : déménager dans la ville choisie (`target: 'city'`). */
@@ -1697,6 +1703,57 @@ export type PartyPosture = 'unity' | 'apparatus' | 'rupture';
 export const PARTY_POSTURES = ['unity', 'apparatus', 'rupture'] as const;
 
 /**
+ * Geste du joueur au congrès (B-36) : une posture signe la motion du courant
+ * correspondant ; `synthesis` et `withdraw` pour un candidat, `open` pour le chef.
+ */
+export type CongressMove = PartyPosture | 'synthesis' | 'withdraw' | 'open';
+export const CONGRESS_MOVES = [...PARTY_POSTURES, 'synthesis', 'withdraw', 'open'] as const;
+
+/**
+ * Congrès joué en décisions et courants (B-36, décisions déléguées provisoires).
+ * Trois courants par parti, un par posture ; leurs poids (somme 100) se
+ * rejouent à chaque congrès au vote des motions.
+ */
+export interface CongressBalance {
+	/** Décision du congrès selon le rang : militant ou cadre, candidat, chef. */
+	readonly memberEvent: string;
+	readonly candidateEvent: string;
+	/** Variante du candidat face au rival au parti (rôle `rival`) : la synthèse se négocie avec lui. */
+	readonly candidateRivalEvent: string;
+	readonly leaderEvent: string;
+	/**
+	 * Trimestres sans tirage ordinaire autour du congrès (le congrès en tient lieu) :
+	 * avant (campagne des motions), celui du congrès, après (trêve).
+	 */
+	readonly quietBefore: number;
+	readonly quietAfter: number;
+	/** Poids des courants à l'adhésion, avant un aléa de ± `startingNoise` dérivé du parti. */
+	readonly startingWeights: Readonly<Record<PartyPosture, number>>;
+	readonly startingNoise: number;
+	/** Aléa du vote des motions (± points), dérivé de la graine. */
+	readonly voteNoise: number;
+	/** Poids apporté par le joueur à sa motion : appareil / diviseur, militants / diviseur. */
+	readonly playerApparatusDivisor: number;
+	readonly playerActivistsDivisor: number;
+	/** Poids apporté par le rival au parti à sa motion : son poids / diviseur. */
+	readonly rivalCloutDivisor: number;
+	/** Points gagnés par la motion arrivée en tête, pris aux autres ; plancher d'un courant. */
+	readonly winnerGain: number;
+	readonly minWeight: number;
+	/** Appui de l'appareil gagné ou perdu selon le sort de la motion signée. */
+	readonly wonApparatus: number;
+	readonly lostApparatus: number;
+	/** Candidat : part (en %) de l'écart entre le poids de son courant et 33 ajoutée à sa chance. */
+	readonly currentWeightPercent: number;
+	/** Synthèse de nuit : chance ajoutée et rival neutralisé. */
+	readonly synthesisBonus: number;
+	/** Retrait contre une place au secrétariat national : appui de l'appareil gagné. */
+	readonly withdrawApparatus: number;
+	/** Chef qui ouvre la direction : chance d'être renversé multipliée par ce pourcentage. */
+	readonly openOustPercent: number;
+}
+
+/**
  * Carrière partisane (P3-34, décisions déléguées provisoires) : promotion de
  * cadre par opportunité, congrès réguliers, candidature à la direction.
  */
@@ -1732,6 +1789,8 @@ export interface PartyCareerBalance {
 	/** Bonus d'investiture d'un cadre et d'un chef du parti. */
 	readonly cadreInvestitureBonus: number;
 	readonly leaderInvestitureBonus: number;
+	/** Congrès joué et courants (B-36). */
+	readonly congress: CongressBalance;
 }
 
 /** Bonus de terrain d'une action (P3-19) : ressource ou préparation de campagne. */
@@ -3107,6 +3166,8 @@ export interface RivalArchetypeDefinition {
 	readonly betrayPercent: number;
 	/** Manœuvres préférées : identifiant d'événement et poids. */
 	readonly manoeuvres: Readonly<Record<string, number>>;
+	/** Courant porté au congrès par un rival au parti de cet archétype (B-36). */
+	readonly current: PartyPosture;
 }
 
 /** Dossier caché d'un rival : de quoi l'enquête peut le confondre (fuites au chantier B-34). */
