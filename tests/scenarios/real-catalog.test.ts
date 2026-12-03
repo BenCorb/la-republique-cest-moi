@@ -368,7 +368,13 @@ describe('scénario : catalogue réel', { timeout: LONG_SCENARIO_TIMEOUT }, () =
 				// Questions au gouvernement (député, poids 3) : les stratégies de ce scénario
 				// siègent rarement à l'Assemblée ; la sonde d'équilibrage y mène 17 carrières
 				// ambitieuses sur 20 (B-36 : moins de tirages ordinaires autour des congrès).
-				'mandate.government_questions'
+				'mandate.government_questions',
+				// Faveurs d'un maire aux milieux d'affaires (P3-12, poids 3 et 4, mairie et
+				// soutien du patronat) : `tests/unit/capabilities.test.ts`. Atteintes seulement
+				// au-delà des 100 graines depuis que l'Assemblée simulée remplace les motions et
+				// dissolutions tirées au hasard (B-37), qui rythmaient autrement les carrières.
+				'finance.gala_table',
+				'mandate.public_contract_friend'
 			]);
 			// Gouvernement et Matignon, plus rares depuis P3-09 : `tests/unit/government.test.ts`.
 			// Un événement réservé à un membre du gouvernement l'est aussi (B-05 : le temps

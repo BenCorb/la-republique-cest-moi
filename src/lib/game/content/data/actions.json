@@ -735,6 +735,7 @@
 			},
 			"unavailableReason": "Il faut venir d’être {nommé|nommée} à Matignon.",
 			"effects": [
+				{ "op": "addCohesion", "value": 5 },
 				{ "op": "addIndicator", "indicator": "stability", "value": 5 },
 				{ "op": "addResource", "resource": "influence", "value": 5 },
 				{ "op": "addSupport", "group": "support.apparatus", "value": 3 },
@@ -747,15 +748,21 @@
 			"card": "always",
 			"icon": "shield-exclamation-point",
 			"label": "Engager la responsabilité du gouvernement (49.3)",
-			"description": "Le texte passe sans vote, l’opposition dépose sa motion de censure dans l’heure. Efficace, impopulaire et rarement oublié.",
+			"description": "Le texte en discussion passe sans vote ; l’opposition dépose sa motion de censure dans l’heure, votée avant la fin du trimestre. Efficace, impopulaire et rarement oublié.",
 			"timeCost": 20,
 			"maxPerTurn": 1,
 			"costs": [],
-			"requires": { "op": "holdsMandate", "mandate": "mandate.prime_minister" },
-			"unavailableReason": "Il faut être à Matignon.",
+			"requires": {
+				"op": "all",
+				"conditions": [
+					{ "op": "holdsMandate", "mandate": "mandate.prime_minister" },
+					{ "op": "eq", "stat": "parliament.billOpen", "value": 1 }
+				]
+			},
+			"unavailableReason": "Il faut être à Matignon, avec un texte en discussion à l’Assemblée.",
 			"effects": [
+				{ "op": "parliamentMove", "move": "force" },
 				{ "op": "addIndicator", "indicator": "stability", "value": -6 },
-				{ "op": "addIndicator", "indicator": "economy", "value": 1 },
 				{ "op": "addSupport", "group": "support.apparatus", "value": 2 },
 				{ "op": "addSupport", "group": "support.middle_class", "value": -2 },
 				{ "op": "addStat", "stat": "player.exposure", "value": 4 }
@@ -774,6 +781,7 @@
 			"requires": { "op": "holdsMandate", "mandate": "mandate.prime_minister" },
 			"unavailableReason": "Il faut être à Matignon.",
 			"effects": [
+				{ "op": "addCohesion", "value": 6 },
 				{ "op": "addIndicator", "indicator": "stability", "value": 4 },
 				{ "op": "addSupport", "group": "support.apparatus", "value": 2 },
 				{ "op": "addResource", "resource": "influence", "value": -2 },
@@ -793,6 +801,7 @@
 			"requires": { "op": "holdsMandate", "mandate": "mandate.prime_minister" },
 			"unavailableReason": "Il faut être à Matignon.",
 			"effects": [
+				{ "op": "addCohesion", "value": 1 },
 				{ "op": "addResource", "resource": "influence", "value": 3 },
 				{ "op": "addIndicator", "indicator": "stability", "value": 1 },
 				{ "op": "addStat", "stat": "player.stress", "value": 2 }
@@ -4412,6 +4421,63 @@
 			]
 		},
 		{
+			"id": "mandate.deputy_censure",
+			"category": "mandate",
+			"card": "context",
+			"icon": "swords",
+			"contextNote": "La majorité se fissure",
+			"label": "Déposer une motion de censure",
+			"description": "Cinquante-huit signatures, une conférence de presse salle des Quatre-Colonnes et un vote au trimestre suivant. Si la majorité se dérobe, le gouvernement tombe.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [{ "resource": "influence", "amount": 4 }],
+			"requires": {
+				"op": "all",
+				"conditions": [
+					{ "op": "holdsMandate", "mandate": "mandate.deputy" },
+					{
+						"op": "not",
+						"condition": { "op": "holdsMandate", "mandate": "mandate.prime_minister" }
+					},
+					{ "op": "eq", "stat": "player.majorityDeputy", "value": 0 },
+					{ "op": "eq", "stat": "parliament.censureOpen", "value": 1 },
+					{ "op": "lte", "stat": "parliament.cohesion", "value": 50 }
+				]
+			},
+			"unavailableReason": "Il faut siéger dans l’opposition face à une majorité qui se fissure, sans motion déjà déposée.",
+			"effects": [
+				{ "op": "parliamentMove", "move": "file" },
+				{ "op": "addStat", "stat": "player.exposure", "value": 5 },
+				{ "op": "addSupport", "group": "support.apparatus", "value": 2 },
+				{ "op": "addStat", "stat": "player.stress", "value": 2 }
+			]
+		},
+		{
+			"id": "mandate.deputy_whip",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "megaphone",
+			"label": "Battre le rappel dans la majorité",
+			"description": "Des cafés au 101, rue de l’Université, des messages aux absents du mardi et un dîner avec les frondeurs en puissance. Le groupe vote un peu plus droit.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "all",
+				"conditions": [
+					{ "op": "holdsMandate", "mandate": "mandate.deputy" },
+					{ "op": "eq", "stat": "player.majorityDeputy", "value": 1 }
+				]
+			},
+			"unavailableReason": "Il faut siéger à l’Assemblée dans la majorité.",
+			"effects": [
+				{ "op": "addCohesion", "value": 2 },
+				{ "op": "addSupport", "group": "support.apparatus", "value": 2 },
+				{ "op": "addResource", "resource": "influence", "value": 1 },
+				{ "op": "addStat", "stat": "player.stress", "value": 1 }
+			]
+		},
+		{
 			"id": "mandate.senator_lunch",
 			"category": "mandate",
 			"card": "rotation",
@@ -4527,9 +4593,58 @@
 			"requires": { "op": "holdsMandate", "mandate": "mandate.prime_minister" },
 			"unavailableReason": "Il faut être à Matignon.",
 			"effects": [
+				{ "op": "addCohesion", "value": 3 },
 				{ "op": "addSupport", "group": "support.apparatus", "value": 2 },
 				{ "op": "addResource", "resource": "influence", "value": 1 },
 				{ "op": "addStat", "stat": "player.stress", "value": 1 }
+			]
+		},
+		{
+			"id": "matignon.confidence",
+			"category": "mandate",
+			"card": "always",
+			"icon": "gavel",
+			"label": "Poser la question de confiance",
+			"description": "Vous engagez la responsabilité du gouvernement devant l’Assemblée, sur votre programme. Une majorité qui suit en sort ressoudée ; une majorité qui lâche emporte le gouvernement avec elle.",
+			"timeCost": 20,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "all",
+				"conditions": [
+					{ "op": "holdsMandate", "mandate": "mandate.prime_minister" },
+					{ "op": "eq", "stat": "parliament.confidenceOpen", "value": 1 }
+				]
+			},
+			"unavailableReason": "Il faut être à Matignon, sans question de confiance posée depuis deux ans.",
+			"effects": [
+				{ "op": "parliamentMove", "move": "confidence" },
+				{ "op": "addStat", "stat": "player.exposure", "value": 4 },
+				{ "op": "addStat", "stat": "player.stress", "value": 3 }
+			]
+		},
+		{
+			"id": "matignon.dissolve",
+			"category": "mandate",
+			"card": "always",
+			"icon": "bomb",
+			"label": "Demander la dissolution",
+			"description": "Vous convainquez le président de renvoyer les députés devant les électeurs dans six mois. Victoire : une majorité neuve et Matignon assuré. Défaite : la cohabitation, et vous dehors.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "all",
+				"conditions": [
+					{ "op": "holdsMandate", "mandate": "mandate.prime_minister" },
+					{ "op": "eq", "stat": "parliament.dissolutionOpen", "value": 1 }
+				]
+			},
+			"unavailableReason": "Il faut être à Matignon, sans législatives déjà annoncées.",
+			"effects": [
+				{ "op": "parliamentMove", "move": "dissolve" },
+				{ "op": "addStat", "stat": "player.stress", "value": 4 },
+				{ "op": "addStat", "stat": "player.exposure", "value": 6 }
 			]
 		},
 		{

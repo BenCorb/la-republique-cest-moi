@@ -15,6 +15,7 @@ import {
 	type IndicatorId,
 	type PartyPosture,
 	type CongressMove,
+	type ParliamentMove,
 	type ResourceId,
 	type RivalStance,
 	type RunoffDecision
@@ -65,6 +66,9 @@ export type EffectRange =
 	| { readonly kind: 'rally'; readonly value: number }
 	/** Geste du congrès (B-36). */
 	| { readonly kind: 'congressMove'; readonly move: CongressMove }
+	/** Geste au Parlement ou à Matignon, cohésion de la majorité (B-37). */
+	| { readonly kind: 'parliamentMove'; readonly move: ParliamentMove }
+	| { readonly kind: 'cohesion'; readonly value: number }
 	/** Poids gagné pour succéder au maire (B-32). */
 	| { readonly kind: 'successorClaim'; readonly value: number }
 	/** Déménagement (B-35) : changer de ville, adouber un dauphin. */
@@ -355,6 +359,10 @@ export function effectRange(effect: Effect): EffectRange {
 			return { kind: 'rally', value: effect.value };
 		case 'congressMove':
 			return { kind: 'congressMove', move: effect.move };
+		case 'parliamentMove':
+			return { kind: 'parliamentMove', move: effect.move };
+		case 'addCohesion':
+			return { kind: 'cohesion', value: effect.value };
 		case 'claimSuccession':
 			return { kind: 'successorClaim', value: effect.value };
 		case 'moveTown':
@@ -410,6 +418,8 @@ export function resolveEffect(effect: Effect, rng: RngState): ResolvedEffect {
 		case 'partyBid':
 		case 'rallySupport':
 		case 'congressMove':
+		case 'parliamentMove':
+		case 'addCohesion':
 		case 'claimSuccession':
 		case 'steerCrisis':
 			return { kind: 'politics', effect, rng };

@@ -1,0 +1,636 @@
+{
+	"events": [
+		{
+			"id": "parliament.bill_majority",
+			"category": "parliament",
+			"title": "Vote solennel : {bill}",
+			"text": "Le groupe majoritaire a reçu ses consignes par message, avec trois émojis et une menace voilée : voter {bill}. Le président de groupe compte les présents sur ses doigts, puis sur ceux de son voisin. Il manque des voix, et il vous regarde.",
+			"blocking": true,
+			"trigger": "followUp",
+			"weight": 0,
+			"priority": 20,
+			"cooldownTurns": 0,
+			"unique": false,
+			"when": {
+				"op": "eq",
+				"stat": "player.majorityDeputy",
+				"value": 1
+			},
+			"actors": [],
+			"subject": "bill",
+			"choices": [
+				{
+					"id": "for",
+					"label": "Voter le texte, comme le groupe",
+					"hints": [
+						"La majorité vous en sait gré",
+						"Les électeurs que le texte fâche s’en souviendront"
+					],
+					"costs": [],
+					"effects": [
+						{
+							"op": "parliamentMove",
+							"move": "for"
+						},
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": 2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 1
+						}
+					],
+					"outcome": [
+						"Vous appuyez sur le bouton vert sans relire l’article 12. Personne ne l’a relu, c’est un peu le principe."
+					]
+				},
+				{
+					"id": "sell",
+					"label": "Monnayer votre voix contre une subvention pour la circonscription",
+					"hints": [
+						"Le texte a votre voix, votre circonscription a sa rallonge",
+						"Le groupe n’aime pas qu’on négocie"
+					],
+					"costs": [],
+					"effects": [
+						{
+							"op": "parliamentMove",
+							"move": "for"
+						},
+						{
+							"op": "addResource",
+							"resource": "politicalBudgetCents",
+							"value": 800000
+						},
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": -1
+						},
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": 1
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 1
+						}
+					],
+					"outcome": [
+						"Un conseiller de Matignon vous rappelle dans l’heure : la piscine intercommunale aura sa rallonge. Vous votez le texte avec un enthousiasme tout neuf."
+					]
+				},
+				{
+					"id": "abstain",
+					"label": "S’abstenir et passer l’après-midi à la buvette",
+					"hints": ["Ni chaud ni froid", "Le président de groupe note votre absence"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "parliamentMove",
+							"move": "abstain"
+						},
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": -1
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": -1
+						}
+					],
+					"outcome": [
+						"Le croque-monsieur de la buvette est excellent. Le texte, vous ne saurez jamais."
+					]
+				},
+				{
+					"id": "against",
+					"label": "Voter contre : la fronde",
+					"hints": [
+						"Un frondeur fait toujours la une",
+						"Le groupe ne l’oubliera pas",
+						"Votre voix peut faire tomber le texte"
+					],
+					"costs": [],
+					"effects": [
+						{
+							"op": "parliamentMove",
+							"move": "against"
+						},
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": -5
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 4
+						},
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": 2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 2
+						}
+					],
+					"outcome": [
+						"Vous votez contre et vous le faites savoir, sur trois chaînes d’information et dans la cour du Palais-Bourbon. Le ministre vous salue d’un regard qui se souviendra."
+					]
+				}
+			]
+		},
+		{
+			"id": "parliament.bill_opposition",
+			"category": "parliament",
+			"title": "Vote solennel : {bill}",
+			"text": "Le gouvernement inscrit {bill} à l’ordre du jour. Votre groupe d’opposition a déjà prévu la conférence de presse, les pancartes et la sortie de l’hémicycle en rangs serrés. Reste à savoir ce que vous voterez vraiment.",
+			"blocking": true,
+			"trigger": "followUp",
+			"weight": 0,
+			"priority": 20,
+			"cooldownTurns": 0,
+			"unique": false,
+			"when": {
+				"op": "eq",
+				"stat": "player.majorityDeputy",
+				"value": 0
+			},
+			"actors": [],
+			"subject": "bill",
+			"choices": [
+				{
+					"id": "against",
+					"label": "Voter contre, avec votre groupe",
+					"hints": ["Votre groupe apprécie", "Rien de bien nouveau"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "parliamentMove",
+							"move": "against"
+						},
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": 2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 1
+						}
+					],
+					"outcome": [
+						"Vous votez contre, comme prévu, et applaudissez l’orateur de votre groupe comme prévu aussi."
+					]
+				},
+				{
+					"id": "obstruct",
+					"label": "Faire de l’obstruction : trois mille amendements",
+					"hints": ["Le vote recule d’un trimestre", "Épuisant", "Les plateaux adorent"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "parliamentMove",
+							"move": "obstruct"
+						},
+						{
+							"op": "addSupport",
+							"group": "support.activists",
+							"value": 2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 4
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 4
+						}
+					],
+					"outcome": [
+						"Amendement n° 2 417 : remplacer « et » par « ainsi que ». La séance de nuit s’étire jusqu’à l’aube ; le ministre dort dans son fauteuil, vous jamais."
+					]
+				},
+				{
+					"id": "abstain",
+					"label": "S’abstenir : ni pour, ni contre, bien au contraire",
+					"hints": ["Personne ne vous le reprochera", "Personne ne s’en souviendra"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "parliamentMove",
+							"move": "abstain"
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": -1
+						}
+					],
+					"outcome": [
+						"Vous vous abstenez avec la gravité d’un homme d’État. Le compte rendu ne retient pas votre nom."
+					]
+				},
+				{
+					"id": "for",
+					"label": "Voter le texte : la main tendue",
+					"hints": [
+						"Les modérés apprécient",
+						"Votre groupe beaucoup moins",
+						"Votre voix peut sauver le texte"
+					],
+					"costs": [],
+					"effects": [
+						{
+							"op": "parliamentMove",
+							"move": "for"
+						},
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": 2
+						},
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": -4
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 3
+						}
+					],
+					"outcome": [
+						"Vous votez avec la majorité « par esprit de responsabilité ». Votre groupe parle d’une « trahison », la presse d’un « geste républicain »."
+					]
+				}
+			]
+		},
+		{
+			"id": "parliament.censure_majority",
+			"category": "parliament",
+			"title": "Motion de censure contre le gouvernement",
+			"text": "{opposition_party} dépose une motion de censure. Il manque une poignée de voix pour renverser le gouvernement, et tout le monde sait où les trouver : dans la majorité, chez ceux qui ont attendu un maroquin qui n’est jamais venu.",
+			"blocking": true,
+			"trigger": "followUp",
+			"weight": 0,
+			"priority": 20,
+			"cooldownTurns": 0,
+			"unique": false,
+			"when": {
+				"op": "eq",
+				"stat": "player.majorityDeputy",
+				"value": 1
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "spare",
+					"label": "Rester fidèle au gouvernement",
+					"hints": ["La majorité vous en sait gré", "Vous ne votez simplement pas la motion"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "parliamentMove",
+							"move": "spare"
+						},
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": 2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 1
+						}
+					],
+					"outcome": [
+						"Vous restez assis pendant que l’opposition dépose ses bulletins. Une fidélité silencieuse, la seule que le règlement permette."
+					]
+				},
+				{
+					"id": "censure",
+					"label": "Voter la censure avec l’opposition",
+					"hints": [
+						"Un acte de rupture spectaculaire",
+						"Le parti ne pardonne pas",
+						"Votre voix peut renverser le gouvernement"
+					],
+					"costs": [],
+					"effects": [
+						{
+							"op": "parliamentMove",
+							"move": "censure"
+						},
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": -10
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 6
+						},
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": 3
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 3
+						}
+					],
+					"outcome": [
+						"Vous montez à l’urne sous les sifflets de vos propres amis. Les caméras ne quittent plus votre visage ; le président de groupe non plus."
+					]
+				}
+			]
+		},
+		{
+			"id": "parliament.censure_opposition",
+			"category": "parliament",
+			"title": "Motion de censure contre le gouvernement",
+			"text": "Votre groupe cosigne une motion de censure contre le gouvernement de {governing_party}. Le texte tient en deux pages, dont une et demie de citations du Premier ministre retournées contre lui.",
+			"blocking": true,
+			"trigger": "followUp",
+			"weight": 0,
+			"priority": 20,
+			"cooldownTurns": 0,
+			"unique": false,
+			"when": {
+				"op": "eq",
+				"stat": "player.majorityDeputy",
+				"value": 0
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "censure",
+					"label": "Voter la censure",
+					"hints": ["Votre groupe apprécie", "Le gouvernement vacille, peut-être"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "parliamentMove",
+							"move": "censure"
+						},
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": 2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 1
+						}
+					],
+					"outcome": [
+						"Vous déposez votre bulletin dans l’urne avec la solennité d’un dimanche d’élection."
+					]
+				},
+				{
+					"id": "spare",
+					"label": "Ne pas la voter : l’esprit de responsabilité",
+					"hints": ["Les modérés apprécient", "Votre groupe parle de trahison"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "parliamentMove",
+							"move": "spare"
+						},
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": 2
+						},
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": -3
+						}
+					],
+					"outcome": [
+						"Vous expliquez sur un plateau que « l’heure n’est pas aux postures ». Votre groupe vous explique l’inverse, plus longuement."
+					]
+				}
+			]
+		},
+		{
+			"id": "parliament.censure_defense",
+			"category": "parliament",
+			"title": "Une motion de censure contre votre gouvernement",
+			"text": "{opposition_party} dépose une motion de censure contre votre gouvernement. Les couloirs bruissent, les hésitants comptent, et le président vous assure de son « entier soutien », ce qui n’est jamais bon signe. Le vote a lieu ce trimestre.",
+			"blocking": true,
+			"trigger": "followUp",
+			"weight": 0,
+			"priority": 30,
+			"cooldownTurns": 0,
+			"unique": false,
+			"when": { "op": "holdsMandate", "mandate": "mandate.prime_minister" },
+			"actors": [],
+			"choices": [
+				{
+					"id": "combat",
+					"label": "Monter à la tribune : un discours de combat",
+					"hints": ["Quelques voix retenues", "Épuisant"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "parliamentMove",
+							"move": "combat"
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 4
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 4
+						}
+					],
+					"outcome": [
+						"Quarante minutes, trois citations de Clemenceau et une ovation de votre camp. L’opposition a quitté l’hémicycle au milieu, par principe."
+					]
+				},
+				{
+					"id": "concessions",
+					"label": "Négocier avec les hésitants, texte par texte",
+					"hints": [
+						"Beaucoup de voix retenues",
+						"Il faudra céder quelque chose",
+						"Le parti grince"
+					],
+					"costs": [],
+					"effects": [
+						{
+							"op": "parliamentMove",
+							"move": "concessions"
+						},
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": -4
+						},
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": -2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 2
+						}
+					],
+					"outcome": [
+						"Un rond-point ici, une sous-préfecture là, un amendement sur les chasses communales : les hésitants hésitent moins."
+					]
+				},
+				{
+					"id": "threaten",
+					"label": "Menacer de dissolution",
+					"hints": [
+						"Les députés tiennent à leur siège",
+						"Si la censure passe quand même, le président dissoudra"
+					],
+					"costs": [],
+					"effects": [
+						{
+							"op": "parliamentMove",
+							"move": "threaten"
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 2
+						},
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": 1
+						}
+					],
+					"outcome": [
+						"Vous laissez entendre, sans jamais le dire, que le président a déjà le décret sur son bureau. Plusieurs députés découvrent soudain les vertus de la stabilité."
+					]
+				}
+			]
+		},
+		{
+			"id": "matignon.after",
+			"category": "career",
+			"title": "La passation de pouvoirs",
+			"text": "Dans la cour de Matignon, la passation dure vingt minutes ; les photographes en gardent deux. Votre successeur salue « le travail accompli » avec la chaleur d’un notaire. Les cartons sont faits ; il reste à décider de la suite.",
+			"blocking": true,
+			"trigger": "followUp",
+			"weight": 0,
+			"priority": 35,
+			"cooldownTurns": 0,
+			"unique": false,
+			"actors": [],
+			"choices": [
+				{
+					"id": "stay",
+					"label": "Rester dans l’arène",
+					"hints": [
+						"Un ancien Premier ministre compte au parti",
+						"La vie continue, sans voiture avec chauffeur"
+					],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": 3
+						},
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": 3
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": -4
+						}
+					],
+					"outcome": [
+						"Vous rendez les clés et gardez le carnet d’adresses. Une rentrée politique se prépare dès le lundi."
+					]
+				},
+				{
+					"id": "memoirs",
+					"label": "Écrire ses mémoires et quitter la vie politique",
+					"hints": ["Fin de carrière : le bilan vous attend", "Une avance d’éditeur confortable"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addResource",
+							"resource": "personalCashCents",
+							"value": 3000000
+						},
+						{
+							"op": "retire"
+						}
+					],
+					"outcome": [
+						"Six cents pages, un titre en forme de leçon et une tournée des librairies de province. La politique continuera sans vous ; elle a l’habitude."
+					]
+				},
+				{
+					"id": "lectures",
+					"label": "Donner des conférences grassement payées",
+					"hints": ["Très rémunérateur", "Votre camp tousse un peu"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addResource",
+							"resource": "personalCashCents",
+							"value": 5000000
+						},
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": -3
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": -8
+						}
+					],
+					"outcome": [
+						"Une heure à Davos, une autre à Doha, un panel à Singapour : on paie très cher pour entendre ce que vous disiez gratuitement à l’Assemblée."
+					]
+				}
+			]
+		}
+	]
+}

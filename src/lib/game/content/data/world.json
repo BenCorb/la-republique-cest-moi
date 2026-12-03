@@ -469,6 +469,136 @@
 			"event": "crisis.water_shortage.crash"
 		}
 	],
+	"bills": [
+		{
+			"id": "bill.budget",
+			"title": "le projet de loi de finances",
+			"summary": "Des hypothèses de croissance optimistes, un « effort partagé » et quatre cents pages d’annexes que seuls les marchés lisent.",
+			"divisive": 1,
+			"adopted": { "economy": 2, "socialClimate": -1 },
+			"voters": [
+				{ "group": "support.business", "value": 2 },
+				{ "group": "support.working_class", "value": -1 }
+			]
+		},
+		{
+			"id": "bill.pensions",
+			"title": "la réforme des retraites",
+			"summary": "Deux ans de plus pour tout le monde, sauf pour ceux qui l’ont écrite. Les syndicats ont déjà réservé les camions sono.",
+			"divisive": 5,
+			"adopted": { "economy": 2, "socialClimate": -6, "stability": -2 },
+			"voters": [
+				{ "group": "support.business", "value": 3 },
+				{ "group": "support.wealthy", "value": 2 },
+				{ "group": "support.working_class", "value": -4 },
+				{ "group": "support.middle_class", "value": -2 }
+			]
+		},
+		{
+			"id": "bill.security",
+			"title": "la loi « Sécurité et libertés »",
+			"summary": "Plus de caméras, plus de policiers sur le papier et un article 24 que personne ne parvient à expliquer deux fois de la même façon.",
+			"divisive": 3,
+			"adopted": { "stability": 2, "socialClimate": -1 },
+			"voters": [
+				{ "group": "support.middle_class", "value": 2 },
+				{ "group": "support.wealthy", "value": 1 },
+				{ "group": "support.activists", "value": -2 }
+			]
+		},
+		{
+			"id": "bill.climate",
+			"title": "la loi « Climat et résilience »",
+			"summary": "Cent quarante-six propositions citoyennes, dont onze survivent à la navette ; on y interdit les vols intérieurs entre deux villes qui n’ont pas d’aéroport.",
+			"divisive": 2,
+			"adopted": { "economy": -1, "socialClimate": 1 },
+			"voters": [
+				{ "group": "support.activists", "value": 3 },
+				{ "group": "support.business", "value": -2 },
+				{ "group": "support.working_class", "value": -1 }
+			]
+		},
+		{
+			"id": "bill.simplification",
+			"title": "la loi de simplification administrative",
+			"summary": "Quatre cent douze articles pour simplifier la vie des Français, et un décret d’application par article.",
+			"divisive": 0,
+			"adopted": { "economy": 1 },
+			"voters": [
+				{ "group": "support.business", "value": 2 },
+				{ "group": "support.middle_class", "value": 1 }
+			]
+		},
+		{
+			"id": "bill.asylum",
+			"title": "la loi « Asile et intégration »",
+			"summary": "Un texte que la droite trouve laxiste, la gauche indigne et le Conseil constitutionnel déjà un peu long.",
+			"divisive": 4,
+			"adopted": { "stability": -1, "socialClimate": -2 },
+			"voters": [
+				{ "group": "support.middle_class", "value": 1 },
+				{ "group": "support.wealthy", "value": 1 },
+				{ "group": "support.activists", "value": -4 }
+			]
+		},
+		{
+			"id": "bill.labour",
+			"title": "la loi « Travail et dialogue social »",
+			"summary": "Le code du travail passe au régime : trois cents pages de moins, autant de recours devant les prud’hommes.",
+			"divisive": 4,
+			"adopted": { "economy": 2, "socialClimate": -4 },
+			"voters": [
+				{ "group": "support.business", "value": 4 },
+				{ "group": "support.working_class", "value": -4 }
+			]
+		},
+		{
+			"id": "bill.broadcasting",
+			"title": "la réforme de l’audiovisuel public",
+			"summary": "Une holding, deux fusions, un nouveau logo et la promesse solennelle que rien ne changera pour la météo.",
+			"divisive": 2,
+			"adopted": { "stability": -1 },
+			"voters": [
+				{ "group": "support.wealthy", "value": 1 },
+				{ "group": "support.middle_class", "value": -1 },
+				{ "group": "support.activists", "value": -1 }
+			]
+		},
+		{
+			"id": "bill.housing",
+			"title": "la loi « Un toit pour chacun »",
+			"summary": "Des logements sociaux dans chaque commune, sauf dans celles des sénateurs qui ont amendé le texte.",
+			"divisive": 1,
+			"adopted": { "socialClimate": 3, "economy": -1 },
+			"voters": [
+				{ "group": "support.working_class", "value": 3 },
+				{ "group": "support.wealthy", "value": -2 }
+			]
+		},
+		{
+			"id": "bill.farming",
+			"title": "la loi d’orientation agricole",
+			"summary": "Des tracteurs devant les préfectures, un salon de l’agriculture houleux et un texte qui promet à la fois plus de normes et moins de normes.",
+			"divisive": 2,
+			"adopted": { "socialClimate": 1 },
+			"voters": [
+				{ "group": "support.working_class", "value": 1 },
+				{ "group": "support.middle_class", "value": 1 },
+				{ "group": "support.activists", "value": -1 }
+			]
+		},
+		{
+			"id": "bill.ethics",
+			"title": "la loi de moralisation de la vie publique",
+			"summary": "Interdiction d’embaucher sa famille, déclaration de patrimoine renforcée : les barons du parti votent pour, la mort dans l’âme.",
+			"divisive": 2,
+			"adopted": { "stability": 2 },
+			"voters": [
+				{ "group": "support.middle_class", "value": 3 },
+				{ "group": "support.apparatus", "value": -3 }
+			]
+		}
+	],
 	"crisisParties": {
 		"farRight": "party.fn",
 		"anger": [

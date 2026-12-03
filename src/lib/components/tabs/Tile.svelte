@@ -4,7 +4,7 @@
 	import type { SectionId } from '#lib/game/app/view-model.ts';
 
 	/** Sections propres aux onglets d'arène (B-30). */
-	type ArenaSectionId = 'commune' | 'investitures';
+	type ArenaSectionId = 'commune' | 'investitures' | 'assembly';
 
 	/**
 	 * Section d'un onglet en tableau de bord (B-19, D-02 ; gabarit B-21) : titre

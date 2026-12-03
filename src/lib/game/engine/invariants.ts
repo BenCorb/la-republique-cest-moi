@@ -18,6 +18,7 @@ import {
 	PROMISE_PROGRESS_MAX,
 	POST_VARIABLE,
 	PROMISE_VARIABLE,
+	BILL_VARIABLE,
 	RESOURCE_IDS,
 	WORLD_TEMPLATE_VARIABLES,
 	type Content
@@ -1024,6 +1025,13 @@ export function checkContentReferences(state: GameState, content: Content): stri
 			if (role === PROMISE_VARIABLE) {
 				if (!Object.hasOwn(content.promises, actorId)) {
 					violations.push(`promesse inconnue pour un événement : ${actorId}`);
+				}
+				continue;
+			}
+			// Texte de loi d'une décision du Parlement (B-37).
+			if (role === BILL_VARIABLE) {
+				if (!content.world.bills.some((bill) => bill.id === actorId)) {
+					violations.push(`texte de loi inconnu pour un événement : ${actorId}`);
 				}
 				continue;
 			}

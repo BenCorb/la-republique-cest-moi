@@ -10,6 +10,7 @@ import type {
 	JobSchedule,
 	PartyPosture,
 	CongressMove,
+	ParliamentMove,
 	ArticleTone,
 	ArticleTopic,
 	Content,
@@ -39,6 +40,7 @@ import { createTerritory, territoryEffects, type TerritoryState } from './territ
 import { createCommune, type CommuneState, type MayorDeparture } from './commune.ts';
 import { resolveIdentity, type IdentityRequest, type PlayerIdentity } from './identity.ts';
 import { initialRivals } from './rivals.ts';
+import { startingParliament } from './parliament.ts';
 
 /** Version interne du format de l'état ; la compatibilité des sauvegardes suit `SAVE_VERSION` (persistance). */
 export const STATE_SCHEMA_VERSION = 1;
@@ -312,6 +314,81 @@ export interface CrisesState {
 	readonly ratchet: Readonly<Record<string, number>>;
 }
 
+/** Vote du joueur sur un texte (B-37). */
+export type BillVote = 'for' | 'against' | 'abstain';
+
+/** Texte de loi en discussion à l'Assemblée (B-37). */
+export interface BillState {
+	readonly billId: string;
+	readonly tabledTurn: Turn;
+	/** Trimestre du vote : le scrutin se tient à la fin de ce trimestre. */
+	readonly voteTurn: Turn;
+	/** Engagé au 49.3 : adopté sans vote, une motion de censure suit. */
+	readonly forced: boolean;
+	/** Obstruction de l'opposition : le vote a déjà reculé d'un trimestre. */
+	readonly obstructed: boolean;
+	readonly playerVote: BillVote | null;
+}
+
+/** Motion de censure déposée (B-37), votée à la fin de son trimestre. */
+export interface CensureState {
+	readonly turn: Turn;
+	/** Après un 49.3, déposée par l'opposition, ou par le joueur. */
+	readonly cause: 'forced' | 'opposition' | 'player';
+	readonly playerVote: 'censure' | 'spare' | null;
+	/** Défense du Premier ministre joueur. */
+	readonly defense: 'combat' | 'concessions' | 'threaten' | null;
+}
+
+/** Scrutin public à l'Assemblée (B-37). */
+export interface ParliamentVoteRecord {
+	readonly turn: Turn;
+	readonly kind: 'bill' | 'forced' | 'rejected' | 'censure' | 'confidence';
+	readonly billId: string | null;
+	/** Texte adopté, censure votée, confiance accordée. */
+	readonly passed: boolean;
+	/** Voix pour (texte, censure, confiance) ; la majorité absolue est la moitié des sièges plus un. */
+	readonly votes: number;
+	readonly playerVote: BillVote | 'censure' | 'spare' | null;
+	/** La voix du joueur (et de ceux qu'il entraîne) a fait basculer le scrutin. */
+	readonly decisive: boolean;
+}
+
+/** Passage du joueur à Matignon (B-37), gardé pour le bilan. */
+export interface MatignonRecord {
+	readonly since: Turn;
+	readonly until: Turn | null;
+	readonly adopted: number;
+	readonly forced: number;
+	readonly censuresSurvived: number;
+	readonly confidenceWon: number;
+	readonly end: MandateEndReason | null;
+}
+
+/**
+ * Parlement (B-37) : cohésion de la majorité, texte en discussion, motion de
+ * censure, question de confiance, dissolution et passages à Matignon.
+ */
+export interface ParliamentState {
+	/** Cohésion de la majorité gouvernementale, de 0 à 100. */
+	readonly cohesion: number;
+	readonly nextBillTurn: Turn;
+	readonly bill: BillState | null;
+	readonly censure: CensureState | null;
+	/** Question de confiance posée, votée à la fin de ce trimestre. */
+	readonly confidenceTurn: Turn | null;
+	/** Premier trimestre où une nouvelle question de confiance peut être posée. */
+	readonly nextConfidenceTurn: Turn;
+	/** Dissolution prononcée, en attente des législatives anticipées. */
+	readonly dissolution: { readonly turn: Turn; readonly byPlayer: boolean } | null;
+	/** Derniers scrutins publics, du plus ancien au plus récent. */
+	readonly votes: readonly ParliamentVoteRecord[];
+	/** Textes déjà inscrits, pioche sans remise jusqu'à épuisement. */
+	readonly usedBills: readonly string[];
+	/** Passages du joueur à Matignon, du plus ancien au plus récent. */
+	readonly matignon: readonly MatignonRecord[];
+}
+
 /** Relevé des intentions de vote d'un trimestre (B-23). */
 export interface PollEntry {
 	readonly turn: Turn;
@@ -361,6 +438,8 @@ export interface WorldState {
 	 * absents si le catalogue n'en décrit pas.
 	 */
 	readonly rivals?: readonly Rival[] | undefined;
+	/** Parlement et Matignon (B-37) ; absent si le catalogue n'en décrit pas. */
+	readonly parliament?: ParliamentState | undefined;
 }
 
 /**
@@ -389,7 +468,14 @@ export interface MediaState {
 	readonly interviewTurn: Turn | null;
 }
 
-export type MandateEndReason = 'term' | 'resigned' | 'government_change' | 'replaced' | 'removed';
+export type MandateEndReason =
+	| 'term'
+	| 'resigned'
+	| 'government_change'
+	| 'replaced'
+	| 'removed'
+	/** Gouvernement renversé par une censure ou une confiance refusée (B-37). */
+	| 'censured';
 
 /** Exemplaire de mandat exercé par le joueur (définition `mandate.*`, instance `term.N`). */
 export interface MandateInstance {
@@ -845,6 +931,21 @@ export type PoliticalChange =
 	| { readonly kind: 'partyBid'; readonly posture: PartyPosture; readonly rallies: number }
 	/** Geste du congrès (B-36) : motion signée, synthèse, retrait, ouverture. */
 	| { readonly kind: 'congressMove'; readonly move: CongressMove }
+	/** Geste au Parlement ou à Matignon (B-37). */
+	| { readonly kind: 'parliamentMove'; readonly move: ParliamentMove }
+	/** Cohésion de la majorité (B-37). */
+	| { readonly kind: 'cohesion'; readonly delta: number }
+	/** Scrutin à l'Assemblée (B-37). */
+	| { readonly kind: 'parliamentVote'; readonly vote: ParliamentVoteRecord }
+	/** Texte inscrit, motion déposée (B-37). */
+	| { readonly kind: 'billTabled'; readonly billId: string; readonly voteTurn: Turn }
+	| { readonly kind: 'censureFiled'; readonly cause: CensureState['cause']; readonly turn: Turn }
+	/** Gouvernement renversé (B-37) : censure ou confiance refusée ; dissolution ou nouveau gouvernement. */
+	| {
+			readonly kind: 'governmentFell';
+			readonly reason: 'censure' | 'confidence';
+			readonly dissolved: boolean;
+	  }
 	/** Vote des motions au congrès (B-36) : courant arrivé en tête et sort de la motion du joueur. */
 	| {
 			readonly kind: 'congressVote';
@@ -1709,9 +1810,14 @@ function createBaseGame(config: NewGameConfig, content: Content): GameState {
 		START_TURN,
 		content
 	);
+	// Parlement (B-37) : majorité de départ, premier texte à venir.
+	const parliament = startingParliament(START_TURN, content);
 	const world = {
 		...created,
-		world: commune ? { ...created.world, commune: commune.commune } : created.world
+		world: {
+			...(commune ? { ...created.world, commune: commune.commune } : created.world),
+			...(parliament ? { parliament } : {})
+		}
 	};
 	const castCharacters = commune?.characters ?? cast.characters;
 

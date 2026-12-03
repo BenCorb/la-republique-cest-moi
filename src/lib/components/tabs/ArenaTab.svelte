@@ -5,12 +5,14 @@
 		History,
 		Landmark,
 		MapPin,
+		Scale,
 		ScrollText,
 		Vote
 	} from '@lucide/svelte';
 	import { journalFilter } from '#lib/components/journal/journal-filter.svelte.ts';
 	import ElectionsBoard from '#lib/components/career/ElectionsBoard.svelte';
 	import MandatesBoard from '#lib/components/career/MandatesBoard.svelte';
+	import ParliamentBoard from '#lib/components/career/ParliamentBoard.svelte';
 	import PledgesBoard from '#lib/components/career/PledgesBoard.svelte';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
 	import type { ArenaView } from '#lib/game/app/view-model.ts';
@@ -122,6 +124,19 @@
 						{/if}
 					{/snippet}
 					<ElectionsBoard ballots={arena.ballots} />
+				</Tile>
+			{/if}
+
+			{#if view.parliament && (arena.id === 'parliament' || arena.id === 'government')}
+				<Tile
+					id="assembly"
+					title="L’Assemblée"
+					icon={Scale}
+					summary={view.parliament.summary}
+					wide
+					bare
+				>
+					<ParliamentBoard {session} />
 				</Tile>
 			{/if}
 
