@@ -69,6 +69,7 @@ import { ballotReportView, buildCareer } from './view/career.ts';
 import type { FirstStepsView, TerritoryView } from './view/creation.ts';
 import { buildCommune, type CommuneView } from './view/commune.ts';
 import { buildRelocation, type RelocationView } from './view/relocation.ts';
+import { buildParliament, type ParliamentView } from './view/parliament.ts';
 import { buildFirstSteps, buildTerritory, originBonusText } from './view/creation.ts';
 import { colistierNote, leverNote, listOutcomeNote, outcomeNote } from './view/levers.ts';
 import {
@@ -170,6 +171,14 @@ export { ballotReportView } from './view/career.ts';
 export type { CandidacyTicketView, PlacementOfferView, TicketStatus } from './view/candidacy.ts';
 export type { CommuneForceView, CommunePartyView, CommuneView } from './view/commune.ts';
 export type { RelocationOfferView, RelocationView } from './view/relocation.ts';
+export type {
+	BillView,
+	CensureView,
+	MatignonView,
+	ParliamentTone,
+	ParliamentView,
+	ParliamentVoteView
+} from './view/parliament.ts';
 export type {
 	CareerChoices,
 	FirstStepView,
@@ -277,6 +286,8 @@ export interface PlayerView {
 	readonly commune: CommuneView | null;
 	/** Déménagement (B-35) : villes proposées, ancienne ville et dauphin. */
 	readonly relocation: RelocationView | null;
+	/** Parlement et Matignon (B-37) : majorité, texte, censure, scrutins, passages à Matignon. */
+	readonly parliament: ParliamentView | null;
 	readonly dateLabel: string;
 	readonly age: number;
 	readonly phase: GameState['phase'];
@@ -882,6 +893,7 @@ export function projectView(
 		people: buildPeople(state, content),
 		rivals: buildRivals(state, plan, content),
 		relocation: buildRelocation(state, plan, content),
+		parliament: buildParliament(state, content),
 		career: buildCareer(state, plan, content),
 		supports: buildSupports(state, content),
 		entourage,

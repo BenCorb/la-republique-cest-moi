@@ -32,6 +32,7 @@ import { supportCap } from './origins.ts';
 import { resolveMediaRef } from './territory.ts';
 import { startingCurrents } from './currents.ts';
 import { createRng, nextFloat, nextInt, type RngState } from './random.ts';
+import { addCohesion, applyParliamentMove } from './parliament.ts';
 import { NO_CRISES, angerIndex, angerTransfer, resolveCrisis, steerCrisis } from './crises.ts';
 import type {
 	Character,
@@ -636,6 +637,8 @@ export type PoliticalEffect = Extract<
 			| 'partyBid'
 			| 'rallySupport'
 			| 'congressMove'
+			| 'parliamentMove'
+			| 'addCohesion'
 			| 'claimSuccession'
 			| 'steerCrisis';
 	}
@@ -653,6 +656,8 @@ export function isPoliticalEffect(effect: Effect): effect is PoliticalEffect {
 		effect.op === 'partyBid' ||
 		effect.op === 'rallySupport' ||
 		effect.op === 'congressMove' ||
+		effect.op === 'parliamentMove' ||
+		effect.op === 'addCohesion' ||
 		effect.op === 'claimSuccession' ||
 		effect.op === 'steerCrisis'
 	);
@@ -817,6 +822,28 @@ export function applyPoliticalEffect(
 				player: { ...player, partyCareer: next },
 				world,
 				changes: [{ kind: 'congressMove', move }]
+			};
+		}
+		case 'parliamentMove': {
+			// Parlement et Matignon (B-37) : sans objet (pas de texte, pas de motion), rien ne change.
+			const parliament = world.parliament;
+			const next = parliament ? applyParliamentMove(parliament, effect.move, turn, content) : null;
+			if (!next) return { player, world, changes: [] };
+			return {
+				player,
+				world: { ...world, parliament: next },
+				changes: [{ kind: 'parliamentMove', move: effect.move }]
+			};
+		}
+		case 'addCohesion': {
+			const parliament = world.parliament;
+			if (!parliament) return { player, world, changes: [] };
+			const moved = addCohesion(parliament, effect.value, content);
+			if (moved.delta === 0) return { player, world, changes: [] };
+			return {
+				player,
+				world: { ...world, parliament: moved.parliament },
+				changes: [{ kind: 'cohesion', delta: moved.delta }]
 			};
 		}
 		case 'claimSuccession': {

@@ -388,6 +388,54 @@ export const fixtureBalance = {
 	},
 	// Sans issue contrastée (B-24) : les tests d'issue règlent leurs chances.
 	outcomes: { luckyChancePercent: 0, luckyPercent: 200, flopChancePercent: 0, flopPercent: 0 },
+	// Parlement (B-37) : chiffres du catalogue ; sans texte au catalogue, il ne siège pas.
+	parliament: {
+		seats: 577,
+		firstBillTurn: 2,
+		billCycleTurns: 3,
+		voteLeadTurns: 1,
+		cohesion: {
+			start: 60,
+			formation: 65,
+			afterFall: 50,
+			min: 5,
+			max: 95,
+			pullPercent: 20,
+			stabilityPercent: 40,
+			leadPercent: 100,
+			survivedCensure: 4,
+			rejectedBill: -4,
+			forced: -8,
+			confidenceWon: 8
+		},
+		billPivot: 35,
+		billVotesPerPoint: 2,
+		divisiveVotes: 6,
+		voteNoise: 14,
+		censurePivot: 33,
+		censureVotesPerPoint: 3,
+		censureFilingCohesion: 40,
+		censureFilingPercent: 30,
+		npcForcePercent: 50,
+		swingInfluenceDivisor: 15,
+		swingMax: 10,
+		defenseVotes: { combat: 10, concessions: 22, threaten: 15 },
+		fallStability: -8,
+		rejectedStability: -3,
+		dissolvePercent: 30,
+		threatDissolvePercent: 100,
+		dissolveDelayTurns: 2,
+		confidenceCooldownTurns: 8,
+		historySize: 8,
+		events: {
+			billMajority: 'parliament.bill_majority',
+			billOpposition: 'parliament.bill_opposition',
+			censureMajority: 'parliament.censure_majority',
+			censureOpposition: 'parliament.censure_opposition',
+			censureDefense: 'parliament.censure_defense',
+			afterMatignon: 'matignon.after'
+		}
+	},
 	// Grandes crises (B-25) : aucun risque ni colère par défaut (catalogue vide, seuil inaccessible).
 	crises: {
 		firstYear: 2007,
@@ -947,6 +995,8 @@ export const fixtureWorld = {
 	themeOwners: {},
 	// B-25 : aucune grande crise par défaut (les tests de crise l'activent, `withCrises`).
 	crises: [],
+	// B-37 : aucun texte par défaut, donc pas de Parlement (les tests du Parlement l'activent).
+	bills: [],
 	crisisParties: { farRight: 'party.small', anger: [{ partyId: 'party.small', weight: 1 }] },
 	names: {
 		female: ['Alix', 'Camille', 'Sacha'],

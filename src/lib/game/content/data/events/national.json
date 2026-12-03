@@ -131,36 +131,6 @@
 			]
 		},
 		{
-			"id": "national.censure_motion",
-			"category": "national",
-			"title": "Motion de censure",
-			"text": "{opposition_party} dépose une motion de censure. Elle est repoussée à onze voix près, dont trois députés qui s’étaient trompés de bouton et un qui dormait sincèrement.",
-			"blocking": false,
-			"trigger": "random",
-			"weight": 4,
-			"priority": 0,
-			"cooldownTurns": 16,
-			"unique": false,
-			"when": {
-				"op": "lte",
-				"stat": "world.stability",
-				"value": 38
-			},
-			"actors": [],
-			"effects": [
-				{
-					"op": "addIndicator",
-					"indicator": "stability",
-					"value": -3
-				},
-				{
-					"op": "addPartyStrength",
-					"party": "opposition",
-					"value": 1
-				}
-			]
-		},
-		{
 			"id": "national.opposition_poll",
 			"category": "national",
 			"title": "Sondage de printemps",

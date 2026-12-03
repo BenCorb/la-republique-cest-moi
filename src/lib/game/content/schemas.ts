@@ -21,6 +21,7 @@ import {
 	HIRE_OFFERS,
 	PARTY_POSTURES,
 	CONGRESS_MOVES,
+	PARLIAMENT_MOVES,
 	ARTICLE_TONES,
 	REGIONAL_ANCHOR,
 	END_CAUSES,
@@ -50,6 +51,8 @@ import {
 	type WaveDefinition,
 	type CrisisDefinition,
 	type CrisesBalance,
+	type ParliamentBalance,
+	type BillDefinition,
 	type CampaignsBalance,
 	type CandidateProfileDefinition,
 	type EntourageBalance,
@@ -259,6 +262,14 @@ export const effectSchema: z.ZodType<Effect> = z.union([
 	z.strictObject({
 		op: z.literal('rivalPact'),
 		turns: safeInt.refine((value) => value >= 1 && value <= 16, 'pacte de 1 à 16 trimestres')
+	}),
+	z.strictObject({ op: z.literal('parliamentMove'), move: z.enum(PARLIAMENT_MOVES) }),
+	z.strictObject({
+		op: z.literal('addCohesion'),
+		value: safeInt.refine(
+			(value) => value !== 0 && Math.abs(value) <= 30,
+			'variation non nulle, au plus 30'
+		)
 	}),
 	z
 		.strictObject({ op: z.literal('steerCrisis'), turns: safeInt, anger: safeInt })
@@ -767,7 +778,7 @@ const eventBaseShape = {
 				{ message: 'attitude minimale supérieure à la maximale', path: ['maxAttitude'] }
 			)
 	),
-	subject: z.enum(['promise', 'post', 'staff']).optional()
+	subject: z.enum(['promise', 'post', 'staff', 'bill']).optional()
 };
 
 export const eventSchema: z.ZodType<EventDefinition> = z
@@ -940,6 +951,63 @@ const crisisSchema: z.ZodType<CrisisDefinition> = z
 		path: ['year']
 	});
 
+export const parliamentBalanceSchema: z.ZodType<ParliamentBalance> = z
+	.strictObject({
+		seats: positiveInt,
+		firstBillTurn: nonNegativeInt,
+		billCycleTurns: positiveInt,
+		voteLeadTurns: nonNegativeInt,
+		cohesion: z.strictObject({
+			start: percent,
+			formation: percent,
+			afterFall: percent,
+			min: percent,
+			max: percent,
+			pullPercent: percent,
+			stabilityPercent: percent,
+			leadPercent: nonNegativeInt,
+			survivedCensure: safeInt,
+			rejectedBill: safeInt,
+			forced: safeInt,
+			confidenceWon: safeInt
+		}),
+		billPivot: percent,
+		billVotesPerPoint: nonNegativeInt,
+		divisiveVotes: nonNegativeInt,
+		voteNoise: nonNegativeInt,
+		censurePivot: percent,
+		censureVotesPerPoint: nonNegativeInt,
+		censureFilingCohesion: percent,
+		censureFilingPercent: percent,
+		npcForcePercent: percent,
+		swingInfluenceDivisor: positiveInt,
+		swingMax: positiveInt,
+		defenseVotes: z.strictObject({
+			combat: nonNegativeInt,
+			concessions: nonNegativeInt,
+			threaten: nonNegativeInt
+		}),
+		fallStability: safeInt,
+		rejectedStability: safeInt,
+		dissolvePercent: percent,
+		threatDissolvePercent: percent,
+		dissolveDelayTurns: positiveInt,
+		confidenceCooldownTurns: nonNegativeInt,
+		historySize: positiveInt,
+		events: z.strictObject({
+			billMajority: contentId,
+			billOpposition: contentId,
+			censureMajority: contentId,
+			censureOpposition: contentId,
+			censureDefense: contentId,
+			afterMatignon: contentId
+		})
+	})
+	.refine((rules) => rules.cohesion.min <= rules.cohesion.max, {
+		message: 'cohésion minimale supérieure à la maximale',
+		path: ['cohesion']
+	});
+
 export const crisesBalanceSchema: z.ZodType<CrisesBalance> = z
 	.strictObject({
 		firstYear: safeInt,
@@ -972,6 +1040,15 @@ export const crisesBalanceSchema: z.ZodType<CrisesBalance> = z
 		path: ['alarmPerMille']
 	});
 
+const billSchema: z.ZodType<BillDefinition> = z.strictObject({
+	id: contentId,
+	title: frenchText,
+	summary: frenchText,
+	divisive: z.number().int().min(0).max(5),
+	adopted: indicatorShift,
+	voters: z.array(z.strictObject({ group: contentId, value: safeInt })).min(1)
+});
+
 export const worldSchema: z.ZodType<WorldDefinition> = z.strictObject({
 	eras: z.array(eraSchema).min(1),
 	axes: z.array(axisSchema).length(AXIS_IDS.length),
@@ -981,6 +1058,7 @@ export const worldSchema: z.ZodType<WorldDefinition> = z.strictObject({
 	shocks: z.array(shockSchema),
 	themeOwners: z.record(contentId, z.array(contentId).min(1)),
 	crises: z.array(crisisSchema),
+	bills: z.array(billSchema),
 	crisisParties: z.strictObject({
 		farRight: contentId,
 		anger: z.array(z.strictObject({ partyId: contentId, weight: positiveInt }))
@@ -2148,6 +2226,7 @@ export const balanceSchema: z.ZodType<Balance> = z.strictObject({
 	}),
 	levers: leversBalanceSchema,
 	crises: crisesBalanceSchema,
+	parliament: parliamentBalanceSchema,
 	outcomes: z
 		.strictObject({
 			luckyChancePercent: z.number().int().min(0).max(100),

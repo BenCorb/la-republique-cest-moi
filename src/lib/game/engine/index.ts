@@ -10,7 +10,7 @@
  */
 
 /** Version des règles du moteur, enregistrée plus tard dans les sauvegardes. */
-export const RULES_VERSION = '0.73.0';
+export const RULES_VERSION = '0.74.0';
 
 export { candidacyRoleOf, negotiates } from './plan.ts';
 export {
@@ -214,8 +214,30 @@ export {
 	type CrisisAct,
 	type ActivistsRecord,
 	type EmploymentRecord,
-	type JobRecord
+	type JobRecord,
+	type BillState,
+	type CensureState,
+	type MatignonRecord,
+	type ParliamentState,
+	type ParliamentVoteRecord
 } from './state.ts';
+export {
+	billDefinition,
+	billOpen,
+	cohesionTarget,
+	confidenceOpen,
+	expectedBillVotes,
+	expectedCensureVotes,
+	inMajority,
+	isDeputy,
+	isPrimeMinister,
+	majoritySeats,
+	parliamentEvents,
+	playerSwing,
+	resolveParliament,
+	startingParliament,
+	syncMatignon
+} from './parliament.ts';
 export {
 	acceptancePercent,
 	acceptanceRoll,

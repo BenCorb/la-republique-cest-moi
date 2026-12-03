@@ -1,6 +1,6 @@
 # Partis, gouvernement et monde politique
 
-> Fiche de fonctionnalité — état au 3 décembre 2026 (B-36). **Statut beta : à auditer (carrière partisane à jour de B-36).** Modèle et mode d’emploi : [README](README.md).
+> Fiche de fonctionnalité — état au 3 décembre 2026 (B-37). **Statut beta : à auditer (carrière partisane à jour de B-36, Matignon à jour de B-37).** Modèle et mode d’emploi : [README](README.md).
 
 ## Rôle dans le jeu
 
@@ -18,11 +18,11 @@ La France alternative qui vit sans le joueur : huit partis fictifs, contexte nat
 
 ## Code
 
-- Moteur (`src/lib/game/engine/`) : `world.ts` (dont `driftTrends`, B-23), `landscape.ts` (joueur locomotive et thèmes, B-23), `crises.ts` (grandes crises, colère, cliquet, B-25), `party.ts` (congrès joué, B-36), `currents.ts` (courants, B-36), `government.ts`
+- Moteur (`src/lib/game/engine/`) : `world.ts` (dont `driftTrends`, B-23), `landscape.ts` (joueur locomotive et thèmes, B-23), `crises.ts` (grandes crises, colère, cliquet, B-25), `party.ts` (congrès joué, B-36), `currents.ts` (courants, B-36), `government.ts`, `parliament.ts` (Assemblée et Matignon, B-37)
 - Contenu (`src/lib/game/content/data/`) : `events/party.json` (décisions du congrès, B-36), `balance.json` (`partyCareer.congress`), `rivals.json` (`archetypes[].current`), `world.json` (dont `rebatePercent` ; `startingGoverningParties`, `waves`, `shocks`, `themeOwners`, B-23 ; `crises`, `crisisParties`, B-25), `balance.json` (`world`, `crises`), `events/crises.json` (krachs, cordon sanitaire), cartes de crise dans `actions.json` ; dotation et rallonge : `balance.json` (`finance`), moteur `engine/finance.ts`
 - Projection (`src/lib/game/app/`, module `view/world.ts`) : `WorldView`, `PollCurveView` (B-23, plages des crises B-25), `CrisisView` (B-25), `PartyView`, `PartyCareerView`, `AdvanceOfferView`, `IndicatorView`
 - Interface (`src/lib/components/`) : `tabs/FranceTab.svelte`, `world/PollCurve.svelte` (B-23), `tabs/PartyTab.svelte`, `career/PartyBoard.svelte`, `career/CongressBoard.svelte` (B-36), `people/RivalsBoard.svelte` (rival au parti), `world/InstitutionsCard.svelte`
-- Tests (`tests/`) : `unit/landscape.test.ts` (B-23), `unit/crises.test.ts` (B-25), `unit/world.test.ts`, `unit/party.test.ts`, `unit/government.test.ts`
+- Tests (`tests/`) : `unit/landscape.test.ts` (B-23), `unit/crises.test.ts` (B-25), `unit/world.test.ts`, `unit/party.test.ts`, `unit/government.test.ts`, `unit/parliament.test.ts` (B-37)
 
 ## État V1
 
@@ -76,8 +76,15 @@ _Audit partiel (B-09, 29 novembre 2026) : carrière partisane et argent, à jour
 - **Matignon** (`engine/government.ts`, `balance.government`, réglé en B-17) :
   - à la formation d’un gouvernement (législatives), le chef du parti majoritaire n’est appelé qu’avec une stature d’au moins 85 et une fois sur dix (`leaderPrimeMinisterStature`, `leaderPrimeMinisterPercent` ; passe d’équilibrage du 1er décembre 2026, provisoire : avant, stature 95, devenue presque inaccessible après les rendements décroissants des soutiens) ; un ministre de stature 100 peut l’être à 3 % à chaque formation ou remaniement (`primeMinisterStature`, `primeMinisterChancePercent`) ;
   - à chaque formation ou remaniement, le Premier ministre en place n’est reconduit que quatre fois sur dix (`primeMinisterKeepPercent`) ; sinon il quitte Matignon (fin « remercié ») et redevient éligible à la formation suivante.
+- **Matignon joué (B-37, décisions du créateur du 3 décembre 2026 : vraie fin de partie, sans présidentielle ; règles de l’Assemblée dans [institutions](institutions.md#règles-en-vigueur))** :
+  - le Premier ministre tient la majorité : ses cartes « Remanier », « Déjeuner de la majorité », « Discours de politique générale » et « Arbitrer » ressoudent la cohésion ; trois cartes nouvelles : « Engager la responsabilité du gouvernement (49.3) » (le texte en discussion passe sans vote, la censure est votée dans la foulée ; stabilité − 6, cohésion − 8), « Poser la question de confiance » (une fois tous les huit trimestres) et « Demander la dissolution » (législatives anticipées deux trimestres plus tard ; gagnées, il reste à Matignon) ;
+  - devant une motion de censure, une décision au début du trimestre du vote : discours de combat (10 voix, stress), concessions aux hésitants (22 voix, 4 d’influence, appareil − 2) ou menace de dissolution (15 voix ; si la censure passe, le président dissout à coup sûr) ;
+  - **renversé** (censure ou confiance refusée), il perd Matignon (« gouvernement renversé ») et n’entre pas dans le gouvernement suivant ; remercié, battu ou renversé, une décision au trimestre suivant, « La passation de pouvoirs » : rester dans l’arène (influence + 3, appareil + 3), écrire ses mémoires et quitter la vie politique (30 000 €, fin de carrière comme une retraite) ou donner des conférences grassement payées (50 000 €, influence − 3) ;
+  - bilan : chaque passage à Matignon (durée, textes adoptés dont 49.3, censures surmontées, confiances obtenues, fin) est gardé, affiché dans l’onglet Le Gouvernement et en une ligne « À Matignon » du parcours au bilan de fin de carrière.
 
 ## Décisions provisoires à confirmer
+
+- Parlement et Matignon (B-37, décision déléguée, provisoire, à valider au playtest) : tous les chiffres de l’Assemblée et de Matignon ; mémoires qui terminent la carrière ; conférences sans fin de carrière. Mesure de durée : voir la pull request B-37 (`npm run balance:probe -- 60 big ambitious,mixed,mixed-ps,mixed-lvd`).
 
 - Vie du parti (B-36, décision déléguée, provisoire, à valider au playtest) : noms et devises des trois courants, communs à tous les partis ; tous les chiffres ci-dessus ; cinq trimestres sans événement ordinaire autour de chaque congrès pour garder la durée ; démarches « Voter avec la direction au bureau fédéral » et « Signer une tribune dissidente » (ex-motions, renommées pour ne pas se confondre avec les motions du congrès). Mesure (`npm run balance:probe -- 60 big …`, 60 carrières par profil, moyenne puis médiane, 3 décembre 2026), avant → après : ambitieuse 113 / 117 → 112 / 112 min (119 → 115 décisions) ; mixte 84 / 91 → 78 / 82 min (104 → 94) ; mixte PS 84 / 89 → 84 / 87 min ; mixte LVD 84 / 88 → 80 / 84 min ; aucune erreur. Avec un seul trimestre calme de chaque côté, la carrière mixte gagnait 4 à 5 minutes ; sans stress au congrès, les carrières encartées vivaient plus longtemps (moins d’événements qui usent), d’où un peu de stress sur chaque motion signée, candidature et ligne tenue.
 

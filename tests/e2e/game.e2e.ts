@@ -626,6 +626,75 @@ test.describe('parcours de jeu', () => {
 		await expect(page.getByTestId('congress-sheet')).toContainText('La salle des motions');
 	});
 
+	test('fait voter un texte de loi au Parlement (B-37)', async ({ page }, testInfo) => {
+		const content = loadContentFromFiles();
+		const base = createGame({ seed: 'e2e-parlement' }, content);
+		const partyId = base.world.governingPartyId;
+		const member = applyPoliticalEffect(
+			{ op: 'joinParty', party: partyId },
+			base.player,
+			base.world,
+			base.turn,
+			null,
+			content
+		).player;
+		const billId = content.world.bills[0]!.id;
+		const state = {
+			...base,
+			player: member,
+			mandates: [
+				{
+					instanceId: 'term.1',
+					mandateId: 'mandate.deputy',
+					startTurn: base.turn,
+					access: 'election' as const,
+					status: 'active' as const,
+					endTurn: null,
+					endReason: null,
+					side: null,
+					portfolio: null
+				}
+			],
+			world: {
+				...base.world,
+				parliament: {
+					...base.world.parliament!,
+					bill: {
+						billId,
+						tabledTurn: base.turn,
+						voteTurn: base.turn + 1,
+						forced: false,
+						obstructed: false,
+						playerVote: null
+					}
+				}
+			}
+		};
+		const exported = exportSave(createEnvelope(state, content, '2026-12-03T10:00:00.000Z'));
+		const file = testInfo.outputPath(exported.fileName);
+		writeFileSync(file, exported.text);
+		await page.goto('./');
+		await page.getByTestId('import-input').setInputFiles(file);
+
+		await openTab(page, 'Le Parlement');
+		await expect(page.getByTestId('parliament-board')).toContainText(
+			'Vous siégez dans la majorité'
+		);
+		await expect(page.getByTestId('parliament-bill')).toContainText('Texte en discussion');
+		await page.getByTestId('open-bill').click();
+		await expect(page.getByTestId('bill-sheet')).toContainText('Décompte de couloir');
+		await page.getByTestId('bill-sheet').getByRole('button', { name: 'Fermer' }).last().click();
+
+		await page.getByRole('button', { name: 'Trimestre suivant' }).click();
+		await closeNote(page);
+		const decision = page.getByTestId('decision-dialog');
+		await expect(decision).toContainText('Vote solennel');
+		await decision.getByRole('button', { name: /Voter le texte, comme le groupe/u }).click();
+		await settleDecisions(page);
+		await openTab(page, 'Le Parlement');
+		await expect(page.getByTestId('parliament-bill')).toContainText('Vous votez pour.');
+	});
+
 	test('planifie un achat qui ne produit qu’au trimestre suivant', async ({ page }) => {
 		await startCareer(page, 'e2e-achat');
 		await openTab(page, 'Mon réseau');

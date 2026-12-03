@@ -47,6 +47,7 @@ import { congressEvents, congressQuiet, partyLedByPlayer } from './party.ts';
 import { partyPull } from './landscape.ts';
 import { inPowerPosition } from './crises.ts';
 import { resolveGovernment } from './government.ts';
+import { parliamentEvents, resolveParliament, syncMatignon } from './parliament.ts';
 import { updateAmbition } from './ambition.ts';
 import { resolveStaffFrontier, resolveStaffProduction } from './staff.ts';
 import { resolveFamily } from './family.ts';
@@ -354,7 +355,44 @@ function commitTurn(
 		deadlines = { ...deadlines, resources: loanSettlement.resources };
 	}
 
-	// 5 bis-0. Gouvernement : formation après des législatives, remaniements (P3-35).
+	// 5 bis-00. Parlement (B-37) : cohésion, texte, censure, confiance, dissolution.
+	const legislativeHeld =
+		deadlines?.record.ballots.some(
+			(ballot) => content.elections[ballot.electionId]?.decidesGovernment === true
+		) ?? false;
+	let leftMatignon = false;
+	const assembly = deadlines
+		? (() => {
+				// Passage à Matignon ouvert (nomination) ou clos (démission) avant les votes.
+				const opened = syncMatignon(deadlines.world, deadlines.career.mandates, resolvedTurn);
+				leftMatignon = opened.left;
+				return resolveParliament(
+					{
+						world: opened.world,
+						player: deadlines.player,
+						career: deadlines.career,
+						influence: deadlines.resources.influence,
+						legislative: legislativeHeld,
+						turn: resolvedTurn,
+						seed: state.rng.seed
+					},
+					content
+				);
+			})()
+		: null;
+	if (deadlines && assembly) {
+		deadlines = {
+			...deadlines,
+			world: assembly.world,
+			career: assembly.career,
+			record: {
+				...deadlines.record,
+				mandates: [...deadlines.record.mandates, ...assembly.changes]
+			}
+		};
+	}
+
+	// 5 bis-0. Gouvernement : formation après des législatives ou une chute, remaniements (P3-35).
 	const government = deadlines
 		? resolveGovernment(
 				deadlines.career,
@@ -362,9 +400,9 @@ function commitTurn(
 				deadlines.world,
 				deadlines.resources.influence,
 				{
-					legislative: deadlines.record.ballots.some(
-						(ballot) => content.elections[ballot.electionId]?.decidesGovernment === true
-					)
+					legislative: legislativeHeld || (assembly?.formation ?? false),
+					excludePlayer: assembly?.excludePlayer ?? false,
+					keepPrimeMinister: assembly?.keepPrimeMinister ?? false
 				},
 				resolvedTurn,
 				deadlines.rng,
@@ -372,8 +410,12 @@ function commitTurn(
 			)
 		: null;
 	if (deadlines && government) {
+		// Passage à Matignon clos (renversé, remercié, battu) : la passation au trimestre suivant.
+		const closed = syncMatignon(deadlines.world, government.career.mandates, resolvedTurn);
+		leftMatignon = leftMatignon || closed.left;
 		deadlines = {
 			...deadlines,
+			world: closed.world,
 			career: government.career,
 			rng: government.rng,
 			record: {
@@ -585,6 +627,15 @@ function commitTurn(
 								})),
 								// Main tendue ou trahison d'un rival (B-33), au début de T+1.
 								...(rivals?.scheduled ?? []),
+								// Parlement (B-37) : votes du député, défense du Premier ministre, passation.
+								...parliamentEvents(
+									activists.player,
+									reforms.parts.career.mandates,
+									rivals?.world ?? reforms.parts.world,
+									nextTurn,
+									leftMatignon,
+									content
+								),
 								// Congrès du parti (B-36) : sa décision au début du trimestre du congrès.
 								...congressEvents(
 									activists.player,

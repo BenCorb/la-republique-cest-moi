@@ -88,6 +88,12 @@ export type WorldTemplateVariable = (typeof WORLD_TEMPLATE_VARIABLES)[number];
 export const PROMISE_VARIABLE = 'promise';
 
 /**
+ * Variable de texte et acteur réservé des événements de sujet `bill` (B-37) :
+ * le texte de loi en discussion (`bill.*`), transmis par le moteur du Parlement.
+ */
+export const BILL_VARIABLE = 'bill';
+
+/**
  * Poste d'entourage lié à une instance d'événement de sujet `post` (P3-12) et
  * titulaire de ce poste s'il est occupé : variables `{post}` et `{incumbent}`.
  */
@@ -199,7 +205,19 @@ export const STAT_IDS = [
 	/** Acte de la grande crise en cours (B-25) : 0 aucune, 1 krach, 2 récession, 3 reprise. */
 	'world.crisisAct',
 	/** Indice de colère (B-25) : écart sous `ANGER_REFERENCE` de l'économie et du climat social. */
-	'world.anger'
+	'world.anger',
+	/** Cohésion de la majorité à l'Assemblée (B-37), de 0 à 100. */
+	'parliament.cohesion',
+	/** 1 si un texte attend son vote à l'Assemblée et peut encore passer au 49.3 (B-37), sinon 0. */
+	'parliament.billOpen',
+	/** 1 si aucune motion de censure n'est déposée ni en vue (B-37), sinon 0. */
+	'parliament.censureOpen',
+	/** 1 si le Premier ministre peut poser la question de confiance (B-37), sinon 0. */
+	'parliament.confidenceOpen',
+	/** 1 si aucune dissolution n'est en cours (B-37), sinon 0. */
+	'parliament.dissolutionOpen',
+	/** 1 si le joueur siège à l'Assemblée dans la majorité gouvernementale (B-37), sinon 0. */
+	'player.majorityDeputy'
 ] as const;
 
 /** Normale de l'économie et du climat social pour l'indice de colère (B-25) : le milieu des jauges. */
@@ -357,6 +375,16 @@ export type Effect =
 	 * (qui nourrit les extrêmes). Sans crise en cours, aucun effet.
 	 */
 	| { readonly op: 'steerCrisis'; readonly turns: number; readonly anger: number }
+	/**
+	 * Parlement et Matignon (B-37) : vote du joueur sur le texte (`for`,
+	 * `against`, `abstain`, `obstruct`) ou sur la censure (`censure`, `spare`),
+	 * défense du Premier ministre (`combat`, `concessions`, `threaten`), 49.3
+	 * (`force`), question de confiance (`confidence`), dissolution demandée
+	 * (`dissolve`), motion de censure déposée par l'opposition (`file`).
+	 */
+	| { readonly op: 'parliamentMove'; readonly move: ParliamentMove }
+	/** Cohésion de la majorité à l'Assemblée (B-37), bornée. */
+	| { readonly op: 'addCohesion'; readonly value: number }
 	| { readonly op: 'investitureDecision'; readonly decision: 'dissident' | 'renounce' | 'join' }
 	/** Place sur la liste de son parti : en prendre la tête (si l'appareil suit) ou la garder. */
 	/** Préparation ajoutée à chaque campagne en cours. */
@@ -1457,6 +1485,121 @@ export interface Balance {
 	readonly outcomes: OutcomesBalance;
 	/** Grandes crises, colère et effet cliquet (B-25). */
 	readonly crises: CrisesBalance;
+	/** Parlement et Matignon (B-37). */
+	readonly parliament: ParliamentBalance;
+}
+
+/** Gestes du joueur au Parlement et à Matignon (B-37). */
+export const PARLIAMENT_MOVES = [
+	'for',
+	'against',
+	'abstain',
+	'obstruct',
+	'censure',
+	'spare',
+	'combat',
+	'concessions',
+	'threaten',
+	'force',
+	'confidence',
+	'dissolve',
+	'file'
+] as const;
+export type ParliamentMove = (typeof PARLIAMENT_MOVES)[number];
+
+/**
+ * Parlement et Matignon (B-37, décisions déléguées, provisoires). Pas de sièges
+ * par parti : une majorité de 577 sièges dont la cohésion (0 à 100) fait les
+ * votes ; textes à enjeu, censure, confiance et dissolution s'y lisent.
+ */
+export interface ParliamentBalance {
+	/** Sièges de l'Assemblée ; la majorité absolue en est la moitié plus un. */
+	readonly seats: number;
+	/** Premier texte, puis un texte tous les `billCycleTurns` trimestres, voté `voteLeadTurns` après son dépôt. */
+	readonly firstBillTurn: number;
+	readonly billCycleTurns: number;
+	readonly voteLeadTurns: number;
+	readonly cohesion: {
+		/** Cohésion de départ, après des législatives, après la chute d'un gouvernement. */
+		readonly start: number;
+		readonly formation: number;
+		readonly afterFall: number;
+		readonly min: number;
+		readonly max: number;
+		/** Retour vers la cible, en % de l'écart par trimestre. */
+		readonly pullPercent: number;
+		/** Cible : 50, plus ce % de l'écart de stabilité à 50, plus ce % de l'avance du parti au pouvoir. */
+		readonly stabilityPercent: number;
+		readonly leadPercent: number;
+		/** Censure repoussée, texte rejeté, 49.3, confiance obtenue. */
+		readonly survivedCensure: number;
+		readonly rejectedBill: number;
+		readonly forced: number;
+		readonly confidenceWon: number;
+	};
+	/** Voix pour un texte : majorité absolue + (cohésion − `billPivot`) × `billVotesPerPoint` − `divisiveVotes` × division du texte. */
+	readonly billPivot: number;
+	readonly billVotesPerPoint: number;
+	readonly divisiveVotes: number;
+	/** Aléa des votes, en voix (±). */
+	readonly voteNoise: number;
+	/** Voix pour la censure : majorité absolue − (cohésion − `censurePivot`) × `censureVotesPerPoint`. */
+	readonly censurePivot: number;
+	readonly censureVotesPerPoint: number;
+	/** L'opposition dépose une motion sous cette cohésion, avec cette chance par trimestre (%). */
+	readonly censureFilingCohesion: number;
+	readonly censureFilingPercent: number;
+	/** Un gouvernement qui n'est pas celui du joueur passe au 49.3 un texte perdu, avec cette chance (%). */
+	readonly npcForcePercent: number;
+	/** Voix entraînées par le joueur : 1 + influence / ce diviseur. */
+	readonly swingInfluenceDivisor: number;
+	/** Plafond de ces voix entraînées. */
+	readonly swingMax: number;
+	/** Voix retirées à la censure par la défense du Premier ministre. */
+	readonly defenseVotes: {
+		readonly combat: number;
+		readonly concessions: number;
+		readonly threaten: number;
+	};
+	/** Stabilité perdue à la chute d'un gouvernement, au rejet d'un texte. */
+	readonly fallStability: number;
+	readonly rejectedStability: number;
+	/** Chance (%) que le président dissolve après une chute ; après une menace de dissolution. */
+	readonly dissolvePercent: number;
+	readonly threatDissolvePercent: number;
+	/** Délai des législatives anticipées, en trimestres. */
+	readonly dissolveDelayTurns: number;
+	/** Trimestres entre deux questions de confiance. */
+	readonly confidenceCooldownTurns: number;
+	/** Scrutins gardés en mémoire pour l'onglet. */
+	readonly historySize: number;
+	/** Décisions programmées par le Parlement. */
+	readonly events: {
+		readonly billMajority: string;
+		readonly billOpposition: string;
+		readonly censureMajority: string;
+		readonly censureOpposition: string;
+		readonly censureDefense: string;
+		readonly afterMatignon: string;
+	};
+}
+
+/** Texte de loi à enjeu (B-37) : ce qu'il change s'il est adopté, qui il fâche ou réjouit. */
+export interface BillDefinition {
+	readonly id: string;
+	/** Titre court (« la réforme des retraites »), en minuscules : il se lit dans une phrase. */
+	readonly title: string;
+	readonly summary: string;
+	/** Division du texte, de 0 (consensuel) à 5 (explosif). */
+	readonly divisive: number;
+	/** Indicateurs du pays si le texte est adopté. */
+	readonly adopted: {
+		readonly economy?: number | undefined;
+		readonly socialClimate?: number | undefined;
+		readonly stability?: number | undefined;
+	};
+	/** Soutiens du joueur qui votent le texte (le vote contre inverse le signe). */
+	readonly voters: readonly { readonly group: string; readonly value: number }[];
 }
 
 /** Grandes crises (B-25) : ouverture, risque cumulatif, répit, colère et effet cliquet. */
@@ -2863,6 +3006,8 @@ export interface WorldDefinition {
 	readonly themeOwners: Readonly<Record<string, readonly string[]>>;
 	/** Grandes crises (B-25), catalogue réel puis anticipation. */
 	readonly crises: readonly CrisisDefinition[];
+	/** Textes de loi à enjeu (B-37), tirés tour à tour. */
+	readonly bills: readonly BillDefinition[];
 	/** Partis concernés par la colère et le cordon sanitaire (B-25). */
 	readonly crisisParties: CrisisPartiesDefinition;
 	/** Prénoms et noms combinés pour nommer le joueur et les personnages générés (B-07). */
@@ -2991,7 +3136,7 @@ interface EventBase {
 	 * `staff` : l'événement porte sur le collaborateur transmis par le moteur
 	 * (rôle `collaborator`, renégociation P3-21) ; annulé s'il n'est plus en poste.
 	 */
-	readonly subject?: 'promise' | 'post' | 'staff' | undefined;
+	readonly subject?: 'promise' | 'post' | 'staff' | 'bill' | undefined;
 }
 
 /** Événement bloquant : la progression attend un choix du joueur. */

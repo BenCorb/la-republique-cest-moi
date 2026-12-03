@@ -10,6 +10,7 @@ import type {
 	GaugeId,
 	PartyPosture,
 	CongressMove,
+	ParliamentMove,
 	PromiseDefinition,
 	PromiseMode,
 	PromiseStatus,
@@ -32,6 +33,7 @@ import type {
 	GameState,
 	InvestitureRequest,
 	MandateEndReason,
+	ParliamentVoteRecord,
 	PartyRank,
 	PeopleChange,
 	PoliticalChange,
@@ -227,6 +229,11 @@ export function effectChip(range: EffectRange, content: Content): ChipView {
 								? 'Colère attisée'
 								: 'Colère apaisée'
 			};
+		case 'cohesion':
+			return {
+				...textChip(text, senseOf(range.value)),
+				value: `Majorité ${formatGaugeDelta(range.value)}`
+			};
 		case 'media':
 			// Valeur courte sur la pastille (carte de l'agenda) ; la phrase complète reste en infobulle.
 			return range.change === 'interview'
@@ -289,6 +296,65 @@ export const PARTY_CURRENTS: Readonly<
 		motto: 'Tout changer, en commençant par la direction. La base adore, le bureau national compte.'
 	}
 };
+
+/** Geste au Parlement ou à Matignon (B-37), en mots. */
+export function parliamentMoveText(move: ParliamentMove): string {
+	switch (move) {
+		case 'for':
+			return 'Vote pour le texte';
+		case 'against':
+			return 'Vote contre le texte';
+		case 'abstain':
+			return 'Abstention sur le texte';
+		case 'obstruct':
+			return 'Obstruction : le vote recule d’un trimestre';
+		case 'censure':
+			return 'Vote de la censure';
+		case 'spare':
+			return 'Censure non votée';
+		case 'combat':
+			return 'Discours de combat contre la censure';
+		case 'concessions':
+			return 'Concessions aux hésitants contre la censure';
+		case 'threaten':
+			return 'Menace de dissolution contre la censure';
+		case 'force':
+			return '49.3 : le texte passe sans vote, la censure sera votée ce trimestre';
+		case 'confidence':
+			return 'Question de confiance, votée à la fin du trimestre';
+		case 'dissolve':
+			return 'Dissolution : législatives anticipées';
+		case 'file':
+			return 'Motion de censure déposée, votée au prochain trimestre';
+	}
+}
+
+/** Titre d'un texte de loi (B-37). */
+export function billTitle(billId: string | null, content: Content): string {
+	if (billId === null) return 'un texte';
+	return content.world.bills.find((bill) => bill.id === billId)?.title ?? billId;
+}
+
+/** Scrutin à l'Assemblée (B-37), en une ligne du journal. */
+export function parliamentVoteText(vote: ParliamentVoteRecord, content: Content): string {
+	const decisive = vote.decisive ? ', votre voix a fait la différence' : '';
+	switch (vote.kind) {
+		case 'bill':
+			return `${billTitle(vote.billId, content)} : adoption par ${vote.votes} voix${decisive}`;
+		case 'rejected':
+			return `${billTitle(vote.billId, content)} : rejet, ${vote.votes} voix pour seulement${decisive}`;
+		case 'forced':
+			return `${billTitle(vote.billId, content)} : adoption au 49.3, sans vote`;
+		case 'censure':
+			return vote.passed
+				? `motion de censure adoptée par ${vote.votes} voix${decisive}`
+				: `motion de censure repoussée (${vote.votes} voix)${decisive}`;
+		case 'confidence':
+			return vote.passed
+				? `confiance accordée par ${vote.votes} voix`
+				: `confiance refusée (${vote.votes} voix seulement)`;
+	}
+}
 
 /** Geste du congrès (B-36), en mots. */
 export function congressMoveText(move: CongressMove): string {
@@ -404,6 +470,10 @@ export function describeEffect(range: EffectRange, content: Content): string {
 			return `Ralliements au congrès + ${range.value}`;
 		case 'congressMove':
 			return congressMoveText(range.move);
+		case 'parliamentMove':
+			return parliamentMoveText(range.move);
+		case 'cohesion':
+			return `Cohésion de la majorité ${formatGaugeDelta(range.value)}`;
 		case 'successorClaim':
 			return `Successeur pressenti du maire + ${range.value}`;
 		case 'relocation':
@@ -635,6 +705,22 @@ export function politicsText(
 					return `${PARTY_RANK_REASONS[change.reason]} (${content.parties[change.partyId]?.acronym ?? change.partyId})`;
 				case 'congressMove':
 					return congressMoveText(change.move).toLocaleLowerCase('fr');
+				case 'parliamentMove':
+					return parliamentMoveText(change.move).toLocaleLowerCase('fr');
+				case 'cohesion':
+					return `cohésion de la majorité ${formatGaugeDelta(change.delta)}`;
+				case 'parliamentVote':
+					return parliamentVoteText(change.vote, content);
+				case 'billTabled':
+					return `${billTitle(change.billId, content)} : inscription à l’Assemblée, vote au ${formatTurn(change.voteTurn)}`;
+				case 'censureFiled':
+					return change.cause === 'forced'
+						? 'motion de censure déposée après le 49.3'
+						: change.cause === 'player'
+							? 'votre motion de censure déposée'
+							: 'motion de censure déposée par l’opposition';
+				case 'governmentFell':
+					return `gouvernement renversé (${change.reason === 'censure' ? 'censure' : 'confiance refusée'})${change.dissolved ? ' : le président dissout l’Assemblée' : ' : un nouveau gouvernement est formé'}`;
 				case 'congressVote':
 					return `congrès (${content.parties[change.partyId]?.acronym ?? change.partyId}) : motion ${PARTY_CURRENTS[change.winner].label} en tête (${change.weights[change.winner]} %)${
 						change.playerCurrent === null
@@ -749,7 +835,8 @@ export const MANDATE_END_LABELS: { readonly [K in MandateEndReason]: string } = 
 	resigned: 'démission',
 	government_change: 'changement de gouvernement',
 	replaced: 'remplacé par une fonction incompatible',
-	removed: 'retrait'
+	removed: 'retrait',
+	censured: 'gouvernement renversé'
 };
 
 /** Résultat d'un scrutin en une ligne : trois premières parts. */

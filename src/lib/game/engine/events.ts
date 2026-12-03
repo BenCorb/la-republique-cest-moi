@@ -27,6 +27,7 @@ import {
 	INCUMBENT_VARIABLE,
 	POST_VARIABLE,
 	PROMISE_VARIABLE,
+	BILL_VARIABLE,
 	RESOURCE_IDS,
 	REGIONAL_ANCHOR,
 	RIVAL_ROLE,
@@ -68,6 +69,7 @@ import {
 	applyCareerEffect,
 	careerEffectIssue,
 	decideInvestiture,
+	endMandates,
 	pendingRunoff,
 	resolveRunoff,
 	runoffIssue,
@@ -129,6 +131,9 @@ export function actorName(
 	if (Object.hasOwn(content.posts, id)) return content.posts[id]?.label;
 	// Quotidien régional du joueur (P3-18).
 	if (Object.hasOwn(content.media, id)) return content.media[id]?.name;
+	// Texte de loi d'un événement de sujet `bill` (B-37).
+	const bill = content.world.bills.find((entry) => entry.id === id);
+	if (bill) return bill.title;
 	return undefined;
 }
 
@@ -835,6 +840,12 @@ export function resolveEventFrontier(input: FrontierInput, content: Content): Fr
 			fail('Cette suite ne concerne plus aucune promesse.');
 			return false;
 		}
+		// Un événement de sujet `bill` reçoit le texte en discussion (B-37).
+		const bill = entry.actors[BILL_VARIABLE];
+		if (definition.subject === 'bill' && bill === undefined) {
+			fail('Aucun texte n’est plus en discussion.');
+			return false;
+		}
 		const resolved = resolveActors(definition, entry.actors, rng, pool());
 		const bound = bindWorldVariables(definition, entry.actors, player, world, content);
 		if (!resolved || !bound) {
@@ -861,7 +872,8 @@ export function resolveEventFrontier(input: FrontierInput, content: Content): Fr
 			...post,
 			...(definition.subject === 'promise' && promise !== undefined
 				? { [PROMISE_VARIABLE]: promise }
-				: {})
+				: {}),
+			...(definition.subject === 'bill' && bill !== undefined ? { [BILL_VARIABLE]: bill } : {})
 		});
 		return true;
 	};
@@ -1123,8 +1135,10 @@ export function chooseEvent(
 	const targetIssue = choiceTargetIssue(choice, command.target ?? null, state, content);
 	if (targetIssue) return reject(state, 'choice_unavailable', targetIssue);
 
+	// Fin de carrière choisie dans une décision (B-37, après Matignon) : comme la retraite du plan.
+	const retiring = choice.effects.some((effect) => effect.op === 'retire');
 	const applied = applyAutomaticEffects(
-		choice.effects,
+		choice.effects.filter((effect) => effect.op !== 'retire'),
 		choice.costs,
 		{
 			resources: state.resources,
@@ -1176,6 +1190,7 @@ export function chooseEvent(
 		: null;
 
 	const deathCause: DeathCause | null = outcome.player.health <= 0 ? 'health_failure' : null;
+	const ending = deathCause !== null || retiring;
 	const afterContext: ConditionContext = {
 		turn: state.turn,
 		player: outcome.player,
@@ -1194,7 +1209,7 @@ export function chooseEvent(
 	const cancelled: { instanceId: string; reason: string }[] = [];
 	const remaining = state.events.pending.slice(1).filter((other) => {
 		const otherDefinition = content.events[other.eventId];
-		if (deathCause) {
+		if (ending) {
 			cancelled.push({ instanceId: other.instanceId, reason: 'La carrière est terminée.' });
 			return false;
 		}
@@ -1233,7 +1248,10 @@ export function chooseEvent(
 			world: outcome.world,
 			characters: outcome.characters,
 			relationships: outcome.relationships,
-			mandates: outcome.career.mandates,
+			// Retraite : démission de tous les mandats en cours (P3-37).
+			mandates: retiring
+				? endMandates(outcome.career.mandates, () => true, 'resigned', state.turn).mandates
+				: outcome.career.mandates,
 			ballots: outcome.career.ballots,
 			campaigns: outcome.career.campaigns,
 			institutions: outcome.career.institutions,
@@ -1244,12 +1262,16 @@ export function chooseEvent(
 			shortlists: outcome.shortlists,
 			facts: outcome.facts,
 			rng: outcome.rng,
-			phase: deathCause ? 'ended' : remaining.length > 0 ? 'decision' : 'planning',
-			end: deathCause ? { turn: state.turn, reason: 'death', cause: deathCause } : null,
+			phase: ending ? 'ended' : remaining.length > 0 ? 'decision' : 'planning',
+			end: deathCause
+				? { turn: state.turn, reason: 'death', cause: deathCause }
+				: retiring
+					? { turn: state.turn, reason: 'retirement' }
+					: null,
 			events: {
 				...state.events,
 				pending: remaining,
-				scheduled: deathCause
+				scheduled: ending
 					? []
 					: scheduledEntry
 						? [...state.events.scheduled, scheduledEntry]

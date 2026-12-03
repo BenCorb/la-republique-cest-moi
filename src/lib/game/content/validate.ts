@@ -42,6 +42,7 @@ import {
 	START_YEAR,
 	PROMISE_PLACE_VARIABLE,
 	PROMISE_VARIABLE,
+	BILL_VARIABLE,
 	POST_VARIABLE,
 	INCUMBENT_VARIABLE,
 	TREASURY_IDS,
@@ -61,6 +62,7 @@ import {
 	type CastMember,
 	type CapabilityId,
 	type CrisesBalance,
+	type ParliamentBalance,
 	type Condition,
 	type Content,
 	type Effect,
@@ -2051,6 +2053,16 @@ function crossCheckEvents(
 					}
 					continue;
 				}
+				if (role === BILL_VARIABLE) {
+					if (event.subject !== 'bill') {
+						issues.push({
+							source,
+							path: textPath,
+							message: `{${role}} réservé aux événements de sujet « bill »`
+						});
+					}
+					continue;
+				}
 				if (!roles.has(role)) {
 					issues.push({
 						source,
@@ -2299,6 +2311,8 @@ export function validateContent(raw: RawContent): ContentValidation {
 				balance.data.partyCareer.congress.candidateEvent,
 				balance.data.partyCareer.congress.candidateRivalEvent,
 				balance.data.partyCareer.congress.leaderEvent,
+				// Parlement et Matignon (B-37), programmés par le moteur du Parlement.
+				...Object.values(balance.data.parliament.events),
 				// Krach d'une grande crise (B-25), programmé par le monde.
 				...world.data.crises.map((crisis) => crisis.event),
 				// Manœuvres des rivaux (B-33), programmées par le moteur des rivaux.
@@ -2478,6 +2492,7 @@ export function validateContent(raw: RawContent): ContentValidation {
 			new Set(profileData.territory.sizes.map((size) => size.id))
 		)
 	);
+	issues.push(...crossCheckParliament(world.data, balance.data.parliament, sourcedEvents, refs));
 	issues.push(...crossCheckWealth(wealthCatalog.data, upgradeList, knownIds));
 	issues.push(
 		...crossCheckEmployment(
@@ -3848,6 +3863,45 @@ function crossCheckCrises(
 			});
 		}
 	});
+	return issues;
+}
+
+/** Parlement (B-37) : textes uniques, soutiens connus, décisions bloquantes de type « followUp ». */
+function crossCheckParliament(
+	world: WorldDefinition,
+	balance: ParliamentBalance,
+	events: readonly SourcedEvent[],
+	refs: Refs
+): ContentIssue[] {
+	const issues: ContentIssue[] = [];
+	const seen = new Set<string>();
+	world.bills.forEach((bill, index) => {
+		if (seen.has(bill.id)) {
+			issues.push({ source: 'world.json', path: `bills[${index}].id`, message: 'texte en double' });
+		}
+		seen.add(bill.id);
+		bill.voters.forEach((voter, voterIndex) => {
+			if (!refs.groups.has(voter.group)) {
+				issues.push({
+					source: 'world.json',
+					path: `bills[${index}].voters[${voterIndex}].group`,
+					message: `soutien inconnu : ${voter.group}`
+				});
+			}
+		});
+	});
+	// Sans texte, pas de Parlement : ses décisions ne sont jamais programmées.
+	if (world.bills.length === 0) return issues;
+	for (const [key, eventId] of Object.entries(balance.events)) {
+		const event = events.find((entry) => entry.event.id === eventId)?.event;
+		if (!event || !event.blocking || event.trigger !== 'followUp') {
+			issues.push({
+				source: 'balance.json',
+				path: `parliament.events.${key}`,
+				message: `décision bloquante de type « followUp » attendue : ${eventId}`
+			});
+		}
+	}
 	return issues;
 }
 

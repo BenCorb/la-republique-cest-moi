@@ -17,7 +17,8 @@ import {
 	PROMISE_STATUSES,
 	RESOURCE_IDS,
 	RIVAL_ARENAS,
-	RIVAL_STANCES
+	RIVAL_STANCES,
+	PARLIAMENT_MOVES
 } from '../content/types.ts';
 import { replayLogSchema } from './replay-schema.ts';
 import { RNG_ALGORITHM, STATE_SCHEMA_VERSION, type GameState } from '../engine/index.ts';
@@ -33,7 +34,25 @@ const deathCause = z.enum(['health_failure', 'natural_causes']);
 const resourceChange = z.strictObject({ resource, delta: int });
 const gaugeChange = z.strictObject({ gauge, delta: int });
 const indicator = z.enum(INDICATOR_IDS);
-const mandateEndReason = z.enum(['term', 'resigned', 'government_change', 'replaced', 'removed']);
+const mandateEndReason = z.enum([
+	'term',
+	'resigned',
+	'government_change',
+	'replaced',
+	'removed',
+	'censured'
+]);
+
+/** Scrutin à l'Assemblée (B-37). */
+const parliamentVote = z.strictObject({
+	turn: int,
+	kind: z.enum(['bill', 'forced', 'rejected', 'censure', 'confidence']),
+	billId: id.nullable(),
+	passed: z.boolean(),
+	votes: int,
+	playerVote: z.enum(['for', 'against', 'abstain', 'censure', 'spare']).nullable(),
+	decisive: z.boolean()
+});
 const staffLeaveReason = z.enum(['resigned', 'dismissed', 'poached', 'retired', 'died']);
 /** Procès-verbal d'un scrutin (P3-29). */
 const ballotReport = z.strictObject({
@@ -176,6 +195,20 @@ const politicalChange = z.discriminatedUnion('kind', [
 	}),
 	z.strictObject({ kind: z.literal('preparation'), delta: int }),
 	z.strictObject({ kind: z.literal('crisis'), turns: int, anger: int }),
+	z.strictObject({ kind: z.literal('parliamentMove'), move: z.enum(PARLIAMENT_MOVES) }),
+	z.strictObject({ kind: z.literal('cohesion'), delta: int }),
+	z.strictObject({ kind: z.literal('parliamentVote'), vote: parliamentVote }),
+	z.strictObject({ kind: z.literal('billTabled'), billId: id, voteTurn: int }),
+	z.strictObject({
+		kind: z.literal('censureFiled'),
+		cause: z.enum(['forced', 'opposition', 'player']),
+		turn: int
+	}),
+	z.strictObject({
+		kind: z.literal('governmentFell'),
+		reason: z.enum(['censure', 'confidence']),
+		dissolved: z.boolean()
+	}),
 	z.strictObject({ kind: z.literal('campaignAdvance'), campaignId: id, cents: int }),
 	z.strictObject({ kind: z.literal('listRank'), campaignId: id, from: int, to: int }),
 	z.strictObject({ kind: z.literal('successorClaim'), delta: int }),
@@ -735,6 +768,46 @@ export const gameStateSchema: z.ZodType<GameState> = z.strictObject({
 						.nullable()
 				})
 			)
+			.optional(),
+		parliament: z
+			.strictObject({
+				cohesion: int,
+				nextBillTurn: int,
+				bill: z
+					.strictObject({
+						billId: id,
+						tabledTurn: int,
+						voteTurn: int,
+						forced: z.boolean(),
+						obstructed: z.boolean(),
+						playerVote: z.enum(['for', 'against', 'abstain']).nullable()
+					})
+					.nullable(),
+				censure: z
+					.strictObject({
+						turn: int,
+						cause: z.enum(['forced', 'opposition', 'player']),
+						playerVote: z.enum(['censure', 'spare']).nullable(),
+						defense: z.enum(['combat', 'concessions', 'threaten']).nullable()
+					})
+					.nullable(),
+				confidenceTurn: int.nullable(),
+				nextConfidenceTurn: int,
+				dissolution: z.strictObject({ turn: int, byPlayer: z.boolean() }).nullable(),
+				votes: z.array(parliamentVote),
+				usedBills: z.array(id),
+				matignon: z.array(
+					z.strictObject({
+						since: int,
+						until: int.nullable(),
+						adopted: int,
+						forced: int,
+						censuresSurvived: int,
+						confidenceWon: int,
+						end: mandateEndReason.nullable()
+					})
+				)
+			})
 			.optional()
 	}),
 	characters: z.record(

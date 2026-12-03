@@ -89,8 +89,12 @@ function leaderCalled(
 }
 
 export interface GovernmentTrigger {
-	/** Législatives tenues à cette frontière (nouveau gouvernement). */
+	/** Législatives tenues à cette frontière, ou gouvernement renversé (nouveau gouvernement). */
 	readonly legislative: boolean;
+	/** Premier ministre renversé à cette frontière : il n'est pas rappelé (B-37). */
+	readonly excludePlayer?: boolean | undefined;
+	/** Dissolution demandée par le Premier ministre et gagnée : reconduit d'office (B-37). */
+	readonly keepPrimeMinister?: boolean | undefined;
 }
 
 /**
@@ -121,6 +125,7 @@ export function resolveGovernment(
 	}
 	if (!trigger.legislative && !reshuffle) return { career, rng: current, changes: [] };
 	if (career.appointment !== null) return { career, rng: current, changes: [] };
+	if (trigger.excludePlayer) return { career, rng: current, changes: [] };
 
 	const changes: PoliticalChange[] = [];
 	const post = governmentPost(career);
@@ -142,6 +147,7 @@ export function resolveGovernment(
 			return { career: parts, rng: current, changes };
 		}
 		if (post === PRIME_MINISTER_MANDATE) {
+			if (trigger.keepPrimeMinister) return { career: parts, rng: current, changes };
 			// B-17 (provisoire) : à chaque formation ou remaniement, le président ne
 			// reconduit le Premier ministre qu'une fois sur `primeMinisterKeepPercent`.
 			const roll = nextInt(current, 1, 100);

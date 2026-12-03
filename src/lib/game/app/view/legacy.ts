@@ -4,6 +4,7 @@
  * Partie de la projection publique (`PlayerView`, ARCHITECTURE.md §9) : fonctions pures,
  * sans PRNG ni information cachée. Point d’entrée : `../view-model.ts`.
  */
+import { matignonSummary } from './parliament.ts';
 import type { Content } from '../../content/types.ts';
 import { RESOURCE_IDS } from '../../content/types.ts';
 import type { AmbitionVerdict, GameState, PlayerIdentity } from '../../engine/index.ts';
@@ -310,6 +311,10 @@ export function buildSummary(state: GameState, content: Content): SummaryView | 
 					...(state.player.ambition
 						? [{ label: 'Objectif de carrière', value: ambitionText(state, content) ?? '' }]
 						: []),
+					...(() => {
+						const matignon = matignonSummary(state);
+						return matignon ? [{ label: 'À Matignon', value: matignon }] : [];
+					})(),
 					{ label: 'Mandats exercés', value: String(metrics.mandatesHeld) },
 					{ label: 'Années en fonction', value: String(metrics.yearsInOffice) },
 					{

@@ -118,12 +118,15 @@ describe('catalogue narratif du prototype', () => {
 				for (const text of texts(event)) {
 					// Un événement de sujet `promise` reçoit sa promesse du moteur.
 					// Un événement de sujet `post` reçoit son poste (P3-12), vacant ou occupé.
+					// Un événement de sujet `bill` reçoit le texte en discussion (B-37).
 					const withPromise =
 						event.subject === 'promise'
 							? { ...actors, promise: content.promiseIds[0] ?? '' }
 							: event.subject === 'post'
 								? { ...actors, post: content.postIds[0] ?? '' }
-								: actors;
+								: event.subject === 'bill'
+									? { ...actors, bill: content.world.bills[0]?.id ?? '' }
+									: actors;
 					// Accords (B-07) résolus comme à la projection, au féminin et au masculin.
 					for (const gender of ['female', 'male'] as const) {
 						const rendered = agree(

@@ -18,6 +18,15 @@ import type { GameState } from './state.ts';
 import { netWorth } from './wealth.ts';
 import { partyBidIssue } from './world.ts';
 import { pendingMove } from './relocation.ts';
+import {
+	billOpen,
+	censureOpen,
+	confidenceOpen,
+	dissolutionOpen,
+	inMajority,
+	isDeputy,
+	isPrimeMinister
+} from './parliament.ts';
 import { angerIndex, crisisActNumber, partyShare } from './crises.ts';
 
 /** Sous-ensemble de l'état suffisant pour évaluer une condition. */
@@ -158,6 +167,23 @@ export function readStat(context: ConditionContext, stat: StatId): number {
 			return crisisActNumber(context.world.crises);
 		case 'world.anger':
 			return angerIndex(context.world.indicators, context.world.crises);
+		case 'parliament.cohesion':
+			return context.world.parliament?.cohesion ?? 0;
+		case 'parliament.billOpen':
+			return billOpen(context.world.parliament, context.turn) ? 1 : 0;
+		case 'parliament.censureOpen':
+			return censureOpen(context.world.parliament) ? 1 : 0;
+		case 'parliament.confidenceOpen':
+			return confidenceOpen(context.world.parliament, context.turn) ? 1 : 0;
+		case 'parliament.dissolutionOpen':
+			return dissolutionOpen(context.world.parliament) ? 1 : 0;
+		case 'player.majorityDeputy':
+			// Le Premier ministre ne vote pas avec les députés : il gouverne.
+			return isDeputy(context.mandates) &&
+				!isPrimeMinister(context.mandates) &&
+				inMajority(context.player, context.world)
+				? 1
+				: 0;
 		default: {
 			const unknown: never = stat;
 			throw new Error(`Statistique inconnue : ${String(unknown)}`);

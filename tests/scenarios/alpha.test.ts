@@ -95,9 +95,11 @@ describe('alpha : trajectoires distinctes', { timeout: LONG_SCENARIO_TIMEOUT }, 
 			);
 		expect(legislative('mixed')).toBeGreaterThan(0);
 		expect(legislative('prudent')).toBe(0);
-		// L'ambitieux s'use plus vite que le prudent.
-		expect(mean(byStrategy('ambitious').map((run) => run.endingAge))).toBeLessThan(
-			mean(byStrategy('prudent').map((run) => run.endingAge))
+		// L'ambitieux s'use plus vite que le prudent : bien plus d'alertes de surmenage.
+		// (L'âge au décès ne le mesure pas sur six graines : la mort naturelle est un tirage
+		// dont l'écart type dépasse dix ans, et tout changement de tirages le déplace, B-37.)
+		expect(mean(byStrategy('ambitious').map((run) => run.alertEpisodes))).toBeGreaterThan(
+			2 * mean(byStrategy('prudent').map((run) => run.alertEpisodes))
 		);
 		// Le patrimonial bâtit une organisation plus fournie que le prudent, qui n'achète rien.
 		expect(mean(byStrategy('patrimonial').map((run) => run.upgradesOwned))).toBeGreaterThan(

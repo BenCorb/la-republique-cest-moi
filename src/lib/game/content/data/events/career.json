@@ -1532,37 +1532,6 @@
 			]
 		},
 		{
-			"id": "national.dissolution",
-			"category": "national",
-			"title": "Dissolution !",
-			"text": "Le chef de l’État dissout l’Assemblée nationale pour « clarifier la situation ». Personne n’est sûr de ce qui doit être clarifié, mais tout le monde repart en campagne.",
-			"blocking": false,
-			"trigger": "random",
-			"weight": 4,
-			"priority": 0,
-			"availableFromTurn": 10,
-			"cooldownTurns": 24,
-			"unique": false,
-			"when": {
-				"op": "lte",
-				"stat": "world.stability",
-				"value": 38
-			},
-			"actors": [],
-			"effects": [
-				{
-					"op": "callEarlyElection",
-					"election": "election.legislative",
-					"delayTurns": 1
-				},
-				{
-					"op": "addIndicator",
-					"indicator": "stability",
-					"value": 5
-				}
-			]
-		},
-		{
 			"id": "chain.developer_mall",
 			"category": "career",
 			"title": "Un centre commercial aux portes de la ville",
