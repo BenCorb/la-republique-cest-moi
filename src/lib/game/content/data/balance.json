@@ -117,7 +117,7 @@
 			"mergeRetentionPercent": 90,
 			"allyDistance": 55,
 			"runoffSwing": 3,
-			"colistierPreparationPercent": 50,
+			"colistierPreparationPercent": 100,
 			"colistierPopularityPercent": 5,
 			"grandElectorBonus": 6,
 			"rankSpreadPercent": 40,

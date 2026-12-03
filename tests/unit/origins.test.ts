@@ -108,7 +108,10 @@ describe('origines dans la durée (B-13, D-10)', () => {
 		expect(downgradeStress('lifestyle.comfortable', 'origin.upper_class', content)).toBe(0);
 		expect(downgradeStress('lifestyle.lavish', 'origin.upper_class', content)).toBe(0);
 		expect(downgradeStress('lifestyle.modest', 'origin.working_class', content)).toBe(0);
-		expect(downgradeStress('lifestyle.frugal', 'origin.working_class', content)).toBe(perLevel);
+		// Déclassement réservé aux origines aisées (B-31, N5b).
+		expect(downgradeStress('lifestyle.frugal', 'origin.working_class', content)).toBe(0);
+		expect(downgradeStress('lifestyle.frugal', 'origin.middle_class', content)).toBe(0);
+		expect(downgradeStress('lifestyle.modest', 'origin.political_dynasty', content)).toBe(perLevel);
 		const economy = {
 			lifestyle: { lifestyleId: 'lifestyle.modest', unpaid: false, livedId: 'lifestyle.modest' },
 			producers: []

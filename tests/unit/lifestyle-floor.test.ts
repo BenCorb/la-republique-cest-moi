@@ -65,17 +65,19 @@ describe('train de vie incompressible', () => {
 			content,
 			'origin.working_class'
 		);
-		expect(stress).toBe(
-			content.wealth.unpaidLifestyleStress + content.wealth.downgradeStressPerLevel
+		expect(stress).toBe(content.wealth.unpaidLifestyleStress);
+		// Une origine aisée y ajoute le déclassement (B-31).
+		expect(comfortStress({ lifestyle: charge, producers: [] }, content, 'origin.upper_class')).toBe(
+			content.wealth.unpaidLifestyleStress + 2 * content.wealth.downgradeStressPerLevel
 		);
 	});
 
-	it('fait du train de vie spartiate un déclassement pour toutes les origines', () => {
+	it('ne fait du train de vie spartiate un déclassement que pour les origines aisées (B-31)', () => {
 		for (const originId of content.originIds) {
 			const charge = lifestyleCharge('lifestyle.frugal', cost('lifestyle.frugal'), content);
-			expect(
-				comfortStress({ lifestyle: charge, producers: [] }, content, originId)
-			).toBeGreaterThan(0);
+			const stress = comfortStress({ lifestyle: charge, producers: [] }, content, originId);
+			if (content.origins[originId]!.lasting.downgrade) expect(stress).toBeGreaterThan(0);
+			else expect(stress).toBe(0);
 		}
 	});
 });

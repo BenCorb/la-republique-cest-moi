@@ -6,6 +6,7 @@ import type { ActionDefinition, Content, LeverQuantity, LeverSource } from '../.
 import {
 	actionLevers,
 	activistTier,
+	supportGainPercent,
 	agendaThemeOf,
 	hashSeed,
 	type ActivityOutcome,
@@ -53,8 +54,11 @@ function sourceText(source: LeverSource, state: GameState, content: Content): st
 }
 
 /**
- * Levier d'une activité, en clair : « ×2,5 grâce à votre base militante
- * (comité local) : soutiens, préparation de campagne ». `null` sans levier.
+ * Levier d'une activité, en clair, un seul chiffre net par grandeur (B-31, N5a) :
+ * « Levier ×2,5 grâce à votre base militante (comité local) : soutiens,
+ * préparation de campagne ». Un groupe électoral déjà acquis a son propre
+ * chiffre, levier et rendements décroissants composés : « classes populaires :
+ * ×0,9 (soutien déjà acquis) ». `null` sans levier.
  */
 export function leverNote(
 	definition: ActionDefinition,
@@ -64,12 +68,25 @@ export function leverNote(
 ): string | null {
 	const levers = actionLevers(definition, context, content);
 	if (levers.length === 0) return null;
-	const climbing = climbNote(definition, context, content);
+	const theme = agendaThemeOf(definition, content);
+	const slowed = slowedGroups(definition, context, content);
 	const groups = new Map<string, { percent: number; source: LeverSource; names: string[] }>();
 	for (const lever of levers) {
+		// Tous les gains de soutien freinés : le chiffre du levier ne s'applique à aucun.
+		if (
+			lever.quantity === 'support' &&
+			slowed.length > 0 &&
+			!hasFullSupportGain(definition, slowed)
+		) {
+			continue;
+		}
 		const key = `${lever.source}:${lever.percent}`;
 		const group = groups.get(key) ?? { percent: lever.percent, source: lever.source, names: [] };
-		group.names.push(QUANTITY_NAMES[lever.quantity]);
+		group.names.push(
+			lever.quantity === 'support' && slowed.length > 0
+				? 'autres soutiens'
+				: QUANTITY_NAMES[lever.quantity]
+		);
 		groups.set(key, group);
 	}
 	const parts = [...groups.values()].map(({ percent, source, names }) =>
@@ -77,30 +94,67 @@ export function leverNote(
 			? `${formatTimes(percent)} grâce à ${sourceText(source, state, content)} : ${names.join(', ')}`
 			: `${names.join(', ')} : ${formatTimes(percent)}, grandit avec ${sourceText(source, state, content)}`
 	);
-	return `Levier ${parts.join(' ; ')}. Gains et pertes déjà multipliés.${climbing ? ` ${climbing}` : ''}`;
+	const net = slowed.map(
+		(groupId) =>
+			`${(content.supportGroups[groupId]?.label ?? groupId).toLocaleLowerCase('fr')} : ${formatTimes(supportGainPercent(groupId, theme, context, content))} (soutien déjà acquis, plus long à faire grandir)`
+	);
+	return `Levier ${[...parts, ...net].join(' ; ')}. Gains et pertes déjà multipliés.`;
 }
 
 /**
  * Rendements décroissants (B-28) : groupes électoraux dont un gain de cette
  * activité est freiné parce qu'ils vous soutiennent déjà beaucoup.
  */
-function climbNote(
+function slowedGroups(
 	definition: ActionDefinition,
 	context: LeverContext,
 	content: Content
-): string | null {
-	const slowed = new Map<string, number>();
+): string[] {
+	const slowed: string[] = [];
 	for (const effect of definition.effects) {
 		if (effect.op !== 'addSupport' || effect.value <= 0) continue;
-		const percent = context.climb?.[effect.group] ?? 100;
-		if (percent < 100) slowed.set(effect.group, percent);
+		if (content.supportGroups[effect.group]?.kind !== 'electoral') continue;
+		if ((context.climb?.[effect.group] ?? 100) < 100 && !slowed.includes(effect.group)) {
+			slowed.push(effect.group);
+		}
 	}
-	if (slowed.size === 0) return null;
-	const parts = [...slowed].map(
-		([groupId, percent]) =>
-			`${(content.supportGroups[groupId]?.label ?? groupId).toLocaleLowerCase('fr')} (gains à ${percent} %)`
+	return slowed;
+}
+
+/** Un effet de soutien n'est pas freiné : gain d'un autre groupe, ou perte. */
+function hasFullSupportGain(definition: ActionDefinition, slowed: readonly string[]): boolean {
+	return definition.effects.some(
+		(effect) => effect.op === 'addSupport' && !slowed.includes(effect.group)
 	);
-	return `Soutien déjà acquis, plus long à faire grandir : ${parts.join(', ')}.`;
+}
+
+/**
+ * Campagne d'un colistier (B-31, N7) : ce que vaut sa préparation pour la liste
+ * qui l'accueille, sur les cartes qui préparent la campagne. `null` hors liste.
+ */
+export function colistierNote(
+	lived: ActionDefinition,
+	state: GameState,
+	content: Content
+): string | null {
+	if (!lived.effects.some((effect) => effect.op === 'prepareCampaign' && effect.value > 0)) {
+		return null;
+	}
+	const campaign = state.campaigns.find(
+		(entry) => entry.status === 'running' && entry.role === 'colistier'
+	);
+	if (!campaign) return null;
+	const list =
+		campaign.partyId === null
+			? 'la liste divers sans étiquette'
+			: `la liste du ${content.parties[campaign.partyId]?.name ?? campaign.partyId}`;
+	const percent = content.balance.elections.contests.colistierPreparationPercent;
+	const cap = content.balance.campaigns.preparationCap;
+	const strength =
+		percent === 100
+			? 'autant que celle d’une tête de liste renforce la sienne'
+			: `à ${percent} % de ce qu’elle apporterait à une tête de liste`;
+	return `Colistier : effet ${percent === 100 ? 'plein' : formatTimes(percent)}. Votre préparation renforce ${list} ${strength} (jusqu’à ${cap} points de préparation).`;
 }
 
 /**

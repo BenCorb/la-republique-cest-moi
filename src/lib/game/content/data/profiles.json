@@ -49,6 +49,7 @@
 				"familyIncomeCents": 0,
 				"startingAssets": [],
 				"naturalLifestyle": "lifestyle.modest",
+				"downgrade": false,
 				"actionBonus": {
 					"theme": "field",
 					"percent": 25
@@ -104,6 +105,7 @@
 				"familyIncomeCents": 100000,
 				"startingAssets": ["wealth.stock_portfolio"],
 				"naturalLifestyle": "lifestyle.modest",
+				"downgrade": false,
 				"actionBonus": null,
 				"reading": {
 					"quantity": "support",
@@ -164,6 +166,7 @@
 				"familyIncomeCents": 1200000,
 				"startingAssets": ["wealth.city_flat", "wealth.stock_portfolio"],
 				"naturalLifestyle": "lifestyle.comfortable",
+				"downgrade": true,
 				"actionBonus": {
 					"theme": "network",
 					"percent": 25
@@ -227,6 +230,7 @@
 				"familyIncomeCents": 900000,
 				"startingAssets": ["wealth.stock_portfolio"],
 				"naturalLifestyle": "lifestyle.comfortable",
+				"downgrade": true,
 				"actionBonus": {
 					"theme": "party",
 					"percent": 25

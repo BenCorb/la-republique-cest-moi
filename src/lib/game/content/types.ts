@@ -586,10 +586,6 @@ export interface InstitutionModifiers {
 	readonly convictionPercent?: number | undefined;
 	/** Points ajoutés à la chance de classement sans suite. */
 	readonly dismissalBonus?: number | undefined;
-	/** Poids de la popularité, du parti et prime du sortant dans le score d'un scrutin (absolus). */
-	readonly popularityWeightPercent?: number | undefined;
-	readonly partyWeightPercent?: number | undefined;
-	readonly incumbentBonus?: number | undefined;
 	/** Effet des articles critiques, en % de celui du catalogue des médias. */
 	readonly criticalPressPercent?: number | undefined;
 	/** Exposition à partir de laquelle les médias nationaux suivent le joueur (absolue). */
@@ -1233,8 +1229,17 @@ export interface WealthDefinition {
 	readonly defaultLifestyle: string;
 	/** Stress d'un trimestre où le train de vie n'a pas pu être payé. */
 	readonly unpaidLifestyleStress: number;
-	/** Stress par trimestre et par niveau sous le train de vie naturel de l'origine (B-13). */
+	/**
+	 * Stress par trimestre et par niveau sous le train de vie naturel de l'origine
+	 * (B-13), pour les seules origines qui ressentent le déclassement (B-31).
+	 */
 	readonly downgradeStressPerLevel: number;
+	/**
+	 * Train de vie au-dessus de son milieu (B-31, N5b), pour les origines qui ne
+	 * ressentent pas le déclassement : le soutien de référence d'un groupe baisse
+	 * de `supportPerLevel` par niveau au-dessus du train de vie naturel.
+	 */
+	readonly aboveOrigin: { readonly group: string; readonly supportPerLevel: number };
 }
 
 /**
@@ -2404,8 +2409,14 @@ export interface OriginLasting {
 	readonly familyIncomeCents: number;
 	/** Biens possédés au départ (améliorations patrimoniales), produisant dès le premier trimestre. */
 	readonly startingAssets: readonly string[];
-	/** Train de vie de départ ; vivre en dessous coûte du stress (déclassement). */
+	/** Train de vie de départ. */
 	readonly naturalLifestyle: string;
+	/**
+	 * Origine aisée (B-31, N5b) : vivre sous son train de vie naturel coûte du
+	 * stress (déclassement). Les autres origines ne le ressentent pas, mais un
+	 * train de vie au-dessus de leur milieu se remarque (`WealthDefinition.aboveOrigin`).
+	 */
+	readonly downgrade: boolean;
 	/** Bonus sur les gains des activités d'un thème de l'agenda, ou `null`. */
 	readonly actionBonus: { readonly theme: string; readonly percent: number } | null;
 	/** Grandeur lue sans collaborateur, comme par un titulaire de cette compétence. */

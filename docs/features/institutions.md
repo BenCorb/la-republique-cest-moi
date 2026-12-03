@@ -4,7 +4,9 @@
 
 ## Rôle dans le jeu
 
-Cinq paramètres réformables (cumul, indépendance de la justice, transparence, mode de scrutin, liberté de la presse), votés puis appliqués au 1er janvier à tous les acteurs.
+Quatre paramètres réformables (cumul, indépendance de la justice, transparence, liberté de la presse), votés puis appliqués au 1er janvier à tous les acteurs.
+
+**Mode de scrutin retiré (B-31, décision du créateur du 3 décembre 2026).** L’institution « Mode de scrutin » ne changeait que trois coefficients du score du joueur (poids de la popularité, du parti, prime du sortant), sans effet sur la répartition des sièges : un faux levier. Elle est retirée avec l’événement « La bataille des places » qui en dépendait. Une proportionnelle réaliste (dose sur listes nationales, ou modèle 1986 par département, avec rang négocié sur la liste) est reportée avec les coalitions. La promesse « Faire voter la proportionnelle aux législatives » reste une promesse de campagne sans effet institutionnel.
 
 ## Références
 

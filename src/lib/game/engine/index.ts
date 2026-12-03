@@ -10,7 +10,7 @@
  */
 
 /** Version des règles du moteur, enregistrée plus tard dans les sauvegardes. */
-export const RULES_VERSION = '0.67.0';
+export const RULES_VERSION = '0.68.0';
 
 export { candidacyRoleOf, negotiates } from './plan.ts';
 export {
@@ -42,13 +42,17 @@ export {
 	leverLevels,
 	supportClimb,
 	supportClimbPercent,
+	supportGainPercent,
 	type ActionLever,
 	type LeverContext,
 	type LeverLevels
 } from './levers.ts';
 export {
+	aboveOriginSupportPenalty,
 	downgradeStress,
 	familyIncomeCents,
+	feelsDowngrade,
+	levelsAboveOrigin,
 	hasOriginBonus,
 	originAction,
 	startingAssets,

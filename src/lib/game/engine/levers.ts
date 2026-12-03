@@ -264,6 +264,22 @@ function contextKey(context: LeverContext): string {
 	return `${activists}:${influence}:${rank}:${media}:${context.campaigning ? 1 : 0}:${climb}`;
 }
 
+/**
+ * Multiplicateur net d'un gain de soutien pour un groupe (B-31, N5a) : levier
+ * des soutiens et rendements décroissants (B-28) composés en un seul chiffre,
+ * celui que montre la carte. Les pertes ne suivent que le levier.
+ */
+export function supportGainPercent(
+	groupId: string,
+	theme: string | null,
+	context: LeverContext,
+	content: Content
+): number {
+	const percent = leverPercent('support', theme, context, content);
+	const climb = context.climb?.[groupId] ?? 100;
+	return climb === 100 ? percent : Math.round((percent * climb) / 100);
+}
+
 /** Multiplicateur d'un effet : levier, et rendements décroissants d'un gain de soutien (B-28). */
 function effectPercent(
 	effect: Effect,
@@ -272,10 +288,10 @@ function effectPercent(
 	context: LeverContext,
 	content: Content
 ): number {
-	const percent = leverPercent(quantity, theme, context, content);
-	if (effect.op !== 'addSupport' || effect.value <= 0) return percent;
-	const climb = context.climb?.[effect.group] ?? 100;
-	return climb === 100 ? percent : Math.round((percent * climb) / 100);
+	if (effect.op === 'addSupport' && effect.value > 0) {
+		return supportGainPercent(effect.group, theme, context, content);
+	}
+	return leverPercent(quantity, theme, context, content);
 }
 
 /**

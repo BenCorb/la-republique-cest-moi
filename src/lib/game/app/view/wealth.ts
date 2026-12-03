@@ -7,10 +7,12 @@
 import type { Content } from '../../content/types.ts';
 import type { GameState, PlanStep } from '../../engine/index.ts';
 import {
+	aboveOriginSupportPenalty,
 	activeLoans,
 	assetIncome,
 	assetProceeds,
 	assetsValue,
+	downgradeStress,
 	formatTurn,
 	netWorth
 } from '../../engine/index.ts';
@@ -37,6 +39,12 @@ export interface AssetView {
 	};
 }
 
+/** Changement de train de vie, avec ce qu'il fait au stress et au regard du milieu (B-31). */
+export type LifestyleActionView = CatalogItemView & {
+	/** « Apaise : − 3 de stress par trimestre. Au-dessus de votre milieu : … » ; `null` si rien. */
+	readonly note: string | null;
+};
+
 export interface WealthView {
 	readonly netWorth: string;
 	readonly cash: string;
@@ -47,7 +55,7 @@ export interface WealthView {
 		readonly cost: string;
 	};
 	/** Changements de train de vie : démarches (B-05) signées depuis le patrimoine. */
-	readonly lifestyleActions: readonly CatalogItemView[];
+	readonly lifestyleActions: readonly LifestyleActionView[];
 	readonly owned: readonly AssetView[];
 	readonly offers: readonly UpgradeView[];
 	/** Prêts en cours (B-09) : reste dû et échéance, du plus ancien au plus récent. */
@@ -109,9 +117,12 @@ export function buildWealth(
 			description: lifestyle?.description ?? '',
 			cost: formatMoney(lifestyle?.costCents ?? 0)
 		},
-		lifestyleActions: procedures.filter((item) =>
-			content.actions[item.id]?.effects.some((effect) => effect.op === 'setLifestyle')
-		),
+		lifestyleActions: procedures.flatMap((item): LifestyleActionView[] => {
+			const effect = content.actions[item.id]?.effects.find((entry) => entry.op === 'setLifestyle');
+			return effect?.op === 'setLifestyle'
+				? [{ ...item, note: lifestyleNote(effect.lifestyle, state, content) }]
+				: [];
+		}),
 		owned,
 		offers,
 		loans: activeLoans(state.finance).map((loan) => ({
@@ -123,4 +134,32 @@ export function buildWealth(
 					: `Reste dû : ${formatMoney(loan.balanceCents)} · échéance de ${formatMoney(loan.installmentCents)} par trimestre${loan.defaults > 0 ? ` · ${loan.defaults} échéance${loan.defaults > 1 ? 's' : ''} impayée${loan.defaults > 1 ? 's' : ''}` : ''}`
 		}))
 	};
+}
+
+/**
+ * Ce que change un train de vie, en clair (B-31, N5b) : stress du confort,
+ * déclassement d'une origine aisée, contrepartie d'un train de vie au-dessus de
+ * son milieu pour les autres.
+ */
+export function lifestyleNote(
+	lifestyleId: string,
+	state: GameState,
+	content: Content
+): string | null {
+	const parts: string[] = [];
+	const relief = content.lifestyles[lifestyleId]?.stressPerTurn ?? 0;
+	if (relief < 0) parts.push(`Apaise : − ${-relief} de stress par trimestre.`);
+	const downgrade = downgradeStress(lifestyleId, state.player.origin, content);
+	if (downgrade > 0) {
+		parts.push(`Sous le train de vie de votre milieu : + ${downgrade} de stress par trimestre.`);
+	}
+	const rule = content.wealth.aboveOrigin;
+	const above = aboveOriginSupportPenalty(rule.group, lifestyleId, state.player.origin, content);
+	if (above > 0) {
+		const group = (content.supportGroups[rule.group]?.label ?? rule.group).toLocaleLowerCase('fr');
+		parts.push(
+			`Au-dessus de votre milieu : soutien des ${group} tiré vers le bas (− ${above}), et la presse guette l’élu qui « ne se refuse rien ».`
+		);
+	}
+	return parts.length > 0 ? parts.join(' ') : null;
 }

@@ -1,11 +1,10 @@
 /**
  * Institutions modifiables (P3-05, GDD §10.2, ARCHITECTURE.md §8.4).
  *
- * - Cinq paramètres du catalogue (`institutions.json`), chacun à un niveau en
+ * - Quatre paramètres du catalogue (`institutions.json`), chacun à un niveau en
  *   vigueur (`InstitutionsState.parameters`). Un niveau modifie des règles
  *   communes à tous les acteurs : plafond du cumul, révélation des faits,
- *   condamnations, poids du parti dans les scrutins, effet de la presse
- *   critique. Les règles effectives sont dérivées du contenu par
+ *   condamnations, effet de la presse critique. Les règles effectives sont dérivées du contenu par
  *   `effectiveContent`, sans copier le catalogue dans l'état.
  * - Un parlementaire ou un ministre propose une réforme (niveau voisin du
  *   niveau en vigueur) ; le vote a lieu à la frontière du trimestre, avec une
@@ -229,7 +228,6 @@ export function effectiveContent(
 	const modifiers = activeModifiers(parameters, content);
 	const clampPercent = (value: number): number => Math.max(0, Math.min(100, value));
 	const justice = content.justice;
-	const campaigns = content.balance.campaigns;
 	const press = content.press;
 	const result: Content = {
 		...content,
@@ -242,16 +240,6 @@ export function effectiveContent(
 			dismissalBasePercent: clampPercent(
 				justice.dismissalBasePercent + (modifiers.dismissalBonus ?? 0)
 			)
-		},
-		balance: {
-			...content.balance,
-			campaigns: {
-				...campaigns,
-				popularityWeightPercent:
-					modifiers.popularityWeightPercent ?? campaigns.popularityWeightPercent,
-				partyWeightPercent: modifiers.partyWeightPercent ?? campaigns.partyWeightPercent,
-				incumbentBonus: modifiers.incumbentBonus ?? campaigns.incumbentBonus
-			}
 		},
 		press: {
 			...press,

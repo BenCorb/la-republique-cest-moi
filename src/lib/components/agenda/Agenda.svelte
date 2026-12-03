@@ -211,6 +211,7 @@
 						card.item.familyNote,
 						card.item.forecastNote,
 						card.item.leverNote,
+						card.item.colistierNote,
 						card.item.outcomeNote
 					].filter((line) => !!line)}
 					<!-- Fiche en surimpression (B-21, `rc-sheet`) : la carte en grand à gauche. -->
@@ -431,6 +432,11 @@
 										{#if card.item.leverNote}
 											<p class="text-xs text-primary" data-testid="lever-note-{card.id}">
 												{card.item.leverNote}
+											</p>
+										{/if}
+										{#if card.item.colistierNote}
+											<p class="text-xs text-primary" data-testid="colistier-note-{card.id}">
+												{card.item.colistierNote}
 											</p>
 										{/if}
 										{#if card.item.outcomeNote}

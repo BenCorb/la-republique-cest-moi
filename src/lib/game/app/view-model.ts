@@ -68,7 +68,7 @@ import { placementOffer } from './view/candidacy.ts';
 import { ballotReportView, buildCareer } from './view/career.ts';
 import type { FirstStepsView, TerritoryView } from './view/creation.ts';
 import { buildFirstSteps, buildTerritory, originBonusText } from './view/creation.ts';
-import { leverNote, listOutcomeNote, outcomeNote } from './view/levers.ts';
+import { colistierNote, leverNote, listOutcomeNote, outcomeNote } from './view/levers.ts';
 import {
 	forecastChip,
 	forecastNote,
@@ -580,6 +580,7 @@ export function projectView(
 				state,
 				content
 			),
+			colistierNote: colistierNote(lived(action), state, content),
 			outcomeNote: negotiates(action)
 				? listOutcomeNote(content)
 				: hasOutcomes(forecastAction(lived(action), readers, content, reading))

@@ -108,60 +108,6 @@
 			"effects": [{ "op": "prepareCampaign", "value": 3 }]
 		},
 		{
-			"id": "institutions.list_rank",
-			"category": "campaign",
-			"title": "La bataille des places",
-			"text": "Proportionnelle oblige, la commission d’investiture distribue les places sur la liste. La vôtre est « éligible, en théorie », c’est-à-dire juste après celle du neveu du trésorier.",
-			"blocking": true,
-			"trigger": "random",
-			"weight": 4,
-			"priority": 5,
-			"cooldownTurns": 12,
-			"unique": false,
-			"when": {
-				"op": "all",
-				"conditions": [
-					{
-						"op": "institution",
-						"parameter": "institution.ballot",
-						"level": "ballot.proportional"
-					},
-					{ "op": "eq", "stat": "player.affiliated", "value": 1 },
-					{ "op": "gte", "stat": "player.campaigning", "value": 1 }
-				]
-			},
-			"actors": [],
-			"choices": [
-				{
-					"id": "lobby",
-					"label": "Négocier en coulisses une meilleure place",
-					"hints": ["Coûte de l’influence", "L’appareil vous remontera"],
-					"costs": [{ "resource": "influence", "amount": 8 }],
-					"effects": [
-						{ "op": "addSupport", "group": "support.apparatus", "value": 4 },
-						{ "op": "prepareCampaign", "value": 3 }
-					]
-				},
-				{
-					"id": "accept",
-					"label": "Accepter avec le sourire",
-					"hints": ["Rien ne change", "Le trésorier vous remercie"],
-					"costs": [],
-					"effects": [{ "op": "addSupport", "group": "support.apparatus", "value": 1 }]
-				},
-				{
-					"id": "threaten",
-					"label": "Menacer de monter une liste dissidente",
-					"hints": ["L’appareil n’oubliera pas", "Les caméras adorent"],
-					"costs": [],
-					"effects": [
-						{ "op": "addSupport", "group": "support.apparatus", "value": -5 },
-						{ "op": "addStat", "stat": "player.exposure", "value": 3 }
-					]
-				}
-			]
-		},
-		{
 			"id": "institutions.transparency_audit",
 			"category": "finance",
 			"title": "La Haute autorité vous écrit",
