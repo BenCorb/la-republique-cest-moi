@@ -27,7 +27,15 @@ import {
 } from '../../engine/index.ts';
 import { formatMoney } from '../format.ts';
 import type { PlayerView } from '../view-model.ts';
-import { amountChips, upgradeLabel, type ChipView } from './shared.ts';
+import type { BallotView, MandateView } from './career.ts';
+import type { PledgeView } from './promises.ts';
+import {
+	amountChips,
+	upgradeLabel,
+	type ArenaId,
+	type ChipView,
+	type ElectoralArena
+} from './shared.ts';
 
 /**
  * Solde du « Fixe ce trimestre » (B-21) : somme par ressource des montants certains,
@@ -296,7 +304,7 @@ function promisesSummary(
 
 /** Ligne de résumé de chaque section, lue à partir de la vue déjà projetée. */
 export function buildSectionSummaries(
-	view: Omit<PlayerView, 'sections' | 'tabBadges'>
+	view: Omit<PlayerView, 'sections' | 'tabBadges' | 'arenas'>
 ): Readonly<Record<SectionId, string>> {
 	const { career, world, wealth, entourage, activists } = view;
 	const resources = view.resources.map((resource) => `${resource.name} ${resource.value}`);
@@ -362,8 +370,8 @@ export function buildSectionSummaries(
 	};
 }
 
-/** Onglets qui portent une pastille d'alerte (B-19, maquette de la coque). */
-export type BadgedTab = 'politics' | 'private' | 'network' | 'france';
+/** Onglets fixes qui portent une pastille d'alerte (B-19) ; les arènes ont la leur. */
+export type BadgedTab = 'private' | 'network' | 'france';
 
 /** Pastille d'onglet : un mot court et sa gravité, sans aucune donnée cachée. */
 export interface TabBadgeView {
@@ -371,18 +379,17 @@ export interface TabBadgeView {
 	readonly level: 'danger' | 'warning';
 }
 
+type ViewBase = Omit<PlayerView, 'sections' | 'tabBadges' | 'arenas'>;
+
 /**
- * Pastilles des onglets (B-19, décision déléguée, provisoire) : ce qui réclame
- * l'attention dans un onglet autre que Trimestre. Politique : campagne en cours ;
- * Vie privée : affaire en justice, inéligibilité, santé ou stress au rouge ;
- * Mon réseau : candidats à examiner ; La France : article critique vous
- * concernant au dernier trimestre. Une seule pastille par onglet, la plus grave.
+ * Pastilles des onglets fixes (B-19, décision déléguée, provisoire) : Vie privée :
+ * affaire en justice, inéligibilité, santé ou stress au rouge ; Mon réseau :
+ * candidats à examiner ; La France : article critique vous concernant au dernier
+ * trimestre. Une seule pastille par onglet, la plus grave. Les campagnes en cours
+ * marquent l'onglet de leur arène (`ArenaView.badge`).
  */
-export function buildTabBadges(
-	view: Omit<PlayerView, 'sections' | 'tabBadges'>
-): Readonly<Record<BadgedTab, TabBadgeView | null>> {
-	if (view.phase === 'ended') return { politics: null, private: null, network: null, france: null };
-	const campaign = view.career.calendar.some((ballot) => ballot.campaign !== null);
+export function buildTabBadges(view: ViewBase): Readonly<Record<BadgedTab, TabBadgeView | null>> {
+	if (view.phase === 'ended') return { private: null, network: null, france: null };
 	const openCase = view.justice.cases.some((legalCase) => !legalCase.closed);
 	const candidates = view.entourage.posts.reduce(
 		(total, post) => total + (post.occupant ? 0 : post.candidates.length),
@@ -399,9 +406,132 @@ export function buildTabBadges(
 					? { label: 'Stress', level: 'warning' }
 					: null;
 	return {
-		politics: campaign ? { label: 'Campagne', level: 'danger' } : null,
 		private: privateBadge,
 		network: candidates > 0 ? { label: `${candidates} CV`, level: 'warning' } : null,
 		france: critical ? { label: 'Presse', level: 'warning' } : null
 	};
+}
+
+/** Résumés des sections d'une arène électorale. */
+export interface ArenaSummaries {
+	readonly elections: string;
+	readonly promises: string;
+	readonly mandates: string;
+}
+
+/**
+ * Onglet d'arène (chantier B-30, décision déléguée, provisoire) : la commune toujours,
+ * le parti pour un adhérent, la région, le Parlement et le Gouvernement dès qu'on y
+ * exerce un mandat, qu'on y mène campagne ou qu'on y a signé une candidature (ou une
+ * demande de place ou d'investiture). Une arène qui se vide se referme.
+ */
+export interface ArenaView {
+	readonly id: ArenaId;
+	/** Pourquoi l'onglet est ouvert, en une phrase (moment d'ouverture). */
+	readonly reason: string;
+	/** Pastille d'onglet : campagne en cours dans l'arène. */
+	readonly badge: TabBadgeView | null;
+	readonly summaries: ArenaSummaries;
+	/** Scrutins, mandats et promesses en cours de l'arène, déjà projetés. */
+	readonly ballots: readonly BallotView[];
+	readonly mandates: readonly MandateView[];
+	readonly pledges: readonly PledgeView[];
+}
+
+const ARENA_ORDER: readonly ArenaId[] = ['commune', 'party', 'region', 'parliament', 'government'];
+
+/** Résumé d'une arène sans mandat : ce qui reste à conquérir. */
+const NO_MANDATE: Readonly<Record<ElectoralArena, string>> = {
+	commune: 'Aucun siège au conseil municipal pour l’instant : il se gagne aux municipales.',
+	region: 'Aucun siège au conseil régional pour l’instant.',
+	parliament: 'Aucun siège au Parlement pour l’instant.',
+	government: 'Aucune fonction au gouvernement.'
+};
+
+/** Résumés d'une arène électorale, sur le modèle des sections de l'ancien onglet Politique. */
+function arenaSummaries(
+	arena: ElectoralArena,
+	ballots: readonly BallotView[],
+	mandates: readonly MandateView[],
+	pledges: readonly PledgeView[]
+): ArenaSummaries {
+	const open = ballots.filter((ballot) => ballot.campaign !== null);
+	const next = ballots[0];
+	return {
+		elections:
+			open.length > 0
+				? `Campagne en cours : ${open.map((ballot) => `${ballot.label} (${ballot.dateLabel})`).join(', ')}.`
+				: next
+					? `Prochain scrutin : ${next.label}, ${next.dateLabel}.`
+					: 'Aucun scrutin annoncé.',
+		promises: promisesSummary(pledges),
+		mandates:
+			mandates.length === 0
+				? NO_MANDATE[arena]
+				: `${mandates.map((mandate) => mandate.label).join(' · ')} · ${mandates.reduce((total, mandate) => total + mandate.timePerTurn, 0)} pts réservés par trimestre.`
+	};
+}
+
+/** Arènes ouvertes, dans l'ordre de la navigation (chantier B-30). */
+export function buildArenas(view: ViewBase): readonly ArenaView[] {
+	const { career } = view;
+	const arenas: ArenaView[] = [];
+	for (const id of ARENA_ORDER) {
+		if (id === 'party') {
+			const party = career.partyCareer;
+			if (!party) continue;
+			const ballots = career.calendar.filter((ballot) => ballot.investiture !== null);
+			arenas.push({
+				id,
+				reason: `${party.rank.charAt(0).toUpperCase()}${party.rank.slice(1)} du ${party.party}.`,
+				badge: null,
+				summaries: {
+					elections:
+						ballots.length > 0
+							? `${plural(ballots.length, 'scrutin')} où l’investiture du parti compte.`
+							: 'Aucune investiture à demander pour l’instant.',
+					promises: '',
+					mandates: ''
+				},
+				ballots,
+				mandates: [],
+				pledges: []
+			});
+			continue;
+		}
+		const ballots = career.calendar.filter((ballot) => ballot.arena === id);
+		const mandates = career.mandates.filter((mandate) => mandate.arena === id);
+		const pledges = career.promises.pledges.filter(
+			(pledge) => pledge.arena === id && pledge.inProgress
+		);
+		const campaign = ballots.find((ballot) => ballot.campaign !== null);
+		const signed = ballots.find(
+			(ballot) =>
+				ballot.candidacyPlanned ||
+				ballot.listPlace?.planned === true ||
+				ballot.investiture?.planned === true ||
+				(ballot.investiture?.status ?? null) !== null
+		);
+		const reason =
+			id === 'commune'
+				? `Votre commune : ${view.territory.town}.`
+				: mandates[0]
+					? `Mandat en cours : ${mandates[0].label}.`
+					: campaign
+						? `Campagne en cours : ${campaign.label}.`
+						: signed
+							? `Candidature signée : ${signed.label}.`
+							: null;
+		if (reason === null) continue;
+		arenas.push({
+			id,
+			reason,
+			badge: view.phase !== 'ended' && campaign ? { label: 'Campagne', level: 'danger' } : null,
+			summaries: arenaSummaries(id, ballots, mandates, pledges),
+			ballots,
+			mandates,
+			pledges
+		});
+	}
+	return arenas;
 }

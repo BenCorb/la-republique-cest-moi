@@ -18,10 +18,11 @@ import {
 } from '../../engine/index.ts';
 import { countOf } from '../format.ts';
 import { addability } from './agenda.ts';
-import type { ChipView } from './shared.ts';
+import type { ChipView, ElectoralArena } from './shared.ts';
 import {
 	PROMISE_STATUS_LABELS,
 	effectChip,
+	electionArena,
 	electionName,
 	leverLabel,
 	mandateName,
@@ -60,6 +61,8 @@ export interface PledgeView {
 	readonly pledgeId: string;
 	/** Campagne de l'annonce. */
 	readonly campaignId: string;
+	/** Arène du scrutin de l'annonce (onglet de la coque, chantier B-30). */
+	readonly arena: ElectoralArena;
 	readonly label: string;
 	readonly theme: string;
 	/** Icône Lucide du thème (catalogue), ou null. */
@@ -213,6 +216,7 @@ export function buildPromises(
 			return {
 				pledgeId: pledge.pledgeId,
 				campaignId: pledge.campaignId,
+				arena: campaign ? electionArena(campaign.electionId, content) : 'commune',
 				label: definition?.label ?? pledge.promiseId,
 				theme: definition
 					? (content.promiseThemes[definition.theme]?.label ?? definition.theme)

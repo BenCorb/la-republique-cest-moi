@@ -15,11 +15,13 @@
 	 */
 	interface Props {
 		session: GameSession;
+		/** Promesses en cours de l'arène (onglets par arène, B-30). */
+		pledges: readonly PledgeView[];
 	}
 
-	let { session }: Props = $props();
+	let { session, pledges }: Props = $props();
 	const promises = $derived(session.snapshot.view?.career.promises ?? null);
-	const open = $derived(promises?.pledges.filter((pledge) => pledge.inProgress) ?? []);
+	const open = $derived(pledges.filter((pledge) => pledge.inProgress));
 	let chosen = $state<string | null>(null);
 	const pledge = $derived(open.find((entry) => entry.pledgeId === chosen) ?? null);
 	let sheet: { show: () => void; close: () => void } | undefined = $state();

@@ -644,6 +644,33 @@ export function joinFrench(items: readonly string[]): string {
 }
 
 /**
+ * Arène politique (B-30, onglets par arène) : où se joue un scrutin, un
+ * mandat ou une promesse. La commune, la région et le Parlement suivent la portée
+ * du scrutin (`scope` du catalogue) ; une nomination sans scrutin relève du
+ * Gouvernement. Le parti est une arène à part, sans scrutin.
+ */
+export type ElectoralArena = 'commune' | 'region' | 'parliament' | 'government';
+export type ArenaId = ElectoralArena | 'party';
+
+const SCOPE_ARENAS = {
+	local: 'commune',
+	regional: 'region',
+	national: 'parliament'
+} as const satisfies Record<'local' | 'regional' | 'national', ElectoralArena>;
+
+/** Arène d'un scrutin, d'après sa portée. */
+export function electionArena(electionId: string, content: Content): ElectoralArena {
+	const election = content.elections[electionId];
+	return election ? SCOPE_ARENAS[election.scope] : 'parliament';
+}
+
+/** Arène d'un mandat : celle du scrutin qui le renouvelle, sinon le Gouvernement. */
+export function mandateArena(mandateId: string, content: Content): ElectoralArena {
+	const election = content.mandates[mandateId]?.election ?? null;
+	return election ? electionArena(election, content) : 'government';
+}
+
+/**
  * Nom localisé d'un scrutin (P3-16) : la commune pour les municipales, la
  * région pour les régionales, le département (la circonscription) sinon.
  */

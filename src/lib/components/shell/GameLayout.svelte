@@ -1,19 +1,24 @@
 <script lang="ts">
 	import {
 		BookOpen,
+		BriefcaseBusiness,
 		CalendarDays,
 		ClipboardList,
 		Flag,
 		HeartPulse,
+		IdCard,
+		Landmark,
+		Map as MapIcon,
 		MapPin,
 		Network,
 		OctagonExclamationPoint,
-		TriangleExclamationPoint,
-		Vote
+		TriangleExclamationPoint
 	} from '@lucide/svelte';
 	import type { Snippet } from 'svelte';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
-	import type { ChipSense } from '#lib/game/app/view-model.ts';
+	import type { ArenaId, ChipSense } from '#lib/game/app/view-model.ts';
+	import Stamp from '#lib/components/common/Stamp.svelte';
+	import BallotSheet from '#lib/components/career/BallotSheet.svelte';
 	import SaveBanner from './SaveBanner.svelte';
 	import HeaderStat from './HeaderStat.svelte';
 	import PlanNotebook from './PlanNotebook.svelte';
@@ -21,14 +26,15 @@
 	import Tip from '#lib/components/common/Tip.svelte';
 	import PressTicker from './PressTicker.svelte';
 	import { quarterHeadlines } from './press-rotation.ts';
-	import { TAB_LABELS, type GameTab } from './tabs.ts';
+	import { TAB_LABELS, isArenaTab, type FixedTab, type GameTab } from './tabs.ts';
 	import { screenTodos } from './screen-todo.ts';
 	import TurnControls from './TurnControls.svelte';
 	import { setOpen } from '#lib/components/tabs/sections.svelte.ts';
 
 	/**
 	 * Coque de partie (DESIGN.md §3 et §11) : en-tête avec date, âge, ressources et
-	 * jauges ; six onglets à gauche (D-02) ; en-tête d'écran puis contenu central
+	 * jauges ; onglets à gauche (D-02), dont les arènes ouvertes avec la carrière
+	 * (B-30) ; en-tête d'écran puis contenu central
 	 * défilant ; carnet du plan à droite (replié en bouton sous 1 100 px) ; barre du
 	 * bas toujours visible, avec les alertes.
 	 */
@@ -105,15 +111,52 @@
 			.join('');
 	}
 
-	const tabs: { id: GameTab; icon: typeof CalendarDays }[] = [
-		{ id: 'quarter', icon: CalendarDays },
-		{ id: 'politics', icon: Vote },
-		{ id: 'private', icon: HeartPulse },
-		{ id: 'network', icon: Network },
-		{ id: 'france', icon: Flag },
-		{ id: 'journal', icon: BookOpen }
-	];
-	const current = $derived(tabs.find((item) => item.id === tab) ?? tabs[0]!);
+	const ICONS: Readonly<Record<GameTab, typeof CalendarDays>> = {
+		quarter: CalendarDays,
+		commune: MapPin,
+		party: IdCard,
+		region: MapIcon,
+		parliament: Landmark,
+		government: BriefcaseBusiness,
+		private: HeartPulse,
+		network: Network,
+		france: Flag,
+		journal: BookOpen
+	};
+	const FIXED = ['private', 'network', 'france', 'journal'] as const satisfies readonly FixedTab[];
+	/** Arènes ouvertes (B-30), dans l'ordre de la projection. */
+	const arenas = $derived(view?.arenas ?? []);
+	const current = $derived({ id: tab, icon: ICONS[tab] });
+
+	/**
+	 * Moment d'ouverture d'une arène (B-30) : un onglet d'arène apparu en cours de
+	 * partie porte « Nouveau » jusqu'à sa première visite, qui affiche une fois le
+	 * tampon « Nouvelle arène » et la raison de l'ouverture. État d'interface : les
+	 * arènes déjà ouvertes au chargement ne sont pas nouvelles.
+	 */
+	let known: Set<ArenaId> | null = null;
+	let fresh = $state<readonly ArenaId[]>([]);
+	let welcome = $state<ArenaId | null>(null);
+	$effect(() => {
+		const ids = arenas.map((arena) => arena.id);
+		if (known === null) {
+			known = new Set(ids);
+			return;
+		}
+		const added = ids.filter((id) => !known!.has(id));
+		known = new Set(ids);
+		const kept = fresh.filter((id) => ids.includes(id));
+		if (added.length > 0 || kept.length !== fresh.length) fresh = [...kept, ...added];
+	});
+	$effect(() => {
+		if (isArenaTab(tab) && fresh.includes(tab)) {
+			welcome = tab;
+			fresh = fresh.filter((id) => id !== tab);
+		} else if (welcome !== null && welcome !== tab) welcome = null;
+	});
+	const welcomeReason = $derived(
+		welcome ? (arenas.find((arena) => arena.id === welcome)?.reason ?? null) : null
+	);
 
 	/** « À faire ici » (audit B-21) : deux ou trois actions de l'onglet, chacune vers sa section. */
 	const todos = $derived(view ? screenTodos(view, tab) : []);
@@ -124,6 +167,56 @@
 			?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 	}
 </script>
+
+{#snippet navItem(
+	id: GameTab,
+	badge: { label: string; level: 'danger' | 'warning' } | null,
+	isNew: boolean
+)}
+	{@const Icon = ICONS[id]}
+	{@const shown = badge ?? (isNew ? { label: 'Nouveau', level: 'new' as const } : null)}
+	<button
+		type="button"
+		class="rc-nav__item {isNew ? 'rc-nav__item--fresh' : ''}"
+		aria-current={tab === id ? 'page' : undefined}
+		aria-describedby={shown ? `tab-badge-${id}` : undefined}
+		data-testid="tab-{id}"
+		onclick={() => onTab(id)}
+	>
+		<span class="rc-ico"><Icon class="size-[18px]" aria-hidden="true" /></span>
+		{#if isArenaTab(id)}
+			<!-- Arènes (B-30) : libellés longs, l'état passe sur une seconde ligne. -->
+			<span class="flex min-w-0 flex-col">
+				<span class="truncate">{TAB_LABELS[id]}</span>
+				{#if shown}
+					<span
+						class="rc-nav__sub {shown.level === 'new' ? 'rc-nav__sub--new' : ''}"
+						id="tab-badge-{id}"
+						data-testid="tab-badge-{id}"
+						aria-hidden="true"
+					>
+						{shown.level === 'new' ? 'Nouvelle arène' : `${shown.label} en cours`}
+					</span>
+				{/if}
+			</span>
+		{:else}
+			<span class="min-w-0 truncate">{TAB_LABELS[id]}</span>
+			{#if shown}
+				<span
+					class="rc-nav__badge"
+					style:background={shown.level === 'danger'
+						? 'var(--color-danger)'
+						: 'var(--color-warning)'}
+					id="tab-badge-{id}"
+					data-testid="tab-badge-{id}"
+					aria-hidden="true"
+				>
+					{shown.label}
+				</span>
+			{/if}
+		{/if}
+	</button>
+{/snippet}
 
 <a
 	href="#contenu"
@@ -264,32 +357,18 @@
 				aria-label="Écrans de la partie"
 				class="rc-nav relative min-h-0 !w-auto content-start overflow-y-auto"
 			>
-				{#each tabs as item (item.id)}
-					{@const badge =
-						item.id !== 'quarter' && item.id !== 'journal' ? view.tabBadges[item.id] : null}
-					<button
-						type="button"
-						class="rc-nav__item"
-						aria-current={tab === item.id ? 'page' : undefined}
-						aria-describedby={badge ? `tab-badge-${item.id}` : undefined}
-						onclick={() => onTab(item.id)}
-					>
-						<span class="rc-ico"><item.icon class="size-[18px]" aria-hidden="true" /></span>
-						<span class="shrink-0 whitespace-nowrap">{TAB_LABELS[item.id]}</span>
-						{#if badge}
-							<span
-								class="rc-nav__badge"
-								style:background={badge.level === 'danger'
-									? 'var(--color-danger)'
-									: 'var(--color-warning)'}
-								id="tab-badge-{item.id}"
-								data-testid="tab-badge-{item.id}"
-								aria-hidden="true"
-							>
-								{badge.label}
-							</span>
-						{/if}
-					</button>
+				{@render navItem('quarter', null, false)}
+				{#if arenas.length > 0}
+					<p class="rc-nav__group" id="nav-arenas">Vos arènes</p>
+					<div class="contents" role="group" aria-labelledby="nav-arenas">
+						{#each arenas as arena (arena.id)}
+							{@render navItem(arena.id, arena.badge, fresh.includes(arena.id))}
+						{/each}
+					</div>
+				{/if}
+				<p class="rc-nav__group" aria-hidden="true"></p>
+				{#each FIXED as id (id)}
+					{@render navItem(id, id === 'journal' ? null : view.tabBadges[id], false)}
 				{/each}
 			</nav>
 
@@ -305,6 +384,12 @@
 							<current.icon class="size-[26px]" aria-hidden="true" />
 							{TAB_LABELS[tab]}
 						</h1>
+						{#if welcome === tab && welcomeReason}
+							<p class="rc-arena-welcome" data-testid="arena-welcome">
+								<Stamp label="Nouvelle arène" tone="institution" land />
+								<span>{welcomeReason}</span>
+							</p>
+						{/if}
 						{#if todos.length > 0}
 							<div
 								class="rc-todo h-auto min-h-9 min-w-0 flex-wrap py-1 !pr-1.5"
@@ -377,6 +462,7 @@
 			</div>
 			<TurnControls {session} {onTab} alerts={view.alerts} />
 		</div>
+		<BallotSheet {session} />
 		<PlanSheet
 			{session}
 			open={planOpen}

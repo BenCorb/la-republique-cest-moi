@@ -226,7 +226,7 @@ test.describe('parcours de jeu', () => {
 	test('affiche le calendrier électoral et la fonction principale', async ({ page }) => {
 		await startCareer(page, 'e2e-carriere');
 		await expect(page.getByTestId('header-function')).toHaveText(/^Fonction\s*:\s*Sans mandat$/u);
-		await openTab(page, 'Politique', 'elections', 'mandates');
+		await openTab(page, 'Ma commune', 'elections', 'mandates');
 		await expect(page.getByTestId('main-function')).toHaveText('Fonction principale : Sans mandat');
 		// Scrutins en cartes, fiche au clic (refonte B-21).
 		const municipal = page.getByTestId('ballot-card-ballot.1');
@@ -241,7 +241,7 @@ test.describe('parcours de jeu', () => {
 		);
 		await expect(page.getByTestId('support-support.apparatus')).toContainText('Appareil du parti');
 		await expect(page.getByRole('meter', { name: 'Popularité' }).first()).toBeVisible();
-		await openTab(page, 'Politique');
+		await openTab(page, 'Ma commune');
 
 		// Candidature aux municipales, puis sondage de la campagne en cours.
 		// Démarche sans temps (B-05) : « Signé · Annuler », listée à part au carnet.
@@ -261,9 +261,10 @@ test.describe('parcours de jeu', () => {
 		await expect(page.getByTestId('game-date')).toHaveText('T2 2000 · 30 ans');
 		await settleDecisions(page);
 		// Pastille d'onglet et carte de campagne (B-19) : préparation et engagements visibles.
-		await expect(page.getByTestId('tab-badge-politics')).toHaveText('Campagne');
-		await expect(tabButton(page, 'Politique')).toHaveAccessibleDescription('Campagne');
-		await openTab(page, 'Politique');
+		// Onglets par arène (B-30) : la campagne marque l'onglet de son arène.
+		await expect(page.getByTestId('tab-badge-commune')).toHaveText('Campagne en cours');
+		await expect(tabButton(page, 'Ma commune')).toHaveAccessibleDescription('Campagne en cours');
+		await openTab(page, 'Ma commune');
 		await expect(page.getByTestId('campaign-summary-campaign.1')).toContainText('Prép.');
 		await page.getByTestId('open-ballot-ballot.1').click();
 		await expect(ballotSheet).toContainText('Candidature déclarée');
@@ -290,7 +291,7 @@ test.describe('parcours de jeu', () => {
 		await nextQuarter(page);
 		await settleDecisions(page);
 		// Promesse annoncée : listée dans la fiche de son scrutin (refonte B-21).
-		await openTab(page, 'Politique');
+		await openTab(page, 'Ma commune');
 		await page.getByTestId('open-ballot-ballot.1').click();
 		await expect(page.getByTestId('announced-campaign.1')).toContainText(label);
 		await ballotSheet.getByRole('button', { name: 'Fermer', exact: true }).last().click();
@@ -310,12 +311,49 @@ test.describe('parcours de jeu', () => {
 		await networkSheet.getByRole('button', { name: 'Fermer', exact: true }).last().click();
 	});
 
+	test('ouvre une arène avec la carrière et rappelle les scrutins au carnet (B-30)', async ({
+		page
+	}) => {
+		await startCareer(page, 'e2e-carriere');
+		// Au départ, une seule arène : la commune, avec son panneau d'entrée.
+		const nav = page.getByRole('navigation', { name: 'Écrans de la partie' });
+		await expect(nav.getByRole('group', { name: 'Vos arènes' }).getByRole('button')).toHaveText([
+			'Ma commune'
+		]);
+		await expect(tabButton(page, 'Le Parlement')).toHaveCount(0);
+		// Scrutins à venir au carnet et dans la barre du bas : la fiche s'ouvre sur place.
+		await expect(page.getByTestId('upcoming-ballots')).toContainText('Législatives');
+		await expect(page.getByTestId('footbar-ballot')).toContainText('Municipales');
+		await page.getByTestId('upcoming-ballot.3').click();
+		const ballotSheet = page.getByTestId('ballot-sheet');
+		await ballotSheet
+			.getByRole('button', { name: 'Se présenter : Élections législatives du T2 2002' })
+			.click();
+		await ballotSheet.getByRole('button', { name: 'Fermer', exact: true }).last().click();
+		await expect(page.getByTestId('upcoming-ballot.3')).toContainText('Candidature signée');
+		// L'arène s'ouvre, marquée « Nouvelle arène » jusqu'à la première visite.
+		await expect(page.getByTestId('tab-badge-parliament')).toHaveText('Nouvelle arène');
+		await openTab(page, 'Le Parlement');
+		await expect(page.getByTestId('arena-welcome')).toContainText(
+			'Candidature signée : Élections législatives.'
+		);
+		await expect(page.getByTestId('ballot-card-ballot.3')).toContainText('Signé');
+		// Annuler la candidature referme l'arène et renvoie au Trimestre.
+		await page.getByTestId('upcoming-ballot.3').click();
+		await ballotSheet
+			.getByRole('button', { name: /^Annuler : candidature, Élections législatives/u })
+			.click();
+		await ballotSheet.getByRole('button', { name: 'Fermer', exact: true }).last().click();
+		await expect(tabButton(page, 'Le Parlement')).toHaveCount(0);
+		await expect(page.getByTestId('screen-title')).toHaveText('Trimestre');
+	});
+
 	test('présente le quotidien de la région d’origine et lui seul (P3-18)', async ({ page }) => {
 		await page.goto('./?seed=e2e-beffroi');
 		await page.getByRole('button', { name: 'Nouvelle carrière' }).click();
 		await page.getByRole('combobox', { name: 'Région' }).selectOption({ label: 'Hauts-de-France' });
 		await page.getByRole('button', { name: 'Commencer la carrière' }).click();
-		await openTab(page, 'Politique', 'media');
+		await openTab(page, 'Mon réseau', 'media');
 		await expect(page.getByTestId('media-media.beffroi')).toContainText('Le Beffroi');
 		await expect(page.getByTestId('media-media.beffroi')).toContainText('Presse régionale');
 		await expect(page.getByTestId('media-media.bocage')).toHaveCount(0);
@@ -325,7 +363,7 @@ test.describe('parcours de jeu', () => {
 
 	test('accorde une interview et la retrouve dans le fil de presse', async ({ page }) => {
 		await startCareer(page, 'e2e-medias');
-		await openTab(page, 'Politique', 'media');
+		await openTab(page, 'Mon réseau', 'media');
 		const bocage = page.getByTestId('media-media.bocage');
 		await expect(bocage).toContainText('Le Courrier du Bocage');
 		await expect(bocage).toContainText('Presse régionale');
@@ -524,8 +562,11 @@ test.describe('parcours de jeu', () => {
 		await settleDecisions(page);
 
 		await expect(page.getByTestId('header-party')).toHaveText('étiquette PS');
-		// Étiquette du joueur : section Parti de l'onglet Politique (D-02).
-		await openTab(page, 'Politique', 'party');
+		// Adhésion : l'onglet « Mon parti » s'ouvre, marqué comme nouvelle arène (B-30).
+		await expect(page.getByTestId('tab-badge-party')).toHaveText('Nouvelle arène');
+		await openTab(page, 'Mon parti', 'party');
+		await expect(page.getByTestId('arena-welcome')).toContainText('Nouvelle arène');
+		await expect(page.getByTestId('tab-badge-party')).toHaveCount(0);
 		await expect(page.getByTestId('party-career')).toContainText('Parti des Synthèses');
 		await expect(page.getByTestId('party-career')).toContainText('depuis le T1 2000');
 		await openTab(page, 'La France', 'parties');
@@ -964,9 +1005,9 @@ test.describe('parcours de jeu', () => {
 			// Contrastes AA du texte visible (4,5:1), contrôles désactivés exceptés (WCAG 1.4.3).
 			for (const [tab, ...sections] of [
 				['Trimestre', 'situation', 'supports'],
-				['Politique', 'elections', 'mandates', 'party', 'media'],
+				['Ma commune', 'commune', 'elections', 'mandates'],
 				['Vie privée', 'wealth'],
-				['Mon réseau', 'team', 'organisation', 'relations'],
+				['Mon réseau', 'team', 'organisation', 'relations', 'media'],
 				['La France', 'parties', 'polls', 'conjuncture', 'context', 'press', 'institutions']
 			] as const) {
 				await openTab(page, tab, ...sections);
@@ -1059,9 +1100,9 @@ test.describe('parcours de jeu', () => {
 			await startCareer(page);
 			for (const tab of [
 				['Trimestre', 'fixed', 'situation', 'supports'],
-				['Politique', 'elections', 'mandates', 'party', 'media'],
+				['Ma commune', 'commune', 'elections', 'mandates'],
 				['Vie privée', 'employment', 'health', 'justice', 'wealth'],
-				['Mon réseau', 'team', 'organisation', 'relations'],
+				['Mon réseau', 'team', 'organisation', 'relations', 'media'],
 				['La France', 'context', 'parties', 'polls', 'conjuncture', 'institutions', 'press'],
 				['Journal']
 			]) {
@@ -1091,7 +1132,7 @@ test.describe('plan permanent (P3-13)', () => {
 			const notebook = page.getByTestId('plan-notebook');
 			for (const tab of [
 				'Trimestre',
-				'Politique',
+				'Ma commune',
 				'Vie privée',
 				'Mon réseau',
 				'La France',
@@ -1157,7 +1198,7 @@ test.describe('plan permanent (P3-13)', () => {
 		async ({ page }) => {
 			await startCareer(page);
 			const bar = page.getByTestId('alert-bar');
-			for (const tab of ['Politique', 'Trimestre', 'Journal']) await openTab(page, tab);
+			for (const tab of ['Ma commune', 'Trimestre', 'Journal']) await openTab(page, tab);
 			await expect(bar).toBeVisible();
 			const infos = bar.getByRole('button', { name: /information/ });
 			await expect(infos).toHaveAttribute('aria-expanded', 'false');
@@ -1345,7 +1386,7 @@ test.describe('résultats et note de cabinet (P3-14)', () => {
 		// Seed choisie pour un scrutin tranché au premier tour (changée en B-13, puis en B-16c :
 		// les nouveaux événements d’origine menaient l’ancienne à un second tour).
 		await startCareer(page, 'e2e-scrutin-6');
-		await openTab(page, 'Politique');
+		await openTab(page, 'Ma commune');
 		await page.getByTestId('open-ballot-ballot.1').click();
 		await page
 			.getByTestId('ballot-sheet')
@@ -1483,7 +1524,7 @@ test.describe('livraison (P3-10)', () => {
 		await startCareer(page, 'e2e-1100');
 		for (const name of [
 			'Trimestre',
-			'Politique',
+			'Ma commune',
 			'Vie privée',
 			'Mon réseau',
 			'La France',

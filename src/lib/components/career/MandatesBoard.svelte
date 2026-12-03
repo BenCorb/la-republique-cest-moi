@@ -5,20 +5,28 @@
 	import Sheet from '#lib/components/common/Sheet.svelte';
 	import Tip from '#lib/components/common/Tip.svelte';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
+	import type { MandateView } from '#lib/game/app/view-model.ts';
 
 	/**
-	 * Mandats en registre (audit B-21) : une ligne par mandat (temps réservé,
-	 * échéance), la ligne du cumul (incompatibilités et prérequis
-	 * en infobulle), puis la fiche du mandat au clic, avec la démission en pied.
+	 * Mandats d'une arène en registre (audit B-21, onglets par arène B-30) : une ligne
+	 * par mandat (temps réservé, échéance), la ligne du cumul, commune à toutes les
+	 * arènes (incompatibilités et prérequis en infobulle), puis la fiche du mandat au
+	 * clic, avec la démission en pied.
 	 */
 	interface Props {
 		session: GameSession;
+		/** Mandats de l'arène (onglets par arène, B-30). */
+		mandates: readonly MandateView[];
+		/** Phrase quand l'arène n'a aucun mandat (rien si vide : le résumé le dit déjà). */
+		empty?: string;
+		/** Démarches sans temps des mandats (démission de Matignon) : onglet du Gouvernement. */
+		procedures?: boolean;
 	}
 
-	let { session }: Props = $props();
+	let { session, mandates, empty = '', procedures = false }: Props = $props();
 	const career = $derived(session.snapshot.view?.career ?? null);
 	let chosen = $state<string | null>(null);
-	const mandate = $derived(career?.mandates.find((entry) => entry.instanceId === chosen) ?? null);
+	const mandate = $derived(mandates.find((entry) => entry.instanceId === chosen) ?? null);
 	let sheet: { show: () => void; close: () => void } | undefined = $state();
 
 	function open(id: string): void {
@@ -47,9 +55,9 @@
 </script>
 
 {#if career}
-	{#if career.mandates.length > 0}
+	{#if mandates.length > 0}
 		<ul class="rc-rows" aria-label="Mandats" style:--theme={THEME} data-testid="mandates">
-			{#each career.mandates as entry (entry.instanceId)}
+			{#each mandates as entry (entry.instanceId)}
 				<li data-testid="mandate-card-{entry.instanceId}">
 					<button
 						type="button"
@@ -79,10 +87,10 @@
 				</li>
 			{/each}
 		</ul>
-	{:else}
+	{:else if empty}
 		<p class="text-sm text-muted">
-			<Lock class="inline size-3.5 align-[-2px]" aria-hidden="true" /> Sans mandat : les candidatures
-			se déposent depuis les scrutins.
+			<Lock class="inline size-3.5 align-[-2px]" aria-hidden="true" />
+			{empty}
 		</p>
 	{/if}
 
@@ -101,7 +109,9 @@
 		<span data-testid="main-function">Fonction principale : {career.mainFunction}</span>
 	</p>
 
-	<ProcedureCards {session} groupId="mandate" label="Démarches des mandats" />
+	{#if procedures}
+		<ProcedureCards {session} groupId="mandate" label="Démarches des mandats" />
+	{/if}
 
 	<Sheet
 		bind:this={sheet}

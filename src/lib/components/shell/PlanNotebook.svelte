@@ -19,13 +19,15 @@
 	import { identityOf, themeIdentity } from '#lib/components/common/identity.ts';
 	import { pinLabel, planSegments, reservedText } from '#lib/components/agenda/plan-segments.ts';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
+	import UpcomingBallots from './UpcomingBallots.svelte';
 
 	/**
 	 * Carnet du trimestre (P3-13, redesign B-21) : sommaire du plan, présent dans
 	 * tous les onglets. Sablier des points libres, mini-cartes dans l'ordre (épingle
 	 * et retrait au survol, erreur sur la carte), temps réservé, place libre ; puis
-	 * les « Démarches signées » (B-05) tamponnées, la fin de trimestre prévue
-	 * (stress, santé) et « Modifier le plan » pour l'ordre et les prévisions.
+	 * les « Démarches signées » (B-05) tamponnées, les scrutins à venir (B-30), la fin
+	 * de trimestre prévue (stress, santé) et « Modifier le plan » pour l'ordre et les
+	 * prévisions.
 	 */
 	interface Props {
 		session: GameSession;
@@ -245,6 +247,8 @@
 				</ul>
 			{/if}
 		</section>
+
+		<UpcomingBallots calendar={view.career.calendar} />
 
 		{#if view.phase === 'planning'}
 			{@const stress = plan.stressAfter.value}

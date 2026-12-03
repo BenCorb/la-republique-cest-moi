@@ -1531,6 +1531,98 @@ button.rc-card:not(:disabled) .rc-tip,
 	text-align: center;
 }
 
+/*
+ * Onglets par arène (B-30) : les arènes ouvertes avec la carrière sont groupées sous
+ * « Vos arènes ». Un séparateur vide clôt le groupe avant les onglets fixes.
+ */
+.rc-nav__group {
+	margin: 10px 0 2px;
+	padding: 0 12px;
+	color: var(--color-muted);
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+}
+.rc-nav__group:empty {
+	height: 1px;
+	margin: 8px 12px;
+	padding: 0;
+	background: var(--color-line);
+}
+/* État d'une arène sur une seconde ligne : campagne en rouge, ouverture en ocre. */
+.rc-nav__sub {
+	color: var(--color-danger);
+	font-size: 11px;
+	font-weight: 700;
+	line-height: 13px;
+}
+.rc-nav__sub--new {
+	color: var(--color-warning);
+}
+.rc-nav__item[aria-current='page'] .rc-nav__sub {
+	color: var(--color-drawn);
+}
+/* Arène qui vient de s'ouvrir : entrée en glissé sur fond doré. */
+.rc-nav__item--fresh {
+	animation: rc-arena-open 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+@keyframes rc-arena-open {
+	from {
+		opacity: 0;
+		transform: translateX(-14px);
+		background: var(--color-drawn-soft);
+	}
+	60% {
+		opacity: 1;
+		background: var(--color-drawn-soft);
+	}
+	to {
+		transform: none;
+	}
+}
+/* Première visite d'une arène : tampon et raison de l'ouverture, sous le titre. */
+.rc-arena-welcome {
+	display: flex;
+	flex-basis: 100%;
+	align-items: center;
+	gap: 12px;
+	order: 3;
+	color: var(--color-muted);
+	font-size: 14px;
+}
+.rc-screenhead:has(.rc-arena-welcome) {
+	flex-wrap: wrap;
+}
+@media (prefers-reduced-motion: reduce) {
+	.rc-nav__item--fresh {
+		animation: none;
+	}
+}
+
+/* Scrutin rappelé dans la barre du bas (B-30) : pastille bordée, rouge au dernier moment. */
+.rc-footbar__ballot {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+	height: 28px;
+	padding: 0 10px;
+	border: 1px solid var(--color-line-strong);
+	border-radius: var(--radius-pill);
+	background: var(--color-surface);
+	color: var(--color-ink);
+	font-size: 13px;
+	font-weight: 500;
+}
+.rc-footbar__ballot:hover {
+	background: var(--color-paper-note);
+}
+.rc-footbar__ballot--urgent {
+	border-color: var(--color-danger);
+	color: var(--color-danger);
+	font-weight: 600;
+}
+
 /* ---------- Coupure de presse ---------- */
 .rc-press {
 	position: relative;
