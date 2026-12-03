@@ -417,6 +417,9 @@ const RIVAL_EFFECT_LABELS: {
 	negotiate: () => 'Pacte de non-agression, en cas d’accord',
 	humiliate: () => 'Son poids recule, sa rancune grandit ; le coup peut se retourner',
 	rally: () => 'Ralliement à votre camp, en cas d’accord',
+	leak: () => 'Son dossier le plus lourd à la une ; la fuite peut remonter jusqu’à vous',
+	fabricate: () =>
+		'Une affaire inventée : son poids recule, sauf démenti ; dénonciation calomnieuse à votre dossier',
 	clout: (value) => `Poids du rival ${formatGaugeDelta(value)}`,
 	stance: (_value, stance) =>
 		stance === 'ally' ? 'Le rival rejoint votre camp' : 'Le rallié redevient un rival',
@@ -473,6 +476,22 @@ function rivalChangeText(
 			return `victoire électorale pour ${who}`;
 		case 'manoeuvre':
 			return `${who} manœuvre contre vous`;
+		case 'leaked': {
+			const dossier = content.rivals.dossiers.find((entry) => entry.id === change.detail);
+			return `fuite dans la presse contre ${who} : « ${dossier?.headline ?? change.detail} »`;
+		}
+		case 'leakTraced':
+			return `la fuite contre ${who} remonte jusqu’à vous`;
+		case 'fabricated': {
+			const story = content.rivals.fabrications.find((entry) => entry.id === change.detail);
+			return `affaire montée contre ${who} : « ${story?.headline ?? change.detail} »`;
+		}
+		case 'denied': {
+			const story = content.rivals.fabrications.find((entry) => entry.id === change.detail);
+			return `${who} dément ${story ? `« ${story.label.toLocaleLowerCase('fr')} »` : 'l’affaire'}, preuves à l’appui : le coup se retourne contre vous`;
+		}
+		case 'vindicated':
+			return `la justice blanchit ${who} et remonte jusqu’à l’affaire que vous aviez montée`;
 		case 'ended':
 			return `fin de la rivalité avec ${who} : ${RIVAL_EXIT_LABELS[(change.detail ?? 'retired') as RivalExit] ?? change.detail}`;
 	}

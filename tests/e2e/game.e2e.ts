@@ -959,8 +959,12 @@ test.describe('parcours de jeu', () => {
 		const sheet = page.getByTestId('rival-sheet');
 		await expect(sheet).toContainText('Dossier scellé');
 		await expect(sheet).toContainText('Négocier un pacte');
-		// Au départ, ni l'influence ni le budget ne suffisent : cartes grisées.
-		await expect(sheet.getByTestId('plan-rival-rival.investigate')).toBeDisabled();
+		// Au départ, le budget ne suffit pas : l'enquête se paie de sa poche (B-09).
+		await expect(sheet.getByTestId('pocket-rival-rival.investigate')).toBeVisible();
+		// Scandales offensifs (B-34) : sans dossier en main, pas de fuite ; l'affaire inventée s'affiche.
+		await expect(sheet).toContainText('Fuiter un dossier');
+		await expect(sheet).toContainText('Inventer un scandale');
+		await expect(sheet.getByTestId('plan-rival-rival.leak')).toBeDisabled();
 		await sheet.getByRole('button', { name: 'Fermer', exact: true }).last().click();
 	});
 

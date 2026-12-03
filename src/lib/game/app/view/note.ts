@@ -555,6 +555,25 @@ function noteHighlights(
 			details: []
 		});
 	}
+	// Cartes ciblées sur un rival (B-33) et scandales offensifs (B-34) : l'issue de chaque carte.
+	for (const [index, step] of entry.steps.entries()) {
+		const changes = step.politics.filter((change) => change.kind === 'rival');
+		if (changes.length === 0) continue;
+		const setback = changes.some((change) =>
+			['leakTraced', 'denied', 'backfire', 'pactRefused', 'rallyRefused'].includes(change.change)
+		);
+		items.push({
+			key: `rival-card:${index}`,
+			kind: 'people',
+			tone: setback ? 'cost' : 'gain',
+			title: content.actions[step.id]?.label ?? 'Rivaux',
+			text: lowerFirstUpper(politicsText(changes, content, state.characters)) + '.',
+			chart: null,
+			record: null,
+			chips: [],
+			details: []
+		});
+	}
 	for (const line of worldLines(entry.world, state, content)) {
 		items.push({
 			key: `party:${items.length}`,

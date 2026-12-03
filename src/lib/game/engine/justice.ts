@@ -240,7 +240,11 @@ export function openCases(cases: readonly LegalCase[]): LegalCase[] {
 
 /** Chance de révélation d'un fait au trimestre, en % (avant tirage). */
 export function revealPercent(fact: Fact, exposure: number, content: Content): number {
-	return (content.justice.revealPercentPerSeverity * fact.severity * (100 + exposure)) / 100;
+	// Une infraction peut avoir sa propre chance (dénonciation calomnieuse, B-34).
+	const perSeverity =
+		content.offenses[fact.offenseId]?.revealPercentPerSeverity ??
+		content.justice.revealPercentPerSeverity;
+	return (perSeverity * fact.severity * (100 + exposure)) / 100;
 }
 
 /** Chance de classement sans suite à la fin de l'enquête, en %. */

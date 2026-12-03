@@ -43,7 +43,7 @@ _Condensé partiel : seuls les noms (B-07) sont audités._
 - **Scrutins et congrès** : le rival de l’arène est l’adversaire désigné de son scrutin (après le maire sortant aux municipales) et son poids s’ajoute à sa force (± (poids − 50) / 10) ; un rallié ne se présente plus contre vous. Au congrès, le rival du parti retranche son poids à vos chances (rien sous pacte) ; rallié, il vous apporte des points. Victoire et défaite font monter ou baisser son poids ; battu deux fois, il quitte la scène.
 - **Alliances** : le vaincu peut tendre la main (décision), l’ennemi commun facilite le ralliement, changer de parti pour celui du rival en fait un camarade ; chaque année, un rallié peut trahir et redevenir rival.
 - **Sorties** : décès, retraite (à partir de 74 ans, 30 % par an ; le maire en place part selon les règles de la commune), promotion d’un rival au parti quand son parti gouverne, départ du parti (vous ou lui), deux défaites. Les anciens rivaux restent listés.
-- **Dossiers** : 1 ou 2 par rival, cachés jusqu’à l’enquête ; ils serviront aux scandales offensifs (B-34), non codés ici.
+- **Dossiers** : 1 ou 2 par rival, cachés jusqu’à l’enquête ; une fois connus, ils peuvent fuiter dans la presse. **Scandales offensifs (B-34)** : cartes « Fuiter un dossier » et « Inventer un scandale », règles dans la fiche [justice](justice.md#scandales-offensifs-b-34).
 
 ## Décisions provisoires à confirmer
 

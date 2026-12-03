@@ -32,11 +32,15 @@ Cinq médias fictifs et la presse régionale : fil d’actualité fondé sur les
 
 _À condenser lors de l’audit : les règles et chiffres actuels, tirés du code et des sections d’archive ci-dessus, de façon à ne plus avoir besoin de l’archive._
 
+- **Scandales offensifs (B-34)** : la fuite d’un dossier et l’affaire inventée contre un rival font leur titre (« headline » des dossiers et des affaires de `rivals.json`) dans la note de cabinet et le journal ; règles dans la fiche [justice](justice.md#scandales-offensifs-b-34).
+
 ## Décisions provisoires à confirmer
 
 _À relever lors de l’audit (les « décisions déléguées, provisoires » des sections d’archive)._
 
 ## Limites connues
+
+- Les scandales offensifs (B-34) n’ont pas d’article propre au fil de presse : leur titre passe par la note et le journal ; seule la révélation de la dénonciation calomnieuse est couverte, comme toute affaire du joueur.
 
 - Un seul média par région (plusieurs : après la V1).
 - Titres de rachat « Rachat de {subject} » : le moteur élide « de » devant une voyelle mais ne contracte pas « de Le » (« Rachat de Le Courrier du Bocage ») ; à corriger dans `articleTitle` (`app/view/shared.ts`) lors de la consolidation de la fiche.

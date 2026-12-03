@@ -121,43 +121,77 @@
 			"id": "rival_dossier.public_contracts",
 			"label": "Marchés arrangés",
 			"description": "Un rond-point attribué trois fois à la même entreprise, dont le gérant est un beau-frère.",
-			"severity": 3
+			"severity": 3,
+			"headline": "Ronds-points en famille : trois marchés, un seul beau-frère"
 		},
 		{
 			"id": "rival_dossier.fictitious_job",
 			"label": "Emploi de complaisance",
 			"description": "Un neveu payé comme chargé de mission depuis 1997, que personne n’a jamais croisé au bureau.",
-			"severity": 2
+			"severity": 2,
+			"headline": "Le neveu fantôme payé depuis 1997"
 		},
 		{
 			"id": "rival_dossier.expense_account",
 			"label": "Notes de frais",
 			"description": "Des dîners « de travail » dans un étoilé, chaque vendredi, avec des convives introuvables.",
-			"severity": 1
+			"severity": 1,
+			"headline": "Les dîners « de travail » du vendredi, à l’étoilé"
 		},
 		{
 			"id": "rival_dossier.hidden_assets",
 			"label": "Patrimoine discret",
 			"description": "Un appartement à Biarritz absent de la déclaration de patrimoine, acheté par une SCI au nom d’une belle-mère.",
-			"severity": 2
+			"severity": 2,
+			"headline": "L’appartement de Biarritz oublié de la déclaration de patrimoine"
 		},
 		{
 			"id": "rival_dossier.plagiarism",
 			"label": "Thèse recopiée",
 			"description": "Une thèse de droit public dont trente pages viennent, virgules comprises, d’un rapport du Sénat.",
-			"severity": 1
+			"severity": 1,
+			"headline": "Thèse de droit public : trente pages copiées sur le Sénat"
 		},
 		{
 			"id": "rival_dossier.double_life",
 			"label": "Double vie",
 			"description": "Un deuxième téléphone, un deuxième appartement, une deuxième famille à Chartres.",
-			"severity": 1
+			"severity": 1,
+			"headline": "Deux téléphones, deux appartements, deux familles"
 		},
 		{
 			"id": "rival_dossier.party_funds",
 			"label": "Caisse noire",
 			"description": "Des cotisations en liquide qui transitent par une association de pétanque aux comptes très ronds.",
-			"severity": 3
+			"severity": 3,
+			"headline": "Cotisations en liquide : la pétanque aux comptes très ronds"
+		}
+	],
+	"fabrications": [
+		{
+			"id": "rival_fabrication.swiss_account",
+			"label": "Un compte en Suisse",
+			"headline": "Un compte à Genève au nom d’un chien de chasse ?"
+		},
+		{
+			"id": "rival_fabrication.lobbyist_affair",
+			"label": "Une liaison avec une lobbyiste",
+			"headline": "Dîners aux chandelles avec le lobby du béton"
+		},
+		{
+			"id": "rival_fabrication.corsican_villa",
+			"label": "Une villa offerte par un promoteur",
+			"headline": "La villa corse que personne n’a payée"
+		},
+		{
+			"id": "rival_fabrication.fake_diploma",
+			"label": "Un diplôme qui n’existe pas",
+			"headline": "Le diplôme américain introuvable"
+		},
+		{
+			"id": "rival_fabrication.drunk_driving",
+			"label": "Un accident étouffé",
+			"headline": "La nuit où la gendarmerie a tout oublié"
 		}
 	],
 	"manoeuvres": [
@@ -200,5 +234,33 @@
 		"oliveEvent": "rival.olive_branch",
 		"betrayalEvent": "rival.betrayal",
 		"convertMemory": "Vous avez rejoint son parti : vous voilà dans le même camp."
+	},
+	"scandals": {
+		"leakCloutPerSeverity": 8,
+		"leakFallPercent": [0, 15, 40],
+		"fallClout": 10,
+		"leakBackfireBase": 10,
+		"leakBackfireCloutPercent": 30,
+		"leakAttitude": 10,
+		"leakTracedAttitude": 20,
+		"tracedExposure": 6,
+		"fabricateClout": 18,
+		"denialClout": 6,
+		"denialBase": 25,
+		"denialCompetencePercent": 40,
+		"denialCloutPercent": 30,
+		"mediaTrait": "trait.charisma",
+		"mediaTraitBonus": 15,
+		"repeatDenialBonus": 20,
+		"fabricateAttitude": 15,
+		"denialAttitude": 25,
+		"fabricateCooldownTurns": 8,
+		"retortTurns": 2,
+		"offense": "offense.false_accusation",
+		"severity": 2,
+		"deniedSeverity": 3,
+		"repeatWindowTurns": 12,
+		"vindicationClout": 15,
+		"vindicationAttitude": 20
 	}
 }

@@ -328,6 +328,13 @@ export type Effect =
 	| { readonly op: 'negotiateRival' }
 	| { readonly op: 'humiliateRival' }
 	| { readonly op: 'rallyRival' }
+	/**
+	 * Scandales offensifs (B-34) : fuiter le plus grave des dossiers connus et
+	 * non encore sortis, ou inventer une affaire (démenti possible, fait de
+	 * dénonciation calomnieuse au dossier du joueur).
+	 */
+	| { readonly op: 'leakDossier' }
+	| { readonly op: 'fabricateScandal' }
 	/** Manœuvre d'un rival (événement, rôle `rival`) : poids du rival, camp, pacte. */
 	| { readonly op: 'rivalClout'; readonly value: number }
 	| { readonly op: 'rivalStance'; readonly stance: RivalStance }
@@ -880,6 +887,11 @@ export interface OffenseDefinition {
 	readonly description: string;
 	/** Capacité que l'auteur doit détenir pour commettre l'infraction (P3-12). */
 	readonly capability: CapabilityId;
+	/**
+	 * Chance de révélation par point de gravité et par trimestre, en %, si elle
+	 * diffère de la règle commune (dénonciation calomnieuse, B-34).
+	 */
+	readonly revealPercentPerSeverity?: number | undefined;
 }
 
 /**
@@ -3042,6 +3054,61 @@ export interface RivalDossierDefinition {
 	readonly description: string;
 	/** Gravité de 1 à 3. */
 	readonly severity: number;
+	/** Titre de presse quand le dossier fuite (B-34). */
+	readonly headline: string;
+}
+
+/** Affaire inventée de toutes pièces (B-34) : ce qu'on fait courir, et le titre. */
+export interface RivalFabricationDefinition {
+	readonly id: string;
+	readonly label: string;
+	readonly headline: string;
+}
+
+/**
+ * Scandales offensifs (B-34, décisions du créateur du 3 décembre 2026) : fuite
+ * d'un vrai dossier et affaire inventée moyennant finance.
+ */
+export interface RivalScandalRules {
+	/** Fuite : poids perdu par point de gravité du dossier. */
+	readonly leakCloutPerSeverity: number;
+	/** Fuite : chance de démission du rival selon la gravité (1, 2, 3), en %. */
+	readonly leakFallPercent: readonly number[];
+	/** Poids sous lequel un rival éclaboussé tombe à coup sûr. */
+	readonly fallClout: number;
+	/** Fuite : retour de bâton, base et part du poids au-dessus de 50, en %. */
+	readonly leakBackfireBase: number;
+	readonly leakBackfireCloutPercent: number;
+	/** Attitude perdue : fuite anonyme, fuite remontée jusqu'au joueur. */
+	readonly leakAttitude: number;
+	readonly leakTracedAttitude: number;
+	/** Exposition gagnée quand une fuite ou un démenti remonte jusqu'au joueur. */
+	readonly tracedExposure: number;
+	/** Affaire inventée : poids perdu si elle prend, gagné si le rival dément. */
+	readonly fabricateClout: number;
+	readonly denialClout: number;
+	/** Démenti : base, part de la compétence et du poids au-dessus de 50, trait qui plaît aux médias, répétition. */
+	readonly denialBase: number;
+	readonly denialCompetencePercent: number;
+	readonly denialCloutPercent: number;
+	readonly mediaTrait: string;
+	readonly mediaTraitBonus: number;
+	readonly repeatDenialBonus: number;
+	/** Attitude perdue : affaire qui prend (il se doute), démenti (il sait). */
+	readonly fabricateAttitude: number;
+	readonly denialAttitude: number;
+	/** Délai avant une nouvelle affaire inventée contre le même rival. */
+	readonly fabricateCooldownTurns: number;
+	/** Riposte : prochaine manœuvre du rival au plus tard dans ce délai. */
+	readonly retortTurns: number;
+	/** Fait du joueur : infraction, gravité (affaire qui prend, démentie), répétition. */
+	readonly offense: string;
+	readonly severity: number;
+	readonly deniedSeverity: number;
+	readonly repeatWindowTurns: number;
+	/** Révélation du fait : le rival, blanchi, reprend du poids. */
+	readonly vindicationClout: number;
+	readonly vindicationAttitude: number;
 }
 
 /** Manœuvre : événement de rival et arènes où il a un sens. */
@@ -3107,6 +3174,8 @@ export interface RivalCatalog {
 	readonly arenas: Readonly<Record<RivalArena, RivalArenaDefinition>>;
 	readonly archetypes: readonly RivalArchetypeDefinition[];
 	readonly dossiers: readonly RivalDossierDefinition[];
+	readonly fabrications: readonly RivalFabricationDefinition[];
 	readonly manoeuvres: readonly RivalManoeuvreDefinition[];
 	readonly rules: RivalRules;
+	readonly scandals: RivalScandalRules;
 }

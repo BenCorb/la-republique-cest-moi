@@ -68,7 +68,15 @@ export type EffectRange =
 	| {
 			readonly kind: 'rival';
 			readonly change:
-				'investigate' | 'negotiate' | 'humiliate' | 'rally' | 'clout' | 'stance' | 'pact';
+				| 'investigate'
+				| 'negotiate'
+				| 'humiliate'
+				| 'rally'
+				| 'leak'
+				| 'fabricate'
+				| 'clout'
+				| 'stance'
+				| 'pact';
 			readonly value: number;
 			readonly stance: RivalStance | null;
 	  }
@@ -182,6 +190,8 @@ export type RivalEffect = Extract<
 			| 'negotiateRival'
 			| 'humiliateRival'
 			| 'rallyRival'
+			| 'leakDossier'
+			| 'fabricateScandal'
 			| 'rivalClout'
 			| 'rivalStance'
 			| 'rivalPact';
@@ -194,6 +204,8 @@ export function isRivalEffect(effect: Effect): effect is RivalEffect {
 		effect.op === 'negotiateRival' ||
 		effect.op === 'humiliateRival' ||
 		effect.op === 'rallyRival' ||
+		effect.op === 'leakDossier' ||
+		effect.op === 'fabricateScandal' ||
 		effect.op === 'rivalClout' ||
 		effect.op === 'rivalStance' ||
 		effect.op === 'rivalPact'
@@ -342,6 +354,10 @@ export function effectRange(effect: Effect): EffectRange {
 			return { kind: 'rival', change: 'humiliate', value: 0, stance: null };
 		case 'rallyRival':
 			return { kind: 'rival', change: 'rally', value: 0, stance: null };
+		case 'leakDossier':
+			return { kind: 'rival', change: 'leak', value: 0, stance: null };
+		case 'fabricateScandal':
+			return { kind: 'rival', change: 'fabricate', value: 0, stance: null };
 		case 'rivalClout':
 			return { kind: 'rival', change: 'clout', value: effect.value, stance: null };
 		case 'rivalStance':
@@ -430,6 +446,8 @@ export function resolveEffect(effect: Effect, rng: RngState): ResolvedEffect {
 		case 'negotiateRival':
 		case 'humiliateRival':
 		case 'rallyRival':
+		case 'leakDossier':
+		case 'fabricateScandal':
 		case 'rivalClout':
 		case 'rivalStance':
 		case 'rivalPact':

@@ -15,15 +15,19 @@ import {
 	characterGender,
 	displayName,
 	formatTurn,
+	leakableDossier,
 	rivalChances,
-	rivalsOf
+	rivalsOf,
+	scandalChances
 } from '../../engine/index.ts';
 import { addability } from './agenda.ts';
 import { amounts, describeAttitude, RIVAL_EXIT_LABELS } from './shared.ts';
 
-/** Carte ciblée sur un rival (enquêter, négocier, humilier, rallier). */
+/** Carte ciblée sur un rival (enquêter, négocier, humilier, rallier, fuiter, inventer). */
 export interface RivalActionView {
 	readonly actionId: string;
+	/** Famille de la carte, pour son icône. */
+	readonly kind: 'investigate' | 'negotiate' | 'humiliate' | 'rally' | 'leak' | 'fabricate';
 	readonly label: string;
 	readonly description: string;
 	readonly timeCost: number;
@@ -33,6 +37,14 @@ export interface RivalActionView {
 	readonly planned: boolean;
 	readonly addable: boolean;
 	readonly reason: string | null;
+	/** Seul le budget manque : compléter de sa poche (B-09), avec son avertissement. */
+	readonly pocket: {
+		readonly step: PlanStep;
+		readonly label: string;
+		readonly warning: string;
+	} | null;
+	/** Fuite : le dossier qui sortirait, sinon `null`. */
+	readonly leakTarget: string | null;
 }
 
 export interface RivalCardView {
@@ -56,7 +68,12 @@ export interface RivalCardView {
 	readonly cloutTone: 'good' | 'neutral' | 'warning' | 'danger';
 	readonly knownTraits: readonly { readonly label: string; readonly description: string }[];
 	readonly unknownTraits: number;
-	readonly dossiers: readonly { readonly label: string; readonly description: string }[];
+	readonly dossiers: readonly {
+		readonly label: string;
+		readonly description: string;
+		/** Déjà sorti dans la presse (B-34). */
+		readonly leaked: boolean;
+	}[];
 	readonly unknownDossiers: number;
 	/** Pacte de non-agression en cours, en clair, sinon `null`. */
 	readonly pact: string | null;
@@ -99,9 +116,20 @@ function chanceLabel(percent: number): string {
 	return 'Peu de chances';
 }
 
+function denialLabel(percent: number): string {
+	if (percent >= 50) return 'Démenti probable';
+	if (percent >= 25) return 'Démenti possible';
+	return 'Démenti peu probable';
+}
+
+function traceLabel(percent: number): string {
+	if (percent >= 25) return 'Peut remonter à vous';
+	return 'Peu de risque';
+}
+
 function riskLabel(percent: number): string {
-	if (percent >= 40) return 'Gros risque de retour de bâton';
-	if (percent >= 20) return 'Risque de retour de bâton';
+	if (percent >= 40) return 'Gros risque';
+	if (percent >= 20) return 'Risque réel';
 	return 'Peu de risque';
 }
 
@@ -118,6 +146,8 @@ function rivalCard(
 	const archetype = archetypeOf(rival, content);
 	const attitude = state.relationships[character.id]?.attitude ?? 0;
 	const chances = rivalChances(rival, rivalsOf(state.world), attitude, content);
+	const scandal = scandalChances(rival, character, state.facts, state.turn, content);
+	const leak = leakableDossier(rival, content);
 	const actionIds = content.actionIds.filter((id) => content.actions[id]?.target === 'rival');
 	const ally = rival.stance === 'ally';
 	return {
@@ -151,7 +181,8 @@ function rivalCard(
 				const definition = content.rivals.dossiers.find((entry) => entry.id === dossier.dossierId);
 				return {
 					label: definition?.label ?? dossier.dossierId,
-					description: definition?.description ?? ''
+					description: definition?.description ?? '',
+					leaked: dossier.leaked
 				};
 			}),
 		unknownDossiers: rival.dossiers.filter((dossier) => !dossier.known).length,
@@ -170,8 +201,20 @@ function rivalCard(
 				? { addable: false, reason: null }
 				: addability(state, plan, step, content);
 			const ops = action.effects.map((effect) => effect.op);
+			const kind = ops.includes('leakDossier')
+				? 'leak'
+				: ops.includes('fabricateScandal')
+					? 'fabricate'
+					: ops.includes('negotiateRival')
+						? 'negotiate'
+						: ops.includes('humiliateRival')
+							? 'humiliate'
+							: ops.includes('rallyRival')
+								? 'rally'
+								: 'investigate';
 			return {
 				actionId,
+				kind,
 				label: action.label,
 				description: action.description,
 				timeCost: action.timeCost,
@@ -182,10 +225,16 @@ function rivalCard(
 						? chanceLabel(chances.rally)
 						: ops.includes('humiliateRival')
 							? riskLabel(chances.backfire)
-							: null,
+							: kind === 'leak'
+								? traceLabel(scandal.leakTraced)
+								: kind === 'fabricate'
+									? denialLabel(scandal.denial)
+									: null,
 				planned,
 				addable: add.addable,
-				reason: add.reason
+				reason: add.reason,
+				pocket: 'pocket' in add ? (add.pocket ?? null) : null,
+				leakTarget: kind === 'leak' && leak ? leak.label : null
 			};
 		})
 	};

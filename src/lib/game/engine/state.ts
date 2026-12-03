@@ -854,6 +854,12 @@ export type RivalChangeKind =
 	| 'defeated'
 	| 'won'
 	| 'manoeuvre'
+	/** Scandales offensifs (B-34) : fuite, fuite remontée, affaire inventée, démentie, rival blanchi. */
+	| 'leaked'
+	| 'leakTraced'
+	| 'fabricated'
+	| 'denied'
+	| 'vindicated'
 	| 'ended';
 
 export interface RivalChange {
@@ -865,7 +871,7 @@ export interface RivalChange {
 	readonly value: number;
 }
 
-/** Motif de sortie d'un rival (B-33) ; `scandal` est réservé aux fuites (B-34). */
+/** Motif de sortie d'un rival (B-33) ; `scandal` : démission après une fuite (B-34). */
 export type RivalExit =
 	'beaten' | 'retired' | 'dead' | 'left' | 'promoted' | 'replaced' | 'scandal';
 
@@ -883,8 +889,14 @@ export interface Rival {
 	readonly stance: RivalStance;
 	/** Poids politique, de 0 à 100 : force de l'adversaire, résistance aux cartes. */
 	readonly clout: number;
-	/** Dossiers cachés et ceux que l'enquête a mis au jour. */
-	readonly dossiers: readonly { readonly dossierId: string; readonly known: boolean }[];
+	/** Dossiers cachés, ceux que l'enquête a mis au jour et ceux déjà fuités (B-34). */
+	readonly dossiers: readonly {
+		readonly dossierId: string;
+		readonly known: boolean;
+		readonly leaked: boolean;
+	}[];
+	/** Dernière affaire inventée contre lui (B-34), sinon `null`. */
+	readonly lastFabricatedTurn: Turn | null;
 	readonly revealedTurn: Turn;
 	/** Pacte de non-agression jusqu'à ce trimestre inclus, sinon `null`. */
 	readonly pactUntil: Turn | null;
@@ -1038,6 +1050,8 @@ export interface Fact {
 	readonly accompliceIds: readonly string[];
 	/** Événement dont le choix a produit le fait. */
 	readonly eventId: string;
+	/** Personnage visé par une dénonciation calomnieuse (B-34), sinon absent. */
+	readonly victimId?: string | undefined;
 }
 
 /**

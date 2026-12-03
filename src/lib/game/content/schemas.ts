@@ -242,6 +242,8 @@ export const effectSchema: z.ZodType<Effect> = z.union([
 	z.strictObject({ op: z.literal('negotiateRival') }),
 	z.strictObject({ op: z.literal('humiliateRival') }),
 	z.strictObject({ op: z.literal('rallyRival') }),
+	z.strictObject({ op: z.literal('leakDossier') }),
+	z.strictObject({ op: z.literal('fabricateScandal') }),
 	z.strictObject({
 		op: z.literal('rivalClout'),
 		value: safeInt.refine(
@@ -1210,7 +1212,8 @@ export const offenseSchema: z.ZodType<OffenseDefinition> = z.strictObject({
 	id: contentId,
 	label: frenchText,
 	description: frenchText,
-	capability: z.enum(CAPABILITY_IDS)
+	capability: z.enum(CAPABILITY_IDS),
+	revealPercentPerSeverity: z.number().int().min(1).max(20).optional()
 });
 
 const intRange = z
@@ -2148,7 +2151,18 @@ export const rivalCatalogSchema: z.ZodType<RivalCatalog> = z.strictObject({
 			),
 			label: frenchText,
 			description: frenchText,
-			severity: z.number().int().min(1).max(3)
+			severity: z.number().int().min(1).max(3),
+			headline: frenchText
+		})
+	),
+	fabrications: z.array(
+		z.strictObject({
+			id: contentId.refine(
+				(value) => value.startsWith('rival_fabrication.'),
+				'identifiant « rival_fabrication.nom »'
+			),
+			label: frenchText,
+			headline: frenchText
 		})
 	),
 	manoeuvres: z.array(
@@ -2186,6 +2200,34 @@ export const rivalCatalogSchema: z.ZodType<RivalCatalog> = z.strictObject({
 		oliveEvent: contentId,
 		betrayalEvent: contentId,
 		convertMemory: frenchText
+	}),
+	scandals: z.strictObject({
+		leakCloutPerSeverity: rivalPercent,
+		leakFallPercent: z.array(rivalPercent).length(3),
+		fallClout: rivalPercent,
+		leakBackfireBase: rivalPercent,
+		leakBackfireCloutPercent: rivalPercent,
+		leakAttitude: rivalPercent,
+		leakTracedAttitude: rivalPercent,
+		tracedExposure: rivalPercent,
+		fabricateClout: rivalPercent,
+		denialClout: rivalPercent,
+		denialBase: rivalPercent,
+		denialCompetencePercent: rivalPercent,
+		denialCloutPercent: rivalPercent,
+		mediaTrait: contentId,
+		mediaTraitBonus: rivalPercent,
+		repeatDenialBonus: rivalPercent,
+		fabricateAttitude: rivalPercent,
+		denialAttitude: rivalPercent,
+		fabricateCooldownTurns: positiveInt,
+		retortTurns: positiveInt,
+		offense: contentId,
+		severity: z.number().int().min(1).max(3),
+		deniedSeverity: z.number().int().min(1).max(3),
+		repeatWindowTurns: positiveInt,
+		vindicationClout: rivalPercent,
+		vindicationAttitude: rivalPercent
 	})
 });
 
@@ -2219,6 +2261,7 @@ export const EMPTY_RIVAL_CATALOG: RivalCatalog = {
 	},
 	archetypes: [],
 	dossiers: [],
+	fabrications: [],
 	manoeuvres: [],
 	rules: {
 		firstMoveTurns: { min: 2, max: 4 },
@@ -2252,5 +2295,33 @@ export const EMPTY_RIVAL_CATALOG: RivalCatalog = {
 		oliveEvent: 'rival.olive_branch',
 		betrayalEvent: 'rival.betrayal',
 		convertMemory: 'Vous avez rejoint son camp.'
+	},
+	scandals: {
+		leakCloutPerSeverity: 8,
+		leakFallPercent: [0, 15, 40],
+		fallClout: 10,
+		leakBackfireBase: 10,
+		leakBackfireCloutPercent: 30,
+		leakAttitude: 10,
+		leakTracedAttitude: 20,
+		tracedExposure: 6,
+		fabricateClout: 18,
+		denialClout: 6,
+		denialBase: 25,
+		denialCompetencePercent: 40,
+		denialCloutPercent: 30,
+		mediaTrait: 'trait.charisma',
+		mediaTraitBonus: 15,
+		repeatDenialBonus: 20,
+		fabricateAttitude: 15,
+		denialAttitude: 25,
+		fabricateCooldownTurns: 8,
+		retortTurns: 2,
+		offense: 'offense.false_accusation',
+		severity: 2,
+		deniedSeverity: 3,
+		repeatWindowTurns: 12,
+		vindicationClout: 15,
+		vindicationAttitude: 20
 	}
 };
