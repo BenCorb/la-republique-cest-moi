@@ -1,10 +1,10 @@
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test, type Page, type Route } from '@playwright/test';
 import { transition } from '../../src/lib/game/engine/index.ts';
 import { createEnvelope, exportSave } from '../../src/lib/game/persistence/index.ts';
-import { encodeChallenge } from '../../src/lib/game/leaderboard/index.ts';
+import { encodeChallenge, minorVersion } from '../../src/lib/game/leaderboard/index.ts';
 import { playCareer } from '../support/play.ts';
 import { loadContentFromFiles } from './support/content.ts';
 
@@ -14,6 +14,10 @@ import { loadContentFromFiles } from './support/content.ts';
  */
 const content = loadContentFromFiles();
 const API = 'https://classement.bencorb.com/api';
+/** Version mineure du jeu construit : un défi d'une autre version est refusé. */
+const GAME_VERSION = minorVersion(
+	(JSON.parse(readFileSync('package.json', 'utf8')) as { version: string }).version
+);
 
 /**
  * Carrière qui atteint l'objectif « député », puis se retire : bilan avec un record.
@@ -98,7 +102,7 @@ test.describe('défis et classement (B-27)', () => {
 		await page.route(`${API}/leaderboard?**`, (route: Route) =>
 			route.fulfill({
 				json: {
-					version: '0.2',
+					version: GAME_VERSION,
 					total: 2,
 					entries: [
 						{
@@ -151,7 +155,7 @@ test.describe('défis et classement (B-27)', () => {
 	test('un lien de défi ouvre la création verrouillée sur la même partie', async ({ page }) => {
 		const code = encodeChallenge(
 			{
-				version: '0.2',
+				version: GAME_VERSION,
 				seed: 'défi-entre-amis',
 				origin: 'origin.upper_class',
 				engagement: 'engagement.press',

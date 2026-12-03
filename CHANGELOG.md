@@ -2,6 +2,21 @@
 
 Le jeu suit des versions `0.x` pendant la beta. Les sauvegardes ne sont pas conservées d’une version de la beta à l’autre ([décision 0002](docs/decisions/0002-sauvegardes-beta.md)) : une partie d’une version précédente est refusée avec un message, jamais effacée. L’avancement détaillé fait foi dans [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## 0.3.0 — Beta v3 (3 décembre 2026)
+
+La beta v3 ajoute des systèmes (décision du créateur du 3 décembre 2026) : des rivaux incarnés et des arènes où les affronter, la commune, le parti, le Parlement et Matignon. Règles `0.74.0`, sauvegarde format 22 : les parties de la 0.2.3 ne se chargent plus. Le classement et les défis repartent à zéro pour la version 0.3.
+
+**À faire :** le playtest du créateur ; les choix provisoires de chaque chantier restent à valider en jeu.
+
+- **Onglets par arène** (B-30, #112) : l’onglet Politique devient Ma commune, Mon parti, Ma région, Le Parlement et Le Gouvernement, ouverts au fil de la carrière ; médias dans Mon réseau ; scrutins à venir au carnet et dans la barre du bas.
+- **Nettoyage** (B-31, #113) : institution « Mode de scrutin » retirée, un seul chiffre net sur les cartes, déclassement réservé aux origines aisées, campagne du colistier qui compte davantage.
+- **Mairie et couleur de la commune** (B-32, #114) : tête de liste selon le poids du parti, une seule porte (« Conduire sa liste »), maire sortant et dernières municipales visibles, succession du maire en cours de mandat ; place sur la liste au choix (#110), conseil municipal ouvert aux colistiers des petits partis (#109) et liste divers sans étiquette (#111).
+- **Rivaux** (B-33, #115) : jusqu’à trois rivaux incarnés (local, national, parti), avec leurs manœuvres, alliances et sorties ; cartes pour enquêter, négocier, humilier ou rallier.
+- **Scandales offensifs** (B-34, #116) : fuiter un vrai dossier ou inventer un scandale, au risque du démenti et de la dénonciation calomnieuse.
+- **Déménagement** (B-35, #117) : viser une autre ville aux municipales, jusqu’à Paris par les arrondissements, avec un dauphin pour la commune quittée.
+- **Vie du parti** (B-36, #118) : congrès joué en décisions, courants et rival interne.
+- **Parlement et Matignon** (B-37, #119) : votes à enjeu, motion de censure et dissolution ; Premier ministre qui engage sa responsabilité, passe un texte au 49.3 et remanie ; fin de carrière sans présidentielle.
+
 ## 0.2.3 — Équilibrage et correctifs (1er décembre 2026)
 
 Retours de la partie du créateur en 0.2.2. Règles `0.65.0`, sauvegarde format 14 : les parties de la 0.2.2 ne se chargent plus.
