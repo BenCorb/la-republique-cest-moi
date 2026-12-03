@@ -24,7 +24,7 @@ function finishedRecordSave(): string {
 	const path = join(mkdtempSync(join(tmpdir(), 'classement-')), 'record.json');
 	let state = playCareer(
 		{
-			seed: 'a18',
+			seed: 'a4',
 			ambition: 'ambition.deputy',
 			origin: 'origin.political_dynasty',
 			identity: { firstName: 'Zoé', lastName: 'Secrète', gender: 'female' }
@@ -80,7 +80,7 @@ test.describe('défis et classement (B-27)', () => {
 			});
 		});
 		await openRecordSave(page, file);
-		await expect(page.getByTestId('record')).toContainText('Députée en 30 trimestres');
+		await expect(page.getByTestId('record')).toContainText('Députée en 10 trimestres');
 
 		await page.getByTestId('publish-record').click();
 		const dialog = page.getByTestId('publish-dialog');

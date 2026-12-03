@@ -505,7 +505,10 @@ describe('crédit collaborateurs des mandats (B-08)', () => {
 					rankSince: 0,
 					nextCongressTurn: 6,
 					bid: null,
-					retryTurn: null
+					retryTurn: null,
+					currents: { unity: 35, apparatus: 45, rupture: 20 },
+					current: null,
+					congressMove: null
 				}
 			}
 		};

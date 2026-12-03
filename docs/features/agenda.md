@@ -54,7 +54,7 @@ Inventaire validé par le créateur le 28 novembre 2026 ; vingt-sept actions du 
 | --- | --- | --- |
 | Adhérer | `party.join` (10, 30 €) | La France › Partis |
 | Quitter un parti | `party.leave` (5) | Mon parti, et agenda |
-| Déposer une motion | `party.motion_dissident` (15), `party.motion_loyal` (10) | agenda (Parti) |
+| Tribune dissidente, vote avec la direction | `party.motion_dissident` (15), `party.motion_loyal` (10) | agenda (Parti) ; les motions du congrès se signent dans sa décision (B-36) |
 | Se déclarer candidat | `campaign.declare` (10, 50 €) | Fiche du scrutin (décision du créateur : démarche sans temps) |
 | Rejoindre une liste | `campaign.join_list` (5) | Fiche du scrutin |
 | Demander l’investiture | `campaign.request_investiture` (5) | Fiche du scrutin (aussi depuis Mon parti › Investitures) |

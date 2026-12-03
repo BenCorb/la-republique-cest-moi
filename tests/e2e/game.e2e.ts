@@ -1,6 +1,12 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { commitTurn, createGame, transition, turnOf } from '../../src/lib/game/engine/index.ts';
+import {
+	applyPoliticalEffect,
+	commitTurn,
+	createGame,
+	transition,
+	turnOf
+} from '../../src/lib/game/engine/index.ts';
 import { formatDelta, formatResource } from '../../src/lib/game/app/format.ts';
 import { createEnvelope, exportSave } from '../../src/lib/game/persistence/index.ts';
 import { loadContentFromFiles } from './support/content.ts';
@@ -575,6 +581,49 @@ test.describe('parcours de jeu', () => {
 		await expect(page.getByTestId('party-career')).toContainText('depuis le T1 2000');
 		await openTab(page, 'La France', 'parties');
 		await expect(page.getByTestId('party-party.ps')).toContainText('Votre parti');
+	});
+
+	test('joue le congrès du parti en décision et montre les courants (B-36)', async ({
+		page
+	}, testInfo) => {
+		// Militant du PS dont le congrès se tient au trimestre suivant.
+		const content = loadContentFromFiles();
+		const base = createGame({ seed: 'e2e-congres' }, content);
+		const member = applyPoliticalEffect(
+			{ op: 'joinParty', party: 'party.ps' },
+			base.player,
+			base.world,
+			base.turn,
+			null,
+			content
+		).player;
+		const state = {
+			...base,
+			player: {
+				...member,
+				partyCareer: { ...member.partyCareer!, nextCongressTurn: base.turn + 1 }
+			}
+		};
+		const exported = exportSave(createEnvelope(state, content, '2026-12-03T10:00:00.000Z'));
+		const file = testInfo.outputPath(exported.fileName);
+		writeFileSync(file, exported.text);
+		await page.goto('./');
+		await page.getByTestId('import-input').setInputFiles(file);
+
+		await openTab(page, 'Mon parti');
+		await expect(page.getByTestId('congress-card')).toContainText('Campagne des motions');
+		await expect(page.getByTestId('current-rupture')).toContainText('Le Sursaut');
+		await page.getByRole('button', { name: 'Trimestre suivant' }).click();
+		await closeNote(page);
+		const decision = page.getByTestId('decision-dialog');
+		await expect(decision).toContainText('Congrès : Parti des Synthèses');
+		await decision.getByRole('button', { name: /Signer la motion du Sursaut/u }).click();
+		await settleDecisions(page);
+		await openTab(page, 'Mon parti');
+		await expect(page.getByTestId('congress-card')).toContainText('Congrès ce trimestre');
+		await expect(page.getByTestId('current-rupture')).toContainText('Votre courant');
+		await page.getByTestId('open-congress').click();
+		await expect(page.getByTestId('congress-sheet')).toContainText('La salle des motions');
 	});
 
 	test('planifie un achat qui ne produit qu’au trimestre suivant', async ({ page }) => {

@@ -25,6 +25,7 @@ import {
 	RIVAL_ROLE,
 	type Content,
 	type Gender,
+	type PartyPosture,
 	type RivalArchetypeDefinition,
 	type RivalArena,
 	type RivalDossierDefinition
@@ -291,6 +292,8 @@ export function alliedRivalIds(world: Pick<WorldState, 'rivals'>): ReadonlySet<s
 /**
  * Poids du rival au parti dans un congrès : un rival du même parti brigue aussi
  * la direction (points en moins), un rallié vous soutient, un pacte le neutralise.
+ * Au vote des motions (B-36), il porte le courant de son archétype (`current`)
+ * avec un poids `push` ; rallié, il pousse la motion du joueur (`current` nul).
  */
 export function congressRivalPoints(
 	world: Pick<WorldState, 'rivals'>,
@@ -298,19 +301,37 @@ export function congressRivalPoints(
 	player: Pick<PlayerState, 'partyId'>,
 	turn: Turn,
 	content: Content
-): { readonly characterId: string; readonly points: number; readonly pact: boolean } | null {
+): {
+	readonly characterId: string;
+	readonly name: string;
+	readonly points: number;
+	readonly pact: boolean;
+	readonly current: PartyPosture | null;
+	readonly push: number;
+} | null {
 	const rival = activeRival(world, 'party');
 	const character = rival ? characters[rival.characterId] : undefined;
 	if (!rival || !character || character.partyId !== player.partyId) return null;
 	const { rules } = content.rivals;
+	const push = Math.round(rival.clout / content.balance.partyCareer.congress.rivalCloutDivisor);
 	if (rival.stance === 'ally') {
-		return { characterId: rival.characterId, points: rules.congressAllyBonus, pact: false };
+		return {
+			characterId: rival.characterId,
+			name: character.name,
+			points: rules.congressAllyBonus,
+			pact: false,
+			current: null,
+			push
+		};
 	}
 	const pact = rival.pactUntil !== null && rival.pactUntil >= turn;
 	return {
 		characterId: rival.characterId,
+		name: character.name,
 		points: pact ? 0 : -Math.round(rival.clout / rules.congressCloutDivisor),
-		pact
+		pact,
+		current: archetypeOf(rival, content)?.current ?? null,
+		push: pact ? 0 : push
 	};
 }
 

@@ -1301,6 +1301,13 @@ export function chooseSimulationDecision(
 	}
 	// L'ambitieuse est opportuniste (P3-24) : elle cède aux tentations qui se présentent.
 	if (strategy === 'ambitious') {
+		// Congrès (B-36) : la synthèse si elle est candidate, sinon la motion de l'appareil.
+		if (view.eventId.startsWith('party.congress')) {
+			const congress = ['synthesis', 'apparatus', 'hold']
+				.map((id) => available.find((choice) => choice.id === id))
+				.find((choice) => choice !== undefined);
+			if (congress) return congress;
+		}
 		// Une fois sur deux (empreinte de la seed et de l'événement), pour viser des
 		// affaires dans une carrière sur deux environ (P3-24, P3-09).
 		const tempted = hashSeed(`${seed}:${view.instanceId}:tentation`) % 2 === 0;

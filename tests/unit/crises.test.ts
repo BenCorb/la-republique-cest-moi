@@ -146,7 +146,10 @@ describe('ouverture du risque (B-25)', () => {
 				rankSince: 0,
 				nextCongressTurn: 12,
 				bid: null,
-				retryTurn: null
+				retryTurn: null,
+				currents: { unity: 35, apparatus: 45, rupture: 20 },
+				current: null,
+				congressMove: null
 			}
 		};
 		expect(inPowerPosition(cadre, [], real)).toBe(true);
@@ -422,7 +425,10 @@ describe('catalogue réel (B-25)', () => {
 					rankSince: 0,
 					nextCongressTurn: 6,
 					bid: null,
-					retryTurn: null
+					retryTurn: null,
+					currents: { unity: 35, apparatus: 45, rupture: 20 },
+					current: null,
+					congressMove: null
 				}
 			}
 		};

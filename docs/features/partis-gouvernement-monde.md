@@ -1,6 +1,6 @@
 # Partis, gouvernement et monde politique
 
-> Fiche de fonctionnalité — état au tag `v1.0.0`. **Statut beta : à auditer.** Modèle et mode d’emploi : [README](README.md).
+> Fiche de fonctionnalité — état au 3 décembre 2026 (B-36). **Statut beta : à auditer (carrière partisane à jour de B-36).** Modèle et mode d’emploi : [README](README.md).
 
 ## Rôle dans le jeu
 
@@ -18,10 +18,10 @@ La France alternative qui vit sans le joueur : huit partis fictifs, contexte nat
 
 ## Code
 
-- Moteur (`src/lib/game/engine/`) : `world.ts` (dont `driftTrends`, B-23), `landscape.ts` (joueur locomotive et thèmes, B-23), `crises.ts` (grandes crises, colère, cliquet, B-25), `party.ts`, `government.ts`
-- Contenu (`src/lib/game/content/data/`) : `world.json` (dont `rebatePercent` ; `startingGoverningParties`, `waves`, `shocks`, `themeOwners`, B-23 ; `crises`, `crisisParties`, B-25), `balance.json` (`world`, `crises`), `events/crises.json` (krachs, cordon sanitaire), cartes de crise dans `actions.json` ; dotation et rallonge : `balance.json` (`finance`), moteur `engine/finance.ts`
+- Moteur (`src/lib/game/engine/`) : `world.ts` (dont `driftTrends`, B-23), `landscape.ts` (joueur locomotive et thèmes, B-23), `crises.ts` (grandes crises, colère, cliquet, B-25), `party.ts` (congrès joué, B-36), `currents.ts` (courants, B-36), `government.ts`
+- Contenu (`src/lib/game/content/data/`) : `events/party.json` (décisions du congrès, B-36), `balance.json` (`partyCareer.congress`), `rivals.json` (`archetypes[].current`), `world.json` (dont `rebatePercent` ; `startingGoverningParties`, `waves`, `shocks`, `themeOwners`, B-23 ; `crises`, `crisisParties`, B-25), `balance.json` (`world`, `crises`), `events/crises.json` (krachs, cordon sanitaire), cartes de crise dans `actions.json` ; dotation et rallonge : `balance.json` (`finance`), moteur `engine/finance.ts`
 - Projection (`src/lib/game/app/`, module `view/world.ts`) : `WorldView`, `PollCurveView` (B-23, plages des crises B-25), `CrisisView` (B-25), `PartyView`, `PartyCareerView`, `AdvanceOfferView`, `IndicatorView`
-- Interface (`src/lib/components/`) : `tabs/FranceTab.svelte`, `world/PollCurve.svelte` (B-23), `career/PartyBoard.svelte`, `world/InstitutionsCard.svelte`
+- Interface (`src/lib/components/`) : `tabs/FranceTab.svelte`, `world/PollCurve.svelte` (B-23), `tabs/PartyTab.svelte`, `career/PartyBoard.svelte`, `career/CongressBoard.svelte` (B-36), `people/RivalsBoard.svelte` (rival au parti), `world/InstitutionsCard.svelte`
 - Tests (`tests/`) : `unit/landscape.test.ts` (B-23), `unit/crises.test.ts` (B-25), `unit/world.test.ts`, `unit/party.test.ts`, `unit/government.test.ts`
 
 ## État V1
@@ -57,7 +57,15 @@ _Audit partiel (B-09, 29 novembre 2026) : carrière partisane et argent, à jour
 - Carrière partisane (`engine/party.ts`, `balance.partyCareer`) :
   - militant à l’adhésion, avec 8 points d’appui de l’appareil (référence d’un adhérent : 20 ; passe d’équilibrage du 1er décembre 2026) ;
   - cadre par opportunité : appui de l’appareil ≥ 40, 30 militants, quatre trimestres d’ancienneté, puis 25 % de chance par trimestre ;
-  - chef après un congrès gagné (tous les douze trimestres ; chance de 5 à 50 %) ; chef contesté sous 25 d’appareil, renversé à 35 %.
+  - chef après un congrès gagné (tous les douze trimestres ; chance de 5 à 50 %) ; chef contesté sous 25 d’appareil **ou si sa motion est battue**, renversé à 35 %.
+- **Vie du parti (B-36, décisions du créateur du 3 décembre 2026 : congrès joué en décisions, courants, rival interne ; tout dans Mon parti, au format carte)** :
+  - **courants** : trois par parti, un par posture de candidature, mêmes noms partout : les Légitimistes (appareil), le Grand Rassemblement (rassemblement), le Sursaut (rupture). Poids publics (somme 100) tirés à l’adhésion (45 / 35 / 20 de référence, ± 6 selon le parti, plancher 10) ; le plus lourd tient la direction ;
+  - **décision du congrès**, au début du trimestre du congrès, selon le rang (chaque motion, candidature ou ligne tenue coûte 1 à 4 de stress, le buffet en rend 3) : militant ou cadre, signer la motion d’un courant ou « rester près du buffet » ; candidat, « la nuit des synthèses » : aller au vote, négocier une synthèse (+ 5 de chance, le rival au parti ne mobilise plus contre vous mais gagne 4 de poids ; nommé s’il existe), ou se retirer contre une place au secrétariat national (pas de défaite, + 6 d’appareil, + 3 d’influence) ; chef, ouvrir la direction à la minorité (risque de renversement divisé par deux) ou tenir la ligne ;
+  - **vote des motions** à la fin du trimestre : chaque courant pèse son poids, plus l’apport du joueur à sa motion (appareil / 10 + militants / 50), plus celui du rival au parti à la sienne (poids / 6, nul sous pacte ; rallié, il pousse la vôtre), plus un aléa de ± 8 ; la motion en tête gagne 6 points pris aux autres. Motion signée gagnante : + 3 d’appareil ; battue : − 3 ;
+  - la candidature porte la motion de sa ligne : sa chance gagne 40 % de l’écart entre le poids du courant et 33 ; candidatures closes pendant le trimestre du congrès ;
+  - **rival interne** : le rival au parti (B-33, numéro 2) porte la motion du courant de son archétype (notable et technocrate : Grand Rassemblement ; baron : Légitimistes ; jeune loup et tribun : Sursaut). Sa carte est dans Mon parti ;
+  - **durée** : pas de tirage d’événement ordinaire pendant les deux trimestres d’avant (campagne des motions), celui du congrès et les deux d’après (trêve) : le congrès en tient lieu ; l’ancien événement tiré au hasard « Congrès de votre parti » et la « fronde au bureau national » du chef sont retirés (la fronde devient la décision du chef au congrès) ;
+  - Mon parti : carte « Congrès et courants » (échéance, ce qui s’y jouera ; fiche avec la salle des motions, l’appréciation d’une candidature et le dernier vote), une carte par courant (poids, direction, votre courant, motion du rival), puis la carte du rival au parti ; journal : motion signée et résultat du vote.
   - Bonus d’investiture : cadre + 10, chef + 30.
 - **Argent** (B-09, D-11 ; barèmes dans [economie-et-organisation](economie-et-organisation.md#financement-politique-b-09)) :
   - taille d’un parti selon ses intentions de vote (`partySize` : petit < 8 %, moyen 8–18 %, grand ≥ 18 %) ;
@@ -70,6 +78,8 @@ _Audit partiel (B-09, 29 novembre 2026) : carrière partisane et argent, à jour
   - à chaque formation ou remaniement, le Premier ministre en place n’est reconduit que quatre fois sur dix (`primeMinisterKeepPercent`) ; sinon il quitte Matignon (fin « remercié ») et redevient éligible à la formation suivante.
 
 ## Décisions provisoires à confirmer
+
+- Vie du parti (B-36, décision déléguée, provisoire, à valider au playtest) : noms et devises des trois courants, communs à tous les partis ; tous les chiffres ci-dessus ; cinq trimestres sans événement ordinaire autour de chaque congrès pour garder la durée ; démarches « Voter avec la direction au bureau fédéral » et « Signer une tribune dissidente » (ex-motions, renommées pour ne pas se confondre avec les motions du congrès). Mesure (`npm run balance:probe -- 60 big …`, 60 carrières par profil, moyenne puis médiane, 3 décembre 2026), avant → après : ambitieuse 113 / 117 → 112 / 112 min (119 → 115 décisions) ; mixte 84 / 91 → 78 / 82 min (104 → 94) ; mixte PS 84 / 89 → 84 / 87 min ; mixte LVD 84 / 88 → 80 / 84 min ; aucune erreur. Avec un seul trimestre calme de chaque côté, la carrière mixte gagnait 4 à 5 minutes ; sans stress au congrès, les carrières encartées vivaient plus longtemps (moins d’événements qui usent), d’où un peu de stress sur chaque motion signée, candidature et ligne tenue.
 
 - Grandes crises (B-25, décision déléguée, provisoire, à valider au playtest B-18) : tous les chiffres ci-dessus ; position de pouvoir (mairie d’une commune moyenne, la plus grande taille du jeu, pour « grande ville » ; cadre de parti pour « cadre national ») ; répit compté depuis le krach ; colère active aussi hors crise ; seuils du cordon (20 % et 24 %) ; ton des textes de crise à relire en jeu. Mesure (150 carrières, toutes stratégies, graine `b25`, 1er décembre 2026), sans crise → avec : grandes crises par carrière 0 → 1,8 en moyenne (aucune dans 11 % des carrières, une dans 27 %, deux dans 35 %, trois ou quatre dans 27 %) ; pic du Front du Non 20 % → 25 % en médiane (p90 25 → 30 %) ; alternances 4,5 → 5,4 ; durée estimée inchangée (63 min en médiane) ; aucune erreur ni violation d’invariant.
 
@@ -92,3 +102,4 @@ _Audit partiel (B-09, 29 novembre 2026) : carrière partisane et argent, à jour
 - [x] B-23 (partis vivants) : départ tiré, tendances de fond, joueur locomotive, thèmes, courbe des intentions de vote ; tests et fiche à jour
 - [x] B-25 (grandes crises) : risque cumulatif, catalogue, arc en trois actes, colère, effet cliquet, cordon sanitaire, conjoncture dans La France ; tests et fiche à jour
 - [x] Mise en œuvre B-09 (dotation, reversement, rallonge), tests et fiche à jour
+- [x] B-36 (vie du parti) : courants, congrès joué en décisions, rival interne dans Mon parti ; tests et fiche à jour

@@ -445,6 +445,9 @@ export function mayorDeparture(
 	if (!rules || commune.mayorId === null) return null;
 	const mayor = characters[commune.mayorId];
 	if (!mayor) return null;
+	// Municipale tenue ce trimestre : le scrutin désigne le maire, pas le conseil (un
+	// successeur élu maintenant verrait son mandat finir avant d'avoir commencé).
+	if (nextMunicipalTurn !== null && nextMunicipalTurn <= turn) return null;
 	if (mayor.status !== 'active') return mayor.status === 'dead' ? 'dead' : 'retired';
 	const quiet = rules.departureQuietTurns;
 	if (turn - commune.mayorSince < quiet) return null;

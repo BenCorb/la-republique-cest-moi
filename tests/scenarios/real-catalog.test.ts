@@ -21,12 +21,29 @@ import {
 const LONG_SCENARIO_TIMEOUT = 60_000;
 /**
  * Couverture du catalogue d'événements : la plus longue simulation de la suite
- * (≈ 9 s en local). La CI s'est montrée jusqu'à 4,5 fois plus lente (67 s pour
- * 15 s en local avant l'arrêt anticipé, B-08) : délai propre, avec de la marge.
+ * (≈ 9 s en local à l'origine, plus de 100 s depuis B-36 : les événements rares
+ * demandent près de 90 graines par stratégie). La CI s'est montrée jusqu'à 4,5 fois
+ * plus lente (67 s pour 15 s en local avant l'arrêt anticipé, B-08) : délai propre,
+ * avec de la marge.
  */
-const COVERAGE_TIMEOUT = 120_000;
+const COVERAGE_TIMEOUT = 300_000;
 
-const content = loadContent();
+/**
+ * Catalogue réel, sans les trimestres calmes autour des congrès (B-36) : ils rendent
+ * des événements rares plus rares encore, et ce scénario vérifie qu'on peut les
+ * atteindre, pas leur fréquence (mesurée par `npm run balance:probe`).
+ */
+const loaded = loadContent();
+const content = {
+	...loaded,
+	balance: {
+		...loaded.balance,
+		partyCareer: {
+			...loaded.balance.partyCareer,
+			congress: { ...loaded.balance.partyCareer.congress, quietBefore: 0, quietAfter: 0 }
+		}
+	}
+};
 
 /** Stratégie simple : propose des actions, retire celles que la prévision refuse. */
 const act = (id: string): PlanStep => ({ kind: 'action', id });
@@ -164,7 +181,11 @@ function answerEvents(start: GameState, policy: number): GameState {
 		view = describePendingEvent(state, content)
 	) {
 		const available = view.choices.filter((candidate) => candidate.available);
-		const choice = available[(policy + state.turn) % Math.max(1, available.length)];
+		// Congrès (B-36) : la motion de l'appareil, comme un militant qui vise l'investiture.
+		const congress = view.eventId.startsWith('party.congress')
+			? available.find((candidate) => candidate.id === 'apparatus')
+			: undefined;
+		const choice = congress ?? available[(policy + state.turn) % Math.max(1, available.length)];
 		if (!choice) throw new Error(`Aucun choix disponible : ${view.eventId}`);
 		const result = transition(
 			state,
@@ -340,7 +361,14 @@ describe('scénario : catalogue réel', { timeout: LONG_SCENARIO_TIMEOUT }, () =
 				'press.lifestyle_article',
 				// Chef de parti face à un Front du Non au quart des voix (≈ 1 graine sur 90
 				// depuis la commune tirée, B-32) : `tests/unit/crises.test.ts`.
-				'crisis.cordon_national'
+				'crisis.cordon_national',
+				// Candidat au congrès sans rival au parti qui mobilise contre lui (B-36) :
+				// `tests/unit/party.test.ts` ; ici, le rival au parti est presque toujours là.
+				'party.congress_candidate',
+				// Questions au gouvernement (député, poids 3) : les stratégies de ce scénario
+				// siègent rarement à l'Assemblée ; la sonde d'équilibrage y mène 17 carrières
+				// ambitieuses sur 20 (B-36 : moins de tirages ordinaires autour des congrès).
+				'mandate.government_questions'
 			]);
 			// Gouvernement et Matignon, plus rares depuis P3-09 : `tests/unit/government.test.ts`.
 			// Un événement réservé à un membre du gouvernement l'est aussi (B-05 : le temps
