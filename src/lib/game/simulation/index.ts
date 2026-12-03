@@ -661,7 +661,7 @@ const REFORM_WISHES: Readonly<Record<SimulationStrategy, readonly string[]>> = {
 	prudent: [],
 	ambitious: ['cumul.extended', 'press.controlled', 'justice.supervised'],
 	patrimonial: ['transparency.opaque'],
-	mixed: ['transparency.strict', 'ballot.mixed'],
+	mixed: ['transparency.strict'],
 	'random-valid': []
 };
 

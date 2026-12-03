@@ -40,6 +40,7 @@
 	"defaultLifestyle": "lifestyle.frugal",
 	"unpaidLifestyleStress": 6,
 	"downgradeStressPerLevel": 3,
+	"aboveOrigin": { "group": "support.working_class", "supportPerLevel": 5 },
 	"employment": {
 		"halfTimePerTurn": 40,
 		"fullTimePerTurn": 70,

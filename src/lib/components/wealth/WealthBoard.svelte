@@ -247,11 +247,16 @@
 					{#each wealth.lifestyleActions.filter((action) => !action.outOfReach) as action (action.id)}
 						{@const step = { kind: 'action', id: action.id } as const}
 						<li class="flex flex-wrap items-center justify-between gap-2">
-							<span class="flex flex-wrap items-center gap-1">
-								<b class="mr-1">{action.label}</b>
-								{#each [...action.costChips, ...action.effectChips] as chip, index (index)}
-									<EffectChip {chip} />
-								{/each}
+							<span class="flex min-w-0 flex-1 flex-col gap-0.5">
+								<span class="flex flex-wrap items-center gap-1">
+									<b class="mr-1">{action.label}</b>
+									{#each [...action.costChips, ...action.effectChips] as chip, index (index)}
+										<EffectChip {chip} />
+									{/each}
+								</span>
+								{#if action.note}
+									<span class="text-xs text-muted" data-testid="lifestyle-note">{action.note}</span>
+								{/if}
 							</span>
 							<ProcedureButton
 								label="Signer"

@@ -2549,6 +2549,7 @@ export function validateContent(raw: RawContent): ContentValidation {
 				defaultLifestyle: wealthCatalog.data.defaultLifestyle,
 				unpaidLifestyleStress: wealthCatalog.data.unpaidLifestyleStress,
 				downgradeStressPerLevel: wealthCatalog.data.downgradeStressPerLevel,
+				aboveOrigin: wealthCatalog.data.aboveOrigin,
 				employment: wealthCatalog.data.employment
 			},
 			jobs: Object.fromEntries(wealthCatalog.data.jobs.map((job) => [job.id, job])),
@@ -3399,6 +3400,13 @@ function crossCheckEmployment(
 			source: 'wealth.json',
 			path: 'employment.sinecureOffense',
 			message: `infraction inconnue : ${rules.sinecureOffense}`
+		});
+	}
+	if (!refs.groups.has(wealth.aboveOrigin.group)) {
+		issues.push({
+			source: 'wealth.json',
+			path: 'aboveOrigin.group',
+			message: `groupe de soutien inconnu : ${wealth.aboveOrigin.group}`
 		});
 	}
 	wealth.jobs.forEach((job, index) => {

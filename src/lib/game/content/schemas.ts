@@ -550,6 +550,7 @@ export const wealthCatalogSchema: z.ZodType<WealthDefinition> = z.strictObject({
 	defaultLifestyle: contentId,
 	unpaidLifestyleStress: nonNegativeInt,
 	downgradeStressPerLevel: nonNegativeInt,
+	aboveOrigin: z.strictObject({ group: contentId, supportPerLevel: nonNegativeInt }),
 	jobs: z.array(jobSchema).min(1),
 	employment: z.strictObject({
 		halfTimePerTurn: positiveInt,
@@ -1338,9 +1339,6 @@ export const institutionModifiersSchema: z.ZodType<InstitutionModifiers> = z.str
 	revealPercent: modifierPercent.optional(),
 	convictionPercent: modifierPercent.optional(),
 	dismissalBonus: smallPercent.optional(),
-	popularityWeightPercent: percent.optional(),
-	partyWeightPercent: percent.optional(),
-	incumbentBonus: nonNegativeInt.optional(),
 	criticalPressPercent: modifierPercent.optional(),
 	nationalExposure: percent.optional()
 });
@@ -1675,6 +1673,7 @@ export const originSchema: z.ZodType<OriginDefinition> = z.strictObject({
 		familyIncomeCents: nonNegativeInt,
 		startingAssets: z.array(contentId),
 		naturalLifestyle: contentId,
+		downgrade: z.boolean(),
 		actionBonus: z
 			.strictObject({ theme: shortId, percent: z.number().int().min(1).max(100) })
 			.nullable(),

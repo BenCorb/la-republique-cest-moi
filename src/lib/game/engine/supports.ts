@@ -14,7 +14,7 @@
  */
 import { AXIS_IDS, GAUGE_MAX, GAUGE_MIN, type Content } from '../content/types.ts';
 import { activeMandates } from './career.ts';
-import { supportCap } from './origins.ts';
+import { aboveOriginSupportPenalty, supportCap } from './origins.ts';
 import type { MandateInstance, PlayerState } from './state.ts';
 
 function clamp(value: number): number {
@@ -99,7 +99,9 @@ export function supportReference(
 				notoriety +
 				alignment +
 				(affiliated ? group.affiliationBonus : 0) +
-				group.mandateBonus * activeMandates(mandates).length
+				group.mandateBonus * activeMandates(mandates).length -
+				// Train de vie au-dessus de son milieu (B-31) : moins bien vu de ce groupe.
+				aboveOriginSupportPenalty(groupId, player.lifestyle, player.origin, content)
 		)
 	);
 }

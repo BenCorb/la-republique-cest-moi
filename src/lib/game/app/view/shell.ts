@@ -11,6 +11,7 @@ import {
 	jobSalaryCents,
 	jobTime,
 	activistTier,
+	aboveOriginSupportPenalty,
 	downgradeStress,
 	dueInstallment,
 	familyIncomeCents,
@@ -247,6 +248,23 @@ export function buildFixedLines(state: GameState, content: Content): FixedLineVi
 		lines.push({
 			key: 'downgrade',
 			label: `Déclassement : + ${downgrade} de stress, sous le train de vie de votre milieu`,
+			chips: []
+		});
+	}
+	// Train de vie au-dessus de son milieu (B-31) : contrepartie visible.
+	const above = aboveOriginSupportPenalty(
+		content.wealth.aboveOrigin.group,
+		state.player.lifestyle,
+		state.player.origin,
+		content
+	);
+	if (above > 0) {
+		const group = (
+			content.supportGroups[content.wealth.aboveOrigin.group]?.label ?? ''
+		).toLocaleLowerCase('fr');
+		lines.push({
+			key: 'above-origin',
+			label: `Au-dessus de votre milieu : soutien des ${group} tiré vers le bas (− ${above}), la presse guette l’élu qui « ne se refuse rien »`,
 			chips: []
 		});
 	}

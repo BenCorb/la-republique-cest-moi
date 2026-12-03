@@ -72,7 +72,7 @@ export const fixtureBalance = {
 			mergeRetentionPercent: 90,
 			allyDistance: 55,
 			runoffSwing: 0,
-			colistierPreparationPercent: 50,
+			colistierPreparationPercent: 100,
 			colistierPopularityPercent: 5,
 			grandElectorBonus: 6,
 			rankSpreadPercent: 40,
@@ -443,6 +443,7 @@ export const NEUTRAL_LASTING = {
 	familyIncomeCents: 0,
 	startingAssets: [] as string[],
 	naturalLifestyle: 'lifestyle.test_modest',
+	downgrade: true,
 	actionBonus: null,
 	reading: null,
 	supportCaps: [] as { group: string; max: number }[]
@@ -1850,6 +1851,7 @@ export const fixtureWealth = {
 	defaultLifestyle: 'lifestyle.test_modest',
 	unpaidLifestyleStress: 6,
 	downgradeStressPerLevel: 3,
+	aboveOrigin: { group: 'support.workers', supportPerLevel: 5 },
 	// Emploi (B-10) : une offre ouverte, une réservée à la presse, un emploi de complaisance.
 	employment: {
 		halfTimePerTurn: 40,

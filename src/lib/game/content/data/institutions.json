@@ -113,52 +113,6 @@
 			]
 		},
 		{
-			"id": "institution.ballot",
-			"label": "Mode de scrutin",
-			"description": "Ce qui compte le plus pour être élu : votre nom ou celui de votre parti. Vos adversaires sont soumis aux mêmes règles.",
-			"startLevel": "ballot.majority",
-			"levels": [
-				{
-					"id": "ballot.majority",
-					"label": "Scrutin majoritaire",
-					"description": "Un nom, une circonscription, un vainqueur. La notoriété personnelle et la prime au sortant pèsent lourd.",
-					"modifiers": {},
-					"effects": [
-						{ "op": "addSupport", "group": "support.middle_class", "value": 1 },
-						{ "op": "addSupport", "group": "support.apparatus", "value": -2 }
-					]
-				},
-				{
-					"id": "ballot.mixed",
-					"label": "Dose de proportionnelle",
-					"description": "Une part des sièges répartie à la proportionnelle. Le parti compte davantage, le sortant un peu moins.",
-					"modifiers": {
-						"popularityWeightPercent": 33,
-						"partyWeightPercent": 70,
-						"incumbentBonus": 4
-					},
-					"effects": [
-						{ "op": "addSupport", "group": "support.apparatus", "value": 2 },
-						{ "op": "addSupport", "group": "support.activists", "value": 1 }
-					]
-				},
-				{
-					"id": "ballot.proportional",
-					"label": "Proportionnelle intégrale",
-					"description": "Des listes de partis et des places négociées en bureau politique. Être bien vu de l’appareil vaut mieux qu’être connu des électeurs.",
-					"modifiers": {
-						"popularityWeightPercent": 25,
-						"partyWeightPercent": 80,
-						"incumbentBonus": 2
-					},
-					"effects": [
-						{ "op": "addSupport", "group": "support.apparatus", "value": 4 },
-						{ "op": "addSupport", "group": "support.middle_class", "value": -1 }
-					]
-				}
-			]
-		},
-		{
 			"id": "institution.press",
 			"label": "Liberté de la presse",
 			"description": "La protection des sources et l’accès des journalistes à l’information. Une presse muselée vous épargne, et vos rivaux aussi.",

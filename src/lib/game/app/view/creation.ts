@@ -87,9 +87,9 @@ export function originLasting(originId: string, content: Content): string[] {
 	const lifestyle = content.lifestyles[lasting.naturalLifestyle];
 	if (lifestyle) {
 		lines.push(
-			lifestyle.level > 0
+			lasting.downgrade
 				? `${lifestyle.label} par habitude ; vivre plus sobrement vous pèsera`
-				: lifestyle.label
+				: `${lifestyle.label} par habitude ; vivre au-dessus vous éloignera des ${groupLabel(content.wealth.aboveOrigin.group, content)}`
 		);
 	}
 	if (lasting.actionBonus) {
@@ -296,4 +296,9 @@ export function creationOptions(content: Content): {
 		}),
 		defaults: content.defaultProfile
 	};
+}
+
+/** Libellé d'un groupe de soutien en minuscules (« classes populaires »). */
+function groupLabel(groupId: string, content: Content): string {
+	return (content.supportGroups[groupId]?.label ?? groupId).toLocaleLowerCase('fr');
 }

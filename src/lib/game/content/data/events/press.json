@@ -988,6 +988,137 @@
 					]
 				}
 			]
+		},
+		{
+			"id": "press.lifestyle_article",
+			"category": "press",
+			"title": "L’élu qui ne se refuse rien",
+			"text": "{journalist} consacre une double page à votre train de vie : la voiture neuve, la terrasse du restaurant étoilé, et une photo de classe de votre CM2 « pour mesurer le chemin parcouru ». Au café du marché, l’article circule plié en quatre.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 5,
+			"priority": 10,
+			"cooldownTurns": 12,
+			"unique": false,
+			"when": {
+				"op": "all",
+				"conditions": [
+					{
+						"op": "gte",
+						"stat": "player.mandates",
+						"value": 1
+					},
+					{
+						"op": "any",
+						"conditions": [
+							{
+								"op": "lifestyle",
+								"lifestyle": "lifestyle.comfortable"
+							},
+							{
+								"op": "lifestyle",
+								"lifestyle": "lifestyle.lavish"
+							}
+						]
+					},
+					{
+						"op": "not",
+						"condition": {
+							"op": "origin",
+							"origin": "origin.upper_class"
+						}
+					},
+					{
+						"op": "not",
+						"condition": {
+							"op": "origin",
+							"origin": "origin.political_dynasty"
+						}
+					}
+				]
+			},
+			"actors": [
+				{
+					"role": "journalist",
+					"tags": ["local_press"]
+				}
+			],
+			"choices": [
+				{
+					"id": "assume",
+					"label": "Assumer : « J’ai travaillé pour en arriver là »",
+					"hints": ["Les classes populaires grincent", "Vous dormez tranquille"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": -4
+						},
+						{
+							"op": "addSupport",
+							"group": "support.wealthy",
+							"value": 1
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 4
+						}
+					]
+				},
+				{
+					"id": "explain",
+					"label": "Inviter le journaliste à dîner pour « remettre en perspective »",
+					"hints": ["Coûte une soirée et l’addition", "Le journaliste s’en souviendra"],
+					"costs": [
+						{
+							"resource": "politicalBudgetCents",
+							"amount": 30000
+						}
+					],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": -2
+						},
+						{
+							"op": "addRelation",
+							"role": "journalist",
+							"value": 6,
+							"memory": "Vous l’avez invité à dîner après son article sur votre train de vie."
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 2
+						}
+					]
+				},
+				{
+					"id": "downsize",
+					"label": "Revendre la voiture et revenir à un train de vie modeste",
+					"hints": ["Les électeurs apprécient le geste", "Le canapé du salon, beaucoup moins"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "setLifestyle",
+							"lifestyle": "lifestyle.modest"
+						},
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": 2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 3
+						}
+					]
+				}
+			]
 		}
 	]
 }

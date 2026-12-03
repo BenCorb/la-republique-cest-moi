@@ -52,11 +52,45 @@ function naturalLevel(originId: string, content: Content): number {
 	return natural ? (content.lifestyles[natural]?.level ?? 0) : 0;
 }
 
-/** Stress de déclassement d'un trimestre vécu au train de vie `lifestyleId`. */
+/** L'origine ressent le déclassement (origines aisées, B-31). */
+export function feelsDowngrade(originId: string, content: Content): boolean {
+	return lastingOf(originId, content)?.downgrade === true;
+}
+
+/**
+ * Stress de déclassement d'un trimestre vécu au train de vie `lifestyleId` :
+ * réservé aux origines aisées (B-31, N5b).
+ */
 export function downgradeStress(lifestyleId: string, originId: string, content: Content): number {
+	if (!feelsDowngrade(originId, content)) return 0;
 	const level = content.lifestyles[lifestyleId]?.level ?? 0;
 	const gap = naturalLevel(originId, content) - level;
 	return gap > 0 ? gap * content.wealth.downgradeStressPerLevel : 0;
+}
+
+/**
+ * Niveaux de train de vie au-dessus de son milieu (B-31, N5b), pour une origine
+ * qui ne ressent pas le déclassement ; 0 pour une origine aisée.
+ */
+export function levelsAboveOrigin(lifestyleId: string, originId: string, content: Content): number {
+	if (lastingOf(originId, content) === null || feelsDowngrade(originId, content)) return 0;
+	const level = content.lifestyles[lifestyleId]?.level ?? 0;
+	return Math.max(0, level - naturalLevel(originId, content));
+}
+
+/**
+ * Soutien de référence retiré à un groupe par un train de vie au-dessus de son
+ * milieu (B-31, N5b) : les électeurs populaires le remarquent.
+ */
+export function aboveOriginSupportPenalty(
+	groupId: string,
+	lifestyleId: string,
+	originId: string,
+	content: Content
+): number {
+	const rule = content.wealth.aboveOrigin;
+	if (groupId !== rule.group) return 0;
+	return levelsAboveOrigin(lifestyleId, originId, content) * rule.supportPerLevel;
 }
 
 /** Soutien maximal d'un groupe pour cette origine (`GAUGE_MAX` sans plafond). */

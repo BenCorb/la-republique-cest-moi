@@ -48,8 +48,6 @@ const INSTITUTION = {
 	target: '*'
 } as const;
 const INSTITUTION_WISHES = [
-	'ballot.mixed',
-	'ballot.proportional',
 	'cumul.extended',
 	'justice.supervised',
 	'transparency.strict',
@@ -339,7 +337,9 @@ describe('scénario : catalogue réel', { timeout: LONG_SCENARIO_TIMEOUT }, () =
 				// Matignon renversé ou remercié (P3-36) : `tests/unit/government.test.ts`.
 				'mandate.evening_news_gaffe',
 				// Place demandée sur la liste de son parti : `tests/unit/list-placement.test.ts`.
-				'election.list_place'
+				'election.list_place',
+				// Élu au-dessus de son milieu (B-31) : `tests/unit/lifestyle-milieu.test.ts`.
+				'press.lifestyle_article'
 			]);
 			// Gouvernement et Matignon, plus rares depuis P3-09 : `tests/unit/government.test.ts`.
 			// Un événement réservé à un membre du gouvernement l'est aussi (B-05 : le temps
