@@ -64,6 +64,8 @@ export type EffectRange =
 	| { readonly kind: 'rally'; readonly value: number }
 	/** Poids gagné pour succéder au maire (B-32). */
 	| { readonly kind: 'successorClaim'; readonly value: number }
+	/** Déménagement (B-35) : changer de ville, adouber un dauphin. */
+	| { readonly kind: 'relocation'; readonly change: 'move' | 'dauphin' }
 	/** Rival (B-33) : carte ciblée ou manœuvre. */
 	| {
 			readonly kind: 'rival';
@@ -180,7 +182,15 @@ export type ResolvedEffect =
 			readonly rng: RngState;
 	  }
 	/** Rival (B-33), appliqué par `applyRivalEffect`. */
-	| { readonly kind: 'rival'; readonly effect: RivalEffect; readonly rng: RngState };
+	| { readonly kind: 'rival'; readonly effect: RivalEffect; readonly rng: RngState }
+	/** Déménagement (B-35) : seulement depuis le plan. */
+	| { readonly kind: 'relocation'; readonly effect: RelocationEffect; readonly rng: RngState };
+
+export type RelocationEffect = Extract<Effect, { op: 'moveTown' | 'anointDauphin' }>;
+
+export function isRelocationEffect(effect: Effect): effect is RelocationEffect {
+	return effect.op === 'moveTown' || effect.op === 'anointDauphin';
+}
 
 export type RivalEffect = Extract<
 	Effect,
@@ -342,6 +352,10 @@ export function effectRange(effect: Effect): EffectRange {
 			return { kind: 'rally', value: effect.value };
 		case 'claimSuccession':
 			return { kind: 'successorClaim', value: effect.value };
+		case 'moveTown':
+			return { kind: 'relocation', change: 'move' };
+		case 'anointDauphin':
+			return { kind: 'relocation', change: 'dauphin' };
 		case 'steerCrisis':
 			return { kind: 'crisis', turns: effect.turns, anger: effect.anger };
 		case 'proposeReform':
@@ -393,6 +407,9 @@ export function resolveEffect(effect: Effect, rng: RngState): ResolvedEffect {
 		case 'claimSuccession':
 		case 'steerCrisis':
 			return { kind: 'politics', effect, rng };
+		case 'moveTown':
+		case 'anointDauphin':
+			return { kind: 'relocation', effect, rng };
 		case 'proposeReform':
 			return { kind: 'reform', effect, rng };
 		case 'runoffDecision':

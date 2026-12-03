@@ -48,7 +48,9 @@ import {
 	eligibleRandomEvents,
 	familyIncomeCents,
 	netWorth,
-	upcomingJob
+	upcomingJob,
+	evaluateCondition,
+	relocationOffers
 } from '../engine/index.ts';
 
 export const SIMULATION_REPORT_VERSION = 28;
@@ -438,6 +440,57 @@ const CANDIDACY_TARGETS: Readonly<Record<SimulationStrategy, readonly string[] |
 	mixed: ['election.municipal', 'election.legislative'],
 	'random-valid': 'all'
 };
+
+/**
+ * Déménagement (B-35) : l'ambitieuse et la mixte, maires, visent la ville de
+ * l'échelon suivant où leur parti pèse le plus (sans maire sortant de leur
+ * parti qui garderait la tête), puis adoubent leur dauphin.
+ */
+function relocationWish(
+	strategy: SimulationStrategy,
+	state: GameState,
+	content: Content
+): PlanStep[] {
+	if (strategy !== 'ambitious' && strategy !== 'mixed') return [];
+	const anoint = content.actionIds.find((id) =>
+		content.actions[id]?.effects.some((effect) => effect.op === 'anointDauphin')
+	);
+	const requires = anoint ? content.actions[anoint]?.requires : undefined;
+	if (anoint && requires && evaluateCondition(state, requires)) {
+		return [{ kind: 'action', id: anoint }];
+	}
+	const moveId = content.actionIds.find((id) => content.actions[id]?.target === 'city');
+	if (!moveId) return [];
+	const partyId = state.player.partyId;
+	const offers = relocationOffers(
+		{
+			turn: state.turn,
+			player: state.player,
+			mandates: state.mandates,
+			campaigns: state.campaigns,
+			ballots: state.ballots,
+			seed: state.rng.seed,
+			world: state.world,
+			characters: state.characters
+		},
+		content
+	).filter(
+		(offer) =>
+			partyId === null ||
+			offer.commune.mayorStandsDown ||
+			offer.commune.mayorPartyId !== partyId ||
+			offer.territory.homeTown.sizeId === state.player.territory.homeTown.sizeId
+	);
+	const best = [...offers].sort(
+		(left, right) =>
+			(partyId
+				? (right.commune.leanings[partyId] ?? 0) - (left.commune.leanings[partyId] ?? 0)
+				: 0) || left.offerId.localeCompare(right.offerId)
+	)[0];
+	if (!best) return [];
+	const step: PlanStep = { kind: 'action', id: moveId, target: best.offerId };
+	return previewPlan(state, { steps: [step] }, content).valid ? [step] : [];
+}
 
 function candidacyWish(
 	strategy: SimulationStrategy,
@@ -1116,6 +1169,7 @@ function wishesFor(
 		...resignWish(strategy, state, content),
 		...exhausted,
 		...partyWish(strategy, state, seed, content),
+		...relocationWish(strategy, state, content),
 		...candidacyWish(strategy, state, content),
 		...promiseWish(strategy, state, seed, content),
 		...advanceWish(strategy, state, content),

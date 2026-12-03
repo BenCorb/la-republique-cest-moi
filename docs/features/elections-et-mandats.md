@@ -1,6 +1,6 @@
 # Élections, campagnes et mandats
 
-> Fiche de fonctionnalité — état au 3 décembre 2026 (B-32). **Statut beta : en chantier (fusions de listes faites en B-15, carte de campagne en B-19).** Modèle et mode d’emploi : [README](README.md).
+> Fiche de fonctionnalité — état au 3 décembre 2026 (B-35). **Statut beta : en chantier (fusions de listes faites en B-15, carte de campagne en B-19).** Modèle et mode d’emploi : [README](README.md).
 
 ## Rôle dans le jeu
 
@@ -60,6 +60,17 @@ _Les règles des scrutins hors fusion restent à condenser (calendrier, forces, 
 - **Ma commune** montre la couleur en une phrase, le maire (nom, parti, depuis quand, âge, se représente ou non), la bande du dernier premier tour, le rapport de forces local face à la part nationale et, pour un élu de la majorité, la prétention à la succession.
 - **Taux mesurés** (`npm run municipal:odds`, 300 mondes de départ, municipales de 2001) : débutant colistier d’un grand parti, siège 48 % ; colistier d’un petit parti 30 % ; débutant tête de liste d’un petit parti 34 % (mairie 0 %) ; sans étiquette 25 % ; conseiller sortant bien préparé d’un grand parti, mairie 27 % (petit parti 9 %). Cibles du paquet N1 : ≈ 1/2, ≈ 1/3, mairie presque jamais, ≈ 1/3. Avant : 69 %, 75 %, 100 % (mairie 47 %), 100 % de mairie au sortant.
 
+**Déménagement (B-35, paquet M9 du 3 décembre 2026, règles 0.72.0).**
+
+- **Échelle.** Commune de départ (bourg, petite ville, ville moyenne) → grande ville de la région → arrondissement de Paris → Hôtel de Ville de Paris. Un échelon à la fois, et il faut être maire : « on ne brûle pas les étapes ». Les tailles de l’échelle (`town_size.city`, `town_size.paris_district`, `town_size.paris`) ne sont jamais tirées au départ (poids 0).
+- **Quand.** Seulement aux municipales, de l’ouverture de la campagne (quatre trimestres avant) à la clôture des candidatures, une fois par scrutin. Ma commune montre alors, sous le rapport de forces, deux ou trois villes (une seule à l’échelon de l’Hôtel de Ville) ; hors fenêtre, une ligne dit quand elle s’ouvre.
+- **Villes proposées** (`relocationOffers`, tirage seedé, le même pour la fiche et le moteur) : grandes villes de la région (jamais rurales) au nom tiré des fragments régionaux, ou arrondissements de Paris (« Paris 11e »). Chacune a sa couleur, son maire sortant nommé (se représente ou non) et le poids local du parti du joueur, comparé au national. Une carte prévient quand le maire, du parti du joueur, se représente : il garde la tête.
+- **Carte « Viser une autre ville »** (thème Mandat, 20 de temps, 3 000 € personnels, carte ciblée) : le joueur vit dès lors dans la nouvelle ville ; territoire, commune, maire sortant et rival local changent aussitôt, et la municipale à venir s’y joue. Une candidature déjà déposée le suit, avec ses promesses ; l’adversaire est désigné de nouveau. Les mandats municipaux d’ici courent jusqu’au scrutin, puis prennent fin : perdre là-bas, c’est n’avoir plus aucun mandat local. Chaque mandat local garde le nom de sa ville (`MandateInstance.town`).
+- **Prix du parachuté** (toute ville sauf l’Hôtel de Ville, où l’on vient de son arrondissement) : la moitié des militants reste sur place ; au premier scrutin de la nouvelle ville, pas de prime de sortant, popularité comptée à 80 % et « il ne connaît pas la ville » (− 4 à la tête de liste). La préparation d’une candidature qui suit est réduite de moitié. Notoriété nationale, parti et réseau suivent. Le même prix vaut aux scrutins nationaux qui suivent un changement de département (aux régionales, de région) ; les mandats nationaux vont à leur terme.
+- **Dauphin.** Le premier adjoint de l’ancienne ville, du parti du joueur, est créé au déménagement. La carte « Adouber un dauphin » (10 de temps, 300 € de budget) lui donne la bénédiction du joueur (+ 10 de relation) ; au scrutin, il brigue l’ancienne mairie : chance de base 20 % + poids local du parti + 30 % de la popularité du joueur, bornée entre 10 et 85 %, donnée en mots seulement. Élu : + 15 de relation et 3 d’influence ; battu : − 10.
+- **Ce que rapporte la mairie** (`territory.sizes`) : indemnités et budget × 2 (grande ville, arrondissement) ou × 4 (Paris) sur les mandats locaux, crédit de cabinet de 15 000 € par trimestre (45 000 € à Paris), stature nationale + 8, + 10 ou + 25, position de pouvoir pour les crises ; plus de concurrence (+ 4, + 8 à Paris) et plus de sièges (55, 40, 163).
+- **Simulation** : les stratégies ambitieuse et mixte visent la ville où leur parti pèse le plus, puis adoubent leur dauphin. Sur 30 carrières mixtes, 25 déménagements, dont 9 gagnés, et un Hôtel de Ville ; sur 30 ambitieuses, 18 déménagements, dont 10 gagnés.
+
 **Entre les deux tours.** Le joueur qualifié (10 % des suffrages au scrutin de liste, 12,5 % des inscrits à l’uninominal) ou fusionnable (5 % au scrutin de liste) décide dans l’événement bloquant « Entre les deux tours » : se maintenir, proposer une fusion, se désister. Les listes de l’ordinateur suivent leurs affinités (écart de positions ≤ 55) : un troisième se retire ou fusionne avec un allié mieux placé, une liste fusionnable rejoint l’allié qualifié le plus proche.
 
 **Fusion proposée par le joueur (B-15, D-01).**
@@ -77,6 +88,8 @@ Côté moteur, la commande `chooseEvent` porte la liste sollicitée (`target`) ;
 
 - Tête de liste locale au même seuil d’appareil (15) que « Conduire sa liste » ; rattachement sans effet sur l’appareil. Décision déléguée, provisoire.
 - B-32 : seuil de grand parti à 16 % arrondis, couleurs et leurs poids, maire qui raccroche (70 ans, 1 sur 4), départ en cours de mandat (2,5 % par trimestre), barème de succession et carte « Se poser en successeur » (8, plafond 24) ; maire sortant d’un petit parti trop rarement battu par son conseiller (9 %). Décision déléguée, provisoire, à valider au playtest.
+
+- B-35 : seuls les maires déménagent, un échelon à la fois ; coût de la carte (20 de temps, 3 000 €) ; prix du parachuté (militants 50 %, popularité 80 %, − 4, préparation 50 %, pas de prime de sortant) ; chances du dauphin ; tailles, indemnités, cabinets et stature des grandes villes et de Paris ; une candidature déposée suit le joueur. Le dauphin ingrat qui deviendrait rival n’est pas encore incarné ; le rival national n’est pas remplacé au changement de département. Décision déléguée, provisoire, à valider au playtest.
 
 - Seuils de proximité (25 / 55 / 90) et chances de base (85 / 60 / 25 %) : décision déléguée, provisoire, à équilibrer en B-17.
 - « Position du parti » lue comme l’interdiction du parti du joueur (− 15 points), pas comme une stratégie nationale du parti partenaire. Décision déléguée, provisoire.

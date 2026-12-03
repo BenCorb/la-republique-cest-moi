@@ -68,6 +68,7 @@ import { placementOffer } from './view/candidacy.ts';
 import { ballotReportView, buildCareer } from './view/career.ts';
 import type { FirstStepsView, TerritoryView } from './view/creation.ts';
 import { buildCommune, type CommuneView } from './view/commune.ts';
+import { buildRelocation, type RelocationView } from './view/relocation.ts';
 import { buildFirstSteps, buildTerritory, originBonusText } from './view/creation.ts';
 import { colistierNote, leverNote, listOutcomeNote, outcomeNote } from './view/levers.ts';
 import {
@@ -168,6 +169,7 @@ export type {
 export { ballotReportView } from './view/career.ts';
 export type { CandidacyTicketView, PlacementOfferView, TicketStatus } from './view/candidacy.ts';
 export type { CommuneForceView, CommunePartyView, CommuneView } from './view/commune.ts';
+export type { RelocationOfferView, RelocationView } from './view/relocation.ts';
 export type {
 	CareerChoices,
 	FirstStepView,
@@ -273,6 +275,8 @@ export interface PlayerView {
 	readonly territory: TerritoryView;
 	/** Ma commune (B-32) : couleur, maire sortant, rapport de forces ; `null` sans commune. */
 	readonly commune: CommuneView | null;
+	/** Déménagement (B-35) : villes proposées, ancienne ville et dauphin. */
+	readonly relocation: RelocationView | null;
 	readonly dateLabel: string;
 	readonly age: number;
 	readonly phase: GameState['phase'];
@@ -533,7 +537,8 @@ export function projectView(
 	const NO_TARGET: Readonly<Record<string, string>> = {
 		media: 'Aucun média ne vous reçoit pour le moment.',
 		search: 'Aucun poste à pourvoir sans recherche en cours.',
-		candidate: 'Aucun candidat à rencontrer : lancez d’abord une recherche.'
+		candidate: 'Aucun candidat à rencontrer : lancez d’abord une recherche.',
+		city: 'On ne change de ville qu’aux municipales, dans l’année qui les précède.'
 	};
 	const targetedRow = (id: string) => {
 		const targets = agendaTargets(id, state, plan, content, targetSources);
@@ -876,6 +881,7 @@ export function projectView(
 		world: buildWorld(state, plan, content),
 		people: buildPeople(state, content),
 		rivals: buildRivals(state, plan, content),
+		relocation: buildRelocation(state, plan, content),
 		career: buildCareer(state, plan, content),
 		supports: buildSupports(state, content),
 		entourage,

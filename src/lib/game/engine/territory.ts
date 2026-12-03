@@ -98,13 +98,17 @@ function fragments(
 export function generateTownName(
 	region: RegionDefinition,
 	toponymy: ToponymyDefinition,
-	rng: RngState
+	rng: RngState,
+	/** Modèles imposés (grande ville, B-35) ; sinon ceux de la région ou du catalogue. */
+	patterns: readonly { readonly pattern: string; readonly weight: number }[] | null = null
 ): { name: string; rng: RngState } {
-	const usable = (region.toponymy.patterns ?? toponymy.patterns).filter((entry) =>
+	const fits = (entry: { readonly pattern: string }): boolean =>
 		[...entry.pattern.matchAll(VARIABLE)].every(
 			(match) => fragments(region, toponymy, match[1]!).length > 0
-		)
-	);
+		);
+	const preferred = (patterns ?? []).filter(fits);
+	const usable =
+		preferred.length > 0 ? preferred : (region.toponymy.patterns ?? toponymy.patterns).filter(fits);
 	const pattern = weighted(usable, (entry) => entry.weight, rng);
 	let current = pattern.rng;
 	const name = pattern.item.pattern.replace(VARIABLE, (_match, variable: string) => {
@@ -116,7 +120,7 @@ export function generateTownName(
 }
 
 /** Traits compatibles avec la taille et avec ceux déjà retenus. */
-function compatible(
+export function compatible(
 	trait: TownTraitDefinition,
 	sizeId: string,
 	chosen: readonly TownTraitDefinition[]
@@ -239,7 +243,7 @@ export function regionalMedia(regionId: string, content: Content): MediaDefiniti
 
 /**
  * Identifiant concret d'une référence de média : `regional_anchor` désigne le
- * quotidien de la région d'origine du joueur (pas de déménagement en V1).
+ * quotidien de la région du joueur (celle où il vit, après un déménagement : B-35).
  */
 export function resolveMediaRef(ref: string, regionId: string, content: Content): string {
 	if (ref !== REGIONAL_ANCHOR) return ref;

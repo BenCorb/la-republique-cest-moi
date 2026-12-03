@@ -17,6 +17,7 @@ import {
 import type { GameState } from './state.ts';
 import { netWorth } from './wealth.ts';
 import { partyBidIssue } from './world.ts';
+import { pendingMove } from './relocation.ts';
 import { angerIndex, crisisActNumber, partyShare } from './crises.ts';
 
 /** Sous-ensemble de l'état suffisant pour évaluer une condition. */
@@ -119,6 +120,10 @@ export function readStat(context: ConditionContext, stat: StatId): number {
 			);
 			const mayor = active.some((mandate) => mandate.mandateId === 'mandate.mayor');
 			return commune && commune.mayorId !== null && seated && !mayor ? 1 : 0;
+		}
+		case 'player.dauphinOpen': {
+			const move = pendingMove(context.player, context.turn);
+			return move && !move.dauphinAnointed ? 1 : 0;
 		}
 		case 'player.exposure':
 			return context.player.exposure;

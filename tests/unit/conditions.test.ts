@@ -25,6 +25,7 @@ const context: ConditionContext = {
 		partyCareer: null,
 		affiliations: [],
 		jobs: [],
+		moves: [],
 		supports: {},
 		popularity: 0,
 		origin: 'origin.neutral',

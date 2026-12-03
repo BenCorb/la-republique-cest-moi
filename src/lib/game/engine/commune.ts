@@ -161,11 +161,13 @@ export function createCommune(
 	world: Pick<WorldState, 'parties'>,
 	characters: Readonly<Record<string, Character>>,
 	turn: Turn,
-	content: Content
+	content: Content,
+	/** Clé du PRNG dérivé : la commune de départ, ou une ville visée (B-35). */
+	key = `${seed}#commune`
 ): { commune: CommuneState; characters: Readonly<Record<string, Character>> } | null {
 	const rules = content.territory.commune;
 	if (!rules || rules.colours.length === 0) return null;
-	let rng = createRng(`${seed}#commune`);
+	let rng = createRng(key);
 	const national = nationalPercents(world, content);
 	const traits = content.territory.traits.filter((trait) =>
 		territory.homeTown.traitIds.includes(trait.id)

@@ -22,7 +22,8 @@ import {
 	type ResourceAmount,
 	type ResourceId,
 	type Resources,
-	type RunoffDecision
+	type RunoffDecision,
+	type TownSizeDefinition
 } from '../content/types.ts';
 import { ageAt, formatTurn, type Turn } from './calendar.ts';
 import { addRelation, generatePerson, meet, sortedIds } from './characters.ts';
@@ -37,6 +38,7 @@ import {
 	successionScore
 } from './commune.ts';
 import { localRivalModifier } from './territory.ts';
+import { parachutedFor, settleDauphin } from './relocation.ts';
 import {
 	alliedRivalIds,
 	congressRivalPoints,
@@ -741,7 +743,16 @@ export function applyCareerEffect(
 				endTurn: null,
 				endReason: null,
 				side: null,
-				portfolio: null
+				portfolio: null,
+				// Mandat municipal (B-35) : la commune où il s'exerce, qui en fixe les revenus.
+				...(localMandate(effect.mandate, content)
+					? {
+							town: {
+								name: player.territory.homeTown.name,
+								sizeId: player.territory.homeTown.sizeId
+							}
+						}
+					: {})
 			};
 			return {
 				parts: { ...parts, mandates: [...ended.mandates, instance] },
@@ -882,8 +893,13 @@ export function mandateIncome(
 		if (mandate.startTurn > turn) continue;
 		const definition = content.mandates[mandate.mandateId];
 		if (!definition) continue;
+		// Grande ville, Paris (B-35) : les mandats municipaux y rapportent davantage.
+		const pay = townSize(mandate, content)?.payPercent ?? 100;
 		for (const amount of definition.income) {
-			totals.set(amount.resource, (totals.get(amount.resource) ?? 0) + amount.amount);
+			totals.set(
+				amount.resource,
+				(totals.get(amount.resource) ?? 0) + Math.round((amount.amount * pay) / 100)
+			);
 		}
 		stress += definition.stressPerTurn;
 	}
@@ -906,8 +922,30 @@ export function staffCreditCents(
 ): number {
 	return activeMandates(mandates).reduce((sum, mandate) => {
 		if (mandate.startTurn > turn) return sum;
-		return sum + (content.mandates[mandate.mandateId]?.staffCreditCents ?? 0);
+		// Cabinet du maire d'une grande ville ou de Paris (B-35).
+		const cabinet =
+			mandate.mandateId === 'mandate.mayor'
+				? (townSize(mandate, content)?.mayorStaffCreditCents ?? 0)
+				: 0;
+		return sum + (content.mandates[mandate.mandateId]?.staffCreditCents ?? 0) + cabinet;
 	}, 0);
+}
+
+/** Taille de la commune d'un mandat municipal (B-35), sinon `null`. */
+export function townSize(
+	mandate: Pick<MandateInstance, 'town'>,
+	content: Content
+): TownSizeDefinition | null {
+	if (!mandate.town) return null;
+	return content.territory.sizes.find((size) => size.id === mandate.town?.sizeId) ?? null;
+}
+
+/** Mandat d'un scrutin local (siège au conseil municipal, mairie). */
+function localMandate(mandateId: string, content: Content): boolean {
+	const election = content.mandates[mandateId]?.election;
+	return (
+		election !== undefined && election !== null && content.elections[election]?.scope === 'local'
+	);
 }
 
 // ---------------------------------------------------------------------------
@@ -1625,6 +1663,20 @@ export function resolveDeadlines(
 		});
 	}
 
+	// Déménagement (B-35) : le dauphin adoubé brigue l'ancienne mairie au même scrutin.
+	if (due.some((ballot) => anchoredContest(content.elections[ballot.electionId]!))) {
+		const dauphin = settleDauphin(
+			{ player, characters, relationships },
+			turn,
+			currentRng.seed,
+			content
+		);
+		player = dauphin.player;
+		relationships = dauphin.relationships;
+		if (dauphin.influence > 0) resources.influence += dauphin.influence;
+		mandateChanges.push(...dauphin.changes);
+	}
+
 	return {
 		...opening(),
 		player,
@@ -1909,6 +1961,17 @@ export function playerEntry(
 	const contests = content.balance.elections.contests;
 	const partyPercent = shares.find((share) => share.partyId === campaign.partyId)?.percent ?? 0;
 	const anchored = anchoredContest(definition);
+	// Parachuté (B-35) : ni prime de sortant, ni toute sa popularité, et « il ne connaît pas la ville ».
+	const relocation = content.territory.relocation;
+	const parachuted = relocation !== undefined && parachutedFor(parts.player, campaign, content);
+	const seated = incumbent && !parachuted;
+	const known = parachuted
+		? {
+				...parts.player,
+				popularity: Math.round((parts.player.popularity * relocation.popularityKeptPercent) / 100)
+			}
+		: parts.player;
+	const stranger = parachuted && campaign.role === 'head' ? relocation.parachutePenalty : 0;
 	// Aux municipales (B-32), la préparation du colistier pèse comme celle d'une tête de liste.
 	const preparationPercent = anchored
 		? contests.local.headPreparationPercent
@@ -1920,19 +1983,19 @@ export function playerEntry(
 					contests.colistierPreparationPercent) /
 					10000 +
 				(parts.player.popularity * contests.colistierPopularityPercent) / 100
-			: anchored
-				? localHeadScore(campaign, parts.player, incumbent, content)
-				: campaignScore(
-						campaign,
-						parts.player.popularity,
-						parts.player.activists,
-						partyPercent,
-						incumbent,
-						content
-					) +
-					(definition.system === 'senate'
-						? contests.grandElectorBonus * localMandates(parts.career.mandates, content)
-						: 0);
+			: (anchored
+					? localHeadScore(campaign, known, seated, content)
+					: campaignScore(
+							campaign,
+							known.popularity,
+							parts.player.activists,
+							partyPercent,
+							seated,
+							content
+						) +
+						(definition.system === 'senate'
+							? contests.grandElectorBonus * localMandates(parts.career.mandates, content)
+							: 0)) - stranger;
 	const opponent = campaign.opponentId ? parts.characters[campaign.opponentId] : undefined;
 	const strength = opponent
 		? opponentStrength(campaign, parts.characters, parts.career.campaigns, content, knownOnly) +

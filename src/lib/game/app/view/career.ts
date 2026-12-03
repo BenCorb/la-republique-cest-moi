@@ -37,7 +37,7 @@ import {
 import { countOf, formatMoney } from '../format.ts';
 import { anchoredContest } from '../../engine/ballots.ts';
 import { bigPartyIds } from '../../engine/commune.ts';
-import { listHeadIssue, partyShare } from '../../engine/index.ts';
+import { listHeadIssue, partyShare, townSize } from '../../engine/index.ts';
 import { addability } from './agenda.ts';
 import type { MediaView } from './media.ts';
 import { buildMedia } from './media.ts';
@@ -562,7 +562,7 @@ export function buildCareer(
 	const main = mainMandate(state.mandates, content);
 	return {
 		mainFunction: main
-			? mandateName(main.mandateId, state, content, main.portfolio)
+			? mandateName(main.mandateId, state, content, main.portfolio, main.town ?? null)
 			: 'Sans mandat',
 		mandates: active.map((mandate) => {
 			const definition = content.mandates[mandate.mandateId];
@@ -581,14 +581,29 @@ export function buildCareer(
 			return {
 				instanceId: mandate.instanceId,
 				arena: mandateArena(mandate.mandateId, content),
-				label: mandateName(mandate.mandateId, state, content, mandate.portfolio),
+				label: mandateName(
+					mandate.mandateId,
+					state,
+					content,
+					mandate.portfolio,
+					mandate.town ?? null
+				),
 				since: formatTurn(mandate.startTurn),
 				ends:
 					election && next
 						? `Terme : ${election.label.toLowerCase()} du ${formatTurn(next.turn)}`
 						: 'Prend fin avec le gouvernement',
 				timePerTurn: definition?.timePerTurn ?? 0,
-				income: amounts(definition?.income ?? [], 1),
+				// Grande ville, Paris (B-35) : revenus selon la commune du mandat.
+				income: amounts(
+					(definition?.income ?? []).map((amount) => ({
+						...amount,
+						amount: Math.round(
+							(amount.amount * (townSize(mandate, content)?.payPercent ?? 100)) / 100
+						)
+					})),
+					1
+				),
 				stressPerTurn: definition?.stressPerTurn ?? 0,
 				resignPlanned: plan.some(
 					(step) =>
@@ -781,7 +796,13 @@ export function buildCareer(
 		pastMandates: state.mandates
 			.filter((mandate) => mandate.status === 'ended')
 			.map((mandate) => ({
-				label: mandateName(mandate.mandateId, state, content, mandate.portfolio),
+				label: mandateName(
+					mandate.mandateId,
+					state,
+					content,
+					mandate.portfolio,
+					mandate.town ?? null
+				),
 				period: `${formatTurn(mandate.startTurn)} – ${formatTurn(mandate.endTurn ?? mandate.startTurn)} (${MANDATE_END_LABELS[mandate.endReason ?? 'term']})`
 			}))
 	};

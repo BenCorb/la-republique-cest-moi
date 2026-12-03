@@ -10,7 +10,7 @@
  */
 
 /** Version des règles du moteur, enregistrée plus tard dans les sauvegardes. */
-export const RULES_VERSION = '0.71.0';
+export const RULES_VERSION = '0.72.0';
 
 export { candidacyRoleOf, negotiates } from './plan.ts';
 export {
@@ -336,6 +336,7 @@ export {
 	mainMandate,
 	mandateIncome,
 	staffCreditCents,
+	townSize,
 	reservedTime,
 	resolveDeadlines,
 	scheduledBallot,
@@ -448,6 +449,19 @@ export {
 	congressRivalPoints
 } from './rivals.ts';
 export { evaluateCondition, hasCapability, readStat, type ConditionContext } from './conditions.ts';
+export {
+	anointIssue,
+	dauphinChance,
+	districtName,
+	nextMunicipal,
+	nextSizeId,
+	parachutedFor,
+	pendingMove,
+	relocationBallot,
+	relocationIssue,
+	relocationOffers,
+	type RelocationOffer
+} from './relocation.ts';
 export {
 	applyGauge,
 	clampGauge,

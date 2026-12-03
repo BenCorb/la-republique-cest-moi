@@ -1638,4 +1638,59 @@ test.describe('agenda en cartes (B-11)', () => {
 		await sheet.getByRole('searchbox', { name: 'Rechercher une activité' }).fill('vacances');
 		await expect(sheet.getByText('Aucune activité ne correspond.')).toBeVisible();
 	});
+	test('vise une grande ville aux municipales, puis adoube un dauphin (B-35)', async ({
+		page
+	}, testInfo) => {
+		const content = loadContentFromFiles();
+		const base = createGame({ seed: 'e2e-demenagement' }, content);
+		const town = {
+			name: base.player.territory.homeTown.name,
+			sizeId: base.player.territory.homeTown.sizeId
+		};
+		const term = (instanceId: string, mandateId: string) => ({
+			instanceId,
+			mandateId,
+			startTurn: -20,
+			access: 'election' as const,
+			status: 'active' as const,
+			endTurn: null,
+			endReason: null,
+			side: mandateId === 'mandate.mayor' ? null : ('majority' as const),
+			portfolio: null,
+			town
+		});
+		const state = {
+			...base,
+			resources: { ...base.resources, personalCashCents: 2_000_000 },
+			world: { ...base.world, commune: { ...base.world.commune!, mayorId: null } },
+			mandates: [term('term.1', 'mandate.municipal_councillor'), term('term.2', 'mandate.mayor')]
+		};
+		const exported = exportSave(createEnvelope(state, content, '2026-12-03T10:00:00.000Z'));
+		const file = testInfo.outputPath(exported.fileName);
+		writeFileSync(file, exported.text);
+
+		await page.goto('./');
+		await page.getByTestId('import-input').setInputFiles(file);
+		await openTab(page, 'Ma commune');
+		const relocation = page.getByTestId('relocation');
+		await expect(relocation).toContainText('Viser une grande ville de la région');
+		const first = relocation.getByTestId('city-city.1');
+		await expect(first).toContainText('Grande ville');
+		await expect(first).toContainText('Se représente');
+		await first.scrollIntoViewIfNeeded();
+		await page.screenshot({ path: testInfo.outputPath('villes-proposees.png'), fullPage: false });
+		await first.getByTestId('plan-city-city.1').click();
+		await expect(first).toContainText('Prévu ce trimestre');
+		await nextQuarter(page);
+		await settleDecisions(page);
+		await openTab(page, 'Ma commune');
+		await expect(page.getByTestId('relocation-moved')).toContainText(
+			`Vous siégez encore à ${town.name}`
+		);
+		const dauphin = page.getByTestId('dauphin');
+		await dauphin.scrollIntoViewIfNeeded();
+		await page.screenshot({ path: testInfo.outputPath('dauphin.png'), fullPage: false });
+		await dauphin.getByTestId('plan-dauphin').click();
+		await expect(dauphin).toContainText('Prévu ce trimestre');
+	});
 });

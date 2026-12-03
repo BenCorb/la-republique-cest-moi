@@ -93,8 +93,13 @@ export function inPowerPosition(
 		return true;
 	}
 	if (
-		activeMandates(mandates).some((mandate) => mandate.mandateId === 'mandate.mayor') &&
-		balance.powerMayorTownSizes.includes(player.territory.homeTown.sizeId)
+		activeMandates(mandates).some(
+			(mandate) =>
+				mandate.mandateId === 'mandate.mayor' &&
+				balance.powerMayorTownSizes.includes(
+					mandate.town?.sizeId ?? player.territory.homeTown.sizeId
+				)
+		)
 	) {
 		return true;
 	}

@@ -515,7 +515,12 @@
 		"firstYear": 2007,
 		"openYear": 2015,
 		"powerMandateRank": 40,
-		"powerMayorTownSizes": ["town_size.medium_town"],
+		"powerMayorTownSizes": [
+			"town_size.medium_town",
+			"town_size.city",
+			"town_size.paris_district",
+			"town_size.paris"
+		],
 		"powerPartyRank": 2,
 		"baseRiskPerMille": 2,
 		"riskGrowthPerMille": 1,

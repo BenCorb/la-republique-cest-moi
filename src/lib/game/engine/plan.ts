@@ -39,10 +39,12 @@ import {
 	effectRange,
 	gaugeKey,
 	isRivalEffect,
+	isRelocationEffect,
 	resolveEffect,
 	type EffectRange
 } from './effects.ts';
 import { applyRivalEffect, rivalTargetIssue, type RivalCalumny } from './rivals.ts';
+import { anointDauphin, moveTown, relocationIssue, relocationOffers } from './relocation.ts';
 import {
 	drawForecast,
 	drawOutcome,
@@ -423,6 +425,27 @@ function applyStateEffects(
 			if (applied.calumny) calumnies.push(applied.calumny);
 			player = applied.parts.player;
 			world = applied.parts.world;
+			entourage = {
+				...entourage,
+				characters: applied.parts.characters,
+				relationships: applied.parts.relationships
+			};
+			changes.push(...applied.changes);
+		} else if (isRelocationEffect(effect)) {
+			// Déménagement (B-35) : sans graine (prévision sans état), la ville reste à choisir.
+			if (seed === null) continue;
+			const relocation = {
+				player,
+				world,
+				characters: entourage.characters,
+				relationships: entourage.relationships
+			};
+			const applied =
+				effect.op === 'moveTown'
+					? moveTown(relocation, career, target, turn, seed, content)
+					: { ...anointDauphin(relocation, turn, content), campaigns: career.campaigns };
+			({ player, world } = applied.parts);
+			career = { ...career, campaigns: applied.campaigns };
 			entourage = {
 				...entourage,
 				characters: applied.parts.characters,
@@ -889,6 +912,34 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 						)
 					: 'choisissez un rival';
 				if (issue) fail('invalid_target', `« ${label} » : ${issue}.`);
+			} else if (definition.target === 'city') {
+				// Ville visée (B-35) : l'une de celles proposées pour la municipale ouverte.
+				const offers = relocationOffers(
+					{
+						turn: state.turn,
+						player: workingPlayer,
+						mandates: workingCareer.mandates,
+						campaigns: workingCareer.campaigns,
+						ballots: workingCareer.ballots,
+						seed: state.rng.seed,
+						world: workingWorld,
+						characters: workingEntourage.characters
+					},
+					content
+				);
+				if (!offers.some((offer) => offer.offerId === target)) {
+					const issue = relocationIssue(
+						{
+							turn: state.turn,
+							player: workingPlayer,
+							mandates: workingCareer.mandates,
+							campaigns: workingCareer.campaigns,
+							ballots: workingCareer.ballots
+						},
+						content
+					);
+					fail('invalid_target', `« ${label} » : ${issue ?? 'choisissez une ville proposée.'}`);
+				}
 			} else if (definition.target === 'job') {
 				// Offre d'emploi (B-10) : vérifiée avec la démarche ci-dessous.
 			} else if (target !== null) {

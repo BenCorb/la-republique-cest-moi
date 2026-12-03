@@ -238,6 +238,8 @@ export const effectSchema: z.ZodType<Effect> = z.union([
 	z.strictObject({ op: z.literal('appointment'), decision: z.enum(['accept', 'decline']) }),
 	z.strictObject({ op: z.literal('rallySupport'), value: positiveInt }),
 	z.strictObject({ op: z.literal('claimSuccession'), value: positiveInt }),
+	z.strictObject({ op: z.literal('moveTown') }),
+	z.strictObject({ op: z.literal('anointDauphin') }),
 	z.strictObject({ op: z.literal('investigateRival') }),
 	z.strictObject({ op: z.literal('negotiateRival') }),
 	z.strictObject({ op: z.literal('humiliateRival') }),
@@ -397,7 +399,8 @@ export const actionSchema: z.ZodType<ActionDefinition> = z
 				'search',
 				'campaign',
 				'job',
-				'rival'
+				'rival',
+				'city'
 			])
 			.optional(),
 		fromEra: contentId.optional(),
@@ -1758,11 +1761,14 @@ const territorySchema: z.ZodType<TerritoryDefinition> = z.strictObject({
 				id: contentId,
 				label: frenchText,
 				description: frenchText,
-				weight: positiveInt,
+				weight: nonNegativeInt,
 				rivalStrengthModifier: safeInt,
 				councilSeats: positiveInt,
 				independentListWeight: nonNegativeInt,
-				effects: z.array(effectSchema)
+				effects: z.array(effectSchema),
+				payPercent: z.number().int().min(0).max(1000),
+				mayorStaffCreditCents: nonNegativeInt,
+				mayorStature: nonNegativeInt
 			})
 		)
 		.min(1),
@@ -1827,6 +1833,36 @@ const territorySchema: z.ZodType<TerritoryDefinition> = z.strictObject({
 				claimPoints: positiveInt,
 				claimMax: positiveInt,
 				rival: range(0, 200)
+			})
+		})
+		.optional(),
+	relocation: z
+		.strictObject({
+			ladder: z.array(contentId).min(1),
+			offers: range(1, 5),
+			cityPatterns: z
+				.array(z.strictObject({ pattern: z.string().min(1).max(60), weight: positiveInt }))
+				.min(1),
+			excludedTraits: z.array(contentId),
+			paris: z.strictObject({
+				regionId: contentId,
+				departmentCode: z.string().min(1).max(3),
+				districtSize: contentId,
+				districts: positiveInt
+			}),
+			popularityKeptPercent: z.number().int().min(0).max(100),
+			activistsKeptPercent: z.number().int().min(0).max(100),
+			parachutePenalty: nonNegativeInt,
+			dauphin: z.strictObject({
+				age: range(20, 80),
+				baseChance: z.number().int().min(-100).max(100),
+				localPercent: z.number().int().min(0).max(300),
+				popularityPercent: z.number().int().min(0).max(300),
+				chance: range(0, 100),
+				anointRelation: z.number().int().min(0).max(100),
+				electedRelation: z.number().int().min(0).max(100),
+				beatenRelation: z.number().int().min(-100).max(0),
+				electedInfluence: nonNegativeInt
 			})
 		})
 		.optional()

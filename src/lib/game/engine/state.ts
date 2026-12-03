@@ -107,6 +107,31 @@ export interface PlayerState {
 	 * Conservés une fois terminés, pour le parcours.
 	 */
 	readonly jobs: readonly JobRecord[];
+	/** Déménagements (B-35), dans l'ordre : le dernier dit d'où vient le joueur. */
+	readonly moves: readonly MoveRecord[];
+}
+
+/**
+ * Déménagement (B-35) : aux municipales, le maire vise une ville de l'échelon
+ * suivant. Il vit dès lors dans la nouvelle commune ; ses mandats de l'ancienne
+ * courent jusqu'au scrutin. Un dauphin peut y être adoubé.
+ */
+export interface MoveRecord {
+	/** Trimestre du déménagement. */
+	readonly turn: Turn;
+	/** Municipale visée. */
+	readonly ballotTurn: Turn;
+	readonly from: TerritoryState;
+	readonly to: TerritoryState;
+	/** Parachuté (pas d'ancrage dans la nouvelle ville) ; faux pour l'Hôtel de Ville depuis un arrondissement. */
+	readonly parachute: boolean;
+	/** Premier adjoint laissé dans l'ancienne ville, candidat à la succession. */
+	readonly dauphinId: string | null;
+	readonly dauphinAnointed: boolean;
+	/** Issue de l'ancienne mairie pour le dauphin adoubé, `null` avant le scrutin ou sans adoubement. */
+	readonly dauphinOutcome: 'elected' | 'beaten' | null;
+	/** Part locale du parti du joueur dans l'ancienne commune, en % (chances du dauphin). */
+	readonly fromPartyPercent: number;
 }
 
 /**
@@ -375,6 +400,11 @@ export interface MandateInstance {
 	readonly side: 'majority' | 'opposition' | null;
 	/** Portefeuille d'un ministre (P3-35), sinon `null`. */
 	readonly portfolio: string | null;
+	/**
+	 * Commune d'un mandat local (B-35) : son nom et sa taille, qui fixe les
+	 * revenus, le cabinet et la stature ; absent hors mandat municipal.
+	 */
+	readonly town?: { readonly name: string; readonly sizeId: string } | undefined;
 }
 
 export interface BallotShare {
@@ -707,6 +737,21 @@ export type PoliticalChange =
 	| { readonly kind: 'campaignAdvance'; readonly campaignId: string; readonly cents: number }
 	/** Poids gagné pour succéder au maire en cours de mandat (B-32). */
 	| { readonly kind: 'successorClaim'; readonly delta: number }
+	/** Déménagement (B-35) : de l'ancienne commune vers la ville visée. */
+	| {
+			readonly kind: 'moved';
+			readonly from: string;
+			readonly to: string;
+			readonly sizeId: string;
+			readonly parachute: boolean;
+	  }
+	/** Dauphin (B-35) : adoubé, puis élu ou battu dans l'ancienne ville. */
+	| {
+			readonly kind: 'dauphin';
+			readonly characterId: string;
+			readonly town: string;
+			readonly outcome: 'anointed' | 'elected' | 'beaten';
+	  }
 	/**
 	 * Départ du maire en cours de mandat (B-32) : le conseil élit le joueur
 	 * (`successorId` nul) ou le premier adjoint ; scores comparés.
@@ -1674,7 +1719,8 @@ function createBaseGame(config: NewGameConfig, content: Content): GameState {
 		engagement: engagementId,
 		territory,
 		family: EMPTY_FAMILY,
-		jobs: []
+		jobs: [],
+		moves: []
 	};
 	const resources: Record<ResourceId, number> = { ...content.balance.startingResources };
 	for (const effect of [
