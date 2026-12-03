@@ -34,11 +34,13 @@ export const SAVE_FORMAT = 'republique-save';
  * cours, historique, risque, marches, report de la colère, B-25) ; version 12 : journal
  * de rejeu (configuration et commandes, classement en ligne, B-27) ; version 13 : place
  * de colistier renégociée dans le journal ; version 16 : institution « Mode de
- * scrutin » retirée des paramètres en vigueur (B-31). Pendant la beta, toute
+ * scrutin » retirée des paramètres en vigueur (B-31) ; version 17 : commune (couleur
+ * politique, maire sortant, succession), grands partis figés par scrutin et décision
+ * « Votre place sur la liste » retirée (B-32). Pendant la beta, toute
  * évolution de l'état incrémente cette version, sans migration : les sauvegardes
  * des versions précédentes sont refusées (décision 0002).
  */
-export const SAVE_VERSION = 16;
+export const SAVE_VERSION = 17;
 /** Première version de la V1 et de la beta ; les précédentes sont des préversions (alpha). */
 export const FIRST_BETA_SAVE_VERSION = 2;
 /** Taille maximale d'une sauvegarde lue ou importée (octets UTF-8). */

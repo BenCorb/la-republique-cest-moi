@@ -109,6 +109,17 @@ export function readStat(context: ConditionContext, stat: StatId): number {
 			return context.campaigns.filter((campaign) => campaign.status === 'running').length;
 		case 'player.listNegotiable':
 			return negotiableCampaigns(context, context.turn).length;
+		case 'player.successorEligible': {
+			// Siège de la majorité municipale sous un maire en place (B-32).
+			const commune = context.world.commune;
+			const active = activeMandates(context.mandates);
+			const seated = active.some(
+				(mandate) =>
+					mandate.mandateId === 'mandate.municipal_councillor' && mandate.side === 'majority'
+			);
+			const mayor = active.some((mandate) => mandate.mandateId === 'mandate.mayor');
+			return commune && commune.mayorId !== null && seated && !mayor ? 1 : 0;
+		}
 		case 'player.exposure':
 			return context.player.exposure;
 		case 'player.activists':

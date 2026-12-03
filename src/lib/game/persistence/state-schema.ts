@@ -124,11 +124,14 @@ const politicalChange = z.discriminatedUnion('kind', [
 	z.strictObject({ kind: z.literal('crisis'), turns: int, anger: int }),
 	z.strictObject({ kind: z.literal('campaignAdvance'), campaignId: id, cents: int }),
 	z.strictObject({ kind: z.literal('listRank'), campaignId: id, from: int, to: int }),
+	z.strictObject({ kind: z.literal('successorClaim'), delta: int }),
 	z.strictObject({
-		kind: z.literal('listPlacement'),
-		campaignId: id,
-		decision: z.enum(['lead', 'stay']),
-		rank: int
+		kind: z.literal('mayorSuccession'),
+		departedId: id,
+		reason: z.enum(['retired', 'senate', 'dead']),
+		successorId: id.nullable(),
+		playerScore: int.nullable(),
+		rivalScore: int
 	}),
 	z.strictObject({ kind: z.literal('hired'), characterId: id, postId: id }),
 	z.strictObject({
@@ -603,7 +606,24 @@ export const gameStateSchema: z.ZodType<GameState> = z.strictObject({
 		press: z.strictObject({
 			usedHeadlines: z.record(text, z.array(id)),
 			recentAngles: z.array(text)
-		})
+		}),
+		commune: z
+			.strictObject({
+				colourId: id,
+				colourPartyId: id.nullable(),
+				leanings: z.record(id, int),
+				mayorId: id.nullable(),
+				mayorPartyId: id.nullable(),
+				mayorSince: int,
+				lastElection: z.strictObject({
+					turn: int,
+					shares: z.array(z.strictObject({ partyId: id.nullable(), percent: int }))
+				}),
+				successorClaim: int,
+				rivalClaim: int,
+				mayorStandsDown: z.boolean()
+			})
+			.optional()
 	}),
 	characters: z.record(
 		id,
@@ -655,6 +675,7 @@ export const gameStateSchema: z.ZodType<GameState> = z.strictObject({
 			shares: z.array(z.strictObject({ partyId: id, percent: int })).nullable(),
 			winnerPartyId: id.nullable(),
 			cancelReason: text.nullable(),
+			bigParties: z.array(id).nullable(),
 			report: ballotReport.nullable()
 		})
 	),
@@ -694,7 +715,6 @@ export const gameStateSchema: z.ZodType<GameState> = z.strictObject({
 			reason: text.nullable(),
 			role: z.enum(['head', 'colistier']),
 			listRank: int,
-			placementPending: z.boolean(),
 			resultTurn: int.nullable()
 		})
 	),

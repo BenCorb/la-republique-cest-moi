@@ -26,7 +26,16 @@ import {
 } from '../content/types.ts';
 import { ageAt, formatTurn, type Turn } from './calendar.ts';
 import { addRelation, generatePerson, meet, sortedIds } from './characters.ts';
-import { hashSeed, nextInt, type RngState } from './random.ts';
+import { createRng, hashSeed, nextInt, type RngState } from './random.ts';
+import {
+	afterMunicipal,
+	bigPartyIds,
+	drawStandDown,
+	runningMayor,
+	localShares,
+	mayorDeparture,
+	successionScore
+} from './commune.ts';
 import { localRivalModifier } from './territory.ts';
 import { resolvePartyCareer } from './party.ts';
 import { drawMerge, mergeOffers, type MergeContext } from './merges.ts';
@@ -39,7 +48,9 @@ import {
 	independentRank,
 	listStanding,
 	negotiatedRank,
+	anchoredContest,
 	contestDrafts,
+	contestVolatility,
 	contestRules,
 	effectiveSystem,
 	listSystem,
@@ -107,8 +118,74 @@ function newBallot(
 		shares: null,
 		winnerPartyId: null,
 		cancelReason: null,
+		bigParties: null,
 		report: null
 	};
+}
+
+/** Scrutin de liste local (municipales) : poids local des partis, règles d'accès à la tête (B-32). */
+export function localListElection(definition: ElectionDefinition | undefined): boolean {
+	return definition !== undefined && anchoredContest(definition);
+}
+
+/**
+ * Ouverture des campagnes (B-32) : à `alertLeadTurns` trimestres d'une
+ * municipale, les grands partis du scrutin sont figés d'après les forces
+ * nationales du moment ; ils ne bougent plus jusqu'au vote.
+ */
+export function openCampaigns(
+	ballots: readonly Ballot[],
+	world: Pick<WorldState, 'parties'>,
+	turn: Turn,
+	content: Content
+): Ballot[] {
+	const lead = content.balance.elections.alertLeadTurns;
+	return ballots.map((ballot) =>
+		ballot.status === 'scheduled' &&
+		ballot.bigParties === null &&
+		ballot.turn - lead <= turn &&
+		localListElection(content.elections[ballot.electionId])
+			? { ...ballot, bigParties: bigPartyIds(world, content) }
+			: ballot
+	);
+}
+
+/**
+ * Ouverture des campagnes à la frontière (B-32) : grands partis figés et, à
+ * l'ouverture d'une municipale, annonce du maire qui ne se représente pas.
+ */
+export function openCampaignsAt(
+	ballots: readonly Ballot[],
+	world: WorldState,
+	characters: Readonly<Record<string, Character>>,
+	turn: Turn,
+	seed: string,
+	content: Content
+): { ballots: Ballot[]; world: WorldState } {
+	const opened = openCampaigns(ballots, world, turn, content);
+	const fresh = opened.find(
+		(ballot, index) => ballot.bigParties !== null && ballots[index]?.bigParties === null
+	);
+	if (!fresh || !world.commune) return { ballots: opened, world };
+	return {
+		ballots: opened,
+		world: {
+			...world,
+			commune: {
+				...world.commune,
+				mayorStandsDown: drawStandDown(world.commune, characters, fresh.turn, seed, content)
+			}
+		}
+	};
+}
+
+/** Grands partis d'un scrutin : figés à l'ouverture de la campagne, sinon ceux du moment. */
+export function ballotBigParties(
+	ballot: Pick<Ballot, 'bigParties'>,
+	world: Pick<WorldState, 'parties'> | null,
+	content: Content
+): readonly string[] {
+	return ballot.bigParties ?? (world ? bigPartyIds(world, content) : []);
 }
 
 /** Première échéance régulière de chaque type d'élection, au plus tôt au trimestre de départ. */
@@ -441,18 +518,33 @@ export function applyCareerEffect(
 			if (target === null || candidacyIssue(target, parts, player, turn, content, role)) {
 				return { parts, changes: [] };
 			}
-			const ballot = parts.ballots.find((entry) => entry.ballotId === target)!;
-			const apparatus = player.supports[content.balance.campaigns.apparatusGroup] ?? 0;
+			const opened = world ? openCampaigns(parts.ballots, world, turn, content) : parts.ballots;
+			const frozen = opened.find((entry) => entry.ballotId === target)!;
+			// La campagne s'ouvre au plus tard à la déclaration : les grands partis sont figés.
+			const ballot =
+				frozen.bigParties === null &&
+				world &&
+				localListElection(content.elections[frozen.electionId])
+					? { ...frozen, bigParties: bigPartyIds(world, content) }
+					: frozen;
+			const declaredParts: CareerParts = {
+				...parts,
+				ballots: opened.map((entry) => (entry.ballotId === ballot.ballotId ? ballot : entry))
+			};
 			const definition = content.elections[ballot.electionId]!;
-			// Encarté sans l'appui suffisant pour conduire la liste : le parti tranche
-			// en fin de trimestre ; refusé, le joueur choisira au trimestre suivant
-			// (place sur la liste du parti, dissidence ou renoncement).
-			if (
-				role === 'head' &&
-				player.partyId !== null &&
-				apparatus < content.balance.campaigns.investitureMinApparatus
-			) {
-				return requestParty(parts, ballot, player.partyId, turn);
+			const headIssue =
+				role === 'head' && player.partyId !== null
+					? listHeadIssue(ballot.electionId, player, content, {
+							ballot,
+							mandates: parts.mandates,
+							world
+						})
+					: null;
+			// Encarté à qui le parti ne confie pas la tête (appareil, grand parti, maire
+			// sortant) : le parti tranche en fin de trimestre ; refusé, le joueur choisira
+			// au trimestre suivant (place sur la liste du parti, dissidence ou renoncement).
+			if (role === 'head' && player.partyId !== null && headIssue !== null) {
+				return requestParty(declaredParts, ballot, player.partyId, turn);
 			}
 			// Sans parti, une place sur la liste divers sans étiquette si le scrutin en a une.
 			const independent =
@@ -474,8 +566,7 @@ export function applyCareerEffect(
 				invested:
 					role === 'colistier'
 						? player.partyId !== null && player.partyId === listPartyId
-						: player.partyId !== null &&
-							apparatus >= content.balance.campaigns.investitureMinApparatus,
+						: player.partyId !== null && headIssue === null,
 				preparation: 0,
 				advanceCents: 0,
 				opponentId: null,
@@ -498,19 +589,12 @@ export function applyCareerEffect(
 								influence,
 								listPartyId,
 								content,
-								world ? partyShareOf(world, listPartyId) : null
+								world ? listHopePercent(definition, listPartyId, world, content) : null
 							),
-				// Sur la liste de son parti, hors investiture nationale : le joueur
-				// choisira au trimestre suivant entre la tête de liste et cette place.
-				placementPending:
-					role === 'colistier' &&
-					!definition.investiture &&
-					player.partyId !== null &&
-					player.partyId === listPartyId,
 				resultTurn: null
 			};
 			return {
-				parts: { ...parts, campaigns: [...parts.campaigns, campaign] },
+				parts: { ...declaredParts, campaigns: [...declaredParts.campaigns, campaign] },
 				changes: [
 					{
 						kind: 'candidacy',
@@ -750,12 +834,6 @@ export function careerEffectIssue(
 		return listSystem(effectiveSystem(definition, player.territory, content))
 			? null
 			: 'Scrutin à un seul candidat par parti : pas de liste à rejoindre.';
-	}
-	if (effect.op === 'listPlacement' && effect.decision === 'lead') {
-		const campaign = pendingPlacement(parts);
-		return campaign && player && content
-			? listHeadIssue(campaign.electionId, player, content)
-			: null;
 	}
 	if (effect.op === 'appointment') {
 		if (effect.decision === 'decline' || !parts.appointment) return null;
@@ -1012,14 +1090,25 @@ function assignOpponent(
 	const independent =
 		campaign.partyId === null && independentListWeight(definition, player.territory, content) > 0;
 	const duel = independent && campaign.role === 'head';
+	// Le maire qui ne se représente pas n'affronte personne (B-32).
+	const retired =
+		anchoredContest(definition) && world.commune?.mayorStandsDown ? world.commune.mayorId : null;
 	const fits = (id: string | null): boolean => {
 		const character = id ? characters[id] : undefined;
 		return (
 			character !== undefined &&
+			character.id !== retired &&
 			canOppose(character, ballot, player, engaged, content) &&
 			(!independent || (character.partyId === null) === duel)
 		);
 	};
+	// Aux municipales (B-32), le maire sortant d'un autre bord est l'adversaire désigné.
+	const mayorId = anchoredContest(definition)
+		? (runningMayor(world.commune, characters)?.id ?? null)
+		: null;
+	if (mayorId && fits(mayorId) && characters[mayorId]?.partyId !== campaign.partyId) {
+		return { opponentId: mayorId, characters, rng };
+	}
 	const previous = [...career.campaigns]
 		.reverse()
 		.find(
@@ -1092,22 +1181,37 @@ export function campaignPoll(
 	const incumbent = activeMandates(mandates).some(
 		(mandate) => mandate.mandateId === definition.grants
 	);
+	const local = contestSetting(definition, shares, world, characters, content);
 	const entry = playerEntry(
 		campaign,
-		shares,
+		local.shares,
 		incumbent,
-		{ player, career: { mandates, campaigns }, characters },
+		{
+			player,
+			career: { mandates, campaigns },
+			characters,
+			mayorId: world.commune?.mayorId ?? null
+		},
 		content,
 		true
 	);
-	const drafts = contestDrafts({ definition, shares, territory: player.territory, entry }, content);
+	const drafts = contestDrafts(
+		{
+			definition,
+			shares: local.shares,
+			territory: player.territory,
+			entry,
+			incumbent: local.incumbent
+		},
+		content
+	);
 	const mine = drafts.findIndex((draft) =>
 		campaign.role === 'head' ? draft.player : !draft.player && draft.partyId === campaign.partyId
 	);
 	if (mine < 0) return { min: 0, max: 0 };
 	// Un collaborateur qui sonde l'électorat resserre la fourchette selon sa compétence.
 	const volatility = Math.round(
-		content.balance.campaigns.volatility *
+		contestVolatility(definition, content) *
 			(pollingCompetence === null ? 1 : Math.max(0.25, 1 - pollingCompetence / 150))
 	);
 	const share = (sign: 1 | -1): number => {
@@ -1205,7 +1309,8 @@ export function resolveDeadlines(
 		resources.influence,
 		turn,
 		currentRng,
-		content
+		content,
+		currentWorld
 	);
 	career = investiture.career;
 	currentRng = investiture.rng;
@@ -1240,10 +1345,28 @@ export function resolveDeadlines(
 		};
 	}
 
+	// 0 quinquies. Commune (B-32) : départ du maire en cours de mandat, succession.
+	const succession = resolveSuccession(
+		{ world: currentWorld, player, career, characters, relationships },
+		turn,
+		currentRng.seed,
+		content
+	);
+	currentWorld = succession.world;
+	career = succession.career;
+	characters = succession.characters;
+	const successionChanges = succession.changes;
+
 	// 0 bis. Adversaires : attribués ou remplacés si l'adversaire a quitté la vie publique.
 	for (const campaign of runningCampaigns(career.campaigns)) {
 		const current = campaign.opponentId ? characters[campaign.opponentId] : undefined;
-		if (current && current.status === 'active') continue;
+		// Le maire qui ne se représente pas laisse la place d'adversaire (B-32).
+		const retiring =
+			current !== undefined &&
+			currentWorld.commune?.mayorStandsDown === true &&
+			current.id === currentWorld.commune.mayorId &&
+			anchoredContest(content.elections[campaign.electionId]!);
+		if (current && current.status === 'active' && !retiring) continue;
 		const assigned = assignOpponent(
 			campaign,
 			career,
@@ -1276,17 +1399,28 @@ export function resolveDeadlines(
 		);
 		return ballot ? [ballot] : [];
 	});
+	// Ouverture des campagnes du trimestre suivant (B-32) : grands partis, maire qui raccroche.
+	const opening = (): { career: CareerParts; world: WorldState } => {
+		const opened = openCampaignsAt(
+			career.ballots,
+			currentWorld,
+			characters,
+			turn + 1,
+			currentRng.seed,
+			content
+		);
+		return { career: { ...career, ballots: opened.ballots }, world: opened.world };
+	};
 	if (due.length === 0) {
 		return {
-			world: currentWorld,
 			player,
 			resources,
-			career,
 			characters,
 			relationships,
 			rng: currentRng,
+			...opening(),
 			record: {
-				mandates: [...investiture.changes, ...party.changes],
+				mandates: [...investiture.changes, ...party.changes, ...successionChanges],
 				ballots: [],
 				campaigns: [],
 				people,
@@ -1296,7 +1430,11 @@ export function resolveDeadlines(
 		};
 	}
 
-	const mandateChanges: PoliticalChange[] = [...investiture.changes, ...party.changes];
+	const mandateChanges: PoliticalChange[] = [
+		...investiture.changes,
+		...party.changes,
+		...successionChanges
+	];
 	const campaignRecords: DeadlinesRecord['campaigns'][number][] = [];
 	const runoffs: string[] = [];
 
@@ -1384,25 +1522,47 @@ export function resolveDeadlines(
 				? INELIGIBLE
 				: eligibilityIssue(ballot, career, content)
 			: null;
+		// Municipales (B-32) : parts locales de la commune et maire sortant à la tête de sa liste.
+		const local = contestSetting(definition, shares, currentWorld, characters, content);
 		const entry =
 			campaign && !issue
 				? playerEntry(
 						campaign,
-						shares,
+						local.shares,
 						outgoing.has(definition.grants),
-						{ player, career, characters },
+						{ player, career, characters, mayorId: currentWorld.commune?.mayorId ?? null },
 						content
 					)
 				: null;
 		const rules = contestRules(definition, player.territory, content);
 		const contest = runFirstRound(
-			{ definition, shares, territory: player.territory, entry },
+			{
+				definition,
+				shares: local.shares,
+				territory: player.territory,
+				entry,
+				incumbent: local.incumbent
+			},
 			rules,
 			currentRng,
 			content
 		);
 		currentRng = contest.rng;
 		const report = contest.report;
+		// Nouveau maire dès le premier tour ; après un second tour, à la décision du joueur.
+		if (local.anchored && currentWorld.commune && report.stage === 'final') {
+			const elected = afterMunicipal(
+				currentWorld.commune,
+				report,
+				playerHeadsWinner(report),
+				characters,
+				turn,
+				currentRng.seed,
+				content
+			);
+			currentWorld = { ...currentWorld, commune: elected.commune };
+			characters = elected.characters;
+		}
 		if (campaign && report.stage === 'runoff_pending') {
 			runoffs.push(campaign.campaignId);
 		} else if (campaign) {
@@ -1444,10 +1604,9 @@ export function resolveDeadlines(
 	}
 
 	return {
-		world: currentWorld,
+		...opening(),
 		player,
 		resources,
-		career,
 		characters,
 		relationships,
 		rng: currentRng,
@@ -1460,6 +1619,233 @@ export function resolveDeadlines(
 			investitures
 		}
 	};
+}
+
+// ---------------------------------------------------------------------------
+// Commune : parts locales, maire sortant, succession (B-32)
+// ---------------------------------------------------------------------------
+
+/**
+ * Cadre d'un scrutin sur le territoire du joueur : aux municipales, parts
+ * locales de la commune (poids local de chaque parti) et maire sortant à la
+ * tête de la liste de son parti ; ailleurs, les parts nationales.
+ */
+export function contestSetting(
+	definition: ElectionDefinition,
+	shares: readonly BallotShare[],
+	world: Pick<WorldState, 'commune'>,
+	characters: Readonly<Record<string, Character>>,
+	content: Content
+): {
+	anchored: boolean;
+	shares: BallotShare[];
+	incumbent: { id: string; partyId: string | null; bonus: number } | null;
+} {
+	if (!anchoredContest(definition))
+		return { anchored: false, shares: [...shares], incumbent: null };
+	const mayor = runningMayor(world.commune, characters);
+	return {
+		anchored: true,
+		shares: localShares(shares, world.commune),
+		incumbent: mayor
+			? { id: mayor.id, partyId: mayor.partyId, bonus: content.balance.campaigns.incumbentBonus }
+			: null
+	};
+}
+
+/**
+ * Parts de sièges qu'une liste peut espérer aux municipales, en % : la prime
+ * majoritaire plus sa part si son parti est en tête localement, sinon sa part.
+ * Sert à borner le pire rang d'un colistier (`colistierRank`).
+ */
+export function listHopePercent(
+	definition: ElectionDefinition,
+	partyId: string,
+	world: WorldState,
+	content: Content
+): number | null {
+	const national = content.partyIds.map((id) => ({
+		partyId: id,
+		percent: partyShareOf(world, id)
+	}));
+	if (!anchoredContest(definition)) return partyShareOf(world, partyId);
+	// Un grand parti a des places à revendre : le débutant peut être relégué loin.
+	if (bigPartyIds(world, content).includes(partyId)) return null;
+	const local = localShares(national, world.commune);
+	const share = local.find((entry) => entry.partyId === partyId)?.percent ?? 0;
+	const leads = local[0]?.partyId === partyId;
+	const bonus = definition.bonusSeatsPercent;
+	return leads ? Math.round(bonus + (share * (100 - bonus)) / 100) : share;
+}
+
+/** Siège du joueur dans la majorité municipale (hors mairie) et son rang sur la liste élue. */
+function majorityCouncillor(
+	career: Pick<CareerParts, 'mandates' | 'campaigns' | 'ballots'>,
+	definition: ElectionDefinition
+): { rank: number } | null {
+	const active = activeMandates(career.mandates);
+	if (
+		definition.headGrant &&
+		active.some((mandate) => mandate.mandateId === definition.headGrant)
+	) {
+		return null;
+	}
+	const seat = active.find(
+		(mandate) => mandate.mandateId === definition.grants && mandate.side === 'majority'
+	);
+	if (!seat) return null;
+	const won = [...career.campaigns]
+		.reverse()
+		.find((campaign) => campaign.electionId === definition.id && campaign.status === 'won');
+	const report = won
+		? career.ballots.find((ballot) => ballot.ballotId === won.ballotId)?.report
+		: null;
+	return { rank: report?.playerRank ?? won?.listRank ?? Number.MAX_SAFE_INTEGER };
+}
+
+/** Score du joueur pour succéder au maire, ou `null` s'il ne siège pas dans la majorité. */
+export function playerSuccessionScore(
+	parts: {
+		readonly world: Pick<WorldState, 'commune'>;
+		readonly player: PlayerState;
+		readonly career: Pick<CareerParts, 'mandates' | 'campaigns' | 'ballots'>;
+		readonly relationships: Readonly<Record<string, Relationship>>;
+	},
+	content: Content
+): number | null {
+	const commune = parts.world.commune;
+	const definition = Object.values(content.elections).find((entry) => anchoredContest(entry));
+	if (!commune || !definition || commune.mayorId === null) return null;
+	const seat = majorityCouncillor(parts.career, definition);
+	if (!seat) return null;
+	return successionScore(
+		seat.rank,
+		seatsFor(definition, parts.player.territory, content),
+		parts.player.supports[content.balance.campaigns.apparatusGroup] ?? 0,
+		parts.relationships[commune.mayorId]?.attitude ?? 0,
+		commune.successorClaim,
+		content
+	);
+}
+
+/**
+ * Départ du maire en cours de mandat (retraite, Sénat, décès) : le conseil élit
+ * le membre de la majorité le mieux placé, le joueur s'il y siège et devance le
+ * premier adjoint, sinon ce dernier, un nouveau venu du parti du maire. Rien à
+ * l'approche d'une municipale (`departureQuietTurns`).
+ */
+function resolveSuccession(
+	parts: {
+		readonly world: WorldState;
+		readonly player: PlayerState;
+		readonly career: CareerParts;
+		readonly characters: Readonly<Record<string, Character>>;
+		readonly relationships: Readonly<Record<string, Relationship>>;
+	},
+	turn: Turn,
+	seed: string,
+	content: Content
+): {
+	world: WorldState;
+	career: CareerParts;
+	characters: Readonly<Record<string, Character>>;
+	changes: PoliticalChange[];
+} {
+	const unchanged = { ...parts, changes: [] };
+	const commune = parts.world.commune;
+	const rules = content.territory.commune;
+	const definition = Object.values(content.elections).find((entry) => anchoredContest(entry));
+	if (!commune || !rules || !definition || commune.mayorId === null) return unchanged;
+	const next = scheduledBallot(parts.career.ballots, definition.id);
+	const reason = mayorDeparture(commune, parts.characters, turn, next?.turn ?? null, seed, content);
+	if (reason === null) return unchanged;
+	const departedId = commune.mayorId;
+	const departed = parts.characters[departedId]!;
+	let characters: Readonly<Record<string, Character>> =
+		departed.status === 'active' && reason !== 'senate'
+			? {
+					...parts.characters,
+					[departedId]: {
+						...departed,
+						status: reason === 'dead' ? 'dead' : 'retired',
+						leftTurn: turn + 1
+					}
+				}
+			: parts.characters;
+	const score = playerSuccessionScore(parts, content);
+	let career = parts.career;
+	const changes: PoliticalChange[] = [];
+	let world: WorldState;
+	let rng = createRng(`${seed}#successeur#${turn}`);
+	const rival = nextInt(rng, rules.succession.rival.min, rules.succession.rival.max);
+	rng = rival.rng;
+	if (score !== null && score >= commune.rivalClaim && definition.headGrant) {
+		const granted = applyCareerEffect(
+			{ op: 'grantMandate', mandate: definition.headGrant },
+			career,
+			turn + 1,
+			null,
+			content,
+			parts.player
+		);
+		career = granted.parts;
+		changes.push(...granted.changes);
+		world = {
+			...parts.world,
+			commune: {
+				...commune,
+				mayorId: null,
+				mayorPartyId: parts.player.partyId,
+				mayorSince: turn + 1,
+				successorClaim: 0,
+				rivalClaim: rival.value
+			}
+		};
+		changes.unshift({
+			kind: 'mayorSuccession',
+			departedId,
+			reason,
+			successorId: null,
+			playerScore: score,
+			rivalScore: commune.rivalClaim
+		});
+		return { world, career, characters, changes };
+	}
+	const deputy = generatePerson(
+		{
+			tags: ['politician', 'mayor'],
+			epithet: null,
+			renewal: null,
+			partyId: commune.mayorPartyId,
+			minAge: rules.mayorAge.min,
+			maxAge: rules.mayorAge.max,
+			successorOf: departedId
+		},
+		turn + 1,
+		characters,
+		rng,
+		content
+	);
+	characters = { ...characters, [deputy.character.id]: deputy.character };
+	world = {
+		...parts.world,
+		commune: {
+			...commune,
+			mayorId: deputy.character.id,
+			mayorSince: turn + 1,
+			successorClaim: 0,
+			rivalClaim: rival.value
+		}
+	};
+	changes.push({
+		kind: 'mayorSuccession',
+		departedId,
+		reason,
+		successorId: deputy.character.id,
+		playerScore: score,
+		rivalScore: commune.rivalClaim
+	});
+	return { world, career, characters, changes };
 }
 
 // ---------------------------------------------------------------------------
@@ -1488,6 +1874,8 @@ export function playerEntry(
 		readonly player: PlayerState;
 		readonly career: Pick<CareerParts, 'mandates' | 'campaigns'>;
 		readonly characters: Readonly<Record<string, Character>>;
+		/** Maire sortant (B-32), prime du sortant quand il est l'adversaire nommé. */
+		readonly mayorId?: string | null;
 	},
 	content: Content,
 	knownOnly = false
@@ -1496,25 +1884,36 @@ export function playerEntry(
 	const balance = content.balance.campaigns;
 	const contests = content.balance.elections.contests;
 	const partyPercent = shares.find((share) => share.partyId === campaign.partyId)?.percent ?? 0;
+	const anchored = anchoredContest(definition);
+	// Aux municipales (B-32), la préparation du colistier pèse comme celle d'une tête de liste.
+	const preparationPercent = anchored
+		? contests.local.headPreparationPercent
+		: balance.preparationWeightPercent;
 	const weight =
 		campaign.role === 'colistier'
 			? (Math.min(campaign.preparation, balance.preparationCap) *
-					balance.preparationWeightPercent *
+					preparationPercent *
 					contests.colistierPreparationPercent) /
 					10000 +
 				(parts.player.popularity * contests.colistierPopularityPercent) / 100
-			: campaignScore(
-					campaign,
-					parts.player.popularity,
-					parts.player.activists,
-					partyPercent,
-					incumbent,
-					content
-				) +
-				(definition.system === 'senate'
-					? contests.grandElectorBonus * localMandates(parts.career.mandates, content)
-					: 0);
+			: anchored
+				? localHeadScore(campaign, parts.player, incumbent, content)
+				: campaignScore(
+						campaign,
+						parts.player.popularity,
+						parts.player.activists,
+						partyPercent,
+						incumbent,
+						content
+					) +
+					(definition.system === 'senate'
+						? contests.grandElectorBonus * localMandates(parts.career.mandates, content)
+						: 0);
 	const opponent = campaign.opponentId ? parts.characters[campaign.opponentId] : undefined;
+	const strength = opponent
+		? opponentStrength(campaign, parts.characters, parts.career.campaigns, content, knownOnly) +
+			localRivalModifier(parts.player.territory, campaign.electionId, content)
+		: 0;
 	return {
 		campaign,
 		weight,
@@ -1522,17 +1921,42 @@ export function playerEntry(
 			? {
 					id: opponent.id,
 					partyId: opponent.partyId,
-					weight:
-						opponentStrength(
-							campaign,
-							parts.characters,
-							parts.career.campaigns,
-							content,
-							knownOnly
-						) + localRivalModifier(parts.player.territory, campaign.electionId, content)
+					// Aux municipales, la valeur propre de la tête adverse (expérience, traits,
+					// taille de la commune, prime du maire sortant) s'ajoute au poids local de sa liste.
+					weight: anchored
+						? strength -
+							definition.rivalStrength +
+							(opponent.id === parts.mayorId ? balance.incumbentBonus : 0)
+						: strength
 				}
 			: null
 	};
+}
+
+/**
+ * Campagne d'une tête de liste aux municipales (B-32) : une part de sa
+ * popularité et de sa préparation plafonnée, la prime du sortant, moins la
+ * pénalité de mobilisation. S'ajoute au poids local de son parti s'il est investi.
+ */
+export function localHeadScore(
+	campaign: Campaign,
+	player: Pick<PlayerState, 'popularity' | 'activists'>,
+	incumbent: boolean,
+	content: Content
+): number {
+	const balance = content.balance.campaigns;
+	const local = content.balance.elections.contests.local;
+	return (
+		Math.round(
+			(player.popularity * local.headPopularityPercent +
+				Math.min(campaign.preparation, balance.preparationCap) * local.headPreparationPercent) /
+				100 +
+				(incumbent ? balance.incumbentBonus : 0)
+		) -
+		Math.round(
+			(mobilizationPenalty(campaign, player.activists, content) * local.mobilizationPercent) / 100
+		)
+	);
 }
 
 /** Parties de l'état touchées par le jugement d'une candidature. */
@@ -1960,7 +2384,6 @@ function headCampaign(
 		reason: null,
 		role: 'head',
 		listRank: 1,
-		placementPending: false,
 		resultTurn: null
 	};
 }
@@ -1995,20 +2418,49 @@ function requestParty(
 	};
 }
 
+/** Ce que la règle d'accès à la tête d'une liste municipale lit de la partie (B-32). */
+export interface HeadContext {
+	readonly ballot: Pick<Ballot, 'bigParties'>;
+	readonly mandates: readonly MandateInstance[];
+	readonly world: Pick<WorldState, 'parties' | 'commune'> | null;
+}
+
 /**
  * Raison pour laquelle le parti ne confie pas la tête de sa liste au joueur,
- * ou `null` : scrutin de liste sans investiture nationale et appui suffisant
- * de l'appareil (le même seuil que pour conduire sa liste d'emblée).
+ * ou `null` : scrutin de liste sans investiture nationale et appui suffisant de
+ * l'appareil. Aux municipales (B-32), le maire sortant du parti garde sa liste,
+ * et un grand parti (figé à l'ouverture de la campagne) ne la confie pas à un
+ * inconnu : il faut siéger au conseil municipal.
  */
 export function listHeadIssue(
 	electionId: string,
 	player: Pick<PlayerState, 'supports' | 'partyId'>,
-	content: Content
+	content: Content,
+	context: HeadContext | null = null
 ): string | null {
 	const definition = content.elections[electionId];
 	if (!definition) return `Élection inconnue : ${electionId}.`;
 	if (player.partyId === null) return 'Il faut être membre du parti de la liste.';
 	if (definition.investiture) return 'Ici, la tête de liste passe par l’investiture nationale.';
+	if (context && localListElection(definition)) {
+		const commune = context.world?.commune;
+		if (
+			commune &&
+			commune.mayorId !== null &&
+			!commune.mayorStandsDown &&
+			commune.mayorPartyId === player.partyId
+		) {
+			return 'Le maire sortant, de votre parti, conduit la liste : la tête ne se libérera qu’à son départ.';
+		}
+		const big = ballotBigParties(context.ballot, context.world, content).includes(player.partyId);
+		const sortant = activeMandates(context.mandates).some(
+			(mandate) => mandate.mandateId === definition.grants
+		);
+		if (big && !sortant) {
+			const party = content.parties[player.partyId]?.acronym ?? player.partyId;
+			return `Grand parti, le ${party} ne confie pas sa liste à un inconnu : il faut siéger au conseil municipal.`;
+		}
+	}
 	const apparatus = player.supports[content.balance.campaigns.apparatusGroup] ?? 0;
 	const need = content.balance.campaigns.investitureMinApparatus;
 	return apparatus >= need
@@ -2039,7 +2491,7 @@ export function partyListOffer(
 		influence,
 		partyId,
 		content,
-		world ? partyShareOf(world, partyId) : null
+		world ? listHopePercent(definition, partyId, world, content) : null
 	);
 }
 
@@ -2054,7 +2506,8 @@ function resolveInvestitures(
 	influence: number,
 	turn: Turn,
 	rng: RngState,
-	content: Content
+	content: Content,
+	world: WorldState | null = null
 ): {
 	career: CareerParts;
 	rng: RngState;
@@ -2091,16 +2544,25 @@ function resolveInvestitures(
 					? appraisal.factors.filter((factor) => !factor.favorable).map((factor) => factor.label)
 					: ['votre candidature n’est plus recevable'];
 		} else {
-			// Tête d'une liste locale : l'appui de l'appareil en fin de trimestre, sans tirage.
-			granted = open && listHeadIssue(request.electionId, player, content) === null;
+			// Tête d'une liste locale : appui de l'appareil, grand parti et maire sortant
+			// (B-32), en fin de trimestre, sans tirage.
+			const issue = listHeadIssue(
+				request.electionId,
+				player,
+				content,
+				ballot ? { ballot, mandates: parts.mandates, world } : null
+			);
+			granted = open && issue === null;
 			const apparatus = player.supports[content.balance.campaigns.apparatusGroup] ?? 0;
 			reasons = granted
 				? []
-				: open
-					? [
-							`l’appareil ne vous suit pas pour conduire la liste (appui ${apparatus}, il en faut ${content.balance.campaigns.investitureMinApparatus})`
-						]
-					: ['votre candidature n’est plus recevable'];
+				: !open
+					? ['votre candidature n’est plus recevable']
+					: issue?.startsWith('Il faut l’appui')
+						? [
+								`l’appareil ne vous suit pas pour conduire la liste (appui ${apparatus}, il en faut ${content.balance.campaigns.investitureMinApparatus})`
+							]
+						: [issue!.charAt(0).toLowerCase() + issue!.slice(1).replace(/\.$/u, '')];
 		}
 		const status: InvestitureRequest['status'] = granted ? 'granted' : 'refused';
 		parts = {
@@ -2200,44 +2662,5 @@ export function decideInvestiture(
 				: status === 'renounced'
 					? Math.ceil(rules.dissidentApparatus / 3)
 					: 0
-	};
-}
-
-/** Place de colistier sur la liste de son parti en attente de décision, sinon `null`. */
-export function pendingPlacement(parts: Pick<CareerParts, 'campaigns'>): Campaign | null {
-	return runningCampaigns(parts.campaigns).find((campaign) => campaign.placementPending) ?? null;
-}
-
-/**
- * Décision sur une place demandée sur la liste de son parti : en prendre la
- * tête si l'appareil suit (investi, rang 1), ou garder la place proposée.
- */
-export function decidePlacement(
-	parts: CareerParts,
-	decision: 'lead' | 'stay',
-	player: Pick<PlayerState, 'supports' | 'partyId'>,
-	content: Content
-): { parts: CareerParts; changes: PoliticalChange[] } {
-	const campaign = pendingPlacement(parts);
-	if (!campaign) return { parts, changes: [] };
-	const lead = decision === 'lead' && listHeadIssue(campaign.electionId, player, content) === null;
-	const updated: Campaign = lead
-		? { ...campaign, role: 'head', listRank: 1, invested: true, placementPending: false }
-		: { ...campaign, placementPending: false };
-	return {
-		parts: {
-			...parts,
-			campaigns: parts.campaigns.map((entry) =>
-				entry.campaignId === campaign.campaignId ? updated : entry
-			)
-		},
-		changes: [
-			{
-				kind: 'listPlacement',
-				campaignId: campaign.campaignId,
-				decision: lead ? 'lead' : 'stay',
-				rank: updated.listRank
-			}
-		]
 	};
 }

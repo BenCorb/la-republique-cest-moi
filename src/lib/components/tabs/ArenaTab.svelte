@@ -14,14 +14,15 @@
 	import PledgesBoard from '#lib/components/career/PledgesBoard.svelte';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
 	import type { ArenaView } from '#lib/game/app/view-model.ts';
+	import CommunePanel from './CommunePanel.svelte';
 	import Tile from './Tile.svelte';
 
 	/**
 	 * Onglet d'une arène électorale (chantier B-30) : la commune, la région, le
 	 * Parlement ou le Gouvernement. Ses scrutins et campagnes, ses promesses en cours,
 	 * puis ses mandats, en cartes ; chaque carte ouvre sa fiche. La commune s'ouvre sur
-	 * son panneau d'entrée de ville : c'est là que viendront sa couleur politique et
-	 * son maire sortant (chantiers B-32 et B-33).
+	 * son panneau d'entrée de ville, sa couleur politique, son maire sortant et son
+	 * rapport de forces (B-32).
 	 */
 	interface Props {
 		session: GameSession;
@@ -48,25 +49,39 @@
 					wide
 					bare
 				>
-					<div class="rc-panel flex flex-wrap items-center gap-x-6 gap-y-3" data-testid="commune">
-						<!-- Panneau d'entrée d'agglomération : la commune est l'arène de départ. -->
-						<p class="town-sign" aria-label="Commune : {view.territory.town}">
-							<span>{view.territory.town}</span>
-						</p>
-						<div class="flex min-w-0 flex-1 flex-col gap-1 text-sm">
-							<p class="font-semibold text-ink">
-								{view.territory.description
-									.charAt(0)
-									.toUpperCase()}{view.territory.description.slice(1)}
+					<div class="rc-panel" data-testid="commune">
+						<div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+							<!-- Panneau d'entrée d'agglomération : la commune est l'arène de départ. -->
+							<p class="town-sign" aria-label="Commune : {view.territory.town}">
+								<span>{view.territory.town}</span>
 							</p>
-							{#if municipal}
-								<p class="text-muted" data-testid="commune-next">
-									Prochaines municipales au {municipal.dateLabel}{municipal.campaign
-										? ' : vous êtes en campagne'
-										: ''}.
+							<div class="flex min-w-0 flex-1 flex-col gap-1 text-sm">
+								{#if view.commune}
+									<p
+										class="rc-display text-lg leading-tight text-ink"
+										data-testid="commune-colour-label"
+									>
+										{view.commune.colour}
+									</p>
+									<p class="text-ink">{view.commune.story}</p>
+								{/if}
+								<p class={view.commune ? 'text-muted' : 'font-semibold text-ink'}>
+									{view.territory.description
+										.charAt(0)
+										.toUpperCase()}{view.territory.description.slice(1)}.
 								</p>
-							{/if}
+								{#if municipal}
+									<p class="text-muted" data-testid="commune-next">
+										Prochaines municipales au {municipal.dateLabel}{municipal.campaign
+											? ' : vous êtes en campagne'
+											: ''}.
+									</p>
+								{/if}
+							</div>
 						</div>
+						{#if view.commune}
+							<CommunePanel commune={view.commune} />
+						{/if}
 					</div>
 				</Tile>
 			{/if}

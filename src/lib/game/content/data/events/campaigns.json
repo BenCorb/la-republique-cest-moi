@@ -49,44 +49,6 @@
 			]
 		},
 		{
-			"id": "election.list_place",
-			"category": "campaign",
-			"title": "Votre place sur la liste",
-			"text": "La tête de liste pressentie vous reçoit entre deux cartons d’affiches. Votre place est notée au crayon : rien n’est encore imprimé. Si l’appareil vous suit, la fédération vous laisserait conduire la liste vous-même ; sinon, il faudra vous contenter du rang proposé.",
-			"blocking": true,
-			"trigger": "followUp",
-			"weight": 0,
-			"priority": 44,
-			"cooldownTurns": 0,
-			"unique": false,
-			"actors": [],
-			"choices": [
-				{
-					"id": "lead",
-					"label": "Prendre la tête de liste",
-					"hints": ["Investi par le parti, en haut de l’affiche", "La campagne repose sur vous"],
-					"costs": [],
-					"effects": [{ "op": "listPlacement", "decision": "lead" }],
-					"outcome": [
-						"La tête de liste pressentie découvre dans la presse qu’elle « a souhaité passer la main ». Votre photo remplace la sienne sur l’affiche, en plus grand."
-					]
-				},
-				{
-					"id": "stay",
-					"label": "Garder la place proposée",
-					"hints": [
-						"Campagne collective, risques partagés",
-						"Place renégociable jusqu’au dépôt de la liste"
-					],
-					"costs": [],
-					"effects": [{ "op": "listPlacement", "decision": "stay" }],
-					"outcome": [
-						"Vous acceptez la place proposée avec le sourire de qui compte bien monter. La tête de liste vous remercie de votre « esprit d’équipe »."
-					]
-				}
-			]
-		},
-		{
 			"id": "election.runoff",
 			"category": "campaign",
 			"title": "Entre les deux tours",

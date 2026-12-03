@@ -61,6 +61,8 @@ export type EffectRange =
 	/** Candidature à la direction du parti et ralliements (P3-34). */
 	| { readonly kind: 'partyBid'; readonly posture: PartyPosture }
 	| { readonly kind: 'rally'; readonly value: number }
+	/** Poids gagné pour succéder au maire (B-32). */
+	| { readonly kind: 'successorClaim'; readonly value: number }
 	/** Poids sur la grande crise en cours (B-25). */
 	| { readonly kind: 'crisis'; readonly turns: number; readonly anger: number }
 	/** Décision d'entre-deux-tours (P3-29). */
@@ -68,7 +70,7 @@ export type EffectRange =
 	/** Investiture demandée, ou décision après un refus (P3-30). */
 	| {
 			readonly kind: 'investiture';
-			readonly decision: 'request' | 'dissident' | 'renounce' | 'join' | 'lead' | 'stay';
+			readonly decision: 'request' | 'dissident' | 'renounce' | 'join';
 	  }
 	| {
 			readonly kind: 'staff';
@@ -157,7 +159,7 @@ export type ResolvedEffect =
 	  }
 	| {
 			readonly kind: 'investiture';
-			readonly effect: Extract<Effect, { op: 'investitureDecision' | 'listPlacement' }>;
+			readonly effect: Extract<Effect, { op: 'investitureDecision' }>;
 			readonly rng: RngState;
 	  };
 
@@ -236,7 +238,6 @@ export function effectRange(effect: Effect): EffectRange {
 		case 'retire':
 			return { kind: 'retire' };
 		case 'investitureDecision':
-		case 'listPlacement':
 			return { kind: 'investiture', decision: effect.decision };
 		case 'hireStaff':
 			return { kind: 'staff', change: 'hire' };
@@ -290,6 +291,8 @@ export function effectRange(effect: Effect): EffectRange {
 			return { kind: 'partyBid', posture: effect.posture };
 		case 'rallySupport':
 			return { kind: 'rally', value: effect.value };
+		case 'claimSuccession':
+			return { kind: 'successorClaim', value: effect.value };
 		case 'steerCrisis':
 			return { kind: 'crisis', turns: effect.turns, anger: effect.anger };
 		case 'proposeReform':
@@ -320,6 +323,7 @@ export function resolveEffect(effect: Effect, rng: RngState): ResolvedEffect {
 		case 'giveInterview':
 		case 'partyBid':
 		case 'rallySupport':
+		case 'claimSuccession':
 		case 'steerCrisis':
 			return { kind: 'politics', effect, rng };
 		case 'proposeReform':
@@ -330,7 +334,6 @@ export function resolveEffect(effect: Effect, rng: RngState): ResolvedEffect {
 		case 'appointment':
 			return { kind: 'career', effect, rng };
 		case 'investitureDecision':
-		case 'listPlacement':
 			return { kind: 'investiture', effect, rng };
 		case 'addRelation':
 		case 'revealTraits':

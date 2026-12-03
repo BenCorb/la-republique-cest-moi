@@ -337,7 +337,6 @@ describe('scénario : catalogue réel', { timeout: LONG_SCENARIO_TIMEOUT }, () =
 				// Matignon renversé ou remercié (P3-36) : `tests/unit/government.test.ts`.
 				'mandate.evening_news_gaffe',
 				// Place demandée sur la liste de son parti : `tests/unit/list-placement.test.ts`.
-				'election.list_place',
 				// Élu au-dessus de son milieu (B-31) : `tests/unit/lifestyle-milieu.test.ts`.
 				'press.lifestyle_article'
 			]);

@@ -164,6 +164,8 @@ export const STAT_IDS = [
 	 * au-delà de la 2e place, candidatures pas encore closes.
 	 */
 	'player.listNegotiable',
+	/** 1 si le joueur siège dans la majorité municipale sous un maire en place (B-32), sinon 0. */
+	'player.successorEligible',
 	/** Nombre de collaborateurs en poste (P2-05). */
 	'player.staff',
 	/** 1 si le joueur vit en couple, sinon 0 (P2-08). */
@@ -315,6 +317,8 @@ export type Effect =
 	| { readonly op: 'retire' }
 	| { readonly op: 'appointment'; readonly decision: 'accept' | 'decline' }
 	| { readonly op: 'rallySupport'; readonly value: number }
+	/** Se poser en successeur du maire (B-32) : poids gagné pour la succession en cours de mandat. */
+	| { readonly op: 'claimSuccession'; readonly value: number }
 	/**
 	 * Pèse sur la grande crise en cours (B-25) : `turns` s'ajoute aux trimestres de
 	 * récession restants (négatif : reprise plus tôt), `anger` à la colère attisée
@@ -323,7 +327,6 @@ export type Effect =
 	| { readonly op: 'steerCrisis'; readonly turns: number; readonly anger: number }
 	| { readonly op: 'investitureDecision'; readonly decision: 'dissident' | 'renounce' | 'join' }
 	/** Place sur la liste de son parti : en prendre la tête (si l'appareil suit) ou la garder. */
-	| { readonly op: 'listPlacement'; readonly decision: 'lead' | 'stay' }
 	/** Préparation ajoutée à chaque campagne en cours. */
 	| { readonly op: 'prepareCampaign'; readonly value: number }
 	/**
@@ -1816,10 +1819,34 @@ export interface ContestsBalance {
 		readonly baseGainPercent: number;
 		readonly standingGainPercent: number;
 	};
+	/** Municipales : grands partis, poids local et campagne de la tête de liste (B-32). */
+	readonly local: LocalContestsBalance;
 	/** Événement bloquant de la décision d'entre-deux-tours (`followUp`). */
 	readonly runoffEvent: string;
 	/** Fusion proposée par le joueur entre les deux tours (B-15, D-01). */
 	readonly merge: MergeBalance;
+}
+
+/**
+ * Accès à la mairie (B-32, paquet N1 du 3 décembre 2026) : aux scrutins de liste
+ * locaux, une liste pèse le poids local de son parti plus la campagne de sa tête.
+ */
+export interface LocalContestsBalance {
+	/**
+	 * Part nationale (en %) à partir de laquelle un parti est un grand parti, figée
+	 * à l'ouverture de la campagne : il ne confie pas sa liste à un inconnu.
+	 */
+	readonly bigPartyMinPercent: number;
+	/** Part de la popularité de la tête de liste qui s'ajoute au poids de sa liste, en %. */
+	readonly headPopularityPercent: number;
+	/** Part de la préparation (plafonnée) de la tête de liste qui s'y ajoute, en %. */
+	readonly headPreparationPercent: number;
+	/** Exposant (en centièmes) du poids d'une liste de parti : (part locale / part du premier)^x. */
+	readonly partyExponentPercent: number;
+	/** Aléa borné ajouté à chaque liste au premier tour (remplace celui des campagnes). */
+	readonly volatility: number;
+	/** Part de la pénalité de mobilisation retenue pour une tête de liste municipale, en %. */
+	readonly mobilizationPercent: number;
 }
 
 /**
@@ -1909,8 +1936,6 @@ export interface InvestitureBalance {
 	readonly dissidentApparatus: number;
 	/** Événement bloquant après un refus (`followUp`). */
 	readonly refusedEvent: string;
-	/** Événement bloquant après une place demandée sur la liste de son parti (`followUp`). */
-	readonly listPlaceEvent: string;
 }
 
 export interface CampaignsBalance {
@@ -2244,6 +2269,12 @@ export interface ElectionDefinition {
 	 * adversaire nommé.
 	 */
 	readonly independentList?: boolean | undefined;
+	/**
+	 * Scrutin de liste local (municipales, B-32) : chaque liste pèse le poids
+	 * local de son parti dans la commune plus la campagne de sa tête ; un grand
+	 * parti ne confie pas sa liste à un inconnu ; le maire sortant conduit la sienne.
+	 */
+	readonly localAnchor?: boolean | undefined;
 }
 
 /**
@@ -2481,6 +2512,8 @@ export interface TownTraitDefinition {
 	readonly excludes: readonly string[];
 	/** Tailles où le trait est possible ; absent : toutes. */
 	readonly sizes?: readonly string[] | undefined;
+	/** Penchant local des partis (B-32), en % de leur part nationale ajoutés ou retirés. */
+	readonly leanings?: readonly { readonly party: string; readonly percent: number }[] | undefined;
 	readonly effects: readonly Effect[];
 	/** Effets supplémentaires selon l'origine sociale du joueur. */
 	readonly origins: readonly { readonly origin: string; readonly effects: readonly Effect[] }[];
@@ -2505,6 +2538,63 @@ export interface TerritoryDefinition {
 	readonly traits: readonly TownTraitDefinition[];
 	readonly traitsPerTown: { readonly min: number; readonly max: number };
 	readonly toponymy: ToponymyDefinition;
+	/** Couleur politique de la commune et succession du maire (B-32) ; absente : aucune. */
+	readonly commune?: CommuneRules | undefined;
+}
+
+/**
+ * Couleur politique d'une commune (B-32, N8), tirée à la création autour du
+ * rapport de forces national : bastion, ville tenue, percée, commune disputée.
+ */
+export interface CommuneColourDefinition {
+	/** Identifiant stable, par exemple `commune_colour.bastion`. */
+	readonly id: string;
+	/** Libellé avec `{party}` (sigle du parti de la couleur), par exemple « Bastion du {party} ». */
+	readonly label: string;
+	/** Phrase de la fiche, avec `{party}`, `{since}` (année) et `{mayor}`. */
+	readonly description: string;
+	readonly weight: number;
+	/** Partis possibles pour la couleur, tirés au poids local ; vide : le premier localement. */
+	readonly parties: readonly string[];
+	/** Part locale visée du parti de la couleur, en % (vide : pas de cible). */
+	readonly localShare: { readonly min: number; readonly max: number } | null;
+	/** Ancienneté du maire sortant au départ, en années. */
+	readonly tenureYears: { readonly min: number; readonly max: number };
+	/** Le maire sortant est-il du parti de la couleur ? Sinon, du premier parti local suivant. */
+	readonly mayorFromParty: boolean;
+	/** Tailles de commune où la couleur est possible ; absent : toutes. */
+	readonly sizes?: readonly string[] | undefined;
+}
+
+/** Règles de la commune (B-32) : couleur, maire sortant, succession en cours de mandat. */
+export interface CommuneRules {
+	readonly colours: readonly CommuneColourDefinition[];
+	/** Écart aléatoire du poids local de chaque parti, en % de sa part nationale. */
+	readonly noisePercent: number;
+	/** Âge du maire sortant au départ. */
+	readonly mayorAge: { readonly min: number; readonly max: number };
+	/** Chance par trimestre que le maire quitte son fauteuil en cours de mandat, en ‰. */
+	readonly departurePerMille: number;
+	/** Pas de départ en cours de mandat dans les trimestres qui suivent ou précèdent un scrutin. */
+	readonly departureQuietTurns: number;
+	/** Âge à partir duquel le maire ne se représente plus. */
+	readonly standDownAge: number;
+	/** Sinon, chance qu'il ne se représente pas, annoncée à l'ouverture de la campagne, en %. */
+	readonly standDownPercent: number;
+	/** Succession : le conseil élit le membre de la majorité le mieux placé. */
+	readonly succession: {
+		/** Points d'un rang de tête (2e) sur la liste, dégressifs jusqu'au dernier siège. */
+		readonly rankPoints: number;
+		/** Part de l'appui de l'appareil, en %. */
+		readonly apparatusPercent: number;
+		/** Part de l'attitude du maire sortant envers le joueur (−100 à 100), en %. */
+		readonly relationPercent: number;
+		/** Points gagnés à chaque carte « Se poser en successeur », et plafond. */
+		readonly claimPoints: number;
+		readonly claimMax: number;
+		/** Score du premier adjoint, rival du joueur, tiré à chaque mandat. */
+		readonly rival: { readonly min: number; readonly max: number };
+	};
 }
 
 /** Terrain d’engagement (P3-17) : ce qui a mené à la politique ; effets de départ, actions propres. */

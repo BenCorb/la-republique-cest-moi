@@ -124,6 +124,14 @@
 			"rankReachPercent": 80,
 			"outsiderRankPenalty": 20,
 			"independentReachPercent": 15,
+			"local": {
+				"bigPartyMinPercent": 16,
+				"headPopularityPercent": 10,
+				"headPreparationPercent": 8,
+				"partyExponentPercent": 200,
+				"volatility": 3,
+				"mobilizationPercent": 40
+			},
 			"listNegotiation": { "baseGainPercent": 25, "standingGainPercent": 50 },
 			"runoffEvent": "election.runoff",
 			"merge": {
@@ -189,8 +197,7 @@
 			"supportedFrom": 65,
 			"disputedFrom": 40,
 			"dissidentApparatus": 10,
-			"refusedEvent": "election.investiture_refused",
-			"listPlaceEvent": "election.list_place"
+			"refusedEvent": "election.investiture_refused"
 		}
 	},
 	"entourage": {

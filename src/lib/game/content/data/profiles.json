@@ -1222,6 +1222,14 @@
 				"label": "ouvrière",
 				"description": "Cités, usines et café du commerce.",
 				"excludes": ["town_trait.bourgeois"],
+				"leanings": [
+					{ "party": "party.pcf", "percent": 60 },
+					{ "party": "party.lti", "percent": 40 },
+					{ "party": "party.ps", "percent": 15 },
+					{ "party": "party.fn", "percent": 15 },
+					{ "party": "party.rpr", "percent": -20 },
+					{ "party": "party.udf", "percent": -25 }
+				],
 				"effects": [
 					{
 						"op": "addSupport",
@@ -1257,6 +1265,13 @@
 				"label": "bourgeoise",
 				"description": "Belles demeures, notaires et associations de propriétaires.",
 				"excludes": ["town_trait.working"],
+				"leanings": [
+					{ "party": "party.rpr", "percent": 30 },
+					{ "party": "party.udf", "percent": 35 },
+					{ "party": "party.pcf", "percent": -50 },
+					{ "party": "party.lti", "percent": -40 },
+					{ "party": "party.fn", "percent": -15 }
+				],
 				"effects": [
 					{
 						"op": "addSupport",
@@ -1297,6 +1312,12 @@
 				"label": "rurale",
 				"description": "Comices, remembrement et routes départementales.",
 				"excludes": ["town_trait.university"],
+				"leanings": [
+					{ "party": "party.cpna", "percent": 120 },
+					{ "party": "party.rpr", "percent": 15 },
+					{ "party": "party.lvd", "percent": -30 },
+					{ "party": "party.pcf", "percent": -15 }
+				],
 				"effects": [
 					{
 						"op": "addSupport",
@@ -1316,6 +1337,11 @@
 				"label": "touristique",
 				"description": "La population triple en août, les commerçants aussi.",
 				"excludes": [],
+				"leanings": [
+					{ "party": "party.udf", "percent": 15 },
+					{ "party": "party.rpr", "percent": 10 },
+					{ "party": "party.lvd", "percent": 10 }
+				],
 				"effects": [
 					{
 						"op": "addSupport",
@@ -1330,6 +1356,12 @@
 				"label": "industrielle",
 				"description": "Une zone d’activité, deux plans sociaux, beaucoup de syndicats.",
 				"excludes": [],
+				"leanings": [
+					{ "party": "party.pcf", "percent": 40 },
+					{ "party": "party.fn", "percent": 25 },
+					{ "party": "party.ps", "percent": 10 },
+					{ "party": "party.lvd", "percent": -20 }
+				],
 				"effects": [
 					{
 						"op": "addSupport",
@@ -1350,6 +1382,13 @@
 				"description": "Une antenne de faculté, des étudiants et des pétitions.",
 				"excludes": ["town_trait.rural"],
 				"sizes": ["town_size.medium_town"],
+				"leanings": [
+					{ "party": "party.lvd", "percent": 60 },
+					{ "party": "party.ps", "percent": 15 },
+					{ "party": "party.lti", "percent": 20 },
+					{ "party": "party.fn", "percent": -30 },
+					{ "party": "party.cpna", "percent": -40 }
+				],
 				"effects": [
 					{
 						"op": "addSupport",
@@ -1363,6 +1402,64 @@
 		"traitsPerTown": {
 			"min": 2,
 			"max": 3
+		},
+		"commune": {
+			"colours": [
+				{
+					"id": "commune_colour.bastion",
+					"label": "Bastion du {party}",
+					"description": "Le {party} tient la mairie depuis {since} : {mayor} y règne en patriarche, les clés du gymnase dans une poche, le fichier des associations dans l’autre.",
+					"weight": 3,
+					"parties": ["party.ps", "party.rpr", "party.pcf"],
+					"localShare": { "min": 40, "max": 50 },
+					"tenureYears": { "min": 20, "max": 34 },
+					"mayorFromParty": true
+				},
+				{
+					"id": "commune_colour.held",
+					"label": "Ville tenue par le {party}",
+					"description": "Le {party} a pris la mairie en {since} et entend bien la garder : {mayor} inaugure tout ce qui a un ruban.",
+					"weight": 4,
+					"parties": ["party.ps", "party.rpr", "party.udf"],
+					"localShare": { "min": 30, "max": 38 },
+					"tenureYears": { "min": 6, "max": 17 },
+					"mayorFromParty": true
+				},
+				{
+					"id": "commune_colour.breakthrough",
+					"label": "Percée du {party}",
+					"description": "Le {party} fait ici ses meilleurs scores de la région ; {mayor}, en poste depuis {since}, ne dort plus très bien.",
+					"weight": 2,
+					"parties": ["party.fn"],
+					"localShare": { "min": 22, "max": 30 },
+					"tenureYears": { "min": 6, "max": 12 },
+					"mayorFromParty": false
+				},
+				{
+					"id": "commune_colour.contested",
+					"label": "Commune disputée",
+					"description": "La mairie a changé de mains en {since} ; {mayor} l’a emporté de peu, et chacun s’en souvient au marché.",
+					"weight": 4,
+					"parties": [],
+					"localShare": null,
+					"tenureYears": { "min": 5, "max": 5 },
+					"mayorFromParty": false
+				}
+			],
+			"noisePercent": 30,
+			"mayorAge": { "min": 48, "max": 64 },
+			"departurePerMille": 25,
+			"departureQuietTurns": 4,
+			"standDownAge": 70,
+			"standDownPercent": 25,
+			"succession": {
+				"rankPoints": 30,
+				"apparatusPercent": 30,
+				"relationPercent": 20,
+				"claimPoints": 8,
+				"claimMax": 24,
+				"rival": { "min": 25, "max": 50 }
+			}
 		},
 		"toponymy": {
 			"patterns": [

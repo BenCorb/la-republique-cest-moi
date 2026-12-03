@@ -67,6 +67,7 @@ import type { CareerView } from './view/career.ts';
 import { placementOffer } from './view/candidacy.ts';
 import { ballotReportView, buildCareer } from './view/career.ts';
 import type { FirstStepsView, TerritoryView } from './view/creation.ts';
+import { buildCommune, type CommuneView } from './view/commune.ts';
 import { buildFirstSteps, buildTerritory, originBonusText } from './view/creation.ts';
 import { colistierNote, leverNote, listOutcomeNote, outcomeNote } from './view/levers.ts';
 import {
@@ -164,6 +165,7 @@ export type {
 } from './view/career.ts';
 export { ballotReportView } from './view/career.ts';
 export type { CandidacyTicketView, PlacementOfferView, TicketStatus } from './view/candidacy.ts';
+export type { CommuneForceView, CommunePartyView, CommuneView } from './view/commune.ts';
 export type {
 	CareerChoices,
 	FirstStepView,
@@ -260,6 +262,8 @@ export interface PlayerView {
 	/** Note de cabinet du dernier trimestre résolu (P3-14), `null` avant le premier. */
 	readonly quarterNote: QuarterNoteView | null;
 	readonly territory: TerritoryView;
+	/** Ma commune (B-32) : couleur, maire sortant, rapport de forces ; `null` sans commune. */
+	readonly commune: CommuneView | null;
 	readonly dateLabel: string;
 	readonly age: number;
 	readonly phase: GameState['phase'];
@@ -781,6 +785,7 @@ export function projectView(
 		lastOutcome: buildOutcome(state, content),
 		quarterNote: buildQuarterNote(state, content, adjustments),
 		territory: buildTerritory(state, content),
+		commune: buildCommune(state, content),
 		dateLabel: formatTurn(state.end ? state.end.turn : state.turn),
 		age: ageAt(state.player.birthTurn, state.end ? state.end.turn : state.turn),
 		phase: state.phase,

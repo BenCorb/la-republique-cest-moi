@@ -291,7 +291,7 @@ describe('progression et renégociation', () => {
 	}
 
 	it('fait progresser un junior en poste, puis le fait réclamer au palier suivant', () => {
-		const junior = withJunior('progression');
+		const junior = withJunior('progression-4');
 		const id = junior.id;
 		let state = junior.state;
 		const step = balance.renegotiation.stepCompetence;

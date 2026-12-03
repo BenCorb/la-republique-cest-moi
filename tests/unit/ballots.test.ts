@@ -240,7 +240,6 @@ describe('colistier d’une petite liste', () => {
 			reason: null,
 			role: 'colistier' as const,
 			listRank: 2,
-			placementPending: false,
 			resultTurn: null
 		};
 		const weight = (popularity: number): number =>

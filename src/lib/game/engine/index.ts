@@ -10,7 +10,7 @@
  */
 
 /** Version des règles du moteur, enregistrée plus tard dans les sauvegardes. */
-export const RULES_VERSION = '0.68.0';
+export const RULES_VERSION = '0.69.0';
 
 export { candidacyRoleOf, negotiates } from './plan.ts';
 export {
@@ -309,7 +309,6 @@ export {
 	investitureAppraisal,
 	investitureIssue,
 	refusedInvestiture,
-	pendingPlacement,
 	listHeadIssue,
 	partyListOffer,
 	resolveRunoff,

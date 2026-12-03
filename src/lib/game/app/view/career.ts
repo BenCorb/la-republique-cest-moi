@@ -34,6 +34,9 @@ import {
 	reservedTime
 } from '../../engine/index.ts';
 import { countOf, formatMoney } from '../format.ts';
+import { anchoredContest } from '../../engine/ballots.ts';
+import { bigPartyIds } from '../../engine/commune.ts';
+import { listHeadIssue, partyShare } from '../../engine/index.ts';
 import { addability } from './agenda.ts';
 import type { MediaView } from './media.ts';
 import { buildMedia } from './media.ts';
@@ -100,6 +103,11 @@ export interface BallotView {
 	readonly candidacyPlanned: boolean;
 	readonly candidacyAddable: boolean;
 	readonly candidacyReason: string | null;
+	/**
+	 * Municipale (B-32) : statut du parti du joueur (grand ou petit, part
+	 * nationale figée à l'ouverture de la campagne) et accès à la tête de liste.
+	 */
+	readonly headNote: string | null;
 	/**
 	 * Investiture nationale (P3-30) : appréciation qualitative et facteurs
 	 * observables, demande possible, prévue, ou issue ; `null` hors scrutin concerné.
@@ -490,7 +498,7 @@ export function buildCareer(
 			declared: `Candidature déclarée au ${formatTurn(campaign.declaredTurn)}`,
 			investiture:
 				campaign.role === 'colistier'
-					? `Colistier sur la liste ${campaign.partyId === null ? 'divers sans étiquette' : `du ${content.parties[campaign.partyId]?.name ?? campaign.partyId}`}, ${campaign.listRank}e de liste${campaign.placementPending ? ' (tête de liste ou place à trancher)' : ''}${negotiable === campaign.campaignId && ballot ? `. Place négociable jusqu’au dépôt de la liste (${formatTurn(ballot.filingClosesTurn)}) : carte « ${content.actions['party.negotiate_list_rank']?.label ?? 'Négocier une meilleure place'} », thème Parti` : ''}`
+					? `Colistier sur la liste ${campaign.partyId === null ? 'divers sans étiquette' : `du ${content.parties[campaign.partyId]?.name ?? campaign.partyId}`}, ${campaign.listRank}e de liste${negotiable === campaign.campaignId && ballot ? `. Place négociable jusqu’au dépôt de la liste (${formatTurn(ballot.filingClosesTurn)}) : carte « ${content.actions['party.negotiate_list_rank']?.label ?? 'Négocier une meilleure place'} », thème Parti` : ''}`
 					: campaign.partyId === null
 						? 'Sans étiquette'
 						: campaign.invested
@@ -691,6 +699,7 @@ export function buildCareer(
 				),
 				candidacyAddable: declare.addable,
 				candidacyReason: declare.reason,
+				headNote: running ? null : headNote(ballot, state, content),
 				ballotId: ballot.ballotId,
 				arena: electionArena(ballot.electionId, content),
 				label: definition?.label ?? ballot.electionId,
@@ -756,4 +765,28 @@ export function buildCareer(
 				period: `${formatTurn(mandate.startTurn)} – ${formatTurn(mandate.endTurn ?? mandate.startTurn)} (${MANDATE_END_LABELS[mandate.endReason ?? 'term']})`
 			}))
 	};
+}
+
+/** Note de tête de liste d'une municipale (B-32) : grand ou petit parti, accès à la tête. */
+function headNote(
+	ballot: GameState['ballots'][number],
+	state: GameState,
+	content: Content
+): string | null {
+	const definition = content.elections[ballot.electionId];
+	if (!definition || !anchoredContest(definition) || !state.world.commune) return null;
+	const partyId = state.player.partyId;
+	if (partyId === null) {
+		return 'Sans étiquette : la tête de votre propre liste, montée à vos frais et sans militants.';
+	}
+	const acronym = content.parties[partyId]?.acronym ?? partyId;
+	const big = (ballot.bigParties ?? bigPartyIds(state.world, content)).includes(partyId);
+	const share = partyShare(state.world, partyId);
+	const issue = listHeadIssue(ballot.electionId, state.player, content, {
+		ballot,
+		mandates: state.mandates,
+		world: state.world
+	});
+	const status = `${acronym} : ${big ? 'grand' : 'petit'} parti (${share} % au national${ballot.bigParties ? ', figé à l’ouverture de la campagne' : ''}).`;
+	return `${status} ${issue ?? 'La tête de liste vous est ouverte.'}`;
 }

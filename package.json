@@ -27,6 +27,7 @@
 		"content:report": "node scripts/content-report.ts",
 		"simulate": "node scripts/simulate.ts",
 		"balance:probe": "node scripts/balance-probe.ts",
+		"municipal:odds": "node scripts/municipal-odds.ts",
 		"test": "vitest run",
 		"test:watch": "vitest",
 		"test:e2e": "playwright test",

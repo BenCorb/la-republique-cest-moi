@@ -24,7 +24,7 @@ function finishedRecordSave(): string {
 	const path = join(mkdtempSync(join(tmpdir(), 'classement-')), 'record.json');
 	let state = playCareer(
 		{
-			seed: 'a5',
+			seed: 'a2',
 			ambition: 'ambition.deputy',
 			origin: 'origin.political_dynasty',
 			identity: { firstName: 'Zoé', lastName: 'Secrète', gender: 'female' }

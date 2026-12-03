@@ -228,6 +228,10 @@ test.describe('parcours de jeu', () => {
 		await expect(page.getByTestId('header-function')).toHaveText(/^Fonction\s*:\s*Sans mandat$/u);
 		await openTab(page, 'Ma commune', 'elections', 'mandates');
 		await expect(page.getByTestId('main-function')).toHaveText('Fonction principale : Sans mandat');
+		// Couleur de la commune et maire sortant (B-32).
+		await expect(page.getByTestId('commune-colour-label')).not.toBeEmpty();
+		await expect(page.getByTestId('commune-mayor')).not.toBeEmpty();
+		await expect(page.getByTestId('commune-forces').getByRole('listitem')).toHaveCount(5);
 		// Scrutins en cartes, fiche au clic (refonte B-21).
 		const municipal = page.getByTestId('ballot-card-ballot.1');
 		await expect(municipal).toContainText(/municipales/i);

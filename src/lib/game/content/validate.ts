@@ -812,7 +812,6 @@ function effectIssues(
 				}
 				break;
 			case 'investitureDecision':
-			case 'listPlacement':
 			case 'appointment':
 			case 'runoffDecision':
 				if (roles === null) {
@@ -1444,6 +1443,11 @@ function crossCheckTerritory(
 			}
 		}
 		checkEffects(trait.effects, `${path}.effects`);
+		(trait.leanings ?? []).forEach(({ party: partyId }) => {
+			if (!refs.parties.has(partyId)) {
+				issues.push({ source, path: `${path}.leanings`, message: `parti inconnu : ${partyId}` });
+			}
+		});
 		trait.origins.forEach((entry, originIndex) => {
 			if (!refs.origins.has(entry.origin)) {
 				issues.push({
@@ -1454,6 +1458,27 @@ function crossCheckTerritory(
 			}
 			checkEffects(entry.effects, `${path}.origins[${originIndex}].effects`);
 		});
+	});
+	territory.commune?.colours.forEach((colour, index) => {
+		const path = `territory.commune.colours[${index}]`;
+		unique(colour.id, `${path}.id`);
+		for (const partyId of colour.parties) {
+			if (!refs.parties.has(partyId)) {
+				issues.push({ source, path: `${path}.parties`, message: `parti inconnu : ${partyId}` });
+			}
+		}
+		for (const size of colour.sizes ?? []) {
+			if (!sizeIds.has(size)) {
+				issues.push({ source, path: `${path}.sizes`, message: `taille inconnue : ${size}` });
+			}
+		}
+		if ((colour.localShare === null) !== (colour.parties.length === 0)) {
+			issues.push({
+				source,
+				path,
+				message: 'une couleur tenue nomme ses partis et sa part locale, une couleur disputée aucun'
+			});
+		}
 	});
 	const { min, max } = territory.traitsPerTown;
 	if (min > max || max > territory.traits.length) {
@@ -2158,7 +2183,6 @@ export function validateContent(raw: RawContent): ContentValidation {
 				...(balance.data.entourage.renegotiation.variants ?? []),
 				balance.data.elections.contests.runoffEvent,
 				balance.data.campaigns.investiture.refusedEvent,
-				balance.data.campaigns.investiture.listPlaceEvent,
 				balance.data.government.appointmentEvent,
 				// Krach d'une grande crise (B-25), programmé par le monde.
 				...world.data.crises.map((crisis) => crisis.event)

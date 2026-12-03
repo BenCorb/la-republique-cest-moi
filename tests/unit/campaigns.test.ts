@@ -410,7 +410,6 @@ describe('invariants des campagnes', () => {
 					reason: null,
 					role: 'head',
 					listRank: 1,
-					placementPending: false,
 					resultTurn: null
 				}
 			],

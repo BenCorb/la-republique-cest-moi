@@ -16,6 +16,7 @@
 			"campaignRefundCents": 1500000,
 			"mobilizationNeed": 10,
 			"independentList": true,
+			"localAnchor": true,
 			"system": "list",
 			"turnout": { "min": 50, "max": 72 },
 			"maintainPerMille": 100,

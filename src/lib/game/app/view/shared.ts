@@ -266,14 +266,12 @@ const PARTY_RANK_REASONS: Readonly<
 
 /** Décisions d'investiture et de place sur la liste, en mots (choix et activités). */
 const INVESTITURE_DECISION_LABELS: Readonly<
-	Record<'request' | 'dissident' | 'renounce' | 'join' | 'lead' | 'stay', string>
+	Record<'request' | 'dissident' | 'renounce' | 'join', string>
 > = {
 	request: 'Demande d’investiture',
 	dissident: 'Candidature dissidente',
 	renounce: 'Renoncement à la candidature',
-	join: 'Place sur la liste du parti',
-	lead: 'Tête de liste',
-	stay: 'Place sur la liste gardée'
+	join: 'Place sur la liste du parti'
 };
 
 /** Étapes d'une investiture, au journal (P3-30). */
@@ -362,6 +360,8 @@ export function describeEffect(range: EffectRange, content: Content): string {
 			return `Candidature à la direction : ${PARTY_POSTURE_LABELS[range.posture]}`;
 		case 'rally':
 			return `Ralliements au congrès + ${range.value}`;
+		case 'successorClaim':
+			return `Successeur pressenti du maire + ${range.value}`;
 		case 'crisis':
 			return describeCrisisSteer(range.turns, range.anger);
 		case 'investiture':
@@ -498,10 +498,12 @@ export function politicsText(changes: readonly PoliticalChange[], content: Conte
 					return describeCrisisSteer(change.turns, change.anger).replace('Crise : ', 'crise : ');
 				case 'campaignAdvance':
 					return `avance personnelle de ${formatMoney(change.cents)} à la campagne`;
-				case 'listPlacement':
-					return change.decision === 'lead'
-						? 'tête de liste, avec l’investiture du parti'
-						: `place sur la liste gardée (${change.rank}e)`;
+				case 'successorClaim':
+					return `successeur pressenti du maire + ${change.delta}`;
+				case 'mayorSuccession':
+					return change.successorId === null
+						? 'le maire quitte son fauteuil : le conseil vous élit à sa place'
+						: 'le maire quitte son fauteuil : le premier adjoint lui succède';
 				case 'listRank':
 					return change.to < change.from
 						? `place sur la liste renégociée : ${change.from}e → ${change.to}e`

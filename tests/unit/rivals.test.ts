@@ -190,7 +190,6 @@ describe('force et relation de l’adversaire', () => {
 		reason: null,
 		role: 'head',
 		listRank: 1,
-		placementPending: false,
 		resultTurn: null
 	};
 
