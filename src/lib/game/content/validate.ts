@@ -916,6 +916,8 @@ function effectIssues(
 			case 'negotiateRival':
 			case 'humiliateRival':
 			case 'rallyRival':
+			case 'leakDossier':
+			case 'fabricateScandal':
 				if (targetKind !== 'rival') {
 					issues.push({
 						source,
@@ -1152,7 +1154,9 @@ function crossCheckPolitics(
 				effect.op === 'investigateRival' ||
 				effect.op === 'negotiateRival' ||
 				effect.op === 'humiliateRival' ||
-				effect.op === 'rallyRival'
+				effect.op === 'rallyRival' ||
+				effect.op === 'leakDossier' ||
+				effect.op === 'fabricateScandal'
 		);
 		// Démarches de financement (B-09) : forme attendue de chaque genre.
 		const finance = action.finance;
@@ -2432,7 +2436,15 @@ export function validateContent(raw: RawContent): ContentValidation {
 	);
 	issues.push(...crossCheckReforms(reformsCatalog.data, career.institutions, refs, knownIds));
 	issues.push(...crossCheckEpitaphs(epitaphsCatalog.data, knownIds));
-	issues.push(...crossCheckRivals(rivalCatalog.data, sourcedEvents, refs, knownIds));
+	issues.push(
+		...crossCheckRivals(
+			rivalCatalog.data,
+			sourcedEvents,
+			refs,
+			knownIds,
+			new Set(traitList.map((trait) => trait.id))
+		)
+	);
 	issues.push(
 		...crossCheckProfiles(
 			profileData.origins,
@@ -2660,7 +2672,8 @@ function crossCheckRivals(
 	catalog: RivalCatalog,
 	events: readonly SourcedEvent[],
 	refs: Refs,
-	knownIds: Set<string>
+	knownIds: Set<string>,
+	traits: ReadonlySet<string>
 ): ContentIssue[] {
 	const source = 'rivals.json';
 	const issues: ContentIssue[] = [];
@@ -2740,6 +2753,32 @@ function crossCheckRivals(
 			source,
 			path: 'rules.dossiers',
 			message: 'pas assez de dossiers au catalogue pour le tirage'
+		});
+	}
+	catalog.fabrications.forEach((entry, index) => unique(entry.id, `fabrications[${index}].id`));
+	// Scandales offensifs (B-34) : une affaire inventée à tirer, infraction et trait connus.
+	if (catalog.fabrications.length === 0) {
+		issues.push({ source, path: 'fabrications', message: 'aucune affaire à inventer' });
+	}
+	if (!refs.offenses.has(catalog.scandals.offense)) {
+		issues.push({
+			source,
+			path: 'scandals.offense',
+			message: `infraction inconnue : ${catalog.scandals.offense}`
+		});
+	}
+	if (!traits.has(catalog.scandals.mediaTrait)) {
+		issues.push({
+			source,
+			path: 'scandals.mediaTrait',
+			message: `trait inconnu : ${catalog.scandals.mediaTrait}`
+		});
+	}
+	if (catalog.scandals.deniedSeverity < catalog.scandals.severity) {
+		issues.push({
+			source,
+			path: 'scandals.deniedSeverity',
+			message: 'une affaire démentie laisse un fait au moins aussi grave'
 		});
 	}
 	if (!refs.groups.has(catalog.rules.backfireGroup)) {

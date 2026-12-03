@@ -5919,6 +5919,60 @@
 				}
 			],
 			"target": "rival"
+		},
+		{
+			"id": "rival.leak",
+			"category": "network",
+			"label": "Fuiter un dossier",
+			"description": "Une enveloppe kraft, un journaliste qui vous doit un service : le plus lourd des dossiers mis au jour fait la une. Son poids s’effondre ; un dossier grave peut le pousser à la démission. Personne ne signe une fuite, mais il arrive qu’on remonte jusqu’à l’expéditeur.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [
+				{
+					"resource": "influence",
+					"amount": 5
+				}
+			],
+			"effects": [
+				{
+					"op": "leakDossier"
+				},
+				{
+					"op": "addStat",
+					"stat": "player.stress",
+					"value": 1
+				}
+			],
+			"target": "rival"
+		},
+		{
+			"id": "rival.fabricate",
+			"category": "network",
+			"label": "Inventer un scandale",
+			"description": "Un faux témoin, un relevé bancaire bricolé, un pigiste peu regardant : l’affaire marche même contre un adversaire sans tache. Un rival compétent ou que la presse aime peut démentir, et l’affaire se retourne. Il s’en souviendra, preuve ou pas. Et le paiement laisse une trace : une dénonciation calomnieuse au dossier, qui finit souvent par sortir.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [
+				{
+					"resource": "politicalBudgetCents",
+					"amount": 2000000
+				},
+				{
+					"resource": "influence",
+					"amount": 5
+				}
+			],
+			"effects": [
+				{
+					"op": "fabricateScandal"
+				},
+				{
+					"op": "addStat",
+					"stat": "player.stress",
+					"value": 2
+				}
+			],
+			"target": "rival"
 		}
 	]
 }

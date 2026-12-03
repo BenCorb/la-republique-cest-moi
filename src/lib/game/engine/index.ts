@@ -10,7 +10,7 @@
  */
 
 /** Version des règles du moteur, enregistrée plus tard dans les sauvegardes. */
-export const RULES_VERSION = '0.70.0';
+export const RULES_VERSION = '0.71.0';
 
 export { candidacyRoleOf, negotiates } from './plan.ts';
 export {
@@ -438,10 +438,13 @@ export {
 	activeRival,
 	archetypeOf,
 	characterGender,
+	calumnySeverity,
 	hiddenCount,
+	leakableDossier,
 	rivalChances,
 	rivalOf,
 	rivalsOf,
+	scandalChances,
 	congressRivalPoints
 } from './rivals.ts';
 export { evaluateCondition, hasCapability, readStat, type ConditionContext } from './conditions.ts';

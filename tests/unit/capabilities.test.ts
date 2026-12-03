@@ -109,6 +109,7 @@ describe('capacités exigées par les infractions (P3-12)', () => {
 		).toEqual({
 			'offense.fictitious_job': 'real_hire',
 			'offense.illegal_financing': 'political_activity',
+			'offense.false_accusation': 'political_activity',
 			'offense.favoritism': 'local_power',
 			'offense.conflict_of_interest': 'public_office',
 			'offense.misuse_of_assets': 'organization_funds'

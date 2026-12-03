@@ -1,20 +1,34 @@
 <script lang="ts">
-	import { ChevronRight, FileWarning, Lock, Swords, UserRoundX } from '@lucide/svelte';
+	import {
+		ChevronRight,
+		FileWarning,
+		Handshake,
+		Lock,
+		Megaphone,
+		Newspaper,
+		Search,
+		Swords,
+		UserPlus,
+		UserRoundX,
+		VenetianMask
+	} from '@lucide/svelte';
 	import { initialsOf } from '#lib/components/common/avatar-ring.ts';
 	import Sheet from '#lib/components/common/Sheet.svelte';
 	import TierBadge from '#lib/components/common/TierBadge.svelte';
 	import Tip from '#lib/components/common/Tip.svelte';
 	import InfoCard from '#lib/components/tabs/InfoCard.svelte';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
-	import type { RivalCardView } from '#lib/game/app/view-model.ts';
+	import type { PlanStep } from '#lib/game/engine/index.ts';
+	import type { RivalActionView, RivalCardView } from '#lib/game/app/view-model.ts';
 
 	/**
 	 * Rivaux incarnés (B-33) : trois emplacements, un par arène (commune,
 	 * circonscription, parti). Une carte par rival révélé, rouge s'il vous
 	 * combat, verte s'il est rallié ; l'emplacement vide dit comment il se
 	 * révélera. La fiche montre l'archétype, le poids et l'attitude en niveaux,
-	 * traits et dossiers (scellés tant qu'on n'a pas enquêté) et les quatre
-	 * cartes ciblées (enquêter, négocier, humilier, rallier).
+	 * traits et dossiers (scellés tant qu'on n'a pas enquêté, barrés une fois
+	 * sortis dans la presse) et les six cartes ciblées : enquêter, négocier,
+	 * humilier, rallier, fuiter un dossier, inventer un scandale (B-34).
 	 */
 	interface Props {
 		session: GameSession;
@@ -47,6 +61,24 @@
 	function add(entry: RivalCardView, actionId: string): void {
 		session.controller.addStep({ kind: 'action', id: actionId, target: entry.characterId });
 	}
+
+	function addStep(step: PlanStep): void {
+		session.controller.addStep(step);
+	}
+
+	const ICONS = {
+		investigate: Search,
+		negotiate: Handshake,
+		humiliate: Megaphone,
+		rally: UserPlus,
+		leak: Newspaper,
+		fabricate: VenetianMask
+	} as const;
+	/** Fuite : le dossier qui sortirait, en tête de la description. */
+	const hintOf = (action: RivalActionView): string =>
+		action.leakTarget
+			? `Dossier qui sortira : ${action.leakTarget}. ${action.description}`
+			: action.description;
 </script>
 
 {#if rivals?.enabled}
@@ -142,9 +174,23 @@
 						{#each rival.dossiers as dossier (dossier.label)}
 							<li
 								class="rival-dossier inline-flex items-center gap-1 rounded-sm px-2 py-0.5 font-semibold"
+								class:rival-dossier--leaked={dossier.leaked}
+								data-testid={dossier.leaked ? 'rival-dossier-leaked' : 'rival-dossier'}
 							>
-								<FileWarning class="size-3.5" aria-hidden="true" />
-								<Tip text={dossier.description}>{dossier.label}</Tip>
+								{#if dossier.leaked}
+									<Newspaper class="size-3.5" aria-hidden="true" />
+								{:else}
+									<FileWarning class="size-3.5" aria-hidden="true" />
+								{/if}
+								<Tip
+									text={dossier.leaked
+										? `${dossier.description} Déjà sorti dans la presse.`
+										: dossier.description}
+								>
+									{dossier.label}{#if dossier.leaked}<span class="rival-dossier__stamp">
+											à la une
+										</span>{/if}
+								</Tip>
 							</li>
 						{/each}
 						{#each Array.from({ length: rival.unknownDossiers }, (_, index) => index) as index (index)}
@@ -166,19 +212,34 @@
 							<li data-testid="rival-action-{action.actionId}">
 								<InfoCard
 									theme={themeOf(rival)}
-									icon={Swords}
+									icon={ICONS[action.kind]}
 									time={action.timeCost > 0 ? action.timeCost : null}
 									price={action.costs
 										.map((cost) => cost.replace(/^[^−-]*[−-]\s*/u, ''))
 										.join(' + ') || null}
 									mark={action.planned ? 'Prévu' : action.odds}
 									title={action.label}
-									dim={!action.addable && !action.planned}
-									hint={action.description}
+									dim={!action.addable && !action.planned && !action.pocket}
+									hint={hintOf(action)}
 								>
 									{#snippet foot()}
 										{#if action.planned}
 											<span class="text-xs font-semibold text-positive">Prévu ce trimestre</span>
+										{:else if !action.addable && action.pocket}
+											{@const pocket = action.pocket}
+											<!-- Seul le budget manque (B-09) : compléter de sa poche, avertissement à côté. -->
+											<button
+												type="button"
+												class="rc-btn rc-btn--secondary rc-btn--sm"
+												aria-label="{pocket.label} : {action.label}, {rival.name}"
+												data-testid="pocket-rival-{action.actionId}"
+												onclick={() => addStep(pocket.step)}
+											>
+												De ma poche
+											</button>
+											<Tip text="{pocket.label}. {pocket.warning}" mark="icon">
+												<span class="sr-only">Avertissement</span>
+											</Tip>
 										{:else}
 											<button
 												type="button"
@@ -219,5 +280,17 @@
 		color: var(--color-danger);
 		border: 1.5px solid var(--color-danger);
 		background: color-mix(in oklab, var(--color-danger) 8%, transparent);
+	}
+	/* Dossier déjà sorti : le tampon pâlit, la mention « à la une » le date. */
+	.rival-dossier--leaked {
+		color: var(--color-muted);
+		border-color: var(--color-line);
+		border-style: dashed;
+		background: transparent;
+	}
+	.rival-dossier__stamp {
+		margin-left: 0.375rem;
+		font-weight: 500;
+		font-style: italic;
 	}
 </style>

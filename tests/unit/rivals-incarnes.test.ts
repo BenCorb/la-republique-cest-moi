@@ -215,7 +215,9 @@ describe('projection', () => {
 			'rival.investigate',
 			'rival.negotiate',
 			'rival.humiliate',
-			'rival.rally'
+			'rival.rally',
+			'rival.leak',
+			'rival.fabricate'
 		]);
 		const rival = activeRival(state.world, 'local')!;
 		const text = JSON.stringify(view.rivals);

@@ -85,6 +85,11 @@ const rivalChange = z.strictObject({
 		'defeated',
 		'won',
 		'manoeuvre',
+		'leaked',
+		'leakTraced',
+		'fabricated',
+		'denied',
+		'vindicated',
 		'ended'
 	]),
 	detail: id.nullable(),
@@ -665,7 +670,10 @@ export const gameStateSchema: z.ZodType<GameState> = z.strictObject({
 					holdsPost: z.boolean(),
 					stance: z.enum(RIVAL_STANCES),
 					clout: int,
-					dossiers: z.array(z.strictObject({ dossierId: id, known: z.boolean() })),
+					dossiers: z.array(
+						z.strictObject({ dossierId: id, known: z.boolean(), leaked: z.boolean() })
+					),
+					lastFabricatedTurn: int.nullable(),
 					revealedTurn: int,
 					pactUntil: int.nullable(),
 					nextMoveTurn: int,
@@ -837,7 +845,8 @@ export const gameStateSchema: z.ZodType<GameState> = z.strictObject({
 			divertedCents: int,
 			authorId: id.nullable(),
 			accompliceIds: z.array(id),
-			eventId: id
+			eventId: id,
+			victimId: id.optional()
 		})
 	),
 	cases: z.array(

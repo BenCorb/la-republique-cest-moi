@@ -29,6 +29,13 @@
 			"label": "Abus de biens sociaux",
 			"description": "L’argent d’une organisation employé à des fins personnelles.",
 			"capability": "organization_funds"
+		},
+		{
+			"id": "offense.false_accusation",
+			"label": "Dénonciation calomnieuse",
+			"description": "Une affaire montée de toutes pièces et payée pour salir un adversaire : le faussaire parle tôt ou tard.",
+			"capability": "political_activity",
+			"revealPercentPerSeverity": 3
 		}
 	],
 	"balance": {

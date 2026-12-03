@@ -493,6 +493,8 @@ function commitTurn(
 						relationships: settled.entourage.relationships,
 						campaigns: reforms.parts.career.campaigns,
 						results: deadlines?.record.campaigns ?? [],
+						facts: settled.facts,
+						cases: settled.cases,
 						eligible: (eventId) => {
 							const definition = content.events[eventId];
 							return (

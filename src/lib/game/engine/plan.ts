@@ -42,7 +42,7 @@ import {
 	resolveEffect,
 	type EffectRange
 } from './effects.ts';
-import { applyRivalEffect, rivalTargetIssue } from './rivals.ts';
+import { applyRivalEffect, rivalTargetIssue, type RivalCalumny } from './rivals.ts';
 import {
 	drawForecast,
 	drawOutcome,
@@ -76,6 +76,7 @@ import {
 	topUpIssue,
 	type LoanContext
 } from './finance.ts';
+import { factInstanceId } from './justice.ts';
 import {
 	employmentTime,
 	leaveJob,
@@ -394,10 +395,13 @@ function applyStateEffects(
 	seed: string | null = null,
 	outcome: ActivityOutcome | null = null,
 	/** Prévision : les issues incertaines d'une carte de rival restent inconnues (B-33). */
-	preview = false
-): StateParts & { changes: PoliticalChange[] } {
+	preview = false,
+	/** Faits déjà inscrits (récidive d'affaires inventées, B-34). */
+	facts: readonly Fact[] = []
+): StateParts & { changes: PoliticalChange[]; calumnies: RivalCalumny[] } {
 	let { player, world, career, entourage } = parts;
 	const changes: PoliticalChange[] = [];
+	const calumnies: RivalCalumny[] = [];
 	const activity = outcome;
 	for (const effect of effects) {
 		if (isRivalEffect(effect)) {
@@ -413,8 +417,10 @@ function applyStateEffects(
 				target,
 				turn,
 				seed,
-				content
+				content,
+				facts
 			);
+			if (applied.calumny) calumnies.push(applied.calumny);
 			player = applied.parts.player;
 			world = applied.parts.world;
 			entourage = {
@@ -469,7 +475,7 @@ function applyStateEffects(
 			entourage = { ...entourage, relationships };
 		}
 	}
-	return { player, world, career, entourage, changes };
+	return { player, world, career, entourage, changes, calumnies };
 }
 
 /**
@@ -873,7 +879,14 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 				// Carte ciblée sur un rival (B-33).
 				const op = definition.effects.find(isRivalEffect)?.op;
 				const issue = op
-					? rivalTargetIssue(op, target, workingWorld, workingEntourage.characters, state.turn)
+					? rivalTargetIssue(
+							op,
+							target,
+							workingWorld,
+							workingEntourage.characters,
+							state.turn,
+							content
+						)
 					: 'choisissez un rival';
 				if (issue) fail('invalid_target', `« ${label} » : ${issue}.`);
 			} else if (definition.target === 'job') {
@@ -1516,10 +1529,26 @@ export function executePlan(
 						decision,
 						current.influence,
 						state.rng.seed,
-						outcome
+						outcome,
+						false,
+						[...state.facts, ...facts]
 					);
 					({ player, world, career, entourage } = applied);
 					politics.push(...applied.changes);
+					// Affaire inventée (B-34) : dénonciation calomnieuse au dossier du joueur.
+					for (const calumny of applied.calumnies) {
+						facts.push({
+							factId: factInstanceId(state.facts.length + facts.length + 1),
+							offenseId: calumny.offenseId,
+							turn: state.turn,
+							severity: calumny.severity,
+							divertedCents: 0,
+							authorId: null,
+							accompliceIds: [],
+							eventId: step.id,
+							victimId: calumny.victimId
+						});
+					}
 				}
 			}
 		} else {

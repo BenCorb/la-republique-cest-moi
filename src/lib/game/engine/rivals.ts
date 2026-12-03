@@ -26,16 +26,19 @@ import {
 	type Content,
 	type Gender,
 	type RivalArchetypeDefinition,
-	type RivalArena
+	type RivalArena,
+	type RivalDossierDefinition
 } from '../content/types.ts';
 import { ageAt, TURNS_PER_YEAR, type Turn } from './calendar.ts';
 import { addRelation, generatePerson, meet } from './characters.ts';
 import { activeMayor } from './commune.ts';
-import type { RivalEffect } from './effects.ts';
+import { applyGauge, type RivalEffect } from './effects.ts';
 import { createRng, hashSeed, nextInt, type RngState } from './random.ts';
 import type {
 	Campaign,
 	Character,
+	Fact,
+	LegalCase,
 	PlayerState,
 	PoliticalChange,
 	Relationship,
@@ -162,7 +165,8 @@ export function drawRival(
 		holdsPost,
 		stance: 'rival',
 		clout: clamp(archetype.clout + (holdsPost ? rules.postClout : 0) + noise.value, 0, 100),
-		dossiers: drawn.sort().map((dossierId) => ({ dossierId, known: false })),
+		dossiers: drawn.sort().map((dossierId) => ({ dossierId, known: false, leaked: false })),
+		lastFabricatedTurn: null,
 		revealedTurn: turn,
 		pactUntil: null,
 		nextMoveTurn: turn + delay.value,
@@ -322,13 +326,86 @@ export function hiddenCount(rival: Rival, character: Character | undefined): num
 	return traits + rival.dossiers.filter((dossier) => !dossier.known).length;
 }
 
+// ---------------------------------------------------------------------------
+// Scandales offensifs (B-34)
+// ---------------------------------------------------------------------------
+
+/** Dossier qu'une fuite sortirait : le plus grave des dossiers connus et pas encore sortis. */
+export function leakableDossier(rival: Rival, content: Content): RivalDossierDefinition | null {
+	const candidates = rival.dossiers
+		.filter((entry) => entry.known && !entry.leaked)
+		.flatMap((entry) => content.rivals.dossiers.filter((dossier) => dossier.id === entry.dossierId))
+		.sort((a, b) => b.severity - a.severity || a.id.localeCompare(b.id));
+	return candidates[0] ?? null;
+}
+
+/** Affaires inventées récentes du joueur (dénonciations calomnieuses inscrites). */
+function recentFabrications(facts: readonly Fact[], turn: Turn, content: Content): number {
+	const { offense, repeatWindowTurns } = content.rivals.scandals;
+	return facts.filter((fact) => fact.offenseId === offense && turn - fact.turn < repeatWindowTurns)
+		.length;
+}
+
+export interface ScandalChances {
+	/** Une fuite remonte jusqu'au joueur, en %. */
+	readonly leakTraced: number;
+	/** Le rival dément l'affaire inventée, en %. */
+	readonly denial: number;
+}
+
+/**
+ * Chances internes des scandales : une fuite remonte plus souvent jusqu'à vous
+ * face à un poids lourd ; une affaire inventée est démentie plus souvent par un
+ * rival compétent, influent ou que les médias aiment (trait réel, même caché),
+ * et d'autant plus que vous en avez déjà monté récemment. La vue n'en montre
+ * qu'un niveau.
+ */
+export function scandalChances(
+	rival: Rival,
+	character: Pick<Character, 'competence' | 'traits'> | undefined,
+	facts: readonly Fact[],
+	turn: Turn,
+	content: Content
+): ScandalChances {
+	const rules = content.rivals.scandals;
+	const { chance } = content.rivals.rules;
+	const bounded = (value: number): number => Math.round(clamp(value, chance.min, chance.max));
+	const competence = character?.competence ?? 50;
+	const media = character?.traits.includes(rules.mediaTrait) ?? false;
+	return {
+		leakTraced: bounded(
+			rules.leakBackfireBase + ((rival.clout - 50) * rules.leakBackfireCloutPercent) / 100
+		),
+		denial: bounded(
+			rules.denialBase +
+				((competence - 50) * rules.denialCompetencePercent) / 100 +
+				((rival.clout - 50) * rules.denialCloutPercent) / 100 +
+				(media ? rules.mediaTraitBonus : 0) +
+				recentFabrications(facts, turn, content) * rules.repeatDenialBonus
+		)
+	};
+}
+
+/** Gravité du fait de dénonciation calomnieuse : démenti, puis récidive récente (au plus 3). */
+export function calumnySeverity(
+	denied: boolean,
+	facts: readonly Fact[],
+	turn: Turn,
+	content: Content
+): number {
+	const rules = content.rivals.scandals;
+	const base = denied ? rules.deniedSeverity : rules.severity;
+	return Math.min(3, base + (recentFabrications(facts, turn, content) > 0 ? 1 : 0));
+}
+
 /** Raison pour laquelle une carte ne peut viser ce rival ce trimestre, sinon `null`. */
 export function rivalTargetIssue(
 	op: RivalEffect['op'],
 	target: string | null,
 	world: Pick<WorldState, 'rivals'>,
 	characters: Readonly<Record<string, Character>>,
-	turn: Turn
+	turn: Turn,
+	content: Content
 ): string | null {
 	const rival = target === null ? null : rivalOf(world, target);
 	if (!rival) return 'choisissez un rival';
@@ -346,9 +423,28 @@ export function rivalTargetIssue(
 			return rival.stance === 'ally' ? 'on n’humilie pas un allié' : null;
 		case 'rallyRival':
 			return rival.stance === 'ally' ? 'ce personnage est déjà rallié' : null;
+		case 'leakDossier':
+			if (rival.stance === 'ally') return 'on ne livre pas un allié à la presse';
+			return leakableDossier(rival, content) === null
+				? 'aucun dossier en main : enquêtez d’abord'
+				: null;
+		case 'fabricateScandal': {
+			if (rival.stance === 'ally') return 'on ne salit pas un allié';
+			const cooldown = content.rivals.scandals.fabricateCooldownTurns;
+			return rival.lastFabricatedTurn !== null && turn - rival.lastFabricatedTurn < cooldown
+				? 'une affaire contre ce personnage traîne encore : la presse s’en méfierait'
+				: null;
+		}
 		default:
 			return null;
 	}
+}
+
+/** Fait de dénonciation calomnieuse à inscrire au dossier du joueur (B-34). */
+export interface RivalCalumny {
+	readonly offenseId: string;
+	readonly severity: number;
+	readonly victimId: string;
 }
 
 export interface RivalParts {
@@ -378,11 +474,16 @@ export function applyRivalEffect(
 	characterId: string | null,
 	turn: Turn,
 	seed: string,
-	content: Content
-): { parts: RivalParts; changes: PoliticalChange[] } {
+	content: Content,
+	/** Faits du joueur déjà inscrits (récidive d'affaires inventées, B-34). */
+	facts: readonly Fact[] = []
+): { parts: RivalParts; changes: PoliticalChange[]; calumny: RivalCalumny | null } {
 	const rival = characterId === null ? null : rivalOf(parts.world, characterId);
 	const character = rival ? parts.characters[rival.characterId] : undefined;
-	if (!rival || !character || character.status !== 'active') return { parts, changes: [] };
+	if (!rival || !character || character.status !== 'active') {
+		return { parts, changes: [], calumny: null };
+	}
+	let calumny: RivalCalumny | null = null;
 	const { rules } = content.rivals;
 	let { player, world, characters, relationships } = parts;
 	const changes: PoliticalChange[] = [];
@@ -392,6 +493,24 @@ export function applyRivalEffect(
 	};
 	const set = (next: Rival): void => {
 		world = replaceRival(world, next);
+	};
+	/** Le coup remonte jusqu'au joueur : soutien perdu et exposition médiatique. */
+	const backfire = (
+		current: PlayerState,
+		currentWorld: WorldState,
+		exposure: number
+	): { player: PlayerState; world: WorldState } => {
+		const outcome = applyPoliticalEffect(
+			{ op: 'addSupport', group: rules.backfireGroup, value: -rules.backfireSupport },
+			current,
+			currentWorld,
+			turn,
+			null,
+			content
+		);
+		changes.push(...outcome.changes);
+		const applied = applyGauge(outcome.player.exposure, exposure);
+		return { player: { ...outcome.player, exposure: applied.value }, world: outcome.world };
 	};
 	const attitude = relationships[character.id]?.attitude ?? 0;
 	const chances = rivalChances(rival, rivalsOf(world), attitude, content);
@@ -467,6 +586,87 @@ export function applyRivalEffect(
 			}
 			break;
 		}
+		case 'leakDossier': {
+			const dossier = leakableDossier(rival, content);
+			if (!dossier) break;
+			const scandals = content.rivals.scandals;
+			const odds = scandalChances(rival, character, facts, turn, content);
+			const traced = roll(seed, `${key}:traced`) < odds.leakTraced;
+			const clout = clamp(rival.clout - scandals.leakCloutPerSeverity * dossier.severity, 0, 100);
+			const fall =
+				clout <= scandals.fallClout ||
+				roll(seed, `${key}:fall`) < (scandals.leakFallPercent[dossier.severity - 1] ?? 0);
+			const leaked: Rival = {
+				...rival,
+				clout,
+				// Une fuite rompt le pacte : il ne vous doit plus rien.
+				pactUntil: null,
+				dossiers: rival.dossiers.map((entry) =>
+					entry.dossierId === dossier.id ? { ...entry, leaked: true } : entry
+				)
+			};
+			changes.push(change(rival, 'leaked', dossier.id, clout - rival.clout));
+			relate(
+				-(traced ? scandals.leakTracedAttitude : scandals.leakAttitude),
+				traced ? 'Sait que la fuite venait de vous.' : 'Soupçonne que la fuite venait de vous.'
+			);
+			if (traced) {
+				changes.push(change(rival, 'leakTraced'));
+				({ player, world } = backfire(player, world, scandals.tracedExposure));
+			}
+			if (fall) {
+				// Il démissionne et quitte la vie publique : un maire laisse sa succession au conseil.
+				set({ ...leaked, status: 'ended', endTurn: turn, endReason: 'scandal' });
+				characters = {
+					...characters,
+					[character.id]: { ...character, status: 'retired', leftTurn: turn + 1 }
+				};
+				changes.push(change(rival, 'ended', 'scandal'));
+			} else {
+				set(leaked);
+			}
+			break;
+		}
+		case 'fabricateScandal': {
+			const scandals = content.rivals.scandals;
+			const odds = scandalChances(rival, character, facts, turn, content);
+			const denied = roll(seed, `${key}:denial`) < odds.denial;
+			const fabrications = content.rivals.fabrications;
+			const story =
+				fabrications.length > 0
+					? fabrications[hashSeed(`${seed}:fabrication:${key}`) % fabrications.length]!
+					: null;
+			const clout = clamp(
+				rival.clout + (denied ? scandals.denialClout : -scandals.fabricateClout),
+				0,
+				100
+			);
+			set({
+				...rival,
+				clout,
+				pactUntil: null,
+				lastFabricatedTurn: turn,
+				// Riposte : il prépare sa réponse.
+				nextMoveTurn: Math.min(rival.nextMoveTurn, turn + scandals.retortTurns)
+			});
+			changes.push(
+				change(rival, denied ? 'denied' : 'fabricated', story?.id ?? null, clout - rival.clout)
+			);
+			// Preuve ou pas, il sait d'où vient le coup.
+			relate(
+				-(denied ? scandals.denialAttitude : scandals.fabricateAttitude),
+				denied
+					? 'Une affaire montée contre lui, et il sait par qui.'
+					: 'Vous soupçonne d’avoir monté l’affaire.'
+			);
+			if (denied) ({ player, world } = backfire(player, world, scandals.tracedExposure));
+			calumny = {
+				offenseId: scandals.offense,
+				severity: calumnySeverity(denied, facts, turn, content),
+				victimId: character.id
+			};
+			break;
+		}
 		case 'rivalClout': {
 			const clout = clamp(rival.clout + effect.value, 0, 100);
 			if (clout !== rival.clout) {
@@ -497,7 +697,7 @@ export function applyRivalEffect(
 			throw new Error(`Effet de rival inconnu : ${JSON.stringify(unknown)}`);
 		}
 	}
-	return { parts: { player, world, characters, relationships }, changes };
+	return { parts: { player, world, characters, relationships }, changes, calumny };
 }
 
 // ---------------------------------------------------------------------------
@@ -522,6 +722,9 @@ export interface RivalFrontierInput {
 	}[];
 	/** L'événement de cette manœuvre peut-il survenir maintenant (condition `when`) ? */
 	readonly eligible: (eventId: string) => boolean;
+	/** Faits et dossiers judiciaires après la justice de T (rival blanchi, B-34). */
+	readonly facts?: readonly Fact[];
+	readonly cases?: readonly LegalCase[];
 }
 
 export interface RivalFrontierResult {
@@ -644,6 +847,31 @@ export function resolveRivals(input: RivalFrontierInput, content: Content): Riva
 			if (draw.value <= rules.promotionPercent) return end(index, 'promoted');
 		}
 	});
+
+	// 1 bis. Affaire inventée révélée par la justice de T (B-34) : le rival est blanchi.
+	const scandals = content.rivals.scandals;
+	for (const legalCase of input.cases ?? []) {
+		if (legalCase.openedTurn !== turn - 1 || legalCase.defendantId !== null) continue;
+		const fact = input.facts?.find((entry) => entry.factId === legalCase.factId);
+		if (!fact?.victimId) continue;
+		const index = rivals.findIndex(
+			(rival) => rival.status === 'active' && rival.characterId === fact.victimId
+		);
+		const rival = index >= 0 ? rivals[index]! : null;
+		const character = characters[fact.victimId];
+		if (!rival || !character) continue;
+		const clout = clamp(rival.clout + scandals.vindicationClout, 0, 100);
+		update(index, { ...rival, clout });
+		changes.push(change(rival, 'vindicated', null, clout - rival.clout));
+		relationships = addRelation(
+			relationships,
+			character,
+			-scandals.vindicationAttitude,
+			'La justice a prouvé que vous aviez monté l’affaire contre lui.',
+			turn,
+			content
+		).relationships;
+	}
 
 	// 2. Issues des scrutins de T : défaite ou victoire face au joueur.
 	const mayorId = input.world.commune?.mayorId ?? null;
