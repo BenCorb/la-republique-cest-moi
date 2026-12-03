@@ -598,6 +598,8 @@ test.describe('parcours de jeu', () => {
 		await expect(group).toContainText('Actif à partir du trimestre prochain');
 		await close.click();
 		await nextQuarter(page);
+		// Un événement tiré peut demander une décision au passage (graine).
+		await settleDecisions(page);
 		await openTab(page, 'Mon réseau');
 		await page.getByTestId('open-group-network.think_tank').click();
 		await expect(group).toContainText('Cercle de réflexion');
@@ -610,6 +612,8 @@ test.describe('parcours de jeu', () => {
 		await expect(group).toContainText('Signé');
 		await close.click();
 		await nextQuarter(page);
+		// Un événement tiré peut demander une décision au passage (graine).
+		await settleDecisions(page);
 		await openTab(page, 'Mon réseau');
 		await expect(page.getByTestId('group-card-network.think_tank')).toHaveCount(0);
 	});
