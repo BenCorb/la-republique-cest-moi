@@ -10,6 +10,7 @@
 		Megaphone,
 		Newspaper,
 		PiggyBank,
+		Swords,
 		UserRound,
 		UsersRound
 	} from '@lucide/svelte';
@@ -19,6 +20,7 @@
 	import MediaBoard from '#lib/components/career/MediaBoard.svelte';
 	import Organisation from '#lib/components/organisation/Organisation.svelte';
 	import RelationsPanel from '#lib/components/people/RelationsPanel.svelte';
+	import RivalsBoard from '#lib/components/people/RivalsBoard.svelte';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
 	import ProcedureCards from '#lib/components/common/ProcedureCards.svelte';
 	import Sheet from '#lib/components/common/Sheet.svelte';
@@ -255,6 +257,12 @@
 					{/if}
 				</ul>
 			</Tile>
+
+			{#if view.rivals.enabled}
+				<Tile id="rivals" title="Rivaux" icon={Swords} summary={view.sections.rivals} wide bare>
+					<RivalsBoard {session} />
+				</Tile>
+			{/if}
 
 			<Tile
 				id="organisation"

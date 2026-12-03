@@ -20,6 +20,7 @@ import {
 	dueInstallment,
 	candidacyRoleOf,
 	congressAppraisal,
+	congressRivalPoints,
 	countsTowardCumul,
 	cumulatedMandates,
 	displayName,
@@ -733,8 +734,27 @@ export function buildCareer(
 		partyCareer: (() => {
 			const party = state.player.partyCareer;
 			if (!party || state.player.partyId === null) return null;
+			// Rival du parti (B-33) : son poids retranché, ou l'appui d'un rallié.
+			const rival = congressRivalPoints(
+				state.world,
+				state.characters,
+				state.player,
+				state.turn,
+				content
+			);
+			const rivalCharacter = rival ? state.characters[rival.characterId] : undefined;
 			const appraisal = party.bid
-				? congressAppraisal(state.player, state.resources.influence, content)
+				? congressAppraisal(
+						state.player,
+						state.resources.influence,
+						content,
+						rival
+							? {
+									points: rival.points,
+									name: rivalCharacter ? displayName(rivalCharacter) : null
+								}
+							: null
+					)
 				: null;
 			return {
 				party: content.parties[state.player.partyId]?.name ?? state.player.partyId,

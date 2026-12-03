@@ -586,6 +586,20 @@ function noteHighlights(
 			details: []
 		});
 	}
+	// Rivaux incarnés (B-33) : révélations, scrutins, ralliements, trahisons, sorties.
+	if (entry.rivals && entry.rivals.length > 0) {
+		items.push({
+			key: 'rivals',
+			kind: 'people',
+			tone: 'neutral',
+			title: 'Rivaux',
+			text: lowerFirstUpper(politicsText(entry.rivals, content, state.characters)) + '.',
+			chart: null,
+			record: null,
+			chips: [],
+			details: []
+		});
+	}
 	const base = entry.activists;
 	if (base && base.tierAfter !== base.tierBefore) {
 		const tiers = content.balance.activists.tiers;

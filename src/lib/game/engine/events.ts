@@ -29,6 +29,7 @@ import {
 	PROMISE_VARIABLE,
 	RESOURCE_IDS,
 	REGIONAL_ANCHOR,
+	RIVAL_ROLE,
 	WORLD_TEMPLATE_VARIABLES,
 	type Content,
 	type Effect,
@@ -61,6 +62,7 @@ import { mergeOffers } from './merges.ts';
 import { inEras } from './eras.ts';
 import { partyLedByPlayer } from './party.ts';
 import { afterMunicipal } from './commune.ts';
+import { applyRivalEffect } from './rivals.ts';
 import { anchoredContest, playerHeadsWinner } from './ballots.ts';
 import {
 	applyCareerEffect,
@@ -306,6 +308,18 @@ function applyAutomaticEffects(
 			const outcome = applyPoliticalEffect(resolved.effect, player, world, turn, null, content);
 			player = outcome.player;
 			world = outcome.world;
+			politics.push(...outcome.changes);
+		} else if (resolved.kind === 'rival') {
+			// Manœuvre (B-33) : le rival de l'événement.
+			const outcome = applyRivalEffect(
+				resolved.effect,
+				{ player, world, characters, relationships },
+				actors[RIVAL_ROLE] ?? target,
+				turn,
+				rng.seed,
+				content
+			);
+			({ player, world, characters, relationships } = outcome.parts);
 			politics.push(...outcome.changes);
 		} else if (resolved.kind === 'people') {
 			// Un acteur parti entre-temps n'est plus concerné.
@@ -615,6 +629,11 @@ export interface FrontierInput {
 	readonly facts: GameState['facts'];
 	/** Dossiers judiciaires, lisibles par les conditions (P3-01). */
 	readonly cases: GameState['cases'];
+	/**
+	 * Manœuvre d'un rival prête (B-33) : jouée à la place du premier tirage
+	 * ordinaire réussi, sinon remise au trimestre suivant (durée de partie).
+	 */
+	readonly manoeuvre?: ScheduledEvent | null | undefined;
 }
 
 export interface FrontierResult {
@@ -632,6 +651,8 @@ export interface FrontierResult {
 	readonly events: EventsState;
 	readonly records: readonly EventRecord[];
 	readonly deathCause: DeathCause | null;
+	/** La manœuvre proposée a été jouée ce trimestre (B-33). */
+	readonly manoeuvreFired: boolean;
 }
 
 export function resolveEventFrontier(input: FrontierInput, content: Content): FrontierResult {
@@ -790,41 +811,41 @@ export function resolveEventFrontier(input: FrontierInput, content: Content): Fr
 		});
 	};
 
-	// 1. Suites différées dues.
-	const due = input.events.scheduled.filter((scheduled) => scheduled.dueTurn <= turn);
-	const scheduled = input.events.scheduled.filter((entry) => entry.dueTurn > turn);
-	for (const entry of due) {
-		if (death.cause) break;
+	/**
+	 * Crée l'instance d'une suite programmée si ses conditions et ses acteurs
+	 * tiennent ; sinon `fail` reçoit le motif (annulation journalisée, ou rien).
+	 */
+	const runScheduled = (entry: ScheduledEvent, fail: (reason: string) => void): boolean => {
 		const definition = content.events[entry.eventId];
 		if (!definition) throw new Error(`Événement inconnu : ${entry.eventId}`);
 		if (!inWindow(definition, turn) || !conditionHolds(definition, context())) {
-			cancel(entry, 'Les conditions de cette suite ne sont plus réunies.');
-			continue;
+			fail('Les conditions de cette suite ne sont plus réunies.');
+			return false;
 		}
 		// Un événement de sujet `promise` reçoit la promesse concernée de son origine.
 		const promise = entry.actors[PROMISE_VARIABLE];
 		if (definition.subject === 'promise' && promise === undefined) {
-			cancel(entry, 'Cette suite ne concerne plus aucune promesse.');
-			continue;
+			fail('Cette suite ne concerne plus aucune promesse.');
+			return false;
 		}
 		const resolved = resolveActors(definition, entry.actors, rng, pool());
 		const bound = bindWorldVariables(definition, entry.actors, player, world, content);
 		if (!resolved || !bound) {
-			cancel(entry, 'Aucun acteur disponible pour cette suite.');
-			continue;
+			fail('Aucun acteur disponible pour cette suite.');
+			return false;
 		}
 		const post = postVariables(definition, entry.actors);
 		if (!post) {
-			cancel(entry, 'Aucun poste d’entourage n’est concerné.');
-			continue;
+			fail('Aucun poste d’entourage n’est concerné.');
+			return false;
 		}
 		// Sujet `staff` (P3-21) : le collaborateur transmis doit être encore en poste.
 		if (
 			definition.subject === 'staff' &&
 			resolved.actors[STAFF_ROLE] !== entry.actors[STAFF_ROLE]
 		) {
-			cancel(entry, 'Ce collaborateur ne fait plus partie de votre entourage.');
-			continue;
+			fail('Ce collaborateur ne fait plus partie de votre entourage.');
+			return false;
 		}
 		rng = resolved.rng;
 		create(definition, {
@@ -835,10 +856,20 @@ export function resolveEventFrontier(input: FrontierInput, content: Content): Fr
 				? { [PROMISE_VARIABLE]: promise }
 				: {})
 		});
+		return true;
+	};
+
+	// 1. Suites différées dues.
+	const due = input.events.scheduled.filter((scheduled) => scheduled.dueTurn <= turn);
+	const scheduled = input.events.scheduled.filter((entry) => entry.dueTurn > turn);
+	for (const entry of due) {
+		if (death.cause) break;
+		runScheduled(entry, (reason) => cancel(entry, reason));
 	}
 
 	// 2. Tirages ordinaires.
 	const drawnThisTurn = new Set<string>();
+	let manoeuvreFired = false;
 	for (
 		let draw = 0;
 		draw < content.balance.events.ordinaryDrawsPerTurn && !death.cause;
@@ -848,6 +879,11 @@ export function resolveEventFrontier(input: FrontierInput, content: Content): Fr
 		const roll = nextFloat(rng);
 		rng = roll.rng;
 		if (roll.value >= content.balance.events.ordinaryEventChance) continue;
+		// Manœuvre d'un rival prête (B-33) : elle prend la place du tirage ordinaire.
+		if (input.manoeuvre && !manoeuvreFired && runScheduled(input.manoeuvre, () => undefined)) {
+			manoeuvreFired = true;
+			continue;
+		}
 
 		const candidates = content.eventIds.flatMap((id) => {
 			const definition = content.events[id];
@@ -922,7 +958,8 @@ export function resolveEventFrontier(input: FrontierInput, content: Content): Fr
 			occurrences
 		},
 		records,
-		deathCause: death.cause
+		deathCause: death.cause,
+		manoeuvreFired
 	};
 }
 

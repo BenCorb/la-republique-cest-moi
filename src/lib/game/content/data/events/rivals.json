@@ -1,0 +1,708 @@
+{
+	"events": [
+		{
+			"id": "rival.press_attack",
+			"category": "rivals",
+			"title": "Une tribune assassine",
+			"text": "{rival} signe dans la presse régionale une tribune où votre nom revient onze fois, jamais en bien. Titre : « Ce que l’ambition fait aux gens ». La photo a été choisie avec soin.",
+			"blocking": true,
+			"trigger": "followUp",
+			"weight": 0,
+			"priority": 20,
+			"cooldownTurns": 0,
+			"unique": false,
+			"actors": [
+				{
+					"role": "rival",
+					"tags": ["politician"]
+				}
+			],
+			"choices": [
+				{
+					"id": "substance",
+					"label": "Répondre sur le fond, chiffres à l’appui",
+					"hints": ["Une nuit de travail", "Les lecteurs attentifs apprécient"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 3
+						},
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": 1
+						},
+						{
+							"op": "rivalClout",
+							"value": -3
+						}
+					]
+				},
+				{
+					"id": "hit_back",
+					"label": "Riposter plus fort, dans la même page",
+					"hints": ["L’escalade est lancée", "Vos militants adorent"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.activists",
+							"value": 2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 3
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 1
+						},
+						{
+							"op": "addRelation",
+							"role": "rival",
+							"value": -10,
+							"memory": "Vous avez riposté à sa tribune, et pas avec des fleurs."
+						},
+						{
+							"op": "rivalClout",
+							"value": -5
+						}
+					]
+				},
+				{
+					"id": "ignore",
+					"label": "Laisser dire, ça passera",
+					"hints": ["Ça ne passera pas tout à fait"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": -2
+						},
+						{
+							"op": "rivalClout",
+							"value": 4
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "rival.rumour",
+			"category": "rivals",
+			"title": "La rumeur du marché",
+			"text": "Au marché du samedi, on vous demande des nouvelles de « votre redressement fiscal ». Vous n’en avez pas. Le bruit est parti d’un déjeuner auquel assistait {rival}, qui jure n’y être pour rien.",
+			"blocking": true,
+			"trigger": "followUp",
+			"weight": 0,
+			"priority": 20,
+			"cooldownTurns": 0,
+			"unique": false,
+			"actors": [
+				{
+					"role": "rival",
+					"tags": ["politician"]
+				}
+			],
+			"choices": [
+				{
+					"id": "deny",
+					"label": "Publier un démenti",
+					"hints": ["Le démenti fait parler de la rumeur", "Le calme revient lentement"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 2
+						},
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": -1
+						}
+					]
+				},
+				{
+					"id": "lawyer",
+					"label": "Faire écrire un avocat",
+					"hints": ["Ça coûte", "{rival} baisse d’un ton"],
+					"costs": [
+						{
+							"resource": "politicalBudgetCents",
+							"amount": 150000
+						}
+					],
+					"effects": [
+						{
+							"op": "rivalClout",
+							"value": -6
+						},
+						{
+							"op": "addRelation",
+							"role": "rival",
+							"value": -5
+						}
+					]
+				},
+				{
+					"id": "counter",
+					"label": "Lancer une rumeur en retour",
+					"hints": ["Œil pour œil", "Le climat se dégrade"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "rivalClout",
+							"value": -8
+						},
+						{
+							"op": "addRelation",
+							"role": "rival",
+							"value": -15,
+							"memory": "Une rumeur sur son compte est partie de chez vous."
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 2
+						},
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": -1
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "rival.council_alliance",
+			"category": "rivals",
+			"title": "L’alliance de couloir",
+			"text": "{rival} a passé la semaine au téléphone. Résultat : une majorité de circonstance au conseil municipal, qui découvre soudain que vos propositions « manquent de maturité ». Le vote de jeudi s’annonce serré.",
+			"blocking": true,
+			"trigger": "followUp",
+			"weight": 0,
+			"priority": 20,
+			"cooldownTurns": 0,
+			"unique": false,
+			"actors": [
+				{
+					"role": "rival",
+					"tags": ["politician"]
+				}
+			],
+			"choices": [
+				{
+					"id": "coalition",
+					"label": "Monter votre propre coalition",
+					"hints": ["Ça coûte des faveurs", "{rival} perd la main"],
+					"costs": [
+						{
+							"resource": "influence",
+							"amount": 6
+						}
+					],
+					"effects": [
+						{
+							"op": "rivalClout",
+							"value": -8
+						},
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": 1
+						}
+					]
+				},
+				{
+					"id": "fold",
+					"label": "Retirer vos propositions, pour l’instant",
+					"hints": ["Vous perdez la face", "La paix revient"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "rivalClout",
+							"value": 5
+						},
+						{
+							"op": "addRelation",
+							"role": "rival",
+							"value": 5
+						},
+						{
+							"op": "addSupport",
+							"group": "support.activists",
+							"value": -2
+						}
+					]
+				},
+				{
+					"id": "denounce",
+					"label": "Dénoncer les petits arrangements",
+					"hints": ["La presse locale adore", "Le conseil vous en voudra"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 4
+						},
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": 1
+						},
+						{
+							"op": "addRelation",
+							"role": "rival",
+							"value": -10,
+							"memory": "Vous avez dénoncé ses arrangements de couloir."
+						},
+						{
+							"op": "rivalClout",
+							"value": -3
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "rival.on_your_turf",
+			"category": "rivals",
+			"title": "Sur vos terres",
+			"text": "Porte-à-porte, marchés, kermesse de l’école Jules-Ferry : {rival} laboure vos quartiers avec méthode, et des tracts qui reprennent vos idées, en mieux imprimés.",
+			"blocking": true,
+			"trigger": "followUp",
+			"weight": 0,
+			"priority": 20,
+			"cooldownTurns": 0,
+			"unique": false,
+			"actors": [
+				{
+					"role": "rival",
+					"tags": ["politician"]
+				}
+			],
+			"choices": [
+				{
+					"id": "double",
+					"label": "Doubler la présence sur le terrain",
+					"hints": ["Plus fatigant", "Votre terrain reste le vôtre"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 4
+						},
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": 1
+						},
+						{
+							"op": "rivalClout",
+							"value": -4
+						}
+					]
+				},
+				{
+					"id": "newsletter",
+					"label": "Lancer un journal de quartier",
+					"hints": ["Ça coûte", "Vous reprenez l’initiative"],
+					"costs": [
+						{
+							"resource": "politicalBudgetCents",
+							"amount": 200000
+						}
+					],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": 2
+						},
+						{
+							"op": "rivalClout",
+							"value": -5
+						}
+					]
+				},
+				{
+					"id": "let",
+					"label": "Laisser faire",
+					"hints": ["{rival} gagne du terrain"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": -2
+						},
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": -1
+						},
+						{
+							"op": "rivalClout",
+							"value": 5
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "rival.promotion",
+			"category": "rivals",
+			"title": "La promotion",
+			"text": "La direction confie à {rival} un poste de porte-parole : bureau, chauffeur et plateau télé le dimanche. Dans les couloirs, on se demande qui sera le suivant. On vous regarde.",
+			"blocking": true,
+			"trigger": "followUp",
+			"weight": 0,
+			"priority": 20,
+			"cooldownTurns": 0,
+			"unique": false,
+			"actors": [
+				{
+					"role": "rival",
+					"tags": ["politician"]
+				}
+			],
+			"choices": [
+				{
+					"id": "congratulate",
+					"label": "Féliciter publiquement, sourire compris",
+					"hints": ["{rival} s’en souviendra", "Vos militants grincent"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addRelation",
+							"role": "rival",
+							"value": 8,
+							"memory": "Vous avez salué sa promotion."
+						},
+						{
+							"op": "addSupport",
+							"group": "support.activists",
+							"value": -1
+						},
+						{
+							"op": "rivalClout",
+							"value": 6
+						}
+					]
+				},
+				{
+					"id": "contest",
+					"label": "Contester en bureau national",
+					"hints": ["L’appareil prend parti", "Le ton monte"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": -2
+						},
+						{
+							"op": "rivalClout",
+							"value": -4
+						},
+						{
+							"op": "addRelation",
+							"role": "rival",
+							"value": -10,
+							"memory": "Vous avez contesté sa promotion en bureau national."
+						}
+					]
+				},
+				{
+					"id": "favour",
+					"label": "Demander votre part du gâteau",
+					"hints": ["Un service en vaut un autre"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": 4
+						},
+						{
+							"op": "rivalClout",
+							"value": 8
+						},
+						{
+							"op": "addRelation",
+							"role": "rival",
+							"value": 3
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "rival.poach",
+			"category": "rivals",
+			"title": "Le débauchage",
+			"text": "Trois de vos militants les plus fidèles ont été vus au barbecue de {rival}. Deux sont revenus avec un tee-shirt, le troisième avec une promesse de place sur la prochaine liste.",
+			"blocking": true,
+			"trigger": "followUp",
+			"weight": 0,
+			"priority": 20,
+			"cooldownTurns": 0,
+			"unique": false,
+			"actors": [
+				{
+					"role": "rival",
+					"tags": ["politician"]
+				}
+			],
+			"choices": [
+				{
+					"id": "retain",
+					"label": "Les reprendre un par un",
+					"hints": ["Des soirées au téléphone", "La base tient"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 3
+						},
+						{
+							"op": "addSupport",
+							"group": "support.activists",
+							"value": 1
+						},
+						{
+							"op": "rivalClout",
+							"value": -3
+						}
+					]
+				},
+				{
+					"id": "outbid",
+					"label": "Promettre mieux",
+					"hints": ["Une promesse de plus à tenir", "{rival} rentre bredouille"],
+					"costs": [
+						{
+							"resource": "influence",
+							"amount": 5
+						}
+					],
+					"effects": [
+						{
+							"op": "rivalClout",
+							"value": -6
+						},
+						{
+							"op": "addSupport",
+							"group": "support.activists",
+							"value": 2
+						}
+					]
+				},
+				{
+					"id": "let_go",
+					"label": "Les laisser partir",
+					"hints": ["La base s’effrite"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.activists",
+							"value": -3
+						},
+						{
+							"op": "rivalClout",
+							"value": 5
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "rival.olive_branch",
+			"category": "rivals",
+			"title": "La main tendue",
+			"text": "Au lendemain de sa défaite, {rival} vous appelle. La voix est fatiguée, l’offre est nette : « On s’est assez combattus. Je peux vous être utile. »",
+			"blocking": true,
+			"trigger": "followUp",
+			"weight": 0,
+			"priority": 20,
+			"cooldownTurns": 0,
+			"unique": false,
+			"actors": [
+				{
+					"role": "rival",
+					"tags": ["politician"]
+				}
+			],
+			"choices": [
+				{
+					"id": "accept",
+					"label": "Accepter son ralliement",
+					"hints": ["Un adversaire de moins", "Un allié qui connaît vos défauts"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "rivalStance",
+							"stance": "ally"
+						},
+						{
+							"op": "addRelation",
+							"role": "rival",
+							"value": 12,
+							"memory": "Vous avez accepté sa main tendue."
+						}
+					]
+				},
+				{
+					"id": "humiliate",
+					"label": "Raccrocher, puis le raconter à la presse",
+					"hints": ["Vos militants exultent", "Une rancune pour longtemps"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "rivalClout",
+							"value": -10
+						},
+						{
+							"op": "addRelation",
+							"role": "rival",
+							"value": -25,
+							"memory": "Vous avez raconté son coup de fil à la presse."
+						},
+						{
+							"op": "addSupport",
+							"group": "support.activists",
+							"value": 2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 2
+						}
+					]
+				},
+				{
+					"id": "decline",
+					"label": "Décliner poliment",
+					"hints": ["Chacun reste à sa place"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addRelation",
+							"role": "rival",
+							"value": 3
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "rival.betrayal",
+			"category": "rivals",
+			"title": "Le coup de poignard",
+			"text": "Vous l’apprenez à la radio : {rival}, votre allié d’hier, explique au micro que « le moment est venu de tourner la page ». La page, c’est vous.",
+			"blocking": true,
+			"trigger": "followUp",
+			"weight": 0,
+			"priority": 20,
+			"cooldownTurns": 0,
+			"unique": false,
+			"actors": [
+				{
+					"role": "rival",
+					"tags": ["politician"]
+				}
+			],
+			"choices": [
+				{
+					"id": "absorb",
+					"label": "Encaisser avec élégance",
+					"hints": ["Les électeurs apprécient la dignité", "Ça fait mal quand même"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 4
+						},
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": 2
+						}
+					]
+				},
+				{
+					"id": "expose",
+					"label": "Révéler ce que vous savez de ses manœuvres",
+					"hints": ["La guerre est déclarée", "{rival} y laissera des plumes"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "rivalClout",
+							"value": -10
+						},
+						{
+							"op": "addRelation",
+							"role": "rival",
+							"value": -20,
+							"memory": "Vous avez étalé ses manœuvres sur la place publique."
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 3
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 2
+						}
+					]
+				},
+				{
+					"id": "win_back",
+					"label": "Tenter la réconciliation, quoi qu’il en coûte",
+					"hints": ["Ça coûte cher", "Rien ne dit que ça ne recommencera pas"],
+					"costs": [
+						{
+							"resource": "influence",
+							"amount": 12
+						}
+					],
+					"effects": [
+						{
+							"op": "rivalStance",
+							"stance": "ally"
+						},
+						{
+							"op": "addRelation",
+							"role": "rival",
+							"value": 5
+						}
+					]
+				}
+			]
+		}
+	]
+}

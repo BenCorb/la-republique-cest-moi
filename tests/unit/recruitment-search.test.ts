@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadContent } from '../../src/lib/game/content/load.ts';
+import { EMPTY_RIVAL_CATALOG } from '../../src/lib/game/content/schemas.ts';
 import { projectView } from '../../src/lib/game/app/view-model.ts';
 import {
 	askedSalaryCents,
@@ -18,7 +19,8 @@ import {
 import { gameStateSchema } from '../../src/lib/game/persistence/state-schema.ts';
 
 /** Recrutement II (P3-21) sur le catalogue réel, sans événements aléatoires. */
-const content = { ...loadContent(), eventIds: [] };
+// Ni événements aléatoires ni rivaux (B-33) : leurs manœuvres sont des décisions bloquantes.
+const content = { ...loadContent(), eventIds: [], rivals: EMPTY_RIVAL_CATALOG };
 const CHIEF = 'post.chief_of_staff';
 const balance = content.balance.entourage;
 

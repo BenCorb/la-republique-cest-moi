@@ -18,6 +18,7 @@ import promises from './data/promises.json';
 import media from './data/media.json';
 import institutions from './data/institutions.json';
 import epitaphs from './data/epitaphs.json';
+import rivals from './data/rivals.json';
 import traits from './data/traits.json';
 import world from './data/world.json';
 import type { Content } from './types.ts';
@@ -50,7 +51,8 @@ export function loadContent(): Content {
 		promises,
 		media,
 		institutions,
-		epitaphs
+		epitaphs,
+		rivals
 	});
 	if (!result.ok) {
 		const details = result.issues

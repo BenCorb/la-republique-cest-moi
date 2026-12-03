@@ -36,7 +36,9 @@ export interface CongressFactor {
 export function congressAppraisal(
 	player: PlayerState,
 	influence: number,
-	content: Content
+	content: Content,
+	/** Rival du parti (B-33) : son poids retranché, ou l'appui d'un rallié. */
+	rival: { readonly points: number; readonly name: string | null } | null = null
 ): { chancePercent: number; label: string; factors: CongressFactor[] } {
 	const rules = content.balance.partyCareer;
 	const apparatus = player.supports[content.balance.campaigns.apparatusGroup] ?? 0;
@@ -57,7 +59,8 @@ export function congressAppraisal(
 			Math.min(100, influence) * rules.influencePercent) /
 			100 +
 		rallies +
-		posture;
+		posture +
+		(rival?.points ?? 0);
 	const chancePercent = Math.round(
 		Math.min(rules.maxChancePercent, Math.max(rules.minChancePercent, score))
 	);
@@ -75,6 +78,16 @@ export function congressAppraisal(
 			? { label: `${bid?.rallies ?? 0} ralliement(s) obtenu(s)`, favorable: true }
 			: { label: 'aucun ralliement', favorable: false }
 	];
+	if (rival && rival.points !== 0) {
+		const who = rival.name ?? 'votre rival';
+		factors.push(
+			rival.points > 0
+				? { label: `${who} vous soutient`, favorable: true }
+				: { label: `${who} mobilise contre vous`, favorable: false }
+		);
+	} else if (rival) {
+		factors.push({ label: `${rival.name ?? 'votre rival'} tient le pacte`, favorable: true });
+	}
 	const label =
 		chancePercent >= rules.favoriteFrom
 			? 'Favori du congrès'
@@ -99,7 +112,9 @@ export function resolvePartyCareer(
 	influence: number,
 	turn: Turn,
 	rng: RngState,
-	content: Content
+	content: Content,
+	/** Poids du rival du parti au congrès (B-33), 0 sans rival. */
+	rivalPoints = 0
 ): { player: PlayerState; rng: RngState; changes: PoliticalChange[] } {
 	const career = player.partyCareer;
 	const partyId = player.partyId;
@@ -149,7 +164,12 @@ export function resolvePartyCareer(
 			});
 			if (ousted) apparatusLoss = rules.defeatApparatus;
 		} else if (next.rank === 'cadre' && next.bid) {
-			const appraisal = congressAppraisal({ ...updated, partyCareer: next }, influence, content);
+			const appraisal = congressAppraisal(
+				{ ...updated, partyCareer: next },
+				influence,
+				content,
+				rivalPoints !== 0 ? { points: rivalPoints, name: null } : null
+			);
 			const roll = nextInt(current, 1, 100);
 			current = roll.rng;
 			const won = roll.value <= appraisal.chancePercent;

@@ -292,6 +292,7 @@ export type SectionId =
 	| 'team'
 	| 'organisation'
 	| 'relations'
+	| 'rivals'
 	| 'context'
 	| 'parties'
 	| 'institutions'
@@ -318,6 +319,14 @@ function promisesSummary(
 	}
 	if (announced > 0) parts.push(`${plural(announced, 'annoncée')} en campagne`);
 	return parts.length > 0 ? `${parts.join(' · ')}.` : 'Aucune promesse ouverte.';
+}
+
+function rivalsSummary(rivals: PlayerView['rivals']): string {
+	const shown = rivals.slots.flatMap((slot) => (slot.rival ? [slot.rival] : []));
+	if (shown.length === 0) return 'Aucun rival déclaré pour l’instant.';
+	const allies = shown.filter((rival) => rival.ally).length;
+	const opposed = shown.length - allies;
+	return `${[opposed > 0 ? plural(opposed, 'rival', 'rivaux') : '', allies > 0 ? plural(allies, 'rallié') : ''].filter(Boolean).join(' · ')}.`;
 }
 
 /** Ligne de résumé de chaque section, lue à partir de la vue déjà projetée. */
@@ -371,6 +380,7 @@ export function buildSectionSummaries(
 				: `Sans emploi · ${plural(view.employment.offers.length, 'offre')}.`,
 		team: `${staffed} poste${staffed > 1 ? 's' : ''} pourvu${staffed > 1 ? 's' : ''} sur ${entourage.posts.length} · masse salariale ${entourage.payroll.total}.`,
 		organisation: `${activists.countLabel} · ${plural(view.producers.length, 'amélioration')}.`,
+		rivals: rivalsSummary(view.rivals),
 		relations: `${plural(view.people.filter((person) => person.active).length, 'personne connue', 'personnes connues')} · ${plural(allies, 'favorable')}.`,
 		context: `Gouvernement : ${world.governingParty}${world.executive.cohabitation ? ', cohabitation' : ''} · ${world.era.label}.`,
 		parties: `${plural(world.parties.length, 'parti')} · vous : ${world.partyAcronym ?? 'sans étiquette'}.`,

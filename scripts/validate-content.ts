@@ -122,6 +122,8 @@ export function validateGameContent(dir: string): ContentReport {
 		media: read('media.json'),
 		institutions: read('institutions.json'),
 		epitaphs: read('epitaphs.json'),
+		// Rivaux (B-33) : catalogue facultatif, absent = rivaux désactivés.
+		...(report.files.includes('rivals.json') ? { rivals: read('rivals.json') } : {}),
 		events
 	});
 	if (result.ok) {

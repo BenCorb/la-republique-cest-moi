@@ -320,6 +320,19 @@ export type Effect =
 	/** Se poser en successeur du maire (B-32) : poids gagné pour la succession en cours de mandat. */
 	| { readonly op: 'claimSuccession'; readonly value: number }
 	/**
+	 * Rivaux (B-33). Cartes ciblées (`target: 'rival'`) : enquêter (révèle un
+	 * trait caché, sinon un dossier), négocier un pacte, humilier en public,
+	 * rallier. Issues tirées par la graine, sans `GameState.rng`.
+	 */
+	| { readonly op: 'investigateRival' }
+	| { readonly op: 'negotiateRival' }
+	| { readonly op: 'humiliateRival' }
+	| { readonly op: 'rallyRival' }
+	/** Manœuvre d'un rival (événement, rôle `rival`) : poids du rival, camp, pacte. */
+	| { readonly op: 'rivalClout'; readonly value: number }
+	| { readonly op: 'rivalStance'; readonly stance: RivalStance }
+	| { readonly op: 'rivalPact'; readonly turns: number }
+	/**
 	 * Pèse sur la grande crise en cours (B-25) : `turns` s'ajoute aux trimestres de
 	 * récession restants (négatif : reprise plus tôt), `anger` à la colère attisée
 	 * (qui nourrit les extrêmes). Sans crise en cours, aucun effet.
@@ -1094,6 +1107,8 @@ export interface ActionDefinition {
 		| 'campaign'
 		/** `job` : une offre d'emploi du catalogue (B-10). */
 		| 'job'
+		/** `rival` : un rival actif (B-33), par l'identifiant de son personnage. */
+		| 'rival'
 		| undefined;
 }
 
@@ -2959,4 +2974,139 @@ export interface Content {
 	/** Nécrologies et distinctions du bilan final (P3-08), dans l'ordre du catalogue. */
 	readonly obituaries: readonly ObituaryDefinition[];
 	readonly distinctions: readonly DistinctionDefinition[];
+	/** Rivaux incarnés (B-33) ; catalogue vide : aucun rival. */
+	readonly rivals: RivalCatalog;
+}
+
+// ---------------------------------------------------------------------------
+// Rivaux incarnés (B-33)
+// ---------------------------------------------------------------------------
+
+/** Arènes des rivaux, dans l'ordre d'affichage : la commune, la circonscription, le parti. */
+export const RIVAL_ARENAS = ['local', 'national', 'party'] as const;
+export type RivalArena = (typeof RIVAL_ARENAS)[number];
+
+/** Camp d'un rival : adversaire, ou rallié au joueur. */
+export const RIVAL_STANCES = ['rival', 'ally'] as const;
+export type RivalStance = (typeof RIVAL_STANCES)[number];
+
+/** Rôle d'un événement de rival : le personnage qui manœuvre. */
+export const RIVAL_ROLE = 'rival';
+
+/** Règles d'une arène : libellés, poste réel, ambition, scrutin où il affronte le joueur. */
+export interface RivalArenaDefinition {
+	/** « Rival local », « Rival national », « Rival au parti ». */
+	readonly label: string;
+	/** Poste réel tenu (« Maire », « Député{|e} de votre circonscription », « Numéro 2 du parti »). */
+	readonly post: string;
+	/** Situation sans le poste (« Dans l'opposition municipale »). */
+	readonly withoutPost: string;
+	/** Ce qu'il vise en tenant le poste, et sans lui. */
+	readonly aimHolding: string;
+	readonly aimChallenging: string;
+	/** Quand il se révèle, pour la carte vide. */
+	readonly revealHint: string;
+	/** Scrutin où il affronte le joueur (adversaire désigné), sinon absent. */
+	readonly election?: string | undefined;
+}
+
+/**
+ * Archétype satirique : il dicte le poids de départ, les manœuvres préférées
+ * et la façon dont le rival se laisse négocier, humilier ou rallier.
+ */
+export interface RivalArchetypeDefinition {
+	readonly id: string;
+	/** Libellé, accordé au genre du personnage (`{masculin|féminin}`). */
+	readonly label: string;
+	readonly description: string;
+	/** Arènes où l'archétype peut apparaître, avec son poids de tirage. */
+	readonly arenas: Readonly<Partial<Record<RivalArena, number>>>;
+	/** Poids de départ (0 à 100), avant le bonus du poste. */
+	readonly clout: number;
+	/** Chances de base, en % : pacte accepté, ralliement, humiliation retournée. */
+	readonly pactPercent: number;
+	readonly rallyPercent: number;
+	readonly backfirePercent: number;
+	/** Chance de tendre la main après une défaite face au joueur, en %. */
+	readonly olivePercent: number;
+	/** Chance par an qu'un rival rallié trahisse, en % (doublée s'il vous en veut). */
+	readonly betrayPercent: number;
+	/** Manœuvres préférées : identifiant d'événement et poids. */
+	readonly manoeuvres: Readonly<Record<string, number>>;
+}
+
+/** Dossier caché d'un rival : de quoi l'enquête peut le confondre (fuites au chantier B-34). */
+export interface RivalDossierDefinition {
+	readonly id: string;
+	readonly label: string;
+	readonly description: string;
+	/** Gravité de 1 à 3. */
+	readonly severity: number;
+}
+
+/** Manœuvre : événement de rival et arènes où il a un sens. */
+export interface RivalManoeuvreDefinition {
+	readonly event: string;
+	readonly arenas: readonly RivalArena[];
+}
+
+export interface RivalRules {
+	/** Délai avant la première manœuvre d'un rival révélé, puis entre deux manœuvres. */
+	readonly firstMoveTurns: { readonly min: number; readonly max: number };
+	readonly moveIntervalTurns: { readonly min: number; readonly max: number };
+	/** Écart minimal entre deux manœuvres, tous rivaux confondus (environ une par an). */
+	readonly moveGapTurns: number;
+	/** Bonus de poids du poste réel, et écart aléatoire du poids de départ. */
+	readonly postClout: number;
+	readonly cloutNoise: number;
+	/** Attitude de départ d'un rival révélé (le maire sortant part de 0). */
+	readonly revealAttitude: number;
+	/** Dossiers cachés tirés pour chaque rival. */
+	readonly dossiers: { readonly min: number; readonly max: number };
+	/** Poids (0-100) converti en force de l'adversaire : (poids − 50) / diviseur. */
+	readonly opponentCloutDivisor: number;
+	/** Victoire ou défaite face au joueur : poids gagné ou perdu. */
+	readonly winClout: number;
+	readonly defeatClout: number;
+	/** Défaites face au joueur avant de quitter la vie politique. */
+	readonly defeatsToExit: number;
+	/** Âge de retraite, et chance par an au-delà, en %. */
+	readonly retirementAge: number;
+	readonly retirementPercent: number;
+	/** Chance par an qu'un rival au parti entre au gouvernement quand son parti gouverne, en %. */
+	readonly promotionPercent: number;
+	/** Pacte : durée sans manœuvre et attitude gagnée ; échec : attitude perdue. */
+	readonly pactTurns: number;
+	readonly pactAttitude: number;
+	readonly refusalAttitude: number;
+	/** Humiliation : poids et attitude perdus ; retour de bâton : soutien perdu. */
+	readonly humiliateClout: number;
+	readonly humiliateAttitude: number;
+	readonly backfireGroup: string;
+	readonly backfireSupport: number;
+	/** Ralliement : part de l'attitude, bonus du vaincu et de l'ennemi commun, en points de %. */
+	readonly rallyAttitudePercent: number;
+	readonly rallyBeatenBonus: number;
+	readonly rallyCommonEnemyBonus: number;
+	/** Le poids pèse contre pacte et ralliement : (poids − 50) × % / 100. */
+	readonly cloutResistancePercent: number;
+	/** Bornes des chances, en %. */
+	readonly chance: { readonly min: number; readonly max: number };
+	/** Congrès : pénalité d'un rival au parti, (poids / diviseur) points ; bonus d'un rallié. */
+	readonly congressCloutDivisor: number;
+	readonly congressAllyBonus: number;
+	/** Événements programmés par le moteur : main tendue du vaincu, trahison d'un rallié. */
+	readonly oliveEvent: string;
+	readonly betrayalEvent: string;
+	/** Ralliement par trahison de convictions : souvenir du rival. */
+	readonly convertMemory: string;
+}
+
+/** Catalogue des rivaux (`rivals.json`, B-33). */
+export interface RivalCatalog {
+	readonly arenas: Readonly<Record<RivalArena, RivalArenaDefinition>>;
+	readonly archetypes: readonly RivalArchetypeDefinition[];
+	readonly dossiers: readonly RivalDossierDefinition[];
+	readonly manoeuvres: readonly RivalManoeuvreDefinition[];
+	readonly rules: RivalRules;
 }

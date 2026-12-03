@@ -330,6 +330,9 @@ export function targetLabel(target: string, state: GameState, content: Content):
 		const label = electionName(ballot.electionId, state, content);
 		return `${label} du ${formatTurn(ballot.turn)}`;
 	}
+	// Carte ciblée sur un personnage (rival, B-33 ; candidat).
+	const character = state.characters[target];
+	if (character) return displayName(character);
 	return target;
 }
 
@@ -485,7 +488,7 @@ export function journalOfQuarter(
 		const effects = joinParts(
 			changesText(step.changes),
 			gaugesText(step.gauges),
-			politicsText(step.politics, content)
+			politicsText(step.politics, content, state.characters)
 		);
 		lines.push({ kind: 'step', text: effects ? `${label} — ${effects}` : label });
 		// Issue contrastée (B-24) : la phrase du coup de chance ou du raté.
@@ -559,6 +562,12 @@ export function journalOfQuarter(
 		);
 		if (effects) lines.push({ kind: 'career', text: `Institutions — ${effects}` });
 	}
+	if (entry.rivals && entry.rivals.length > 0) {
+		lines.push({
+			kind: 'career',
+			text: `Rivaux — ${politicsText(entry.rivals, content, state.characters)}`
+		});
+	}
 	for (const article of entry.press?.articles ?? []) {
 		const effects = articleEffects(article, content);
 		if (!effects) continue;
@@ -599,7 +608,7 @@ export function journalOfQuarter(
 			const effects = joinParts(
 				changesText(event.changes),
 				gaugesText(event.gauges),
-				politicsText(event.politics, content),
+				politicsText(event.politics, content, state.characters),
 				peopleText(event.people, state, content)
 			);
 			lines.push({ kind: 'event', text: effects ? `${title} — ${effects}` : title });
@@ -637,7 +646,7 @@ export function journalOfChoice(
 	const effects = joinParts(
 		changesText(entry.changes),
 		gaugesText(entry.gauges),
-		politicsText(entry.politics, content),
+		politicsText(entry.politics, content, state.characters),
 		peopleText(entry.people, state, content)
 	);
 	const lines: JournalLine[] = [

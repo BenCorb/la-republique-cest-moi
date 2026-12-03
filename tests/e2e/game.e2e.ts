@@ -946,6 +946,24 @@ test.describe('parcours de jeu', () => {
 		await expect(card).toContainText('Fonds détournés cumulés');
 	});
 
+	test('présente le maire sortant en rival, ses dossiers scellés et ses cartes (B-33)', async ({
+		page
+	}) => {
+		await startCareer(page, 'e2e-rivaux');
+		await openTab(page, 'Mon réseau', 'rivals');
+		const local = page.getByTestId('rival-slot-local');
+		await expect(local).toContainText('Rival local');
+		await expect(local).toContainText('Maire de la commune');
+		await expect(page.getByTestId('rival-slot-party')).toContainText('cadre du parti');
+		await local.getByRole('button', { name: /Voir le rival/ }).click();
+		const sheet = page.getByTestId('rival-sheet');
+		await expect(sheet).toContainText('Dossier scellé');
+		await expect(sheet).toContainText('Négocier un pacte');
+		// Au départ, ni l'influence ni le budget ne suffisent : cartes grisées.
+		await expect(sheet.getByTestId('plan-rival-rival.investigate')).toBeDisabled();
+		await sheet.getByRole('button', { name: 'Fermer', exact: true }).last().click();
+	});
+
 	test('montre les relations sans dévoiler les traits cachés', async ({ page }, testInfo) => {
 		const content = loadContentFromFiles();
 		const base = createGame({ seed: 'e2e-relations' }, content);
@@ -1015,7 +1033,7 @@ test.describe('parcours de jeu', () => {
 				['Trimestre', 'situation', 'supports'],
 				['Ma commune', 'commune', 'elections', 'mandates'],
 				['Vie privée', 'wealth'],
-				['Mon réseau', 'team', 'organisation', 'relations', 'media'],
+				['Mon réseau', 'team', 'rivals', 'organisation', 'relations', 'media'],
 				['La France', 'parties', 'polls', 'conjuncture', 'context', 'press', 'institutions']
 			] as const) {
 				await openTab(page, tab, ...sections);

@@ -1,0 +1,204 @@
+{
+	"arenas": {
+		"local": {
+			"label": "Rival local",
+			"post": "Maire de la commune",
+			"withoutPost": "Dans l’opposition municipale",
+			"aimHolding": "un mandat de plus, puis la circonscription",
+			"aimChallenging": "reprendre la mairie",
+			"revealHint": "Celui ou celle qui tient la mairie, ou qui vous la dispute.",
+			"election": "election.municipal"
+		},
+		"national": {
+			"label": "Rival national",
+			"post": "{Député|Députée} de votre circonscription",
+			"withoutPost": "{Ancien député|Ancienne députée} de la circonscription",
+			"aimHolding": "un maroquin au prochain remaniement",
+			"aimChallenging": "reprendre la circonscription",
+			"revealHint": "Se révélera à vos premières législatives.",
+			"election": "election.legislative"
+		},
+		"party": {
+			"label": "Rival au parti",
+			"post": "Numéro 2 du parti",
+			"withoutPost": "Cadre du parti",
+			"aimHolding": "la direction du parti, à votre place",
+			"aimChallenging": "la direction du parti, à votre place",
+			"revealHint": "Se révélera quand vous deviendrez cadre du parti."
+		}
+	},
+	"archetypes": [
+		{
+			"id": "rival_archetype.notable",
+			"label": "Notable",
+			"description": "Trente ans de vins d’honneur et une écharpe pour chaque photo. {Il|Elle} ne brille pas : {il|elle} dure, et connaît le prénom de chaque président d’association.",
+			"arenas": { "local": 4, "national": 2, "party": 1 },
+			"clout": 55,
+			"pactPercent": 45,
+			"rallyPercent": 30,
+			"backfirePercent": 25,
+			"olivePercent": 40,
+			"betrayPercent": 10,
+			"manoeuvres": {
+				"rival.council_alliance": 3,
+				"rival.poach": 2,
+				"rival.press_attack": 1,
+				"rival.rumour": 1
+			}
+		},
+		{
+			"id": "rival_archetype.young_wolf",
+			"label": "{Jeune loup|Jeune louve}",
+			"description": "Costume ajusté, dents longues, discours de victoire déjà rédigé. {Il|Elle} vous trouve sympathique, et lorgne déjà votre fauteuil.",
+			"arenas": { "local": 2, "national": 3, "party": 3 },
+			"clout": 40,
+			"pactPercent": 25,
+			"rallyPercent": 25,
+			"backfirePercent": 15,
+			"olivePercent": 25,
+			"betrayPercent": 30,
+			"manoeuvres": {
+				"rival.press_attack": 3,
+				"rival.on_your_turf": 3,
+				"rival.promotion": 1
+			}
+		},
+		{
+			"id": "rival_archetype.baron",
+			"label": "{Baron|Baronne}",
+			"description": "Tient la fédération d’une main et les investitures de l’autre. Personne ne se souvient de l’avoir {élu|élue}, tout le monde lui doit quelque chose.",
+			"arenas": { "local": 1, "national": 2, "party": 4 },
+			"clout": 65,
+			"pactPercent": 35,
+			"rallyPercent": 15,
+			"backfirePercent": 35,
+			"olivePercent": 15,
+			"betrayPercent": 20,
+			"manoeuvres": {
+				"rival.promotion": 3,
+				"rival.poach": 2,
+				"rival.rumour": 2,
+				"rival.council_alliance": 1
+			}
+		},
+		{
+			"id": "rival_archetype.technocrat",
+			"label": "Technocrate",
+			"description": "Une note de quatre pages pour chaque problème, un tableur pour chaque électeur. {Il|Elle} méprise le terrain ; le terrain le lui rend bien.",
+			"arenas": { "local": 1, "national": 3, "party": 2 },
+			"clout": 50,
+			"pactPercent": 60,
+			"rallyPercent": 35,
+			"backfirePercent": 20,
+			"olivePercent": 50,
+			"betrayPercent": 10,
+			"manoeuvres": {
+				"rival.press_attack": 2,
+				"rival.promotion": 2,
+				"rival.rumour": 1
+			}
+		},
+		{
+			"id": "rival_archetype.tribune",
+			"label": "{Tribun|Tribune}",
+			"description": "Une voix, un micro, une colère toujours disponible. {Il|Elle} n’a pas de programme, {il|elle} a des ennemis : vous, désormais.",
+			"arenas": { "local": 2, "national": 2, "party": 1 },
+			"clout": 45,
+			"pactPercent": 30,
+			"rallyPercent": 20,
+			"backfirePercent": 45,
+			"olivePercent": 20,
+			"betrayPercent": 25,
+			"manoeuvres": {
+				"rival.press_attack": 3,
+				"rival.rumour": 2,
+				"rival.on_your_turf": 2
+			}
+		}
+	],
+	"dossiers": [
+		{
+			"id": "rival_dossier.public_contracts",
+			"label": "Marchés arrangés",
+			"description": "Un rond-point attribué trois fois à la même entreprise, dont le gérant est un beau-frère.",
+			"severity": 3
+		},
+		{
+			"id": "rival_dossier.fictitious_job",
+			"label": "Emploi de complaisance",
+			"description": "Un neveu payé comme chargé de mission depuis 1997, que personne n’a jamais croisé au bureau.",
+			"severity": 2
+		},
+		{
+			"id": "rival_dossier.expense_account",
+			"label": "Notes de frais",
+			"description": "Des dîners « de travail » dans un étoilé, chaque vendredi, avec des convives introuvables.",
+			"severity": 1
+		},
+		{
+			"id": "rival_dossier.hidden_assets",
+			"label": "Patrimoine discret",
+			"description": "Un appartement à Biarritz absent de la déclaration de patrimoine, acheté par une SCI au nom d’une belle-mère.",
+			"severity": 2
+		},
+		{
+			"id": "rival_dossier.plagiarism",
+			"label": "Thèse recopiée",
+			"description": "Une thèse de droit public dont trente pages viennent, virgules comprises, d’un rapport du Sénat.",
+			"severity": 1
+		},
+		{
+			"id": "rival_dossier.double_life",
+			"label": "Double vie",
+			"description": "Un deuxième téléphone, un deuxième appartement, une deuxième famille à Chartres.",
+			"severity": 1
+		},
+		{
+			"id": "rival_dossier.party_funds",
+			"label": "Caisse noire",
+			"description": "Des cotisations en liquide qui transitent par une association de pétanque aux comptes très ronds.",
+			"severity": 3
+		}
+	],
+	"manoeuvres": [
+		{ "event": "rival.press_attack", "arenas": ["local", "national", "party"] },
+		{ "event": "rival.rumour", "arenas": ["local", "national", "party"] },
+		{ "event": "rival.council_alliance", "arenas": ["local"] },
+		{ "event": "rival.on_your_turf", "arenas": ["local", "national"] },
+		{ "event": "rival.promotion", "arenas": ["national", "party"] },
+		{ "event": "rival.poach", "arenas": ["local", "party"] }
+	],
+	"rules": {
+		"firstMoveTurns": { "min": 2, "max": 5 },
+		"moveIntervalTurns": { "min": 8, "max": 12 },
+		"moveGapTurns": 4,
+		"postClout": 15,
+		"cloutNoise": 10,
+		"revealAttitude": -10,
+		"dossiers": { "min": 1, "max": 2 },
+		"opponentCloutDivisor": 10,
+		"winClout": 8,
+		"defeatClout": 12,
+		"defeatsToExit": 2,
+		"retirementAge": 74,
+		"retirementPercent": 30,
+		"promotionPercent": 8,
+		"pactTurns": 8,
+		"pactAttitude": 6,
+		"refusalAttitude": 4,
+		"humiliateClout": 15,
+		"humiliateAttitude": 15,
+		"backfireGroup": "support.middle_class",
+		"backfireSupport": 3,
+		"rallyAttitudePercent": 50,
+		"rallyBeatenBonus": 25,
+		"rallyCommonEnemyBonus": 15,
+		"cloutResistancePercent": 50,
+		"chance": { "min": 5, "max": 90 },
+		"congressCloutDivisor": 6,
+		"congressAllyBonus": 6,
+		"oliveEvent": "rival.olive_branch",
+		"betrayalEvent": "rival.betrayal",
+		"convertMemory": "Vous avez rejoint son parti : vous voilà dans le même camp."
+	}
+}

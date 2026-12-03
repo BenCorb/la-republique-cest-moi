@@ -15,7 +15,9 @@ import {
 	SEARCH_LEVELS,
 	INDICATOR_IDS,
 	PROMISE_STATUSES,
-	RESOURCE_IDS
+	RESOURCE_IDS,
+	RIVAL_ARENAS,
+	RIVAL_STANCES
 } from '../content/types.ts';
 import { replayLogSchema } from './replay-schema.ts';
 import { RNG_ALGORITHM, STATE_SCHEMA_VERSION, type GameState } from '../engine/index.ts';
@@ -61,7 +63,36 @@ const ballotReport = z.strictObject({
 	playerElected: z.boolean().nullable()
 });
 
+/** Rival (B-33) : changement à la frontière ou par une carte ou une manœuvre. */
+const rivalChange = z.strictObject({
+	kind: z.literal('rival'),
+	characterId: id,
+	arena: z.enum(RIVAL_ARENAS),
+	change: z.enum([
+		'revealed',
+		'trait',
+		'dossier',
+		'pact',
+		'pactRefused',
+		'humiliated',
+		'backfire',
+		'rallied',
+		'rallyRefused',
+		'clout',
+		'ally',
+		'betrayed',
+		'converted',
+		'defeated',
+		'won',
+		'manoeuvre',
+		'ended'
+	]),
+	detail: id.nullable(),
+	value: int
+});
+
 const politicalChange = z.discriminatedUnion('kind', [
+	rivalChange,
 	z.strictObject({ kind: z.literal('indicator'), indicator, delta: int }),
 	z.strictObject({ kind: z.literal('partyStrength'), partyId: id, delta: int }),
 	z.strictObject({ kind: z.literal('joined'), partyId: id }),
@@ -460,6 +491,7 @@ const turnEntry = z.strictObject({
 			factId: id.nullable()
 		})
 		.nullable(),
+	rivals: z.array(rivalChange).nullable().optional(),
 	events: z.array(
 		z.strictObject({
 			eventId: id,
@@ -623,6 +655,28 @@ export const gameStateSchema: z.ZodType<GameState> = z.strictObject({
 				rivalClaim: int,
 				mayorStandsDown: z.boolean()
 			})
+			.optional(),
+		rivals: z
+			.array(
+				z.strictObject({
+					characterId: id,
+					arena: z.enum(RIVAL_ARENAS),
+					archetypeId: id,
+					holdsPost: z.boolean(),
+					stance: z.enum(RIVAL_STANCES),
+					clout: int,
+					dossiers: z.array(z.strictObject({ dossierId: id, known: z.boolean() })),
+					revealedTurn: int,
+					pactUntil: int.nullable(),
+					nextMoveTurn: int,
+					defeats: int,
+					status: z.enum(['active', 'ended']),
+					endTurn: int.nullable(),
+					endReason: z
+						.enum(['beaten', 'retired', 'dead', 'left', 'promoted', 'replaced', 'scandal'])
+						.nullable()
+				})
+			)
 			.optional()
 	}),
 	characters: z.record(

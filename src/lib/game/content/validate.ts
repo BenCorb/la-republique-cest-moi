@@ -25,6 +25,8 @@ import {
 	mediaCatalogSchema,
 	reformsCatalogSchema,
 	epitaphsCatalogSchema,
+	EMPTY_RIVAL_CATALOG,
+	rivalCatalogSchema,
 	upgradeCatalogSchema,
 	worldSchema
 } from './schemas.ts';
@@ -45,6 +47,9 @@ import {
 	TREASURY_IDS,
 	WORLD_TEMPLATE_VARIABLES,
 	ACTION_FORMATS,
+	RIVAL_ARENAS,
+	RIVAL_ROLE,
+	type RivalCatalog,
 	type ActionCategory,
 	type ActionDefinition,
 	type AgendaTheme,
@@ -170,6 +175,8 @@ export interface RawContent {
 	readonly institutions: unknown;
 	/** Nécrologies et distinctions du bilan final (`epitaphs.json`). */
 	readonly epitaphs: unknown;
+	/** Rivaux incarnés (`rivals.json`, B-33) ; absent : aucun rival. */
+	readonly rivals?: unknown;
 }
 
 export type ContentValidation =
@@ -905,6 +912,29 @@ function effectIssues(
 					});
 				}
 				break;
+			case 'investigateRival':
+			case 'negotiateRival':
+			case 'humiliateRival':
+			case 'rallyRival':
+				if (targetKind !== 'rival') {
+					issues.push({
+						source,
+						path: at,
+						message: 'carte de rival réservée aux actions ciblant un rival'
+					});
+				}
+				break;
+			case 'rivalClout':
+			case 'rivalStance':
+			case 'rivalPact':
+				if (roles === null || !roles.has(RIVAL_ROLE)) {
+					issues.push({
+						source,
+						path: at,
+						message: `manœuvre de rival réservée aux événements qui ont le rôle « ${RIVAL_ROLE} »`
+					});
+				}
+				break;
 			case 'proposeReform':
 				if (targetKind !== 'reform') {
 					issues.push({
@@ -1118,7 +1148,11 @@ function crossCheckPolitics(
 				(effect.op === 'advancePromise' && targetKind === 'pledge') ||
 				(effect.op === 'addMediaRelation' && effect.media === 'target') ||
 				effect.op === 'giveInterview' ||
-				effect.op === 'proposeReform'
+				effect.op === 'proposeReform' ||
+				effect.op === 'investigateRival' ||
+				effect.op === 'negotiateRival' ||
+				effect.op === 'humiliateRival' ||
+				effect.op === 'rallyRival'
 		);
 		// Démarches de financement (B-09) : forme attendue de chaque genre.
 		const finance = action.finance;
@@ -2062,6 +2096,10 @@ export function validateContent(raw: RawContent): ContentValidation {
 	const mediaCatalog = mediaCatalogSchema.safeParse(raw.media);
 	const reformsCatalog = reformsCatalogSchema.safeParse(raw.institutions);
 	const epitaphsCatalog = epitaphsCatalogSchema.safeParse(raw.epitaphs);
+	const rivalCatalog =
+		raw.rivals === undefined
+			? ({ success: true, data: EMPTY_RIVAL_CATALOG } as const)
+			: rivalCatalogSchema.safeParse(raw.rivals);
 	const eventFiles = Object.keys(raw.events)
 		.sort()
 		.map((source) => ({ source, parsed: eventCatalogSchema.safeParse(raw.events[source]) }));
@@ -2092,6 +2130,7 @@ export function validateContent(raw: RawContent): ContentValidation {
 	if (!epitaphsCatalog.success) {
 		issues.push(...zodIssues('epitaphs.json', epitaphsCatalog.error));
 	}
+	if (!rivalCatalog.success) issues.push(...zodIssues('rivals.json', rivalCatalog.error));
 	for (const { source, parsed } of eventFiles) {
 		if (!parsed.success) issues.push(...zodIssues(source, parsed.error));
 	}
@@ -2112,6 +2151,7 @@ export function validateContent(raw: RawContent): ContentValidation {
 		!mediaCatalog.success ||
 		!reformsCatalog.success ||
 		!epitaphsCatalog.success ||
+		!rivalCatalog.success ||
 		eventFiles.some(({ parsed }) => !parsed.success)
 	) {
 		return { ok: false, issues };
@@ -2185,7 +2225,9 @@ export function validateContent(raw: RawContent): ContentValidation {
 				balance.data.campaigns.investiture.refusedEvent,
 				balance.data.government.appointmentEvent,
 				// Krach d'une grande crise (B-25), programmé par le monde.
-				...world.data.crises.map((crisis) => crisis.event)
+				...world.data.crises.map((crisis) => crisis.event),
+				// Manœuvres des rivaux (B-33), programmées par le moteur des rivaux.
+				...rivalEventIds(rivalCatalog.data)
 			])
 		)
 	);
@@ -2390,6 +2432,7 @@ export function validateContent(raw: RawContent): ContentValidation {
 	);
 	issues.push(...crossCheckReforms(reformsCatalog.data, career.institutions, refs, knownIds));
 	issues.push(...crossCheckEpitaphs(epitaphsCatalog.data, knownIds));
+	issues.push(...crossCheckRivals(rivalCatalog.data, sourcedEvents, refs, knownIds));
 	issues.push(
 		...crossCheckProfiles(
 			profileData.origins,
@@ -2512,6 +2555,7 @@ export function validateContent(raw: RawContent): ContentValidation {
 				media: mediaCatalog.data,
 				institutions: reformsCatalog.data,
 				epitaphs: epitaphsCatalog.data,
+				...(raw.rivals === undefined ? {} : { rivals: rivalCatalog.data }),
 				events: Object.fromEntries(eventFiles.map(({ source, parsed }) => [source, parsed.data]))
 			}),
 			balance: balance.data,
@@ -2591,9 +2635,121 @@ export function validateContent(raw: RawContent): ContentValidation {
 			institutionLevels,
 			reforms: reformsCatalog.data.balance,
 			obituaries: epitaphsCatalog.data.obituaries,
-			distinctions: epitaphsCatalog.data.distinctions
+			distinctions: epitaphsCatalog.data.distinctions,
+			rivals: rivalCatalog.data
 		}
 	};
+}
+
+/** Événements programmés par le moteur des rivaux : manœuvres, main tendue, trahison. */
+function rivalEventIds(catalog: RivalCatalog): string[] {
+	if (catalog.archetypes.length === 0) return [];
+	return [
+		...catalog.manoeuvres.map((manoeuvre) => manoeuvre.event),
+		catalog.rules.oliveEvent,
+		catalog.rules.betrayalEvent
+	];
+}
+
+/**
+ * Rivaux (B-33) : identifiants uniques, chaque arène pourvue d'un archétype,
+ * manœuvres déclarées et jouables dans une arène de l'archétype, événements de
+ * rival bloquants, en suite, avec le rôle `rival`, scrutins et groupe connus.
+ */
+function crossCheckRivals(
+	catalog: RivalCatalog,
+	events: readonly SourcedEvent[],
+	refs: Refs,
+	knownIds: Set<string>
+): ContentIssue[] {
+	const source = 'rivals.json';
+	const issues: ContentIssue[] = [];
+	if (catalog.archetypes.length === 0) return issues;
+	const unique = (id: string, path: string): void => {
+		if (knownIds.has(id)) issues.push({ source, path, message: `identifiant en double : ${id}` });
+		knownIds.add(id);
+	};
+	const byId = new Map(events.map(({ event }) => [event.id, event]));
+	const checkEvent = (eventId: string, path: string): void => {
+		const event = byId.get(eventId);
+		if (!event) {
+			issues.push({ source, path, message: `événement inconnu : ${eventId}` });
+			return;
+		}
+		if (!event.blocking || event.trigger !== 'followUp') {
+			issues.push({ source, path, message: `${eventId} : événement bloquant et en suite attendu` });
+		}
+		if (!event.actors.some((slot) => slot.role === RIVAL_ROLE)) {
+			issues.push({ source, path, message: `${eventId} : rôle « ${RIVAL_ROLE} » attendu` });
+		}
+	};
+	const manoeuvres = new Map<string, readonly string[]>();
+	catalog.manoeuvres.forEach((manoeuvre, index) => {
+		const path = `manoeuvres[${index}]`;
+		if (manoeuvres.has(manoeuvre.event)) {
+			issues.push({ source, path, message: `manœuvre en double : ${manoeuvre.event}` });
+		}
+		manoeuvres.set(manoeuvre.event, manoeuvre.arenas);
+		checkEvent(manoeuvre.event, `${path}.event`);
+	});
+	checkEvent(catalog.rules.oliveEvent, 'rules.oliveEvent');
+	checkEvent(catalog.rules.betrayalEvent, 'rules.betrayalEvent');
+	for (const arena of RIVAL_ARENAS) {
+		const election = catalog.arenas[arena].election;
+		if (election !== undefined && !refs.elections.has(election)) {
+			issues.push({
+				source,
+				path: `arenas.${arena}.election`,
+				message: `élection inconnue : ${election}`
+			});
+		}
+		if (!catalog.archetypes.some((archetype) => (archetype.arenas[arena] ?? 0) > 0)) {
+			issues.push({ source, path: `arenas.${arena}`, message: 'aucun archétype dans cette arène' });
+		}
+	}
+	catalog.archetypes.forEach((archetype, index) => {
+		const path = `archetypes[${index}]`;
+		unique(archetype.id, `${path}.id`);
+		for (const [eventId] of Object.entries(archetype.manoeuvres)) {
+			const arenas = manoeuvres.get(eventId);
+			if (!arenas) {
+				issues.push({
+					source,
+					path: `${path}.manoeuvres`,
+					message: `manœuvre non déclarée : ${eventId}`
+				});
+			}
+		}
+		for (const arena of RIVAL_ARENAS) {
+			if ((archetype.arenas[arena] ?? 0) <= 0) continue;
+			const playable = Object.keys(archetype.manoeuvres).some((eventId) =>
+				manoeuvres.get(eventId)?.includes(arena)
+			);
+			if (!playable) {
+				issues.push({
+					source,
+					path: `${path}.manoeuvres`,
+					message: `aucune manœuvre jouable dans l’arène ${arena}`
+				});
+			}
+		}
+	});
+	catalog.dossiers.forEach((dossier, index) => unique(dossier.id, `dossiers[${index}].id`));
+	if (catalog.rules.dossiers.max > 0 && catalog.dossiers.length < catalog.rules.dossiers.max) {
+		issues.push({
+			source,
+			path: 'rules.dossiers',
+			message: 'pas assez de dossiers au catalogue pour le tirage'
+		});
+	}
+	if (!refs.groups.has(catalog.rules.backfireGroup)) {
+		issues.push({
+			source,
+			path: 'rules.backfireGroup',
+			message: `groupe de soutien inconnu : ${catalog.rules.backfireGroup}`
+		});
+	}
+	return issues;
 }
 
 /** Variables permises dans une nécrologie : âge, années de carrière, plus haute fonction. */
