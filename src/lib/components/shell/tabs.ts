@@ -17,7 +17,7 @@ export const TAB_LABELS: Readonly<Record<GameTab, string>> = {
 	parliament: 'Le Parlement',
 	government: 'Le Gouvernement',
 	private: 'Vie privée',
-	network: 'Mon réseau',
+	network: 'Mon QG',
 	france: 'La France',
 	journal: 'Journal'
 };

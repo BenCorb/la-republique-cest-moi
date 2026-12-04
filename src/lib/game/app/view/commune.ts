@@ -12,6 +12,8 @@ import { activeMayor, bigPartyIds, localShares, type CommuneState } from '../../
 import { evaluateCondition } from '../../engine/conditions.ts';
 import type { GameState } from '../../engine/index.ts';
 import { ageAt, partyShare, yearOf } from '../../engine/index.ts';
+import { agree } from '../../engine/identity.ts';
+import { characterGender } from '../../engine/rivals.ts';
 import { seriesColor } from './candidacy.ts';
 
 export interface CommunePartyView {
@@ -110,11 +112,15 @@ export function buildCommune(state: GameState, content: Content): CommuneView | 
 	const since = String(yearOf(commune.mayorSince));
 	const partySince = String(yearOf(commune.partySince));
 	const mayorName = playerMayor ? 'vous' : (mayor?.name ?? 'le maire');
-	const story = colour
+	const filled = colour
 		? fillParty(colour.description, colourParty)
 				.replaceAll('{since}', partySince)
+				.replaceAll('{mayorSince}', since)
 				.replaceAll('{mayor}', mayorName)
 		: '';
+	// Accords du maire (playtest 0.3.0) : ceux d'un maire tiers ici ; ceux du joueur
+	// maire sont résolus avec toute la projection.
+	const story = mayor && !playerMayor ? agree(filled, characterGender(mayor, content)) : filled;
 	const ballot = openMunicipal(state);
 	const big = ballot?.bigParties ?? bigPartyIds(state.world, content);
 	const national = content.partyIds.map((id) => ({

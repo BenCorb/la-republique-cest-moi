@@ -14,6 +14,8 @@ export interface PlanSegment {
 	/** Largeur en % du temps total (disponible + réservé). */
 	readonly width: number;
 	readonly reserved: boolean;
+	/** Temps laissé vide, compté en repos (playtest 0.3.0). */
+	readonly rest?: boolean;
 }
 
 export function planSegments(plan: PlanView): PlanSegment[] {
@@ -34,6 +36,16 @@ export function planSegments(plan: PlanView): PlanSegment[] {
 		width: (segment.points / total) * 100,
 		reserved: false
 	}));
+	if (plan.rest.points > 0)
+		segments.push({
+			key: 'rest',
+			label: plan.rest.stress > 0 ? `Repos (− ${plan.rest.stress} de stress)` : 'Repos',
+			color: 'transparent',
+			points: plan.rest.points,
+			width: (plan.rest.points / total) * 100,
+			reserved: false,
+			rest: true
+		});
 	const mandates = plan.timeReserved - plan.timeEmployed;
 	if (mandates > 0)
 		segments.push({

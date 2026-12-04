@@ -16,6 +16,8 @@ export interface TerritoryView {
 	/** « Petite ville ouvrière et rurale ». */
 	readonly description: string;
 	readonly department: string;
+	/** Numéro du département (« 41 »), pour l'en-tête (playtest 0.3.0). */
+	readonly departmentCode: string;
 	readonly region: string;
 }
 
@@ -31,6 +33,7 @@ export function buildTerritory(state: GameState, content: Content): TerritoryVie
 		town: territory.homeTown.name,
 		description: traits.length > 0 ? `${sizeLabel} ${joinFrench(traits)}` : sizeLabel,
 		department: placeOf('national', territory, content),
+		departmentCode: territory.departmentCode,
 		region: placeOf('regional', territory, content)
 	};
 }

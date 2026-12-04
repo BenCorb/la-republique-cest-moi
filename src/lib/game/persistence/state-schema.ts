@@ -517,6 +517,7 @@ const turnEntry = z.strictObject({
 		exposure: int,
 		activists: int
 	}),
+	supportSnapshot: z.record(id, int),
 	activists: z
 		.strictObject({
 			arrivals: int,

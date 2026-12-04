@@ -415,7 +415,7 @@ type ViewBase = Omit<PlayerView, 'sections' | 'tabBadges' | 'arenas'>;
 
 /**
  * Pastilles des onglets fixes (B-19, décision déléguée, provisoire) : Vie privée :
- * affaire en justice, inéligibilité, santé ou stress au rouge ; Mon réseau :
+ * affaire en justice, inéligibilité, santé ou stress au rouge ; Mon QG :
  * candidats à examiner ; La France : article critique vous concernant au dernier
  * trimestre. Une seule pastille par onglet, la plus grave. Les campagnes en cours
  * marquent l'onglet de leur arène (`ArenaView.badge`).

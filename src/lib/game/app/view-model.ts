@@ -868,7 +868,13 @@ export function projectView(
 						)
 			),
 			stressAfter: describeStress(preview.wellbeing.stress),
-			healthAfter: preview.wellbeing.health
+			healthAfter: preview.wellbeing.health,
+			rest: {
+				points: Math.max(0, preview.timeAvailable - preview.timeUsed),
+				stress: -preview.wellbeing.contributions
+					.filter((entry) => entry.source === 'rest')
+					.reduce((total, entry) => total + entry.delta, 0)
+			}
 		},
 		actions,
 		actionGroups: groupActions(actions, content),

@@ -29,7 +29,11 @@
 >
 	{#each segments as segment (segment.key)}
 		<span
-			class="rc-timeplan__seg {segment.reserved ? 'rc-timeplan__seg--reserved' : ''}"
+			class="rc-timeplan__seg {segment.reserved
+				? 'rc-timeplan__seg--reserved'
+				: segment.rest
+					? 'rc-timeplan__seg--rest'
+					: ''}"
 			style:flex-basis="{segment.width}%"
 			style:--theme={segment.color}
 			use:tip={`${segment.label} : ${segment.points}`}
@@ -43,8 +47,10 @@
 				<span
 					class="inline-block size-2.5 rounded-sm {segment.reserved
 						? 'rc-timeplan__seg--reserved'
-						: ''}"
-					style:background={segment.reserved ? undefined : segment.color}
+						: segment.rest
+							? 'rc-timeplan__seg--rest'
+							: ''}"
+					style:background={segment.reserved || segment.rest ? undefined : segment.color}
 					aria-hidden="true"
 				></span>
 				{segment.label}

@@ -69,6 +69,7 @@ function game(
 				exposure: 0,
 				activists: 0
 			},
+			supportSnapshot: {},
 			events: []
 		})),
 		resources: { ...base.resources, ...resources },

@@ -1571,6 +1571,8 @@ export interface HistoryEntry {
 	readonly events: readonly EventRecord[];
 	/** Situation à l'issue du trimestre, pour les tendances du tableau de bord (P3-08). */
 	readonly snapshot: QuarterSnapshot;
+	/** Soutien de chaque groupe à l'issue du trimestre : ligne « Soutiens » de la note (playtest 0.3.0). */
+	readonly supportSnapshot: Readonly<Record<string, number>>;
 }
 
 /** Salaire d'un trimestre travaillé (B-10) et fait d'emploi fictif éventuel. */

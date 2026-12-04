@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { costPrice } from '#lib/components/common/price.ts';
 	import { ChevronRight, Gem, HandCoins, House, Minus, Plus, Sofa } from '@lucide/svelte';
 	import EffectChip from '#lib/components/common/EffectChip.svelte';
 	import ProcedureButton from '#lib/components/common/ProcedureButton.svelte';
@@ -49,8 +50,7 @@
 
 	const THEME = 'var(--color-res-cash)';
 	/** Montant seul d'un coût (« Argent personnel − 10 000 € » → « 10 000 € »), pour la pastille. */
-	const amount = (cost: string | undefined): string | null =>
-		cost ? cost.replace(/^[^−-]*[−-]\s*/u, '') : null;
+	const amount = (cost: string | undefined): string | null => (cost ? costPrice(cost) : null);
 	const lifestyleSigned = $derived(wealth?.lifestyleActions.some((action) => action.planned > 0));
 	const sheetTitle = $derived(
 		chosen?.kind === 'lifestyle'

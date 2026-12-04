@@ -48,7 +48,7 @@ import {
 	eventTitle,
 	joinParts,
 	levelOf,
-	mandateName,
+	mandateInstanceName,
 	peopleText,
 	politicsText,
 	sharesText,
@@ -317,8 +317,7 @@ export function targetLabel(target: string, state: GameState, content: Content):
 		if (upgradeId && definition) return upgradeLabel(upgradeId, state, content, true);
 	}
 	const mandate = state.mandates.find((entry) => entry.instanceId === target);
-	if (mandate)
-		return mandateName(mandate.mandateId, state, content, mandate.portfolio, mandate.town ?? null);
+	if (mandate) return mandateInstanceName(mandate, state, content);
 	// Candidature (avance ou prêt de campagne) : l'élection visée et sa date.
 	const campaign = state.campaigns.find((entry) => entry.campaignId === target);
 	if (campaign) {

@@ -998,6 +998,14 @@ button.rc-card:not(:disabled) .rc-tip,
 	background: var(--theme, var(--color-cat-other));
 	transition: flex-basis var(--dur-segment) var(--ease-out);
 }
+/* Temps vide compté en repos (playtest 0.3.0) : en creux, pointillé vert apaisé. */
+.rc-timeplan__seg--rest {
+	background: var(--color-surface);
+	box-shadow: inset 0 0 0 1px var(--color-positive);
+	background-image: radial-gradient(var(--color-positive) 0.8px, transparent 1px);
+	background-size: 5px 5px;
+	opacity: 0.75;
+}
 .rc-timeplan__seg--reserved {
 	background: repeating-linear-gradient(
 		135deg,

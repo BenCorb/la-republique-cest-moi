@@ -46,7 +46,7 @@ _Condensé partiel : identité (B-07) et origines (B-13) ; terrain, territoire e
 | Revenu de famille par trimestre | — | 1 000 € | 12 000 € | 9 000 € |
 | Biens de départ | — | portefeuille boursier | appartement en location, portefeuille boursier | portefeuille boursier |
 | Train de vie naturel | modeste | modeste | confortable | confortable |
-| Bonus de + 25 % | Terrain | — | Réseau et argent | Parti |
+| Bonus de + 25 % | Terrain | — | Réseau | Parti |
 | Lecture sans collaborateur (compétence 40) | argent | soutiens | influence | exposition |
 | Plafond de soutien | électeurs aisés ≤ 70 | — | classes populaires ≤ 60 | militants ≤ 80 |
 | Héritage des parents | 5 000 € | 80 000 € | 1 500 000 € | 300 000 € |

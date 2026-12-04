@@ -92,7 +92,7 @@
 {#if item}
 	<!-- Habillage B-21 : coupure de journal (papier, nom du titre en capitales, manchette en Georgia). -->
 	<div
-		class="ml-auto flex h-7 max-w-[38%] min-w-0 items-center gap-1 rounded-sm border border-line bg-paper-note pr-1 pl-2 shadow-[var(--shadow-card)]"
+		class="ml-auto flex h-7 max-w-[56rem] min-w-[14rem] flex-1 items-center gap-1 rounded-sm border border-line bg-paper-note pr-1 pl-2 shadow-[var(--shadow-card)]"
 		data-testid="press-item"
 		role="group"
 		aria-label="Fil de presse du trimestre"
