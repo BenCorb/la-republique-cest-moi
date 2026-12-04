@@ -267,7 +267,7 @@ describe('scénario : catalogue réel', { timeout: LONG_SCENARIO_TIMEOUT }, () =
 			act('network.meet_officials'),
 			act('organization.fundraising'),
 			act('personal.freelance'),
-			act('personal.rest')
+			act('personal.family_dinner')
 		];
 		for (const seed of ['carrière-1', 'carrière-2', 'carrière-3']) {
 			const state = career(seed, prudent, 400);
@@ -294,7 +294,7 @@ describe('scénario : catalogue réel', { timeout: LONG_SCENARIO_TIMEOUT }, () =
 					act('network.meet_officials'),
 					act('organization.fundraising'),
 					act(INCOME),
-					act('personal.rest')
+					act('personal.family_dinner')
 				],
 				[
 					HIRE,
@@ -330,7 +330,7 @@ describe('scénario : catalogue réel', { timeout: LONG_SCENARIO_TIMEOUT }, () =
 					act('network.meet_officials'),
 					act('organization.fundraising'),
 					act(INCOME),
-					act('personal.rest')
+					act('personal.family_dinner')
 				],
 				// Candidat sans étiquette, proche des milieux d'affaires : les faveurs d'un
 				// maire et d'un élu exigent un mandat (P3-12).
@@ -374,7 +374,11 @@ describe('scénario : catalogue réel', { timeout: LONG_SCENARIO_TIMEOUT }, () =
 				// au-delà des 100 graines depuis que l'Assemblée simulée remplace les motions et
 				// dissolutions tirées au hasard (B-37), qui rythmaient autrement les carrières.
 				'finance.gala_table',
-				'mandate.public_contract_friend'
+				'mandate.public_contract_friend',
+				// Conseil politique opportuniste (poste réservé aux encartés, trait caché) :
+				// `tests/unit/capabilities.test.ts`. Hors des 100 graines depuis le playtest
+				// 0.3.0 (repos sans carte, temps rendu par multiples de 5).
+				'entourage.adviser_initiative'
 			]);
 			// Gouvernement et Matignon, plus rares depuis P3-09 : `tests/unit/government.test.ts`.
 			// Un événement réservé à un membre du gouvernement l'est aussi (B-05 : le temps

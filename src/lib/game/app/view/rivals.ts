@@ -16,6 +16,7 @@ import {
 	displayName,
 	formatTurn,
 	leakableDossier,
+	rivalActionCosts,
 	rivalChances,
 	rivalsOf,
 	scandalChances
@@ -218,7 +219,7 @@ function rivalCard(
 				label: action.label,
 				description: action.description,
 				timeCost: action.timeCost,
-				costs: amounts(action.costs, -1),
+				costs: amounts(rivalActionCosts(action.costs, rival, content), -1),
 				odds: ops.includes('negotiateRival')
 					? chanceLabel(chances.pact)
 					: ops.includes('rallyRival')

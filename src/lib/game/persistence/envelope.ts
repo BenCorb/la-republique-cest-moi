@@ -36,11 +36,12 @@ export const SAVE_FORMAT = 'republique-save';
  * de colistier renégociée dans le journal ; version 16 : institution « Mode de
  * scrutin » retirée des paramètres en vigueur (B-31) ; version 17 : commune (couleur
  * politique, maire sortant, succession), grands partis figés par scrutin et décision
- * « Votre place sur la liste » retirée (B-32). Pendant la beta, toute
+ * « Votre place sur la liste » retirée (B-32) ; version 23 : combat d'opposition
+ * des promesses, ancienneté du parti à la mairie et repos du temps libre (B-38). Pendant la beta, toute
  * évolution de l'état incrémente cette version, sans migration : les sauvegardes
  * des versions précédentes sont refusées (décision 0002).
  */
-export const SAVE_VERSION = 22;
+export const SAVE_VERSION = 23;
 /** Première version de la V1 et de la beta ; les précédentes sont des préversions (alpha). */
 export const FIRST_BETA_SAVE_VERSION = 2;
 /** Taille maximale d'une sauvegarde lue ou importée (octets UTF-8). */

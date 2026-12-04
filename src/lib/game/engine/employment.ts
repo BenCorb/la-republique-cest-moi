@@ -55,7 +55,9 @@ export function jobSalaryCents(
 ): number {
 	const salary = content.jobs[job.jobId]?.salaryCents ?? 0;
 	if (job.schedule !== 'half') return salary;
-	return Math.round((salary * content.wealth.employment.halfTimeSalaryPercent) / 100 / 100) * 100;
+	const rules = content.wealth.employment;
+	const share = Math.round((salary * rules.halfTimeSalaryPercent) / 100 / 100) * 100;
+	return Math.min(salary, Math.max(share, rules.halfTimeMinSalaryCents));
 }
 
 /** Temps réservé par l'emploi exercé au trimestre `turn`. */

@@ -412,3 +412,32 @@ describe('un poste pour la famille (P3-12)', () => {
 		expect(state.events.pending).toEqual([]);
 	});
 });
+
+describe('l’initiative malheureuse d’un conseiller opportuniste', () => {
+	it('survient avec un conseil politique opportuniste en poste', () => {
+		const only = withEvents(['entourage.adviser_initiative'], undefined, content);
+		const adviser = Object.values(fresh.characters).find(
+			(character) => character.status === 'active' && !character.tags.includes('family')
+		)!;
+		let state: GameState = {
+			...fresh,
+			characters: {
+				...fresh.characters,
+				[adviser.id]: {
+					...adviser,
+					tags: [...adviser.tags, 'staff', 'staff_adviser'],
+					traits: [...adviser.traits, 'trait.opportunism']
+				}
+			}
+		};
+		const seen = new Set<string>();
+		for (let turn = 0; turn < 8 && !seen.has('entourage.adviser_initiative'); turn += 1) {
+			state = settle(commit(state, only), only);
+			for (const entry of state.history) {
+				if (entry.type === 'turn.resolved')
+					for (const event of entry.events) seen.add(event.eventId);
+			}
+		}
+		expect(seen).toContain('entourage.adviser_initiative');
+	});
+});

@@ -270,6 +270,7 @@ const politicalChange = z.discriminatedUnion('kind', [
 			'made',
 			'started',
 			'limited',
+			'fight',
 			'lapsed',
 			'amended',
 			'kept',
@@ -391,7 +392,15 @@ const turnEntry = z.strictObject({
 	wellbeing: z.strictObject({
 		contributions: z.array(
 			z.strictObject({
-				source: z.enum(['workload', 'comfort', 'recovery', 'high_stress', 'calm', 'ageing']),
+				source: z.enum([
+					'workload',
+					'rest',
+					'comfort',
+					'recovery',
+					'high_stress',
+					'calm',
+					'ageing'
+				]),
 				gauge,
 				delta: int
 			})
@@ -735,6 +744,7 @@ export const gameStateSchema: z.ZodType<GameState> = z.strictObject({
 				mayorId: id.nullable(),
 				mayorPartyId: id.nullable(),
 				mayorSince: int,
+				partySince: int,
 				lastElection: z.strictObject({
 					turn: int,
 					shares: z.array(z.strictObject({ partyId: id.nullable(), percent: int }))
@@ -1002,6 +1012,7 @@ export const gameStateSchema: z.ZodType<GameState> = z.strictObject({
 			progress: int,
 			amended: z.boolean(),
 			leverHeld: z.boolean(),
+			fight: z.boolean(),
 			dueTurn: int.nullable(),
 			closedTurn: int.nullable(),
 			recalls: int,

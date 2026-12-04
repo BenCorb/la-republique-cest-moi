@@ -269,6 +269,7 @@ describe('le joueur acteur du monde (B-23)', () => {
 			progress: 0,
 			amended: false,
 			leverHeld: false,
+			fight: false,
 			dueTurn: null,
 			closedTurn,
 			recalls: 0,

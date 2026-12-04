@@ -33,6 +33,7 @@ Les postes clés (cabinet, communication, trésorerie, conseil politique, affair
 _À condenser lors de l’audit : les règles et chiffres actuels, tirés du code et des sections d’archive ci-dessus, de façon à ne plus avoir besoin de l’archive._
 
 - **Lecture des effets de l’agenda (B-12, D-03)** : chaque poste lit des grandeurs (`balance.json`, `forecast.quantities`) — conseil politique : influence et soutiens ; communication : exposition ; trésorerie : gains de budget et d’argent ; direction de cabinet : stress et santé ; affaires juridiques : préparation de la défense. Un titulaire en poste, quelle que soit sa mission, chiffre la fourchette et la resserre vers le côté favorable selon sa compétence (le tirage suit) ; sans titulaire, l’agenda n’en donne que la direction et l’intensité. Règles détaillées : fiche [agenda](agenda.md#effets-incertains-et-prévision-par-lentourage-b-12-d-03). Le conseil sur les choix d’événements (`adviceCategories`, précision selon la compétence) reste distinct.
+- **Temps rendu (playtest 0.3.0, décision du créateur du 4 décembre 2026)** : une mission qui libère l’agenda rend un temps modulé par la compétence, arrondi au multiple de 5 inférieur et d’au moins 5 (`missionTimeBonus`, `engine/staff.ts`), pour que le temps libéré se joue toujours en cartes.
 
 ## Décisions provisoires à confirmer
 

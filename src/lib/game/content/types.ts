@@ -1204,6 +1204,8 @@ export interface EmploymentRules {
 	readonly fullTimePerTurn: number;
 	/** Salaire du mi-temps, en % du plein temps. */
 	readonly halfTimeSalaryPercent: number;
+	/** Plancher du salaire à mi-temps par trimestre, sans dépasser le plein temps (playtest 0.3.0). */
+	readonly halfTimeMinSalaryCents: number;
 	/** Infraction inscrite par un emploi de complaisance, et rythme des faits. */
 	readonly sinecureOffense: string;
 	readonly sinecureFactEveryTurns: number;
@@ -1338,6 +1340,8 @@ export interface WellbeingBalance {
 	readonly workloadThreshold: number;
 	/** Stress ajouté par tranche complète de 10 points de temps au-delà du seuil. */
 	readonly workloadStressPer10Points: number;
+	/** Stress retiré par tranche de 5 points laissés libres au plan (playtest 0.3.0). */
+	readonly restStressPer5Points: number;
 	/** Stress retiré chaque trimestre (récupération naturelle). */
 	readonly stressRecoveryPerTurn: number;
 	/** À partir de ce stress, la santé se dégrade. */
@@ -3435,6 +3439,16 @@ export interface RivalRules {
 	readonly betrayalEvent: string;
 	/** Ralliement par trahison de convictions : souvenir du rival. */
 	readonly convertMemory: string;
+	/**
+	 * Coût en influence d'une carte de rival (playtest 0.3.0) : coût du catalogue
+	 * × poids du rival / diviseur × part de l'arène, arrondi au pas, jamais sous
+	 * le coût du catalogue.
+	 */
+	readonly influenceCost: {
+		readonly cloutDivisor: number;
+		readonly arenaPercent: Readonly<Record<RivalArena, number>>;
+		readonly step: number;
+	};
 }
 
 /** Catalogue des rivaux (`rivals.json`, B-33). */

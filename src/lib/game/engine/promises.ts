@@ -133,6 +133,47 @@ export function holdsLever(promiseId: string, career: CareerParts, content: Cont
 	);
 }
 
+/**
+ * Combat d'opposition (playtest 0.3.0) : élu de l'opposition municipale sans le
+ * levier d'une promesse municipale, on ne peut pas la réaliser, mais on peut se
+ * battre pour elle : les cartes d'opposition la font avancer, et elle peut être
+ * tenue, avec des effets réduits.
+ */
+export function fightsFromOpposition(
+	promiseId: string,
+	career: CareerParts,
+	content: Content
+): boolean {
+	const lever = content.promises[promiseId]?.lever ?? [];
+	if (!lever.includes(OPPOSITION_LEVER)) return false;
+	return career.mandates.some(
+		(mandate) =>
+			mandate.status === 'active' &&
+			mandate.mandateId === OPPOSITION_MANDATE &&
+			mandate.side === 'opposition'
+	);
+}
+
+const OPPOSITION_LEVER = 'mandate.mayor';
+const OPPOSITION_MANDATE = 'mandate.municipal_councillor';
+
+/** Effets d'une issue : réduits de moitié pour un combat d'opposition (au moins 1 point). */
+export function pledgeOutcomeEffects(
+	pledge: Pick<PromiseRecord, 'promiseId' | 'fight'>,
+	outcome: PromiseOutcome,
+	content: Content
+): readonly Effect[] {
+	const effects = promiseOutcomeEffects(pledge.promiseId, outcome, content);
+	if (!pledge.fight) return effects;
+	return effects.map((effect) => {
+		if (!('value' in effect) || typeof effect.value !== 'number' || effect.value === 0) {
+			return effect;
+		}
+		const half = Math.max(1, Math.round(Math.abs(effect.value) / 2));
+		return { ...effect, value: Math.sign(effect.value) * half };
+	});
+}
+
 // ---------------------------------------------------------------------------
 // Tirage des engagements d'une campagne (B-14, D-06)
 // ---------------------------------------------------------------------------
@@ -314,7 +355,7 @@ export function expandPromiseEffects(
 		} else if (effect.op === 'abandonPromise') {
 			const pledge = findPledge(promises, target);
 			if (pledge?.status === 'in_progress') {
-				expanded.push(...promiseOutcomeEffects(pledge.promiseId, 'abandoned', content));
+				expanded.push(...pledgeOutcomeEffects(pledge, 'abandoned', content));
 			}
 		}
 	}
@@ -334,7 +375,11 @@ export function promiseOutcomeEffects(
  * le levier institutionnel, P3-22) ou abandonnée.
  */
 export function settlementOutcome(pledge: PromiseRecord, content: Content): PromiseOutcome {
-	if (pledge.progress >= PROMISE_PROGRESS_MAX && !pledge.amended && pledge.leverHeld) {
+	if (
+		pledge.progress >= PROMISE_PROGRESS_MAX &&
+		!pledge.amended &&
+		(pledge.leverHeld || pledge.fight)
+	) {
 		return 'kept';
 	}
 	// Un compromis plafonne l'issue ; sans travail suffisant, la promesse est enterrée.
@@ -372,6 +417,7 @@ export function applyPromiseEffect(
 			progress: 0,
 			amended: false,
 			leverHeld: false,
+			fight: false,
 			dueTurn: null,
 			closedTurn: null,
 			recalls: 0,
@@ -393,6 +439,24 @@ export function applyPromiseEffect(
 				...(preparation > 0 ? [{ kind: 'preparation' as const, delta: preparation }] : [])
 			]
 		};
+	}
+	// Cartes d'opposition (playtest 0.3.0) : sans cible, elles font avancer tous
+	// les combats d'opposition en cours.
+	if (effect.op === 'advancePromise' && target === null) {
+		const changes: PoliticalChange[] = [];
+		const promises = career.promises.map((entry) => {
+			if (entry.status !== 'in_progress' || !entry.fight) return entry;
+			const progress = Math.min(PROMISE_PROGRESS_MAX, entry.progress + effect.value);
+			if (progress === entry.progress) return entry;
+			changes.push({
+				kind: 'promiseProgress',
+				pledgeId: entry.pledgeId,
+				promiseId: entry.promiseId,
+				delta: progress - entry.progress
+			});
+			return { ...entry, progress };
+		});
+		return changes.length === 0 ? unchanged : { parts: { ...career, promises }, changes };
 	}
 	const pledge = findPledge(career.promises, target);
 	if (!pledge || pledge.status !== 'in_progress') return unchanged;
@@ -556,14 +620,17 @@ export function resolvePromises(
 		rng = delay.rng;
 		// Levier vérifié (P3-22) : les mandats issus du scrutin sont déjà attribués.
 		const leverHeld = holdsLever(pledge.promiseId, career, content);
+		const fight = !leverHeld && fightsFromOpposition(pledge.promiseId, career, content);
 		promises[index] = {
 			...pledge,
 			status: 'in_progress',
 			leverHeld,
+			fight,
 			dueTurn: turn + rules.deliveryTurns
 		};
 		note(pledge, 'started');
-		if (!leverHeld) note(pledge, 'limited');
+		if (fight) note(pledge, 'fight');
+		else if (!leverHeld) note(pledge, 'limited');
 		const dilemma = content.promises[pledge.promiseId]?.dilemmaEvent;
 		if (dilemma && belowCap(dilemma)) {
 			scheduled.push({
@@ -581,7 +648,7 @@ export function resolvePromises(
 		const outcome = settlementOutcome(pledge, content);
 		promises[index] = { ...pledge, status: outcome, dueTurn: null, closedTurn: turn };
 		note(pledge, outcome);
-		applyEffects(promiseOutcomeEffects(pledge.promiseId, outcome, content));
+		applyEffects(pledgeOutcomeEffects(pledge, outcome, content));
 	});
 
 	// 3. Rappel d'une promesse passée pendant une campagne en cours.

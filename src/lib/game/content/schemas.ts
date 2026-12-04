@@ -591,6 +591,7 @@ export const wealthCatalogSchema: z.ZodType<WealthDefinition> = z.strictObject({
 		halfTimePerTurn: positiveInt,
 		fullTimePerTurn: positiveInt,
 		halfTimeSalaryPercent: z.number().int().min(1).max(100),
+		halfTimeMinSalaryCents: z.number().int().min(0),
 		sinecureOffense: contentId,
 		sinecureFactEveryTurns: positiveInt
 	})
@@ -659,6 +660,7 @@ export const wellbeingSchema: z.ZodType<WellbeingBalance> = z
 		startingStress: gaugeValue,
 		workloadThreshold: nonNegativeInt,
 		workloadStressPer10Points: nonNegativeInt,
+		restStressPer5Points: nonNegativeInt,
 		stressRecoveryPerTurn: nonNegativeInt,
 		highStressThreshold: gaugeValue,
 		highStressHealthLoss: nonNegativeInt,
@@ -2343,7 +2345,16 @@ export const rivalCatalogSchema: z.ZodType<RivalCatalog> = z.strictObject({
 		congressAllyBonus: rivalPercent,
 		oliveEvent: contentId,
 		betrayalEvent: contentId,
-		convertMemory: frenchText
+		convertMemory: frenchText,
+		influenceCost: z.strictObject({
+			cloutDivisor: positiveInt,
+			arenaPercent: z.strictObject({
+				local: positiveInt,
+				party: positiveInt,
+				national: positiveInt
+			}),
+			step: positiveInt
+		})
 	}),
 	scandals: z.strictObject({
 		leakCloutPerSeverity: rivalPercent,
@@ -2438,7 +2449,12 @@ export const EMPTY_RIVAL_CATALOG: RivalCatalog = {
 		congressAllyBonus: 6,
 		oliveEvent: 'rival.olive_branch',
 		betrayalEvent: 'rival.betrayal',
-		convertMemory: 'Vous avez rejoint son camp.'
+		convertMemory: 'Vous avez rejoint son camp.',
+		influenceCost: {
+			cloutDivisor: 20,
+			arenaPercent: { local: 100, party: 150, national: 200 },
+			step: 5
+		}
 	},
 	scandals: {
 		leakCloutPerSeverity: 8,

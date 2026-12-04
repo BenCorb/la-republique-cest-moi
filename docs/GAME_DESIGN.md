@@ -196,7 +196,7 @@ L’arbitrage recherché : travailler plus peut accélérer la carrière, mais r
 | Organiser un meeting | 50 | Soutiens, exposition, coût financier et stress |
 | Recruter un collaborateur | 20 | Nouvelle capacité à partir du tour suivant |
 | Préparer une réforme | 40 | Avancement d’une promesse ou d’une décision politique |
-| Prendre du repos | 25 | Récupération, au prix d’opportunités perdues |
+| Temps laissé libre | — | Repos : récupération, au prix d’opportunités perdues (playtest 0.3.0 : plus de carte dédiée) |
 
 Les chiffres ci-dessus sont purement indicatifs. Les actions sont disponibles selon l’âge, la fonction, l’époque, les ressources et le contexte. Elles peuvent être limitées en fréquence si nécessaire ; la répétition ne doit pas créer une stratégie dominante triviale.
 

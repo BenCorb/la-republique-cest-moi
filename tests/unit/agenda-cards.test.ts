@@ -380,10 +380,10 @@ describe('épinglage et cartes tirées', () => {
 			.view!.agenda.themes.flatMap((theme) => theme.cards)
 			.find((card) => card.kind === 'rotation')!;
 		expect(game.addStep(act(rotation.id))).toBe(true);
-		expect(game.addStep(act('personal.rest'))).toBe(true);
+		expect(game.addStep(act('personal.family_dinner'))).toBe(true);
 		game.togglePin(0);
 		game.togglePin(1);
-		expect(game.snapshot().plan).toEqual([act(rotation.id), act('personal.rest', true)]);
+		expect(game.snapshot().plan).toEqual([act(rotation.id), act('personal.family_dinner', true)]);
 		const steps = game.snapshot().view!.plan.steps;
 		expect(steps.map((step) => step.pinnable)).toEqual([false, true]);
 		expect(steps[1]).toMatchObject({ theme: 'personal', contextual: false, pinned: true });

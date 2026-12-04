@@ -10,7 +10,7 @@
  */
 
 /** Version des règles du moteur, enregistrée plus tard dans les sauvegardes. */
-export const RULES_VERSION = '0.74.0';
+export const RULES_VERSION = '0.75.0';
 
 export { candidacyRoleOf, negotiates } from './plan.ts';
 export {
@@ -472,6 +472,7 @@ export {
 	calumnySeverity,
 	hiddenCount,
 	leakableDossier,
+	rivalActionCosts,
 	rivalChances,
 	rivalOf,
 	rivalsOf,

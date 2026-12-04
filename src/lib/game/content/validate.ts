@@ -985,12 +985,17 @@ function effectIssues(
 				}
 				break;
 			case 'advancePromise':
-				if (targetKind !== 'pledge' && !promiseSubject) {
+				// Sans cible, dans une action : les combats d'opposition (playtest 0.3.0).
+				if (
+					targetKind !== 'pledge' &&
+					!promiseSubject &&
+					!(source === 'actions.json' && targetKind === null)
+				) {
 					issues.push({
 						source,
 						path: at,
 						message:
-							'avancement réservé aux actions ciblant une promesse en cours et aux événements de sujet « promise »'
+							'avancement réservé aux actions (ciblant une promesse en cours, ou sans cible pour les combats d’opposition) et aux événements de sujet « promise »'
 					});
 				}
 				break;

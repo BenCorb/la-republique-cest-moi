@@ -27,6 +27,7 @@ import {
 	type Gender,
 	type PartyPosture,
 	type RivalArchetypeDefinition,
+	type ResourceAmount,
 	type RivalArena,
 	type RivalDossierDefinition
 } from '../content/types.ts';
@@ -459,6 +460,27 @@ export function rivalTargetIssue(
 		default:
 			return null;
 	}
+}
+
+/**
+ * Coûts réels d'une carte de rival (playtest 0.3.0) : l'influence grandit avec
+ * le poids du rival visé et le rang de son arène, arrondie au pas, jamais sous
+ * le coût du catalogue. Sans rival désigné, les coûts du catalogue.
+ */
+export function rivalActionCosts(
+	costs: readonly ResourceAmount[],
+	rival: Pick<Rival, 'clout' | 'arena'> | null,
+	content: Content
+): readonly ResourceAmount[] {
+	if (!rival) return costs;
+	const rules = content.rivals.rules.influenceCost;
+	return costs.map((cost) => {
+		if (cost.resource !== 'influence') return cost;
+		const raw =
+			(cost.amount * rival.clout * rules.arenaPercent[rival.arena]) / rules.cloutDivisor / 100;
+		const amount = Math.max(cost.amount, Math.round(raw / rules.step) * rules.step);
+		return amount === cost.amount ? cost : { ...cost, amount };
+	});
 }
 
 /** Fait de dénonciation calomnieuse à inscrire au dossier du joueur (B-34). */

@@ -121,6 +121,7 @@ export const FAMILY_LABELS: Readonly<Record<string, string>> = {
 
 export const SOURCE_LABELS: { readonly [K in WellbeingSource]: string } = {
 	workload: 'charge de travail',
+	rest: 'temps libre',
 	comfort: 'confort',
 	recovery: 'récupération',
 	high_stress: 'stress élevé',
@@ -506,7 +507,7 @@ export function describeEffect(range: EffectRange, content: Content): string {
 			return range.change === 'make'
 				? 'Engagement inscrit au registre des promesses'
 				: range.change === 'advance'
-					? `Avancement de la promesse + ${range.value}`
+					? `Avancement de vos promesses + ${range.value}`
 					: range.change === 'amend'
 						? 'Promesse amendée'
 						: 'Promesse abandonnée';
@@ -617,6 +618,7 @@ const PROMISE_CHANGE_LABELS: { readonly [K in PromiseChange]: string } = {
 	made: 'engagement pris',
 	started: 'élu, place à la réalisation',
 	limited: 'élu sans le levier annoncé : au mieux partiellement tenue',
+	fight: 'élu de l’opposition : la promesse devient un combat',
 	lapsed: 'élection perdue, promesse sans lendemain',
 	amended: 'compromis : au mieux partiellement tenue',
 	kept: 'promesse tenue',

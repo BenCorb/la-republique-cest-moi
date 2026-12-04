@@ -77,6 +77,8 @@ export interface PledgeView {
 	readonly amended: boolean;
 	/** Élu sans le mandat qui donne le levier (P3-22) : au mieux partiellement tenue. */
 	readonly limited: boolean;
+	/** Combat d'opposition (playtest 0.3.0) : avance avec les cartes d'opposition. */
+	readonly fight: boolean;
 	/** Pouvoir qui permet de tenir la promesse, en clair (P3-22). */
 	readonly lever: string;
 	/** Échéance (en cours), issue datée ou rappels. */
@@ -207,7 +209,7 @@ export function buildPromises(
 			const lapsed = pledge.status === 'announced' && pledge.closedTurn !== null;
 			const recalls = pledge.recalls > 0 ? ` · Rappelée ${pledge.recalls} fois en campagne` : '';
 			const detail = inProgress
-				? `Échéance : ${formatTurn(pledge.dueTurn ?? state.turn)} — tenue à ${PROMISE_PROGRESS_MAX}, partiellement à ${content.promiseRules.partialProgress}, abandonnée en dessous`
+				? `${pledge.fight ? 'Depuis l’opposition : vos questions, tribunes, pétitions et contre-budgets la font avancer, pour des effets réduits de moitié. ' : ''}Échéance : ${formatTurn(pledge.dueTurn ?? state.turn)} — tenue à ${PROMISE_PROGRESS_MAX}, partiellement à ${content.promiseRules.partialProgress}, abandonnée en dessous`
 				: pledge.status === 'announced'
 					? lapsed
 						? `Élection perdue au ${formatTurn(pledge.closedTurn ?? state.turn)} : promesse sans lendemain`
@@ -217,7 +219,9 @@ export function buildPromises(
 				pledgeId: pledge.pledgeId,
 				campaignId: pledge.campaignId,
 				arena: campaign ? electionArena(campaign.electionId, content) : 'commune',
-				label: definition?.label ?? pledge.promiseId,
+				label: pledge.fight
+					? `Se battre pour « ${definition?.label ?? pledge.promiseId} »`
+					: (definition?.label ?? pledge.promiseId),
 				theme: definition
 					? (content.promiseThemes[definition.theme]?.label ?? definition.theme)
 					: '',
@@ -228,7 +232,8 @@ export function buildPromises(
 				progress: pledge.progress,
 				inProgress,
 				amended: pledge.amended,
-				limited: inProgress && !pledge.leverHeld,
+				limited: inProgress && !pledge.leverHeld && !pledge.fight,
+				fight: pledge.fight,
 				lever: definition ? leverLabel(definition, state, content) : '',
 				detail,
 				preparePlanned: planned(prepareActionId, pledge.pledgeId),

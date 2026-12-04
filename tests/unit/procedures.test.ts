@@ -131,7 +131,7 @@ describe('démarches du catalogue réel (B-05)', () => {
 
 	it('annonce la retraite sans temps, même avec un plan plein (D-08)', () => {
 		const state = createGame({ seed: 'retraite-pleine' }, content);
-		const rest = act('personal.rest');
+		const rest = act('personal.family_dinner');
 		const filler = [rest, act('personal.vacation'), act('activism.leaflets')];
 		const base = previewPlan(state, { steps: filler }, content);
 		const retire = act('personal.retire');
@@ -167,24 +167,24 @@ describe('démarches dans l’interface (B-05)', () => {
 	it('montre les démarches signées à part des activités, hors du temps du plan', () => {
 		const game = controller();
 		game.newCareer();
-		expect(game.addStep(act('personal.rest'))).toBe(true);
+		expect(game.addStep(act('personal.family_dinner'))).toBe(true);
 		expect(game.addStep(act('personal.donate'))).toBe(true);
 		const plan = game.snapshot().view!.plan;
-		expect(plan.steps.map((step) => step.label)).toEqual(['Prendre du repos']);
+		expect(plan.steps.map((step) => step.label)).toEqual(['Dîner en famille']);
 		expect(plan.procedures.map((step) => step.label)).toEqual([
 			'Verser un don modeste à son organisation'
 		]);
 		expect(plan.procedures[0]).toMatchObject({ procedure: true, timeCost: 0, pinned: false });
-		expect(plan.timeUsed).toBe(content.actions['personal.rest']!.timeCost);
+		expect(plan.timeUsed).toBe(content.actions['personal.family_dinner']!.timeCost);
 		// La démarche passe en tête du plan, dans l'ordre de résolution.
 		expect(game.snapshot().plan.map((step) => step.id)).toEqual([
 			'personal.donate',
-			'personal.rest'
+			'personal.family_dinner'
 		]);
 		// Ni épingle ni déplacement pour une démarche.
 		game.togglePin(0);
 		game.moveStep(0, 1);
-		expect(game.snapshot().plan).toEqual([act('personal.donate'), act('personal.rest')]);
+		expect(game.snapshot().plan).toEqual([act('personal.donate'), act('personal.family_dinner')]);
 	});
 
 	it('s’annule avant le tour et n’est pas reconduite', () => {
@@ -195,7 +195,7 @@ describe('démarches dans l’interface (B-05)', () => {
 		expect(game.snapshot().view!.plan.procedures).toEqual([]);
 
 		game.addStep(act('personal.donate'));
-		game.addStep(act('personal.rest'));
+		game.addStep(act('personal.family_dinner'));
 		game.togglePin(1);
 		const before = game.snapshot().view!.resources;
 		expect(game.commitTurn()).toBe(true);
@@ -209,21 +209,21 @@ describe('démarches dans l’interface (B-05)', () => {
 		const after = game.snapshot();
 		expect(after.view!.resources).not.toEqual(before);
 		// Seule l'activité épinglée revient ; la démarche a été appliquée une fois.
-		expect(after.plan).toEqual([{ kind: 'action', id: 'personal.rest', pinned: true }]);
+		expect(after.plan).toEqual([{ kind: 'action', id: 'personal.family_dinner', pinned: true }]);
 		expect(after.view!.plan.procedures).toEqual([]);
 	});
 
 	it('annonce la retraite en démarche, annulable, sans temps (D-08)', () => {
 		const game = controller();
 		game.newCareer();
-		game.addStep(act('personal.rest'));
+		game.addStep(act('personal.family_dinner'));
 		const retirement = game.snapshot().view!.plan.retirement!;
 		expect(retirement.addable).toBe(true);
 		expect(game.addStep(act(retirement.actionId))).toBe(true);
 		const plan = game.snapshot().view!.plan;
 		expect(plan.retirement?.planIndex).toBe(0);
 		expect(plan.procedures.map((step) => step.index)).toEqual([0]);
-		expect(plan.timeUsed).toBe(content.actions['personal.rest']!.timeCost);
+		expect(plan.timeUsed).toBe(content.actions['personal.family_dinner']!.timeCost);
 		game.removeStep(0);
 		expect(game.snapshot().view!.plan.retiring).toBe(false);
 	});

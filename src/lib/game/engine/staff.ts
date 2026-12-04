@@ -101,6 +101,20 @@ function producing(staff: readonly StaffMember[], turn: Turn): StaffMember[] {
 	return activeStaff(staff).filter((member) => member.hiredTurn < turn);
 }
 
+/** Pas du temps de l'agenda : toutes les cartes coûtent un multiple de 5 points. */
+export const TIME_STEP = 5;
+
+/**
+ * Temps rendu par une mission selon la compétence (playtest 0.3.0) : arrondi au
+ * multiple de 5 inférieur, au moins 5 quand la mission en rend, pour que le temps
+ * libéré se joue toujours en cartes.
+ */
+export function missionTimeBonus(base: number, competence: number, content: Content): number {
+	if (base <= 0) return 0;
+	const scaled = Math.max(0, scaledValue(base, competence, content));
+	return Math.max(TIME_STEP, Math.floor(scaled / TIME_STEP) * TIME_STEP);
+}
+
 /** Temps rendu au joueur ce trimestre par les missions qui libèrent son agenda. */
 export function staffTimeBonus(
 	staff: readonly StaffMember[],
@@ -111,7 +125,7 @@ export function staffTimeBonus(
 	return producing(staff, turn).reduce((total, member) => {
 		const mission = content.missions[member.missionId];
 		const competence = characters[member.characterId]?.competence ?? 0;
-		return total + (mission ? Math.max(0, scaledValue(mission.timeBonus, competence, content)) : 0);
+		return total + (mission ? missionTimeBonus(mission.timeBonus, competence, content) : 0);
 	}, 0);
 }
 

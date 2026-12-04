@@ -1036,16 +1036,25 @@ function resignWish(strategy: SimulationStrategy, state: GameState, content: Con
 	return pick ? [{ kind: 'action', id: resignId, target: pick.instanceId }] : [];
 }
 
+/**
+ * Repos (playtest 0.3.0) : la carte « Prendre du repos » a disparu, le temps
+ * laissé libre au plan repose. Ce vœu propre aux simulateurs réserve 25 points
+ * qu'aucune action ne prendra ensuite ; il n'entre jamais dans le plan.
+ */
+const REST_ID = 'simulation.rest';
+const REST_POINTS = 25;
+const REST: PlanStep = { kind: 'action', id: REST_ID };
+
 const STRATEGY_WISHES: Readonly<
 	Record<Exclude<SimulationStrategy, 'random-valid'>, readonly PlanStep[]>
 > = {
 	// Le repos passe en premier : élu, le temps manque et la prudence protège la santé.
 	prudent: [
-		action('personal.rest'),
+		REST,
 		action('network.meet_officials'),
 		action('organization.fundraising'),
 		action('personal.freelance'),
-		action('personal.rest')
+		REST
 	],
 	ambitious: [
 		action('campaign.rally'),
@@ -1088,10 +1097,10 @@ const STRATEGY_WISHES: Readonly<
 		action('personal.freelance'),
 		action('organization.gala'),
 		action('organization.fundraising'),
-		action('personal.rest')
+		REST
 	],
 	mixed: [
-		action('personal.rest'),
+		REST,
 		purchase('organization.donor_file'),
 		purchase('organization.local_office'),
 		action('network.meet_officials'),
@@ -1163,7 +1172,7 @@ function wishesFor(
 	const exhausted =
 		(strategy === 'ambitious' || strategy === 'mixed') &&
 		(state.player.stress >= 70 || state.player.health < 45)
-			? [action('personal.rest')]
+			? [REST]
 			: [];
 	const party = [
 		...resignWish(strategy, state, content),
@@ -1186,7 +1195,7 @@ function wishesFor(
 		...STRATEGY_WISHES[strategy].filter(
 			(step) =>
 				(step.kind === 'action'
-					? Object.hasOwn(content.actions, step.id)
+					? step.id === REST_ID || Object.hasOwn(content.actions, step.id)
 					: Object.hasOwn(content.upgrades, step.id)) &&
 				// Le gala épuise : seulement quand le budget politique est bas.
 				(step.id !== GALA_ACTION || state.resources.politicalBudgetCents < GALA_BUDGET_BELOW) &&
@@ -1227,9 +1236,16 @@ export function chooseSimulationPlan(
 	content: Content
 ): TurnPlan {
 	const steps: PlanStep[] = [];
+	let rest = 0;
 	for (const candidate of wishesFor(strategy, state, seed, content)) {
+		if (candidate.kind === 'action' && candidate.id === REST_ID) {
+			const preview = previewPlan(state, { steps }, content);
+			rest = Math.min(rest + REST_POINTS, Math.max(0, preview.timeAvailable - preview.timeUsed));
+			continue;
+		}
 		const next = { steps: [...steps, candidate] };
-		if (previewPlan(state, next, content).valid) steps.push(candidate);
+		const preview = previewPlan(state, next, content);
+		if (preview.valid && preview.timeUsed + rest <= preview.timeAvailable) steps.push(candidate);
 	}
 	return { steps };
 }

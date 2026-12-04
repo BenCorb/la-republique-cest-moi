@@ -43,7 +43,13 @@ import {
 	resolveEffect,
 	type EffectRange
 } from './effects.ts';
-import { applyRivalEffect, rivalTargetIssue, type RivalCalumny } from './rivals.ts';
+import {
+	applyRivalEffect,
+	rivalActionCosts,
+	rivalOf,
+	rivalTargetIssue,
+	type RivalCalumny
+} from './rivals.ts';
 import { anointDauphin, moveTown, relocationIssue, relocationOffers } from './relocation.ts';
 import {
 	drawForecast,
@@ -605,7 +611,8 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 				reserved,
 				state.turn,
 				content.balance.wellbeing,
-				comfortStress(economy, content, state.player.origin)
+				comfortStress(economy, content, state.player.origin),
+				timeAvailable
 			),
 			resourceChanges: totals
 		};
@@ -726,6 +733,10 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 				content
 			);
 			({ label, timeCost, costs, requires, unavailableReason } = definition);
+			// Carte de rival (playtest 0.3.0) : l'influence suit le poids du rival visé.
+			if (definition.target === 'rival') {
+				costs = rivalActionCosts(costs, target ? rivalOf(workingWorld, target) : null, content);
+			}
 			if (definition.procedure === true && step.pinned === true) {
 				fail('invalid_plan', `« ${label} » est une démarche : elle ne s’épingle pas.`);
 			}
@@ -1334,7 +1345,8 @@ export function previewPlan(state: GameState, plan: TurnPlan, catalog: Content):
 		timeUsed + reserved,
 		state.turn,
 		content.balance.wellbeing,
-		comfortStress(economy, content, state.player.origin)
+		comfortStress(economy, content, state.player.origin),
+		timeAvailable - timeUsed
 	);
 	warnings.push(...pocketWarnings);
 	if (wellbeing.stress >= content.balance.wellbeing.highStressThreshold) {
@@ -1458,7 +1470,16 @@ export function executePlan(
 				content
 			);
 			timeUsed += definition.timeCost;
-			for (const cost of definition.costs) add(cost.resource, -cost.amount);
+			const stepTarget = targetOf(step);
+			const paid =
+				definition.target === 'rival'
+					? rivalActionCosts(
+							definition.costs,
+							stepTarget ? rivalOf(world, stepTarget) : null,
+							content
+						)
+					: definition.costs;
+			for (const cost of paid) add(cost.resource, -cost.amount);
 			// Démarches de financement (B-09) : montant lu sur l'état, comme à la prévision.
 			const financeEffects: Effect[] = [];
 			if (definition.finance?.kind === 'topUp') {

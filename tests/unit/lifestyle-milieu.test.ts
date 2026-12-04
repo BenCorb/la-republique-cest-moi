@@ -72,12 +72,12 @@ describe('train de vie au-dessus de son milieu (B-31, N5b)', () => {
 	it('le dit sur les trains de vie du patrimoine et dans les dépenses fixes', () => {
 		const state = game('origin.working_class');
 		expect(lifestyleNote('lifestyle.comfortable', state, content)).toMatch(
-			/^Apaise : − 3 de stress par trimestre\. Au-dessus de votre milieu : soutien des classes populaires tiré vers le bas \(− 5\)/
+			/^Apaise : − 6 de stress par trimestre\. Au-dessus de votre milieu : soutien des classes populaires tiré vers le bas \(− 5\)/
 		);
 		expect(lifestyleNote('lifestyle.frugal', state, content)).toBeNull();
 		const upper = game('origin.upper_class');
 		expect(lifestyleNote('lifestyle.modest', upper, content)).toBe(
-			'Sous le train de vie de votre milieu : + 3 de stress par trimestre.'
+			'Apaise : − 4 de stress par trimestre. Sous le train de vie de votre milieu : + 3 de stress par trimestre.'
 		);
 		const view = projectView(game('origin.working_class', 'lifestyle.lavish'), [], content);
 		expect(view.fixed.map((line) => line.key)).toContain('above-origin');
@@ -190,7 +190,7 @@ describe('campagne du colistier (B-31, N7)', () => {
 			/^Colistier : effet plein\. Votre préparation renforce la liste du /
 		);
 		expect(colistierNote(canvass, state, content)).toBeNull();
-		expect(colistierNote(content.actions['personal.rest']!, running, content)).toBeNull();
+		expect(colistierNote(content.actions['personal.family_dinner']!, running, content)).toBeNull();
 	});
 });
 
