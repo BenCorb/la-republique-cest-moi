@@ -135,7 +135,9 @@ describe('capacités exigées par les infractions (P3-12)', () => {
 			'personal.family_job_request › hire',
 			'personal.family_job_request › replace',
 			'relations.donor_returns › accept',
-			'relations.donor_returns › accept_funds'
+			'relations.donor_returns › accept_funds',
+			'seasoned.deputy_lobby_dinner › accept',
+			'seasoned.old_donor_favour › help'
 		]);
 		for (const { label, effect } of factSources) {
 			if (content.offenses[effect.offense]!.capability === 'real_hire') continue;

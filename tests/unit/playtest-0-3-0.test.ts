@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { loadContent } from '../../src/lib/game/content/load.ts';
 import type { CareerParts } from '../../src/lib/game/engine/career.ts';
+import { agendaThemeOf } from '../../src/lib/game/engine/agenda.ts';
 import { heldSince } from '../../src/lib/game/engine/commune.ts';
 import { jobSalaryCents } from '../../src/lib/game/engine/employment.ts';
+import { eligibleRandomEvents } from '../../src/lib/game/engine/events.ts';
+import { createGame } from '../../src/lib/game/engine/index.ts';
 import { restRelief } from '../../src/lib/game/engine/health.ts';
 import {
 	applyPromiseEffect,
@@ -11,7 +14,7 @@ import {
 	settlementOutcome
 } from '../../src/lib/game/engine/promises.ts';
 import { rivalActionCosts } from '../../src/lib/game/engine/rivals.ts';
-import type { MandateInstance, PromiseRecord } from '../../src/lib/game/engine/state.ts';
+import type { GameState, MandateInstance, PromiseRecord } from '../../src/lib/game/engine/state.ts';
 
 /** Règles issues du playtest de la bêta v3 (0.3.0, décisions du créateur du 4 décembre 2026). */
 const content = loadContent();
@@ -264,5 +267,54 @@ describe('interface du playtest 0.3.0 (B-39)', () => {
 		const after = quarters.at(-1)!.supportSnapshot;
 		const moved = content.supportGroupIds.filter((id) => before[id] !== after[id]);
 		expect(note.supports.map((tile) => tile.identity)).toEqual(moved);
+	});
+});
+
+describe('événements de milieu et de fin de carrière (B-40)', () => {
+	const base = createGame({ seed: 'fin-de-carriere' }, content);
+	const term = (index: number, mandateId: string): MandateInstance => ({
+		instanceId: `term.${index}`,
+		mandateId,
+		startTurn: 0,
+		access: 'election',
+		status: 'active',
+		endTurn: null,
+		endReason: null,
+		side: null,
+		portfolio: null
+	});
+	const holding = (...mandateIds: string[]): GameState => ({
+		...base,
+		mandates: mandateIds.map((mandateId, index) => term(index + 1, mandateId))
+	});
+
+	it('ouvre aux élus en place les événements de leur fonction', () => {
+		// Couverture ciblée : les carrières simulées du scénario catalogue siègent rarement
+		// à l'Assemblée et tirent parmi de nombreux événements de maire.
+		const mayor = eligibleRandomEvents(
+			holding('mandate.municipal_councillor', 'mandate.mayor'),
+			content
+		);
+		expect(mayor).toContain('seasoned.mayor_class_closure');
+		expect(mayor).not.toContain('seasoned.deputy_attendance');
+		const deputy = eligibleRandomEvents(holding('mandate.deputy'), content);
+		expect(deputy).toContain('seasoned.deputy_attendance');
+		expect(deputy).not.toContain('seasoned.mayor_class_closure');
+		expect(eligibleRandomEvents(base, content).some((id) => id.startsWith('seasoned.'))).toBe(
+			false
+		);
+	});
+
+	it('donne à chaque thème de petite taille au moins 25 cartes', () => {
+		for (const theme of ['field', 'party', 'media', 'network', 'team']) {
+			const cards = content.actionIds.filter(
+				(id) => content.actions[id]!.card && agendaThemeOf(content.actions[id], content) === theme
+			);
+			expect(cards.length, theme).toBeGreaterThanOrEqual(25);
+		}
+		for (const theme of content.agendaThemes) {
+			expect(theme.outcomes?.lucky.length ?? 0).toBeGreaterThanOrEqual(12);
+			expect(theme.outcomes?.flop.length ?? 0).toBeGreaterThanOrEqual(12);
+		}
 	});
 });

@@ -27,6 +27,7 @@ Cinq médias fictifs et la presse régionale : fil d’actualité fondé sur les
 
 - Titres tirés sans remise, délai thématique, plafond par scène ordinaire ; titre de presse dans l’en-tête.
 - B-16a : 265 titres (115 ajoutés) ; chaque réserve publiable (sujet × tonalité × précision × famille de média) compte au moins quatre titres en début de partie, vérifié par `tests/unit/repetition.test.ts` (seuil délégué, provisoire). Simulation de 40 carrières (`--seed b16a --strategy all`) : part des titres repris dans une même carrière de 67 % à 52 % pour l’ambiance, de 68 % à 56 % pour les entretiens, de 49 % à 39 % pour les promesses ; reprises par carrière, médiane de 91 à 77.
+- B-40 : 360 titres (95 ajoutés : entretiens, élections gagnées et perdues, promesses, justice, train de vie, propriété des médias, ambiance), sans référence à l’âge ou à l’ancienneté pour rester justes à tout moment de la carrière.
 
 ## Règles en vigueur
 

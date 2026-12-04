@@ -378,7 +378,11 @@ describe('scénario : catalogue réel', { timeout: LONG_SCENARIO_TIMEOUT }, () =
 				// Conseil politique opportuniste (poste réservé aux encartés, trait caché) :
 				// `tests/unit/capabilities.test.ts`. Hors des 100 graines depuis le playtest
 				// 0.3.0 (repos sans carte, temps rendu par multiples de 5).
-				'entourage.adviser_initiative'
+				'entourage.adviser_initiative',
+				// Événements de fin de carrière (B-40) : un député et un maire parmi de nombreux
+				// tirages de leur fonction ; `tests/unit/playtest-0-3-0.test.ts`.
+				'seasoned.deputy_attendance',
+				'seasoned.mayor_class_closure'
 			]);
 			// Gouvernement et Matignon, plus rares depuis P3-09 : `tests/unit/government.test.ts`.
 			// Un événement réservé à un membre du gouvernement l'est aussi (B-05 : le temps
