@@ -186,6 +186,7 @@ describe('engagements de campagne', () => {
 				progress: 0,
 				amended: false,
 				leverHeld: false,
+				fight: false,
 				dueTurn: null,
 				closedTurn: null,
 				recalls: 0,

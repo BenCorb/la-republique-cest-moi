@@ -18,6 +18,7 @@ import {
 	type PlanStep,
 	type TransitionSuccess
 } from '../../src/lib/game/engine/index.ts';
+import { missionTimeBonus } from '../../src/lib/game/engine/staff.ts';
 import { projectView } from '../../src/lib/game/app/view-model.ts';
 import {
 	fixtureActions,
@@ -309,10 +310,20 @@ describe('embauche et production', () => {
 		// Embauche au trimestre 1 : le temps est rendu dès le trimestre 2, en cours de planification.
 		const competence = assigned.state.characters[id]!.competence;
 		expect(previewPlan(assigned.state, { steps: [] }, catalog).timeAvailable).toBe(
-			100 + Math.round((10 * competence) / 50)
+			100 + Math.max(5, Math.floor(Math.round((10 * competence) / 50) / 5) * 5)
 		);
 		// Pendant le trimestre d'embauche, rien n'était rendu.
 		expect(previewPlan(state, { steps: [] }, catalog).timeAvailable).toBe(100);
+	});
+
+	it('rend du temps par multiples de 5, au moins 5 (playtest 0.3.0)', () => {
+		expect(missionTimeBonus(0, 90, catalog)).toBe(0);
+		for (const competence of [0, 20, 40, 55, 70, 85, 100]) {
+			const bonus = missionTimeBonus(10, competence, catalog);
+			expect(bonus % 5).toBe(0);
+			expect(bonus).toBeGreaterThanOrEqual(5);
+		}
+		expect(missionTimeBonus(10, 100, catalog)).toBeGreaterThan(missionTimeBonus(10, 0, catalog));
 	});
 });
 

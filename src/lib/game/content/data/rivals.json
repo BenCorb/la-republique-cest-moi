@@ -238,7 +238,12 @@
 		"congressAllyBonus": 6,
 		"oliveEvent": "rival.olive_branch",
 		"betrayalEvent": "rival.betrayal",
-		"convertMemory": "Vous avez rejoint son parti : vous voilà dans le même camp."
+		"convertMemory": "Vous avez rejoint son parti : vous voilà dans le même camp.",
+		"influenceCost": {
+			"cloutDivisor": 20,
+			"arenaPercent": { "local": 100, "party": 150, "national": 200 },
+			"step": 5
+		}
 	},
 	"scandals": {
 		"leakCloutPerSeverity": 8,

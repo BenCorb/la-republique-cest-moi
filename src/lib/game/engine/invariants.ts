@@ -285,12 +285,12 @@ function checkPromiseInvariants(state: GameState): string[] {
 		}
 		if (
 			pledge.status === 'announced' &&
-			(pledge.progress !== 0 || pledge.amended || pledge.leverHeld)
+			(pledge.progress !== 0 || pledge.amended || pledge.leverHeld || pledge.fight)
 		) {
 			violations.push(`promesse annoncée déjà engagée : ${id}`);
 		}
 		// Levier vérifié (P3-22) : une promesse n'est tenue qu'avec le mandat qui la permet.
-		if (pledge.status === 'kept' && (!pledge.leverHeld || pledge.amended)) {
+		if (pledge.status === 'kept' && ((!pledge.leverHeld && !pledge.fight) || pledge.amended)) {
 			violations.push(`promesse tenue sans levier ou après compromis : ${id}`);
 		}
 		if (pledge.recalls < 0 || (pledge.recalls === 0) !== (pledge.lastRecalledTurn === null)) {

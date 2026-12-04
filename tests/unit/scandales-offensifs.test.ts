@@ -40,7 +40,12 @@ function start(seed = 'scandales-1', budget = 5_000_000): GameState {
 	const state = createGame({ seed }, content);
 	return {
 		...state,
-		resources: { ...state.resources, influence: 60, politicalBudgetCents: budget }
+		resources: {
+			...state.resources,
+			influence: 60,
+			politicalBudgetCents: budget,
+			personalCashCents: 5_000_000
+		}
 	};
 }
 
@@ -193,19 +198,20 @@ describe('inventer un scandale', () => {
 		expect(gameStateSchema.safeParse(next).success).toBe(true);
 	});
 
-	it('payé de sa poche, laisse aussi un fait de financement occulte', () => {
+	it('se paie sur l’argent personnel, hors du budget politique (playtest 0.3.0)', () => {
 		const state = start('scandales-5', 0);
 		const target = localRival(state).characterId;
 		const step: PlanStep = { kind: 'action', id: 'rival.fabricate', target };
+		const broke: GameState = { ...state, resources: { ...state.resources, personalCashCents: 0 } };
+		expect(issuesOf(broke, step).join(' ')).toContain('Argent personnel insuffisant');
 		const rich: GameState = {
 			...state,
 			resources: { ...state.resources, personalCashCents: 10_000_000 }
 		};
-		expect(issuesOf(rich, step).join(' ')).toContain('argent personnel');
-		const next = commit(rich, [{ ...step, fromPocket: true }]);
+		const next = commit(rich, [step]);
 		const offenses = next.facts.map((fact) => fact.offenseId);
 		expect(offenses).toContain(OFFENSE);
-		expect(offenses).toContain('offense.illegal_financing');
+		expect(offenses).not.toContain('offense.illegal_financing');
 	});
 
 	it('le démenti est plus probable face à un rival compétent, médiatique, ou après une récidive', () => {

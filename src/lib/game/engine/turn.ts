@@ -49,7 +49,7 @@ import { inPowerPosition } from './crises.ts';
 import { resolveGovernment } from './government.ts';
 import { parliamentEvents, resolveParliament, syncMatignon } from './parliament.ts';
 import { updateAmbition } from './ambition.ts';
-import { resolveStaffFrontier, resolveStaffProduction } from './staff.ts';
+import { resolveStaffFrontier, resolveStaffProduction, staffTimeBonus } from './staff.ts';
 import { resolveFamily } from './family.ts';
 import { commitManoeuvre, resolveRivals } from './rivals.ts';
 import { evaluateCondition } from './conditions.ts';
@@ -211,13 +211,21 @@ function commitTurn(
 	// réservé par les mandats et l'emploi (en début de trimestre) compte dans la charge.
 	const reserved =
 		reservedTime(state.mandates, content) + employmentTime(state.player, resolvedTurn, content);
+	// Temps laissé libre au plan (playtest 0.3.0) : du repos, comme à la prévision.
+	const timeAvailable = Math.max(
+		0,
+		content.balance.timeBudgetPerTurn -
+			reserved +
+			staffTimeBonus(state.staff, state.characters, resolvedTurn, content)
+	);
 	const wellbeing = resolveWellbeing(
 		production.player,
 		execution.timeUsed + reserved,
 		resolvedTurn,
 		execution.rng,
 		content.balance.wellbeing,
-		comfortStress(economy, content, state.player.origin)
+		comfortStress(economy, content, state.player.origin),
+		timeAvailable - execution.timeUsed
 	);
 	const nextTurn = resolvedTurn + 1;
 

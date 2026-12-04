@@ -46,6 +46,11 @@ export interface CommuneState {
 	readonly mayorPartyId: string | null;
 	/** Trimestre d'arrivée du maire (négatif avant 2000). */
 	readonly mayorSince: Turn;
+	/**
+	 * Trimestre depuis lequel l'étiquette du maire tient la mairie (playtest
+	 * 0.3.0) : un successeur du même parti ne le remet pas à zéro.
+	 */
+	readonly partySince: Turn;
 	/** Dernières municipales : trimestre et parts du premier tour, la plus forte d'abord. */
 	readonly lastElection: { readonly turn: Turn; readonly shares: readonly LocalShare[] };
 	/** Poids gagné par les cartes « Se poser en successeur » pendant ce mandat. */
@@ -272,6 +277,7 @@ export function createCommune(
 			mayorId: mayor.character.id,
 			mayorPartyId,
 			mayorSince: sinceTurn,
+			partySince: sinceTurn,
 			lastElection: { turn: lastTurn, shares },
 			successorClaim: 0,
 			rivalClaim: rival.value,
@@ -355,7 +361,13 @@ export function afterMunicipal(
 		const partyId = winner?.partyId ?? null;
 		return {
 			commune: playerMayor
-				? { ...base, mayorId: null, mayorPartyId: partyId, mayorSince: turn }
+				? {
+						...base,
+						mayorId: null,
+						mayorPartyId: partyId,
+						mayorSince: turn,
+						partySince: heldSince(commune, partyId, turn)
+					}
 				: base,
 			characters
 		};
@@ -370,7 +382,8 @@ export function afterMunicipal(
 				...base,
 				mayorId: named.id,
 				mayorPartyId: named.partyId,
-				mayorSince: same ? commune.mayorSince : turn
+				mayorSince: same ? commune.mayorSince : turn,
+				partySince: heldSince(commune, named.partyId, turn)
 			},
 			characters
 		};
@@ -398,10 +411,20 @@ export function afterMunicipal(
 			...base,
 			mayorId: generated.character.id,
 			mayorPartyId: winner.partyId,
-			mayorSince: turn
+			mayorSince: turn,
+			partySince: heldSince(commune, winner.partyId, turn)
 		},
 		characters: { ...characters, [generated.character.id]: generated.character }
 	};
+}
+
+/** Depuis quand l'étiquette `partyId` tient la mairie, si elle la garde ; sinon `turn`. */
+export function heldSince(
+	commune: Pick<CommuneState, 'mayorPartyId' | 'partySince'>,
+	partyId: string | null,
+	turn: Turn
+): Turn {
+	return partyId !== null && partyId === commune.mayorPartyId ? commune.partySince : turn;
 }
 
 /** Raison d'un départ du maire en cours de mandat. */

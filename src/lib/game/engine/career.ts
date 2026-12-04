@@ -32,6 +32,7 @@ import {
 	afterMunicipal,
 	bigPartyIds,
 	drawStandDown,
+	heldSince,
 	runningMayor,
 	localShares,
 	mayorDeparture,
@@ -1871,6 +1872,7 @@ function resolveSuccession(
 				mayorId: null,
 				mayorPartyId: parts.player.partyId,
 				mayorSince: turn + 1,
+				partySince: heldSince(commune, parts.player.partyId, turn + 1),
 				successorClaim: 0,
 				rivalClaim: rival.value
 			}

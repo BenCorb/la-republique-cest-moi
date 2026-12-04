@@ -437,13 +437,13 @@ test.describe('parcours de jeu', () => {
 		// Graine sans décision aux premiers trimestres (issues contrastées, B-24).
 		await startCareer(page, 'e2e-interface-2');
 		await addFromAgenda(page, 'network', 'network.meet_officials', 'Rencontrer des élus locaux');
-		await addFromAgenda(page, 'personal', 'personal.rest', 'Prendre du repos');
+		await addFromAgenda(page, 'personal', 'personal.family_dinner', 'Dîner en famille');
 		// Ponctuelles par défaut (P3-11) ; seule la première est épinglée.
 		await expect(page.getByTestId('plan-repeat')).toHaveText(
 			'2 activités ce trimestre, aucune répétée ensuite'
 		);
 		const rest = page.getByRole('button', {
-			name: 'Épingler « Prendre du repos » : répéter chaque trimestre'
+			name: 'Épingler « Dîner en famille » : répéter chaque trimestre'
 		});
 		await expect(rest).toHaveAttribute('aria-pressed', 'false');
 		await page
@@ -1077,8 +1077,9 @@ test.describe('parcours de jeu', () => {
 		const sheet = page.getByTestId('rival-sheet');
 		await expect(sheet).toContainText('Dossier scellé');
 		await expect(sheet).toContainText('Négocier un pacte');
-		// Au départ, le budget ne suffit pas : l'enquête se paie de sa poche (B-09).
-		await expect(sheet.getByTestId('pocket-rival-rival.investigate')).toBeVisible();
+		// Coups bas payés sur l'argent personnel (playtest 0.3.0) : pas de complément de poche.
+		await expect(sheet.getByTestId('pocket-rival-rival.investigate')).toHaveCount(0);
+		await expect(sheet.getByTestId('plan-rival-rival.investigate')).toBeEnabled();
 		// Scandales offensifs (B-34) : sans dossier en main, pas de fuite ; l'affaire inventée s'affiche.
 		await expect(sheet).toContainText('Fuiter un dossier');
 		await expect(sheet).toContainText('Inventer un scandale');

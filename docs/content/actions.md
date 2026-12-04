@@ -14,7 +14,7 @@ Les deux premiers types ne quittent jamais l’agenda : au-delà de cinq, ils d�
 
 | Type | Quand l’employer | Condition (`requires`) | Exemples |
 | --- | --- | --- | --- |
-| `always` | Geste de base du thème, ou action durable d’un rôle (mandat, adhésion, engagement, rang au parti). Le joueur doit pouvoir compter dessus. | Aucune, ou condition durable | `activism.leaflets`, `personal.rest`, `mandate.mayor_budget` |
+| `always` | Geste de base du thème, ou action durable d’un rôle (mandat, adhésion, engagement, rang au parti). Le joueur doit pouvoir compter dessus. | Aucune, ou condition durable | `activism.leaflets`, `personal.family_dinner`, `mandate.mayor_budget` |
 | `context` | Liée à une situation temporaire : campagne, saison, congrès, affaire, nomination. | Obligatoire, temporaire | `campaign.canvass`, `activism.agricultural_show`, `justice.prepare_defense` |
 | `rotation` | Variante, sortie, coup de com’ : agréable à voir revenir, sans être indispensable. | Facultative | `activism.sunday_market`, `personal.vacation`, `mandate.mayor_twinning` |
 | `opportunity` | Occasion datée : une invitation, un sponsor, un plateau. Rare : elle ne se présente qu’un trimestre sur quatre en moyenne (`balance.agenda`), et passe alors avant la rotation. | Facultative | `media.evening_news`, `personal.wedding_witness`, `mandate.fact_finding_mission` |

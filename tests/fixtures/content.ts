@@ -24,6 +24,7 @@ export const neutralWellbeing = {
 	startingStress: 10,
 	workloadThreshold: 100,
 	workloadStressPer10Points: 0,
+	restStressPer5Points: 0,
 	stressRecoveryPerTurn: 0,
 	highStressThreshold: 100,
 	highStressHealthLoss: 0,
@@ -1910,6 +1911,7 @@ export const fixtureWealth = {
 		halfTimePerTurn: 40,
 		fullTimePerTurn: 70,
 		halfTimeSalaryPercent: 50,
+		halfTimeMinSalaryCents: 0,
 		sinecureOffense: 'offense.test_favour',
 		sinecureFactEveryTurns: 4
 	},

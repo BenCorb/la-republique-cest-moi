@@ -1086,6 +1086,8 @@ export type PromiseChange =
 	| 'started'
 	/** Élu sans le mandat qui donne le levier de la promesse (P3-22). */
 	| 'limited'
+	/** Élu de l'opposition : la promesse devient un combat (playtest 0.3.0). */
+	| 'fight'
 	| 'lapsed'
 	| 'amended'
 	| 'kept'
@@ -1120,6 +1122,11 @@ export interface PromiseRecord {
 	 * ne sera au mieux que partiellement tenue. `false` tant qu'elle est annoncée.
 	 */
 	readonly leverHeld: boolean;
+	/**
+	 * Combat d'opposition (playtest 0.3.0) : élu de l'opposition municipale sans
+	 * le levier, la promesse se mène depuis l'opposition, tenable, effets réduits.
+	 */
+	readonly fight: boolean;
 	/** Trimestre à la fin duquel l'issue est constatée (en cours seulement), sinon `null`. */
 	readonly dueTurn: Turn | null;
 	/** Trimestre de l'issue, ou de la défaite pour une promesse sans lendemain. */
@@ -1451,7 +1458,7 @@ export type DeathCause = 'health_failure' | 'natural_causes';
 
 /** Origine identifiable d'une variation de santé ou de stress (ARCHITECTURE.md §8.2). */
 export type WellbeingSource =
-	'workload' | 'comfort' | 'recovery' | 'high_stress' | 'calm' | 'ageing';
+	'workload' | 'rest' | 'comfort' | 'recovery' | 'high_stress' | 'calm' | 'ageing';
 
 export interface WellbeingContribution {
 	readonly source: WellbeingSource;

@@ -108,10 +108,11 @@ export function buildCommune(state: GameState, content: Content): CommuneView | 
 	const mayor = activeMayor(commune, state.characters);
 	const playerMayor = commune.mayorId === null;
 	const since = String(yearOf(commune.mayorSince));
+	const partySince = String(yearOf(commune.partySince));
 	const mayorName = playerMayor ? 'vous' : (mayor?.name ?? 'le maire');
 	const story = colour
 		? fillParty(colour.description, colourParty)
-				.replaceAll('{since}', since)
+				.replaceAll('{since}', partySince)
 				.replaceAll('{mayor}', mayorName)
 		: '';
 	const ballot = openMunicipal(state);

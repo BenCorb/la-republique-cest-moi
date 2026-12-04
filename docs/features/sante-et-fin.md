@@ -26,6 +26,8 @@ Usure du personnage, repos, vieillissement et causes de fin : mort naturelle, é
 
 - Jauges 0–100, contributions identifiables (charge, mandats, événements, repos, confort, âge).
 - « Se retirer de la vie politique » met fin à la carrière et ouvre le bilan.
+- **Repos (playtest 0.3.0, décision du créateur du 4 décembre 2026)** : plus de carte « Prendre du repos ». Le temps laissé vide dans le plan est du repos : − 1 de stress par tranche de 5 points libres (`balance.wellbeing.restStressPer5Points`, contribution `rest`, « temps libre »), prévu et résolu à l’identique. Il reste moins rentable que les cartes qui apaisent (test `tests/unit/playtest-0-3-0.test.ts`) mais donne une raison de ne pas remplir son agenda.
+- **Trains de vie** : modeste − 4, confortable − 6, fastueux − 9 de stress par trimestre (`wealth.json`, voir [patrimoine](patrimoine.md)).
 
 ## Règles en vigueur
 

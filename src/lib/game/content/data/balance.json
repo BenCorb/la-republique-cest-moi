@@ -10,6 +10,7 @@
 		"startingStress": 10,
 		"workloadThreshold": 60,
 		"workloadStressPer10Points": 2,
+		"restStressPer5Points": 1,
 		"stressRecoveryPerTurn": 5,
 		"highStressThreshold": 70,
 		"highStressHealthLoss": 1,

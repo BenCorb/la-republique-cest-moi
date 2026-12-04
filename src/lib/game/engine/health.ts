@@ -36,6 +36,11 @@ export function ageBandFor(age: number, wellbeing: WellbeingBalance): AgeBand {
 	return current;
 }
 
+/** Stress retiré par le temps laissé libre au plan : tant par tranche complète de 5 points. */
+export function restRelief(freeTime: number, wellbeing: WellbeingBalance): number {
+	return Math.floor(Math.max(0, freeTime) / 5) * wellbeing.restStressPer5Points;
+}
+
 export function workloadStress(timeUsed: number, wellbeing: WellbeingBalance): number {
 	const excess = Math.max(0, timeUsed - wellbeing.workloadThreshold);
 	return Math.floor(excess / 10) * wellbeing.workloadStressPer10Points;
@@ -69,10 +74,13 @@ function settleGauges(
 	band: AgeBand,
 	wellbeing: WellbeingBalance,
 	log: ContributionLog,
-	comfort: number
+	comfort: number,
+	freeTime: number
 ): Gauges {
 	const gauges: Gauges = { health: player.health, stress: player.stress };
 	log.apply(gauges, 'player.stress', 'workload', workloadStress(timeUsed, wellbeing));
+	// Temps laissé libre (playtest 0.3.0) : du repos, sous toutes les cartes de détente.
+	log.apply(gauges, 'player.stress', 'rest', -restRelief(freeTime, wellbeing));
 	// Confort (P3-02) : train de vie et biens qui apaisent, ou dépense impayée.
 	log.apply(gauges, 'player.stress', 'comfort', comfort);
 	log.apply(gauges, 'player.stress', 'recovery', -wellbeing.stressRecoveryPerTurn);
@@ -100,11 +108,12 @@ export function forecastWellbeing(
 	timeUsed: number,
 	turn: Turn,
 	wellbeing: WellbeingBalance,
-	comfort = 0
+	comfort = 0,
+	freeTime = 0
 ): WellbeingForecast {
 	const band = ageBandFor(ageAt(player.birthTurn, turn), wellbeing);
 	const log = new ContributionLog();
-	const gauges = settleGauges(player, timeUsed, band, wellbeing, log, comfort);
+	const gauges = settleGauges(player, timeUsed, band, wellbeing, log, comfort, freeTime);
 	const possibleLoss = band.ageingChance > 0 ? band.ageingHealthLoss : 0;
 	return {
 		stress: gauges.stress,
@@ -125,11 +134,12 @@ export function resolveWellbeing(
 	turn: Turn,
 	rng: RngState,
 	wellbeing: WellbeingBalance,
-	comfort = 0
+	comfort = 0,
+	freeTime = 0
 ): WellbeingResolution {
 	const band = ageBandFor(ageAt(player.birthTurn, turn), wellbeing);
 	const log = new ContributionLog();
-	const gauges = settleGauges(player, timeUsed, band, wellbeing, log, comfort);
+	const gauges = settleGauges(player, timeUsed, band, wellbeing, log, comfort, freeTime);
 	let currentRng = rng;
 
 	// 3. Vieillissement.
