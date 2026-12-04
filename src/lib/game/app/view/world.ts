@@ -26,6 +26,7 @@ import {
 import type { GaugeDescription } from '../format.ts';
 import { INDICATOR_NAMES, describeAxisPosition, describeIndicator } from '../format.ts';
 import { addability } from './agenda.ts';
+import { seriesColor } from './candidacy.ts';
 import { amounts, careerPartsOf, describeEffect, levelOf } from './shared.ts';
 
 export interface IndicatorView {
@@ -67,6 +68,8 @@ export interface WorldView {
 	/** Situation du joueur : « Sans étiquette » ou « Membre du … depuis … ». */
 	readonly affiliation: string;
 	readonly partyAcronym: string | null;
+	/** Couleur d'identité du parti du joueur (en-tête, playtest 0.3.0), `null` sans étiquette. */
+	readonly partyColor: string | null;
 	/** Action de départ du parti, si le joueur est encarté. */
 	readonly leave: {
 		readonly actionId: string;
@@ -368,6 +371,7 @@ export function buildWorld(
 				? `Membre du ${memberParty.name} depuis le ${formatTurn(current.fromTurn)}`
 				: 'Sans étiquette',
 		partyAcronym: memberParty?.acronym ?? null,
+		partyColor: player.partyId ? seriesColor(player.partyId, content) : null,
 		leave,
 		joinActionId,
 		joinTimeCost: joinAction?.timeCost ?? 0,

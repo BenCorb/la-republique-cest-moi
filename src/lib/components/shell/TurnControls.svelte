@@ -138,7 +138,7 @@
 			{/if}
 		{/if}
 		<AlertBar {alerts} />
-		<div class="flex min-w-0 flex-1 items-center gap-4">
+		<div class="flex min-w-0 flex-[1_1_auto] items-center gap-4 overflow-hidden">
 			<!-- Le carnet affiche déjà le temps à partir de 1 100 px : rappel seulement en dessous. -->
 			<p class="rc-footbar__status shrink-0 tabular-nums min-[1100px]:hidden">
 				Temps : <span class="font-semibold text-ink" data-testid="time-used">
@@ -148,7 +148,8 @@
 			{#if ballot}
 				<button
 					type="button"
-					class="rc-footbar__ballot {ballotStatus(ballot).tone === 'urgent'
+					class="rc-footbar__ballot max-w-[15rem] min-w-[7.5rem] {ballotStatus(ballot).tone ===
+					'urgent'
 						? 'rc-footbar__ballot--urgent'
 						: ''}"
 					data-testid="footbar-ballot"
@@ -176,7 +177,7 @@
 			{/if}
 			<p class="sr-only" data-testid="plan-repeat">{repeatText}</p>
 			<p
-				class="rc-footbar__status min-w-0"
+				class="rc-footbar__status shrink-0 max-[1200px]:sr-only"
 				data-testid="save-status"
 				aria-live="polite"
 				use:tip={saveText}
@@ -196,7 +197,9 @@
 				class="rc-btn rc-btn--ghost rc-btn--sm"
 				onclick={() => session.controller.leave()}
 			>
-				<House class="size-[15px]" aria-hidden="true" /> Accueil
+				<House class="size-[15px]" aria-hidden="true" /><span class="max-[1100px]:sr-only">
+					Accueil
+				</span>
 			</button>
 			<button
 				type="button"
@@ -206,7 +209,9 @@
 					if (exported) downloadExport(exported);
 				}}
 			>
-				<Download class="size-[15px]" aria-hidden="true" /> Exporter
+				<Download class="size-[15px]" aria-hidden="true" /><span class="max-[1100px]:sr-only">
+					Exporter
+				</span>
 			</button>
 			<button
 				type="button"

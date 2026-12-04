@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { costsPrice } from '#lib/components/common/price.ts';
 	import { Hourglass, TrainFront } from '@lucide/svelte';
 	import { initialsOf } from '#lib/components/common/avatar-ring.ts';
 	import Stamp from '#lib/components/common/Stamp.svelte';
@@ -27,9 +28,7 @@
 	function anoint(actionId: string): void {
 		session.controller.addStep({ kind: 'action', id: actionId });
 	}
-	const cost = $derived(
-		relocation.costs.map((entry) => entry.replace(/^[^−-]*[−-]\s*/u, '')).join(' + ')
-	);
+	const cost = $derived(costsPrice(relocation.costs) ?? '');
 </script>
 
 <section class="relocation" aria-label={relocation.headline} data-testid="relocation">
@@ -126,9 +125,7 @@
 						theme="var(--color-positive)"
 						initials={initialsOf(dauphin.name)}
 						time={dauphin.anointed ? null : dauphin.timeCost}
-						price={dauphin.anointed
-							? dauphin.party.label
-							: dauphin.costs.map((entry) => entry.replace(/^[^−-]*[−-]\s*/u, '')).join(' + ')}
+						price={dauphin.anointed ? dauphin.party.label : costsPrice(dauphin.costs)}
 						mark={dauphin.outcome ??
 							(dauphin.anointed ? 'Adoubé' : dauphin.planned ? 'Prévu' : null)}
 						kicker="Premier adjoint à {dauphin.town}"

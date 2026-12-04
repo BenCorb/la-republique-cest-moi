@@ -89,6 +89,11 @@ export interface PlanView {
 	readonly changeChips: readonly ChipView[];
 	readonly stressAfter: GaugeDescription;
 	readonly healthAfter: { readonly min: number; readonly max: number };
+	/**
+	 * Temps laissé vide, compté en repos (playtest 0.3.0) : ses points et le stress
+	 * qu'il retire au trimestre (0 si le stress est déjà au plancher).
+	 */
+	readonly rest: { readonly points: number; readonly stress: number };
 }
 
 export interface CatalogItemView {
@@ -474,7 +479,7 @@ function cityTargets(
 /**
  * Cibles d'une carte ciblée (B-11) : médias de la région et nationaux non
  * possédés, postes à pourvoir (recherche sans trait exigé : le trait se choisit
- * dans Mon réseau › Équipe), candidats des listes restreintes.
+ * dans Mon QG › Équipe), candidats des listes restreintes.
  */
 export function agendaTargets(
 	actionId: string,

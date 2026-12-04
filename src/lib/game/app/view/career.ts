@@ -57,6 +57,7 @@ import {
 	electionName,
 	formatPerMille,
 	mandateArena,
+	mandateInstanceName,
 	mandateName,
 	sharesText
 } from './shared.ts';
@@ -200,11 +201,22 @@ export interface PartyCurrentView {
 	readonly rival: string | null;
 }
 
+/** Retire « (commune) » d'un nom de mandat quand l'en-tête nomme déjà la commune. */
+function withoutPlace(label: string, town: string): string {
+	const suffix = ` (${town})`;
+	return label.endsWith(suffix) ? label.slice(0, -suffix.length) : label;
+}
+
 export interface CareerView {
 	/** Carrière dans le parti (P3-34), `null` sans adhésion. */
 	readonly partyCareer: PartyCareerView | null;
 	/** Fonction principale (mandat de rang le plus élevé) ou « Sans mandat ». */
 	readonly mainFunction: string;
+	/**
+	 * Fonction de l'en-tête (playtest 0.3.0) : sans le nom de la commune d'origine,
+	 * déjà affichée à côté, et le nombre d'autres mandats (« +1 »).
+	 */
+	readonly headline: { readonly label: string; readonly more: number };
 	readonly mandates: readonly MandateView[];
 	readonly reservedTime: number;
 	readonly resignActionId: string | null;
@@ -581,9 +593,16 @@ export function buildCareer(
 	active.push(...unsorted.filter((mandate) => !active.includes(mandate)));
 	const main = mainMandate(state.mandates, content);
 	return {
-		mainFunction: main
-			? mandateName(main.mandateId, state, content, main.portfolio, main.town ?? null)
-			: 'Sans mandat',
+		mainFunction: main ? mandateInstanceName(main, state, content) : 'Sans mandat',
+		headline: {
+			label: main
+				? withoutPlace(
+						mandateInstanceName(main, state, content),
+						state.player.territory.homeTown.name
+					)
+				: 'Sans mandat',
+			more: Math.max(0, unsorted.length - 1)
+		},
 		mandates: active.map((mandate) => {
 			const definition = content.mandates[mandate.mandateId];
 			const election = definition?.election ? content.elections[definition.election] : undefined;
@@ -601,13 +620,7 @@ export function buildCareer(
 			return {
 				instanceId: mandate.instanceId,
 				arena: mandateArena(mandate.mandateId, content),
-				label: mandateName(
-					mandate.mandateId,
-					state,
-					content,
-					mandate.portfolio,
-					mandate.town ?? null
-				),
+				label: mandateInstanceName(mandate, state, content),
 				since: formatTurn(mandate.startTurn),
 				ends:
 					election && next
@@ -863,13 +876,7 @@ export function buildCareer(
 		pastMandates: state.mandates
 			.filter((mandate) => mandate.status === 'ended')
 			.map((mandate) => ({
-				label: mandateName(
-					mandate.mandateId,
-					state,
-					content,
-					mandate.portfolio,
-					mandate.town ?? null
-				),
+				label: mandateInstanceName(mandate, state, content),
 				period: `${formatTurn(mandate.startTurn)} – ${formatTurn(mandate.endTurn ?? mandate.startTurn)} (${MANDATE_END_LABELS[mandate.endReason ?? 'term']})`
 			}))
 	};

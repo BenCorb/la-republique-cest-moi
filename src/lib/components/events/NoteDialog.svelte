@@ -416,6 +416,30 @@
 							</div>
 						{/each}
 					</dl>
+					{#if note.supports.length > 0}
+						<!-- Soutiens des groupes qui ont bougé (playtest 0.3.0) : la popularité les résume. -->
+						<h4 class="rc-rubric mt-3" id="note-supports-title">Soutiens</h4>
+						<dl
+							class="flex flex-wrap gap-1.5"
+							aria-labelledby="note-supports-title"
+							data-testid="note-supports"
+						>
+							{#each note.supports as tile (tile.identity)}
+								{@const identity = identityOf(tile.identity)}
+								<div
+									class="rc-chip rc-chip--{tile.sense === 'neutral' ? 'risk' : tile.sense}"
+									use:tip={`${tile.label} : ${tile.value}`}
+								>
+									<dt class="flex items-center gap-1">
+										<ResourceIcon {identity} size="md" /><span class="text-xs">{tile.label}</span>
+									</dt>
+									<dd class="tabular-nums">
+										{tile.change}<span class="sr-only">, {tile.value} atteint</span>
+									</dd>
+								</div>
+							{/each}
+						</dl>
+					{/if}
 				</section>
 
 				{#if note.adjustments.length > 0}

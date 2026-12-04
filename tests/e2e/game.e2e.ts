@@ -307,7 +307,7 @@ test.describe('parcours de jeu', () => {
 		await ballotSheet.getByRole('button', { name: 'Fermer', exact: true }).last().click();
 
 		// Entourage : postes verrouillés tant que l'influence manque (fiche « Conditions »).
-		await openTab(page, 'Mon réseau');
+		await openTab(page, 'Mon QG');
 		await page.getByTestId('open-closed-posts').click();
 		const networkSheet = page.getByTestId('network-sheet');
 		await expect(networkSheet.getByTestId('post-post.chief_of_staff')).toContainText(
@@ -363,7 +363,7 @@ test.describe('parcours de jeu', () => {
 		await page.getByRole('button', { name: 'Nouvelle carrière' }).click();
 		await page.getByRole('combobox', { name: 'Région' }).selectOption({ label: 'Hauts-de-France' });
 		await page.getByRole('button', { name: 'Commencer la carrière' }).click();
-		await openTab(page, 'Mon réseau', 'media');
+		await openTab(page, 'Mon QG', 'media');
 		await expect(page.getByTestId('media-media.beffroi')).toContainText('Le Beffroi');
 		await expect(page.getByTestId('media-media.beffroi')).toContainText('Presse régionale');
 		await expect(page.getByTestId('media-media.bocage')).toHaveCount(0);
@@ -373,7 +373,7 @@ test.describe('parcours de jeu', () => {
 
 	test('accorde une interview et la retrouve dans le fil de presse', async ({ page }) => {
 		await startCareer(page, 'e2e-medias');
-		await openTab(page, 'Mon réseau', 'media');
+		await openTab(page, 'Mon QG', 'media');
 		const bocage = page.getByTestId('media-media.bocage');
 		await expect(bocage).toContainText('Le Courrier du Bocage');
 		await expect(bocage).toContainText('Presse régionale');
@@ -530,7 +530,7 @@ test.describe('parcours de jeu', () => {
 
 	test('adhère à un parti depuis le monde politique', async ({ page }) => {
 		await startCareer(page, 'e2e-parti');
-		await expect(page.getByTestId('header-party')).toHaveText('sans étiquette');
+		await expect(page.getByTestId('header-party')).toHaveText('Sans étiquette');
 		await openTab(page, 'La France', 'context', 'parties');
 		await expect(page.getByRole('heading', { name: 'Contexte national' }).first()).toBeVisible();
 		// Départ tiré selon la graine (B-23) : le RPR gouverne avec cette graine.
@@ -571,7 +571,7 @@ test.describe('parcours de jeu', () => {
 		await expect(page.getByTestId('game-date')).toHaveText('T2 2000 · 30 ans');
 		await settleDecisions(page);
 
-		await expect(page.getByTestId('header-party')).toHaveText('étiquette PS');
+		await expect(page.getByTestId('header-party')).toHaveText('PS');
 		// Adhésion : l'onglet « Mon parti » s'ouvre, marqué comme nouvelle arène (B-30).
 		await expect(page.getByTestId('tab-badge-party')).toHaveText('Nouvelle arène');
 		await openTab(page, 'Mon parti', 'party');
@@ -697,7 +697,7 @@ test.describe('parcours de jeu', () => {
 
 	test('planifie un achat qui ne produit qu’au trimestre suivant', async ({ page }) => {
 		await startCareer(page, 'e2e-achat');
-		await openTab(page, 'Mon réseau');
+		await openTab(page, 'Mon QG');
 		// Base militante organique (P3-19) : plus de militant acheté (fiche, refonte B-21).
 		const sheet = page.getByTestId('network-sheet');
 		const close = sheet.getByRole('button', { name: 'Fermer', exact: true }).last();
@@ -718,7 +718,7 @@ test.describe('parcours de jeu', () => {
 		await nextQuarter(page);
 		// Un événement tiré peut demander une décision au passage (graine).
 		await settleDecisions(page);
-		await openTab(page, 'Mon réseau');
+		await openTab(page, 'Mon QG');
 		await page.getByTestId('open-group-network.think_tank').click();
 		await expect(group).toContainText('Cercle de réflexion');
 		await expect(group).toContainText('Actif ce trimestre');
@@ -732,7 +732,7 @@ test.describe('parcours de jeu', () => {
 		await nextQuarter(page);
 		// Un événement tiré peut demander une décision au passage (graine).
 		await settleDecisions(page);
-		await openTab(page, 'Mon réseau');
+		await openTab(page, 'Mon QG');
 		await expect(page.getByTestId('group-card-network.think_tank')).toHaveCount(0);
 	});
 
@@ -766,7 +766,7 @@ test.describe('parcours de jeu', () => {
 		// L'agenda ne liste plus de démarche : le don se signe depuis l'organisation.
 		await openTab(page, 'Trimestre');
 		await expect(page.getByTestId('action-personal.donate')).toHaveCount(0);
-		await openTab(page, 'Mon réseau');
+		await openTab(page, 'Mon QG');
 		await expect(page.getByTestId('procedure-personal.donate')).toContainText(
 			'Verser un don à son organisation'
 		);
@@ -805,14 +805,14 @@ test.describe('parcours de jeu', () => {
 		await nextQuarter(page);
 		await settleDecisions(page);
 		await expect(page.getByTestId('plan-procedures')).toContainText('Aucune ce trimestre.');
-		await openTab(page, 'Mon réseau');
+		await openTab(page, 'Mon QG');
 		await opener.click();
 		await expect(row).toContainText('500 € déjà versés cette année');
 	});
 
 	test('explique comment faire grandir la base militante (PT-B1-006)', async ({ page }) => {
 		await startCareer(page, 'e2e-leviers');
-		await openTab(page, 'Mon réseau');
+		await openTab(page, 'Mon QG');
 		await page.getByTestId('open-activists').click();
 		const levers = page.getByTestId('activist-levers');
 		await expect(levers).toContainText('Ce qui fait venir des militants');
@@ -1068,7 +1068,7 @@ test.describe('parcours de jeu', () => {
 		page
 	}) => {
 		await startCareer(page, 'e2e-rivaux');
-		await openTab(page, 'Mon réseau', 'rivals');
+		await openTab(page, 'Mon QG', 'rivals');
 		const local = page.getByTestId('rival-slot-local');
 		await expect(local).toContainText('Rival local');
 		await expect(local).toContainText('Maire de la commune');
@@ -1110,7 +1110,7 @@ test.describe('parcours de jeu', () => {
 
 		await page.goto('./');
 		await page.getByTestId('import-input').setInputFiles(file);
-		await openTab(page, 'Mon réseau');
+		await openTab(page, 'Mon QG');
 		await page.getByTestId('open-person-cast.sophie_roux').click();
 		const card = page.getByTestId('person-cast.sophie_roux');
 		await expect(card).toContainText('Sophie Roux, du quotidien régional');
@@ -1156,7 +1156,7 @@ test.describe('parcours de jeu', () => {
 				['Trimestre', 'situation', 'supports'],
 				['Ma commune', 'commune', 'elections', 'mandates'],
 				['Vie privée', 'wealth'],
-				['Mon réseau', 'team', 'rivals', 'organisation', 'relations', 'media'],
+				['Mon QG', 'team', 'rivals', 'organisation', 'relations', 'media'],
 				['La France', 'parties', 'polls', 'conjuncture', 'context', 'press', 'institutions']
 			] as const) {
 				await openTab(page, tab, ...sections);
@@ -1221,7 +1221,7 @@ test.describe('parcours de jeu', () => {
 				);
 			}
 			// L'équipe en cinq postes, résumée sans ouvrir le détail.
-			await openTab(page, 'Mon réseau');
+			await openTab(page, 'Mon QG');
 			// Postes ouverts en cartes, postes fermés en pile (B-21).
 			await expect(page.getByTestId('posts-closed')).toContainText('postes fermés');
 			await expect(page.getByTestId('recruitment-summary')).toHaveCount(0);
@@ -1251,7 +1251,7 @@ test.describe('parcours de jeu', () => {
 				['Trimestre', 'fixed', 'situation', 'supports'],
 				['Ma commune', 'commune', 'elections', 'mandates'],
 				['Vie privée', 'employment', 'health', 'justice', 'wealth'],
-				['Mon réseau', 'team', 'organisation', 'relations', 'media'],
+				['Mon QG', 'team', 'organisation', 'relations', 'media'],
 				['La France', 'context', 'parties', 'polls', 'conjuncture', 'institutions', 'press'],
 				['Journal']
 			]) {
@@ -1283,7 +1283,7 @@ test.describe('plan permanent (P3-13)', () => {
 				'Trimestre',
 				'Ma commune',
 				'Vie privée',
-				'Mon réseau',
+				'Mon QG',
 				'La France',
 				'Journal'
 			]) {
@@ -1675,7 +1675,7 @@ test.describe('livraison (P3-10)', () => {
 			'Trimestre',
 			'Ma commune',
 			'Vie privée',
-			'Mon réseau',
+			'Mon QG',
 			'La France',
 			'Journal'
 		]) {
@@ -1698,7 +1698,7 @@ test.describe('agenda en cartes (B-11)', () => {
 		await expect(themes.getByRole('button')).toHaveText([
 			/Terrain/u,
 			/Médias/u,
-			/Réseau et argent/u,
+			/Réseau/u,
 			/Vie perso/u
 		]);
 		// Deux classiques et une main garantie de trois cartes tirées (30 novembre 2026).

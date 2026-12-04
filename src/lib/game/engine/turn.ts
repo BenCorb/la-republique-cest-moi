@@ -738,7 +738,8 @@ function commitTurn(
 			stress: finalPlayer.stress,
 			exposure: finalPlayer.exposure,
 			activists: finalPlayer.activists
-		}
+		},
+		supportSnapshot: { ...finalPlayer.supports }
 	};
 
 	// 7. Phase suivante.

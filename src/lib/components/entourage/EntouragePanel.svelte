@@ -1,7 +1,7 @@
 <script lang="ts">
-	import Tip from '#lib/components/common/Tip.svelte';
-	import { Coffee, FileSearch, Lock, Search, UserMinus, UserPlus } from '@lucide/svelte';
+	import { Lock, Search, UserMinus } from '@lucide/svelte';
 	import ProcedureButton from '#lib/components/common/ProcedureButton.svelte';
+	import CandidatesTable from './CandidatesTable.svelte';
 	import type { GameSession } from '#lib/game/app/session.svelte.ts';
 
 	/**
@@ -181,144 +181,14 @@
 						{:else if post.candidates.length === 0}
 							<p class="text-sm text-muted">Des candidatures arriveront au prochain trimestre.</p>
 						{:else}
-							<ul class="flex flex-col gap-2">
-								{#each post.candidates as candidate (candidate.characterId)}
-									<li
-										class="rounded bg-sidebar p-3 text-sm"
-										data-testid="candidate-{candidate.characterId}"
-									>
-										<div class="flex items-baseline justify-between gap-3">
-											<span class="font-medium">{candidate.name}, {candidate.age} ans</span>
-											<span class="text-xs">Compétence : {candidate.competence.label}</span>
-										</div>
-										<p class="text-xs text-muted">
-											{candidate.profile}{candidate.knownTraits.length > 0
-												? ` · ${candidate.knownTraits.join(' · ')}`
-												: ''}{candidate.unknownTraits > 0
-												? ` · ${candidate.unknownTraits} trait${candidate.unknownTraits > 1 ? 's' : ''} inconnu${candidate.unknownTraits > 1 ? 's' : ''}`
-												: ''}
-										</p>
-										<p class="mt-1 text-xs">Salaire demandé : {candidate.asked}</p>
-										{#if candidate.counter}
-											<p class="mt-1 text-xs font-medium text-warning" data-testid="counter-offer">
-												{candidate.counter}
-											</p>
-										{/if}
-										{#if candidate.hints !== null}
-											<p class="mt-1 text-xs" data-testid="hints">
-												<span class="font-semibold">Références :</span>
-												{candidate.hints.length > 0
-													? `on lui prête ${candidate.hints.map((hint) => hint.toLowerCase()).join(', ')} (indices, à confirmer)`
-													: 'rien de particulier à signaler, ce qui ne prouve rien'}
-											</p>
-										{:else if entourage.vetActionId}
-											<div class="mt-1 flex flex-wrap items-center justify-between gap-2">
-												<span class="text-xs text-muted">
-													{candidate.vetPlanned
-														? 'Vérification du dossier prévue ce trimestre'
-														: 'Dossier non vérifié'}
-												</span>
-												{#if !candidate.vetPlanned}
-													<button
-														type="button"
-														class="btn-secondary btn-small"
-														disabled={!candidate.vettable}
-														aria-label="Vérifier le dossier de {candidate.name}"
-														onclick={() =>
-															entourage.vetActionId &&
-															session.controller.addStep({
-																kind: 'action',
-																id: entourage.vetActionId,
-																target: candidate.characterId
-															})}
-													>
-														<FileSearch class="size-3.5" aria-hidden="true" /> Vérifier
-													</button>
-													{#if !candidate.vettable && candidate.vetReason}<Tip
-															text={candidate.vetReason}
-															mark="icon"
-														>
-															<span class="sr-only">Pourquoi ?</span>
-														</Tip>{/if}
-												{/if}
-											</div>
-										{/if}
-										{#if entourage.interviewActionId}
-											<div class="mt-2 flex flex-wrap items-center justify-between gap-2">
-												<span class="text-xs text-muted">
-													{candidate.interviews > 0
-														? `${candidate.interviews} entretien${candidate.interviews > 1 ? 's' : ''} approfondi${candidate.interviews > 1 ? 's' : ''} mené${candidate.interviews > 1 ? 's' : ''}`
-														: 'Pas encore reçu en entretien approfondi'}{candidate.interviewPlanned
-														? ' · entretien prévu ce trimestre'
-														: ''}
-												</span>
-												<button
-													type="button"
-													class="btn-secondary btn-small"
-													disabled={!candidate.interviewable}
-													aria-label="Prévoir un entretien approfondi avec {candidate.name}"
-													onclick={() =>
-														entourage.interviewActionId &&
-														session.controller.addStep({
-															kind: 'action',
-															id: entourage.interviewActionId,
-															target: candidate.characterId
-														})}
-												>
-													<Coffee class="size-3.5" aria-hidden="true" /> Entretien
-												</button>
-												{#if !candidate.interviewable && candidate.interviewReason}<Tip
-														text={candidate.interviewReason}
-														mark="icon"
-													>
-														<span class="sr-only">Pourquoi ?</span>
-													</Tip>{/if}
-											</div>
-										{/if}
-										<ul class="mt-2 grid gap-1.5" aria-label="Offres possibles à {candidate.name}">
-											{#each candidate.offers as offer (offer.actionId)}
-												<li
-													class="flex flex-wrap items-center justify-between gap-2 rounded border border-line bg-surface px-2 py-1.5"
-													data-testid="offer-{offer.offer}"
-												>
-													<span class="min-w-0">
-														<span class="font-medium">{offer.label}</span>
-														<span class="text-xs text-muted">
-															· {offer.salary}{offer.bonus ? ` · ${offer.bonus}` : ''}
-														</span>
-														<span
-															class="block text-xs font-semibold {toneClass[offer.interestTone]}"
-														>
-															Intérêt estimé : {offer.interest.toLowerCase()}
-														</span>
-														{#if offer.reason && !offer.planned}
-															<span class="block text-xs text-warning">{offer.reason}</span>
-														{/if}
-													</span>
-													{#if offer.planned || !candidate.planned}
-														{@const hire = {
-															kind: 'action',
-															id: offer.actionId,
-															target: candidate.characterId
-														} as const}
-														<ProcedureButton
-															label="Proposer"
-															icon={UserPlus}
-															ariaLabel="{offer.label} à {candidate.name}"
-															subject="{offer.label} à {candidate.name}"
-															signed={offer.planned}
-															addable={offer.addable}
-															note="Réponse à la fin du trimestre."
-															onsign={() => session.controller.addStep(hire)}
-															oncancel={() => session.controller.cancelStep(hire)}
-														/>
-													{/if}
-												</li>
-											{/each}
-										</ul>
-									</li>
-								{/each}
-							</ul>
+							<CandidatesTable
+								{session}
+								postId={post.id}
+								postLabel={post.label}
+								candidates={post.candidates}
+								interviewActionId={entourage.interviewActionId}
+								vetActionId={entourage.vetActionId}
+							/>
 						{/if}
 						{#if post.search}
 							{@const search = post.search}

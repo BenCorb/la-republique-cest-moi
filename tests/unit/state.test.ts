@@ -116,6 +116,7 @@ describe('contrôle des invariants', () => {
 							exposure: 0,
 							activists: 0
 						},
+						supportSnapshot: {},
 						events: []
 					},
 					{
@@ -167,6 +168,7 @@ describe('contrôle des invariants', () => {
 							exposure: 0,
 							activists: 0
 						},
+						supportSnapshot: {},
 						events: []
 					}
 				]

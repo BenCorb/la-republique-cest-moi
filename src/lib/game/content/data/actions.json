@@ -66,7 +66,7 @@
 		},
 		{
 			"id": "network",
-			"label": "Réseau et argent",
+			"label": "Réseau",
 			"outcomes": {
 				"lucky": [
 					"Un mécène attendri signe un chèque avant le dessert. Le dessert était très bon.",

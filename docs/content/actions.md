@@ -31,7 +31,7 @@ Le thème d’une action est celui de sa **catégorie** (`categories[].theme`). 
 | `party` | Parti | `party` | 3 / 4 / 6 / 1 (une rotation d’origine) |
 | `media` | Médias | `media` | 2 / 0 / 11 / 2 (une rotation d’origine ; trois sans condition de notoriété) |
 | `mandate` | Mandat | `mandate` | 29 / 2 / 53 / 3 (deux « toujours là » par mandat ; assez de rotation pour que chaque mandat seul remplisse cinq cartes) |
-| `network` | Réseau et argent | `network`, `political_finance`, `wealth` | 2 / 0 / 10 / 2 (trois rotations d’origine) |
+| `network` | Réseau | `network`, `political_finance`, `wealth` | 2 / 0 / 10 / 2 (trois rotations d’origine) |
 | `personal` | Vie perso | `personal`, `work`, `justice` | 14 / 1 / 7 / 2 (un seul engagement à la fois) |
 | `team` | Équipe | `organisation` | 5 / 0 / 7 / 1 (deux sans collaborateur) |
 

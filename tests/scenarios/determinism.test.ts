@@ -145,7 +145,8 @@ describe('scénario : passage du temps', () => {
 					stress: result.state.player.stress,
 					exposure: result.state.player.exposure,
 					activists: 0
-				}
+				},
+				supportSnapshot: result.state.player.supports
 			}
 		]);
 		expect(result.state.history).toEqual(result.log);

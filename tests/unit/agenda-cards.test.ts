@@ -71,7 +71,7 @@ describe('thèmes de l’agenda', () => {
 			'Parti',
 			'Médias',
 			'Mandat',
-			'Réseau et argent',
+			'Réseau',
 			'Vie perso',
 			'Équipe'
 		]);

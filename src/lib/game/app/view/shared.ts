@@ -33,6 +33,7 @@ import type {
 	GameState,
 	InvestitureRequest,
 	MandateEndReason,
+	MandateInstance,
 	ParliamentVoteRecord,
 	PartyRank,
 	PeopleChange,
@@ -954,21 +955,49 @@ export function mandateName(
 	content: Content,
 	portfolio: string | null = null,
 	/** Commune d'un mandat municipal (B-35) : celle quittée reste nommée jusqu'au scrutin. */
-	town: { readonly name: string } | null = null
+	town: { readonly name: string } | null = null,
+	/** Côté d'un siège de conseil municipal (playtest 0.3.0) : nommé à la place du siège. */
+	side: 'majority' | 'opposition' | null = null
 ): string {
 	const mandate = content.mandates[mandateId];
 	if (!mandate) return mandateId;
+	const label =
+		(mandateId === COUNCIL_SEAT && side ? COUNCIL_SIDE_LABELS[side] : null) ?? mandate.label;
 	// Ministre (P3-35) : le portefeuille nomme la fonction.
 	const ministry = portfolio ? content.portfolios[portfolio] : undefined;
 	if (ministry)
 		return `Ministre — ${ministry.title.charAt(0).toUpperCase()}${ministry.title.slice(1)}`;
 	const election = mandate.election ? content.elections[mandate.election] : undefined;
-	if (!election) return mandate.label;
+	if (!election) return label;
 	const place =
 		election.scope === 'local' && town
 			? town.name
 			: placeOf(election.scope, state.player.territory, content);
-	return `${mandate.label} (${place})`;
+	return `${label} (${place})`;
+}
+
+const COUNCIL_SEAT = 'mandate.municipal_councillor';
+
+/** Siège de conseil municipal nommé par son camp (playtest 0.3.0, accords B-07). */
+export const COUNCIL_SIDE_LABELS: Readonly<Record<'majority' | 'opposition', string>> = {
+	opposition: '{Élu|Élue} d’opposition au conseil municipal',
+	majority: '{Élu|Élue} de la majorité municipale'
+};
+
+/** Nom localisé d'un mandat détenu : portefeuille, commune et camp au conseil compris. */
+export function mandateInstanceName(
+	mandate: Pick<MandateInstance, 'mandateId' | 'portfolio' | 'side' | 'town'>,
+	state: GameState,
+	content: Content
+): string {
+	return mandateName(
+		mandate.mandateId,
+		state,
+		content,
+		mandate.portfolio,
+		mandate.town ?? null,
+		mandate.side
+	);
 }
 
 export function eventTitle(

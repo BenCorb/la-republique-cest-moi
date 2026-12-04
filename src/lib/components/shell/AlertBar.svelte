@@ -7,6 +7,7 @@
 		TriangleExclamationPoint
 	} from '@lucide/svelte';
 	import AlertList from '#lib/components/common/AlertList.svelte';
+	import { tip } from '#lib/components/common/tip.ts';
 	import type { Alert } from '#lib/game/app/view-model.ts';
 
 	/**
@@ -43,15 +44,17 @@
 <!-- Barre du bas (B-21) : urgences en aplat rouge, « à traiter » encadré, informations
      discrètes ; les listes s'ouvrent vers le haut. -->
 <section
-	class="relative flex min-w-0 shrink items-center gap-2"
+	class="relative flex min-w-0 shrink-[4] items-center gap-2"
 	aria-label="Alertes"
 	data-testid="alert-bar"
 >
 	{#each danger.slice(0, 1) as alert, index (index)}
-		<p class="rc-alert rc-alert--urgent min-h-7 min-w-0">
+		<p class="rc-alert rc-alert--urgent min-h-7 min-w-0" use:tip={alert.text}>
 			<OctagonExclamationPoint class="size-4 shrink-0" aria-hidden="true" />
-			<span class="rc-alert__kind">Urgent<span class="sr-only"> :</span></span>
-			<span class="min-w-0">{alert.text}</span>
+			<span class="rc-alert__kind shrink-0 whitespace-nowrap">
+				Urgent<span class="sr-only"> :</span>
+			</span>
+			<span class="min-w-0 truncate">{alert.text}</span>
 		</p>
 	{/each}
 	{#if danger.length > 1}
@@ -61,10 +64,12 @@
 		</span>
 	{/if}
 	{#if warning.length === 1 && danger.length === 0}
-		<p class="rc-alert rc-alert--todo min-h-7 min-w-0">
+		<p class="rc-alert rc-alert--todo min-h-7 min-w-0" use:tip={warning[0]!.text}>
 			<TriangleExclamationPoint class="size-4 shrink-0" aria-hidden="true" />
-			<span class="rc-alert__kind">À traiter<span class="sr-only"> :</span></span>
-			<span class="min-w-0 font-medium text-ink">{warning[0]!.text}</span>
+			<span class="rc-alert__kind shrink-0 whitespace-nowrap">
+				À traiter<span class="sr-only"> :</span>
+			</span>
+			<span class="min-w-0 truncate font-medium text-ink">{warning[0]!.text}</span>
 		</p>
 	{:else if warning.length > 0}
 		<button

@@ -9,13 +9,13 @@ import {
 	Building,
 	ClipboardCheck,
 	Coffee,
-	Coins,
 	Ellipsis,
 	Eye,
 	Flag,
 	Footprints,
 	Gavel,
 	Gem,
+	Handshake,
 	HardHat,
 	HeartPulse,
 	Hourglass,
@@ -99,7 +99,7 @@ export const THEME_IDENTITY: Readonly<Record<string, Identity>> = {
 	party: { icon: Vote, color: cat('party'), label: 'Parti' },
 	media: { icon: Newspaper, color: cat('media'), label: 'Médias' },
 	mandate: { icon: Landmark, color: cat('institution'), label: 'Mandat' },
-	network: { icon: Coins, color: cat('money'), label: 'Réseau et argent' },
+	network: { icon: Handshake, color: cat('money'), label: 'Réseau' },
 	personal: { icon: Coffee, color: cat('personal'), label: 'Vie perso' },
 	team: { icon: Users, color: cat('justice'), label: 'Équipe' }
 };

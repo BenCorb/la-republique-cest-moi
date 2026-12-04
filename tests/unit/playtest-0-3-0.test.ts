@@ -203,3 +203,66 @@ describe('repos dans la prévision du trimestre', () => {
 		expect(result.state.player.stress).toBe(empty.preview.wellbeing.stress);
 	});
 });
+
+describe('interface du playtest 0.3.0 (B-39)', () => {
+	it('nomme le camp au conseil municipal, sans répéter la commune dans l’en-tête', async () => {
+		const { createGame } = await import('../../src/lib/game/engine/index.ts');
+		const { projectView } = await import('../../src/lib/game/app/view-model.ts');
+		const base = createGame({ seed: 'b39-conseil', identity: { gender: 'female' } }, content);
+		const seat = (side: 'majority' | 'opposition') => ({
+			...base,
+			mandates: [
+				{
+					instanceId: 'term.1',
+					mandateId: 'mandate.municipal_councillor',
+					startTurn: 0,
+					access: 'election' as const,
+					status: 'active' as const,
+					endTurn: null,
+					endReason: null,
+					side,
+					portfolio: null
+				}
+			]
+		});
+		const town = base.player.territory.homeTown.name;
+		const opposition = projectView(seat('opposition'), [], content).career;
+		expect(opposition.headline).toEqual({
+			label: 'Élue d’opposition au conseil municipal',
+			more: 0
+		});
+		expect(opposition.mandates[0]!.label).toBe(`Élue d’opposition au conseil municipal (${town})`);
+		expect(projectView(seat('majority'), [], content).career.headline.label).toBe(
+			'Élue de la majorité municipale'
+		);
+	});
+
+	it('montre le temps vide en repos dans le plan, et les soutiens qui ont bougé dans la note', async () => {
+		const { createGame, transition, commitTurn } =
+			await import('../../src/lib/game/engine/index.ts');
+		const { projectView } = await import('../../src/lib/game/app/view-model.ts');
+		const base = createGame({ seed: 'b39-note' }, content);
+		const stressed = { ...base, player: { ...base.player, stress: 50 } };
+		const plan = projectView(stressed, [], content).plan;
+		expect(plan.rest.points).toBe(plan.timeAvailable - plan.timeUsed);
+		expect(plan.rest.stress).toBe(restRelief(plan.rest.points, content.balance.wellbeing));
+
+		let state = base;
+		for (let turn = 0; turn < 3; turn += 1) {
+			const result = transition(
+				state,
+				commitTurn({ steps: [{ kind: 'action', id: 'network.meet_officials' }] }),
+				content
+			);
+			if (!result.ok) throw new Error(result.error.message);
+			state = result.state;
+			if (state.phase !== 'planning') break;
+		}
+		const quarters = state.history.filter((entry) => entry.type === 'turn.resolved');
+		const note = projectView(state, [], content).quarterNote!;
+		const before = quarters.at(-2)!.supportSnapshot;
+		const after = quarters.at(-1)!.supportSnapshot;
+		const moved = content.supportGroupIds.filter((id) => before[id] !== after[id]);
+		expect(note.supports.map((tile) => tile.identity)).toEqual(moved);
+	});
+});

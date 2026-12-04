@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { costsPrice } from '#lib/components/common/price.ts';
 	import {
 		ChevronRight,
 		FileWarning,
@@ -221,9 +222,7 @@
 									theme={themeOf(rival)}
 									icon={ICONS[action.kind]}
 									time={action.timeCost > 0 ? action.timeCost : null}
-									price={action.costs
-										.map((cost) => cost.replace(/^[^−-]*[−-]\s*/u, ''))
-										.join(' + ') || null}
+									price={costsPrice(action.costs)}
 									mark={action.planned ? 'Prévu' : action.odds}
 									title={action.label}
 									dim={!action.addable && !action.planned && !action.pocket}

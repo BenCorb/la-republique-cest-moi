@@ -184,6 +184,8 @@ export interface QuarterNoteView {
 	/** Premier trimestre : valeurs atteintes sans variation. */
 	readonly first: boolean;
 	readonly variations: readonly NoteVariationView[];
+	/** Soutiens des groupes qui ont bougé au trimestre (playtest 0.3.0), dans l'ordre du catalogue. */
+	readonly supports: readonly NoteVariationView[];
 	readonly highlights: readonly NoteHighlightView[];
 	/** Autres faits du trimestre laissés au journal. */
 	readonly journalLines: number;
@@ -776,6 +778,23 @@ export function buildQuarterNote(
 			sense: senseOf(change * good)
 		};
 	});
+	const supports = previous
+		? content.supportGroupIds.flatMap((groupId): NoteVariationView[] => {
+				const before = quarters.at(-2)?.supportSnapshot[groupId];
+				const after = entry.supportSnapshot[groupId];
+				if (before === undefined || after === undefined || after === before) return [];
+				const change = after - before;
+				return [
+					{
+						identity: groupId,
+						label: content.supportGroups[groupId]?.label ?? groupId,
+						change: formatCompactRange(null, change, change),
+						value: String(after),
+						sense: senseOf(change)
+					}
+				];
+			})
+		: [];
 	const highlights = noteHighlights(entry, state, content);
 	const journalLines = journalOfQuarter(entry, state, content).filter(
 		(line) => line.kind !== 'step' && line.text !== 'Trimestre calme : rien à signaler.'
@@ -791,6 +810,7 @@ export function buildQuarterNote(
 		endedLabel: formatTurn(entry.turn),
 		first: previous === null,
 		variations,
+		supports,
 		highlights: shown,
 		journalLines: Math.max(0, journalLines - shown.length),
 		adjustments: adjustments.find((adjustment) => adjustment.turn === state.turn)?.lines ?? [],

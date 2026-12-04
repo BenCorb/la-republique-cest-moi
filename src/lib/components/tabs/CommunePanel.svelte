@@ -66,8 +66,16 @@
 				<li style:--party={share.color}><strong>{share.label}</strong> {share.percent} %</li>
 			{/each}
 		</ul>
+		<p class="text-xs text-muted" data-testid="commune-results-note">
+			Aux municipales, l’écart se creuse : la liste en tête rafle la mise, le maire sortant joue à
+			domicile et les têtes de liste font la différence.
+		</p>
 
 		<h4 class="rc-rubric !mt-2 !mb-0">Rapport de forces aujourd’hui</h4>
+		<p class="text-xs text-muted" data-testid="commune-forces-note">
+			Ce que pèserait chaque parti ici si l’on votait demain : sa cote nationale, corrigée par le
+			tempérament de la commune. Une estimation, pas un scrutin.
+		</p>
 		<ul class="forces" data-testid="commune-forces">
 			{#each commune.forces as force (force.label)}
 				<li class="force" style:--party={force.color}>

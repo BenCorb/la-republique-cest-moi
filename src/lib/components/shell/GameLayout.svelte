@@ -101,16 +101,6 @@
 	let width = $state(1440);
 	const compact = $derived(width < 1300);
 
-	/** Initiales du médaillon d'identité. */
-	function initials(name: string): string {
-		return name
-			.split(/[\s-]+/u)
-			.filter((part) => part.length > 0)
-			.slice(0, 2)
-			.map((part) => part[0]!.toUpperCase())
-			.join('');
-	}
-
 	const ICONS: Readonly<Record<GameTab, typeof CalendarDays>> = {
 		quarter: CalendarDays,
 		commune: MapPin,
@@ -240,39 +230,66 @@
 	>
 		<header class="border-b border-line bg-surface">
 			<div class="rc-tricolor" aria-hidden="true"></div>
-			<!-- Bande d'identité : marque alignée sur la navigation, puis le personnage. -->
-			<div class="flex h-9 items-center gap-4 px-4 text-[13px] text-muted">
+			<!--
+				Bande d'identité (playtest 0.3.0) : marque alignée sur la navigation, puis le
+				personnage sur deux lignes (nom ; fonction, commune une seule fois, étiquette
+				à la couleur du parti), et le fil de presse qui prend la place rendue.
+			-->
+			<div class="flex h-12 items-center gap-4 px-4 text-[13px] text-muted">
 				<p
 					class="w-[168px] shrink-0 font-display text-xs tracking-[0.03em] whitespace-nowrap text-ink uppercase"
 				>
 					La République, c’est moi !
 				</p>
-				<span class="rc-medal rc-medal--sm" style:--theme="var(--color-ink)" aria-hidden="true">
-					{initials(view.profile.name)}
-				</span>
-				<b class="shrink-0 whitespace-nowrap text-ink" data-testid="header-name">
-					{view.profile.name}
-				</b>
-				<span class="shrink-0 whitespace-nowrap">
-					<span data-testid="header-function">
-						<span class="sr-only">Fonction : </span>{view.career.mainFunction}
+				<div class="flex min-w-0 shrink flex-col leading-tight" data-testid="header-identity">
+					<b class="truncate text-sm text-ink" data-testid="header-name">{view.profile.name}</b>
+					<span class="flex min-w-0 items-center gap-1.5 whitespace-nowrap">
+						<span class="truncate" data-testid="header-function">
+							<span class="sr-only">Fonction : </span>{view.career.headline.label}
+						</span>
+						{#if view.career.headline.more > 0}
+							<Tip
+								text={view.career.mandates.map((mandate) => mandate.label).join(' · ')}
+								mark="none"
+								class="shrink-0 rounded-sm bg-sidebar px-1 text-[11px] font-bold text-ink tabular-nums"
+								testid="header-more-mandates"
+							>
+								+{view.career.headline.more}
+								<span class="sr-only">autres mandats</span>
+							</Tip>
+						{/if}
+						<span aria-hidden="true">·</span>
+						{#if arenas.some((arena) => arena.id === 'commune')}
+							<button
+								type="button"
+								class="shrink-0 underline decoration-line underline-offset-2 hover:text-ink"
+								data-testid="header-territory"
+								onclick={() => onTab('commune')}
+							>
+								{`${view.territory.town} (${view.territory.departmentCode})`}
+								<span class="sr-only">
+									, {view.territory.department}, {view.territory.region} — ouvrir Ma commune
+								</span>
+							</button>
+						{:else}
+							<span class="shrink-0" data-testid="header-territory">
+								{`${view.territory.town} (${view.territory.departmentCode})`}
+								<span class="sr-only">, {view.territory.department}, {view.territory.region}</span>
+							</span>
+						{/if}
+						<span
+							class="inline-flex shrink-0 items-center gap-1 font-bold text-ink"
+							data-testid="header-party"
+						>
+							<span
+								class="size-2.5 rounded-[2px]"
+								style:background={view.world.partyColor ?? 'var(--color-muted)'}
+								aria-hidden="true"
+							></span>
+							{view.world.partyAcronym ?? 'Sans étiquette'}
+						</span>
 					</span>
-					·
-					<span data-testid="header-party">
-						{view.world.partyAcronym ? `étiquette ${view.world.partyAcronym}` : 'sans étiquette'}
-					</span>
-				</span>
-				<Tip
-					text="{view.territory.town} ({view.territory.department}, {view.territory.region}) · {view
-						.territory.description}"
-					class="shrink-0 gap-1 whitespace-nowrap"
-					testid="header-territory"
-				>
-					<MapPin class="size-3.5" aria-hidden="true" />
-					<span class="sr-only">Origine</span>
-					{`${view.territory.town} (${view.territory.department})`}
-					<span class="sr-only">{view.territory.region}</span>
-				</Tip>
+				</div>
 				<PressTicker
 					items={headlines}
 					onOpen={() => {

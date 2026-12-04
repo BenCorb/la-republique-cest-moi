@@ -1542,7 +1542,7 @@
 				{
 					"id": "commune_colour.bastion",
 					"label": "Bastion du {party}",
-					"description": "Le {party} tient la mairie depuis {since} : {mayor} y règne en patriarche, les clés du gymnase dans une poche, le fichier des associations dans l’autre.",
+					"description": "Le {party} tient la mairie depuis {since} : {mayor} y règne en {patriarche|matriarche}, les clés du gymnase dans une poche, le fichier des associations dans l’autre.",
 					"weight": 3,
 					"parties": ["party.ps", "party.rpr", "party.pcf"],
 					"localShare": {
@@ -1574,7 +1574,7 @@
 				{
 					"id": "commune_colour.breakthrough",
 					"label": "Percée du {party}",
-					"description": "Le {party} fait ici ses meilleurs scores de la région ; {mayor}, en poste depuis {since}, ne dort plus très bien.",
+					"description": "Le {party} fait ici ses meilleurs scores de la région ; {mayor}, en poste depuis {mayorSince}, ne dort plus très bien.",
 					"weight": 2,
 					"parties": ["party.fn"],
 					"localShare": {

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { costPrice } from '#lib/components/common/price.ts';
 	import {
 		Building,
 		CalendarClock,
@@ -28,7 +29,7 @@
 	import Tile from './Tile.svelte';
 
 	/**
-	 * Onglet Mon réseau en tableau de bord (D-02, B-19) : l'équipe en cinq postes
+	 * Onglet Mon QG en tableau de bord (D-02, B-19) : l'équipe en cinq postes
 	 * (titulaire ou vacance), organisation et financement, tous les contacts, puis
 	 * les médias (rangés ici par les onglets par arène, B-30), en cartes (refonte B-21) ; chaque carte ouvre sa fiche (recruter, négocier,
 	 * acheter, traits et souvenirs). Aucun dépliant.
@@ -370,7 +371,7 @@
 								theme="var(--color-cat-party)"
 								icon={Building}
 								time={upgrade.timeCost > 0 ? upgrade.timeCost : null}
-								price={upgrade.costs[0]?.replace(/^[^−-]*[−-]\s*/u, '') ?? null}
+								price={upgrade.costs[0] ? costPrice(upgrade.costs[0]) : null}
 								mark={planned ? 'Achat prévu' : `${upgrade.owned} / ${upgrade.maxOwned}`}
 								kicker={upgrade.family}
 								title={upgrade.label}
