@@ -2,6 +2,16 @@
 
 Le jeu suit des versions `0.x` pendant la beta. Les sauvegardes ne sont pas conservées d’une version de la beta à l’autre ([décision 0002](docs/decisions/0002-sauvegardes-beta.md)) : une partie d’une version précédente est refusée avec un message, jamais effacée. L’avancement détaillé fait foi dans [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## 0.3.1 — Retours du playtest de la beta v3 (4 décembre 2026)
+
+Retours de la partie du créateur en 0.3.0, en trois chantiers. Règles `0.75.0`, sauvegarde format 24 : les parties de la 0.3.0 ne se chargent plus.
+
+**À faire :** relire en jeu les nouveaux textes (cartes, phrases d’issue, événements, titres).
+
+- **Règles et équilibrage** (B-38, #121) : coups bas contre les rivaux payés sur l’argent personnel, coût en influence qui grandit avec le poids du rival ; salaires à mi-temps relevés ; stress des trains de vie revu (modeste −4, confortable −6, fastueux −9) ; temps libre en multiples de 5, compté comme repos (la carte Repos disparaît) ; promesse d’un élu d’opposition convertie en combat d’opposition.
+- **Interface** (B-39, #122) : en-tête sur deux lignes, sans initiales, fil de presse qui défile ; barre du bas sans chevauchement à 1 000 px ; pastilles de coût qui nomment la ressource ; ligne « Soutiens » dans la note de cabinet ; segment « Repos » dans la barre de temps ; recrutement en tableau comparatif avec une offre à trois crans ; « Mon QG » et thème « Réseau » ; « Élu d’opposition » ou « de la majorité » au conseil municipal ; textes explicatifs de Ma commune ; accords du maire corrigés.
+- **Contenu** (B-40, #123) : 12 phrases d’issue par thème et par issue ; 54 cartes pour les petits thèmes (26 à 27 cartes chacun) ; 22 cartes de mandats ; 50 événements de milieu et de fin de carrière ; 95 titres de presse.
+
 ## 0.3.0 — Beta v3 (3 décembre 2026)
 
 La beta v3 ajoute des systèmes (décision du créateur du 3 décembre 2026) : des rivaux incarnés et des arènes où les affronter, la commune, le parti, le Parlement et Matignon. Règles `0.74.0`, sauvegarde format 22 : les parties de la 0.2.3 ne se chargent plus. Le classement et les défis repartent à zéro pour la version 0.3.
