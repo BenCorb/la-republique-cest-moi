@@ -147,7 +147,7 @@ describe('rapport content:report (B-08, D-12)', () => {
 
 	it('compte les cartes par thème et par type, une famille pour une carte', () => {
 		const field = report.volumes.find((entry) => entry.theme === 'field')!;
-		expect(field.cards).toEqual({ always: 2, context: 4, rotation: 11, opportunity: 2 });
+		expect(field.cards).toEqual({ always: 2, context: 4, rotation: 16, opportunity: 4 });
 		const network = report.volumes.find((entry) => entry.theme === 'network')!;
 		expect(network.cards.always).toBe(2);
 		expect(report.volumes.map((entry) => entry.theme)).toEqual(

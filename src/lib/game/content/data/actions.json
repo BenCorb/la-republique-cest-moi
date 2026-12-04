@@ -7,12 +7,30 @@
 				"lucky": [
 					"Un passant vous reconnaît, puis sa tante, puis tout le marché : la rumeur fait le travail à votre place.",
 					"Une photo de vous sous la pluie fait le tour du canton. Vous n’aviez pourtant prévu ni parapluie ni photographe.",
-					"La boulangère distribue vos tracts avec la baguette. Personne n’ose refuser."
+					"La boulangère distribue vos tracts avec la baguette. Personne n’ose refuser.",
+					"Un chien vient se faire caresser devant la caméra du correspondant local. Vous gagnez trois points de sympathie et un ami.",
+					"La fanfare municipale joue juste au moment où vous arrivez. Personne ne sait que c’était un hasard.",
+					"Une retraitée vous offre un café et vous présente à tout son immeuble, palier par palier.",
+					"Le marché déborde, il fait beau, et votre stand est le seul à l’ombre. On vient vous voir pour la fraîcheur, on reste pour vous.",
+					"Un ancien adversaire vous serre la main en public. Les commères en parlent jusqu’au soir.",
+					"Le club de pétanque vous invite à jouer une mène. Vous tirez, vous gagnez, la photo est parfaite.",
+					"Les enfants de l’école dessinent votre affiche sur le trottoir à la craie. Ce n’est pas réglementaire, mais c’est touchant.",
+					"Vous retrouvez le prénom de chaque commerçant. Eux aussi retiendront le vôtre.",
+					"Un voisin grincheux finit par signer votre pétition, puis par la faire signer à tout son lotissement."
 				],
 				"flop": [
 					"Le vent emporte les tracts dans le canal. Les canards, eux, sont désormais très bien informés.",
 					"Trois personnes, dont deux cousins et un égaré qui cherchait la mairie.",
-					"Le concurrent est passé la veille, avec des croissants. Vous arrivez avec des idées."
+					"Le concurrent est passé la veille, avec des croissants. Vous arrivez avec des idées.",
+					"Vous sonnez à la porte du seul militant adverse du quartier. Il vous garde quarante minutes.",
+					"Le marché est annulé pour cause de brocante. Vous distribuez vos tracts à des vendeurs de vinyles.",
+					"Votre affiche est recouverte avant que la colle ne sèche. Professionnalisme admirable de la concurrence.",
+					"Un chien vous mord le mollet, gentiment. Le correspondant local trouve l’anecdote formidable.",
+					"Vous serrez deux fois la même main. La seconde fois, on vous le fait remarquer.",
+					"La sono grésille, puis se tait. Vous finissez votre discours au mégaphone d’un vendeur de primeurs.",
+					"Le parking du supermarché vous est interdit par le vigile, qui vote ailleurs.",
+					"Votre stand est installé à côté de la file d’attente de la fourrière. L’humeur n’est pas au dialogue.",
+					"Il pleut des cordes. Les seules personnes dehors promènent un chien et n’ont pas de mains libres."
 				]
 			}
 		},
@@ -23,12 +41,30 @@
 				"lucky": [
 					"Le secrétaire fédéral vous appelle par votre prénom. À la fédération, c’est presque une investiture.",
 					"Votre motion recueille plus de signatures que de lecteurs. Vous voilà incontournable.",
-					"Un ancien ministre vous serre la main devant témoins. On en parlera au congrès."
+					"Un ancien ministre vous serre la main devant témoins. On en parlera au congrès.",
+					"La fédération vous confie la clé du local. Symboliquement, c’est énorme ; pratiquement, c’est le ménage.",
+					"Le premier secrétaire cite votre nom à la tribune. Il l’écorche, mais il le cite.",
+					"Votre amendement passe à main levée parce que tout le monde voulait aller déjeuner.",
+					"Les anciens vous adoptent : vous êtes désormais « le petit » ou « la petite » de la section. Un titre envié.",
+					"Un cadre national vous demande votre numéro. Vous ignorez pourquoi, mais vous le donnez avec dignité.",
+					"La réunion finit à l’heure. On vous en attribue, à tort, tout le mérite.",
+					"Votre tribune dans le bulletin interne est photocopiée par d’autres fédérations. Sans votre accord, mais avec votre nom.",
+					"Un courant vous fait les yeux doux. Vous ne savez pas encore lequel, mais vous vous sentez {désiré|désirée}.",
+					"Vous êtes {assis|assise} à la bonne table du banquet fédéral. Celle où se décident les investitures, entre la poire et le fromage."
 				],
 				"flop": [
 					"Personne n’a lu votre texte, mais tout le monde a un avis sur la police de caractères.",
 					"La réunion tourne au règlement de comptes entre courants. Vous repartez avec la note du traiteur.",
-					"On vous confond avec un autre camarade, plus prometteur. L’erreur n’est pas corrigée."
+					"On vous confond avec un autre camarade, plus prometteur. L’erreur n’est pas corrigée.",
+					"On vous charge du compte rendu. Six pages, aucune décision, et c’est votre faute.",
+					"Votre motion est fusionnée avec une autre. Il ne reste de vous qu’une virgule.",
+					"La salle était réservée pour la chorale. Vous tenez votre réunion dans le couloir, entre deux altos.",
+					"Le trésorier vous rappelle votre cotisation devant tout le monde. Elle était pourtant à jour.",
+					"Un vieux militant vous raconte le congrès de 1971 en détail. Il n’a pas fini quand on éteint la lumière.",
+					"Vous applaudissez au mauvais moment. Les caméras internes du parti, elles, étaient au bon.",
+					"Votre nom est mal orthographié sur le trombinoscope fédéral, et personne ne compte le corriger.",
+					"Le vote est reporté faute de quorum. Le quorum était parti fumer.",
+					"Votre courant change de chef pendant la réunion. Vous l’apprenez en sortant."
 				]
 			}
 		},
@@ -39,12 +75,30 @@
 				"lucky": [
 					"Votre petite phrase tourne en boucle : personne ne se souvient du fond, tout le monde de la forme.",
 					"Le présentateur vous laisse finir vos phrases. Un événement en soi.",
-					"Un extrait de trente secondes fait le tour des réseaux. Vous ne l’avez pas encore vu, votre mère si."
+					"Un extrait de trente secondes fait le tour des réseaux. Vous ne l’avez pas encore vu, votre mère si.",
+					"Le journaliste a lu votre dossier. Vous en êtes si surpris que vous êtes {brillant|brillante}.",
+					"Votre adversaire de plateau se prend les pieds dans le câble. Vous l’aidez à se relever, en direct.",
+					"La matinale vous garde cinq minutes de plus parce que l’invité suivant est en retard.",
+					"Une formule improvisée devient le titre de l’article. Vous prétendrez l’avoir préparée.",
+					"Le photographe saisit votre meilleur profil. Il ne recommencera jamais.",
+					"La rédaction vous rappelle pour une deuxième question. C’est rare, et vous le savez.",
+					"Un dessinateur de presse vous croque avec affection. Pour une fois, le nez est à peu près juste.",
+					"Le standard est saturé d’appels d’auditeurs qui vous approuvent. Ou qui vous confondent avec un chanteur. L’effet est le même.",
+					"Votre communiqué est repris mot pour mot. Même les fautes, que personne n’a remarquées."
 				],
 				"flop": [
 					"Une panne de régie coupe votre meilleure réplique. Le reste passe très bien, hélas.",
 					"Vous passez juste après un chat qui joue du piano. La comparaison est cruelle.",
-					"On vous interroge sur un dossier que vous ne connaissez pas. Le journaliste non plus, d’ailleurs."
+					"On vous interroge sur un dossier que vous ne connaissez pas. Le journaliste non plus, d’ailleurs.",
+					"Vous répondez à la question précédente. Le présentateur vous laisse finir, par cruauté.",
+					"Votre nom est écrit à l’écran avec deux fautes et un parti qui n’est pas le vôtre.",
+					"L’interview est diffusée à 23 h 50, entre un documentaire sur les loutres et la mire.",
+					"Vous avez du persil entre les dents pendant tout le direct. Personne n’a osé vous le dire.",
+					"Le journaliste coupe au montage tout ce qui avait du sens. Il reste un rire nerveux.",
+					"Le plateau est consacré à un fait divers. On vous demande votre avis sur le fait divers.",
+					"Votre portable sonne en direct. La sonnerie est un tube de l’été dernier.",
+					"Votre tribune paraît le jour d’une finale de Coupe du monde. Même votre famille ne l’a pas lue.",
+					"La photo de l’article date de dix ans et d’une coupe de cheveux regrettable."
 				]
 			}
 		},
@@ -55,12 +109,30 @@
 				"lucky": [
 					"Le ruban est coupé du premier coup et le préfet sourit. Les administrés y voient un signe.",
 					"Un dossier enlisé depuis dix ans se débloque pendant votre visite. Personne ne sait pourquoi, tout le monde vous remercie.",
-					"Votre intervention est citée au compte rendu, et même lue. Une première depuis des années."
+					"Votre intervention est citée au compte rendu, et même lue. Une première depuis des années.",
+					"Le conseil vote à l’unanimité, parce que l’opposition s’est trompée d’heure.",
+					"Le dossier technique est clair, court et juste. Le service qui l’a rédigé mérite une médaille.",
+					"Un administré vient vous remercier en personne. Il ne demande rien. Vous vérifiez deux fois.",
+					"La subvention de l’État arrive avant la fin de l’exercice. Le trésorier pleure de joie.",
+					"Votre question en séance embarrasse précisément qui il fallait. Le compte rendu sera savoureux.",
+					"La visite de chantier se déroule sans un seul ouvrier blessé ni un seul retard annoncé. Un exploit.",
+					"Le préfet vous appelle par votre titre et votre nom, dans le bon ordre.",
+					"Votre délibération est citée en exemple par une commune voisine. Elle l’a d’ailleurs copiée.",
+					"La séance s’achève avant le journal du soir. Vous rentrez dîner : un luxe républicain."
 				],
 				"flop": [
 					"Le micro est coupé pendant votre intervention, mais pas pendant votre aparté.",
 					"Les ciseaux de l’inauguration résistent. La vidéo, elle, circule très bien.",
-					"Le dossier revient avec un post-it : « À revoir ». Le post-it a plus de pouvoir que vous."
+					"Le dossier revient avec un post-it : « À revoir ». Le post-it a plus de pouvoir que vous.",
+					"Vous votez pour au lieu de contre. L’erreur est consignée pour l’éternité.",
+					"La salle du conseil est inondée. La séance a lieu à la cantine, entre les plateaux.",
+					"Le service juridique découvre un vice de forme. Tout est à refaire, y compris vos illusions.",
+					"Votre adjoint lit le mauvais discours. C’était celui de l’an dernier, et il était déjà mauvais.",
+					"L’administré que vous recevez venait pour le guichet des cartes grises.",
+					"Le budget est équilibré à un euro près. L’euro manque.",
+					"La plaque inaugurale porte le nom de votre prédécesseur. Elle a coûté trop cher pour être refaite.",
+					"Le registre des délibérations a disparu. On le retrouve sous un pied de table bancal.",
+					"Le dossier attendu depuis des mois arrive enfin, en double exemplaire et incomplet."
 				]
 			}
 		},
@@ -71,12 +143,30 @@
 				"lucky": [
 					"Un mécène attendri signe un chèque avant le dessert. Le dessert était très bon.",
 					"Votre voisin de table connaît quelqu’un qui connaît quelqu’un. Cette fois, c’est vous.",
-					"Les cartes de visite échangées valent plus que le prix du dîner, et c’est rare."
+					"Les cartes de visite échangées valent plus que le prix du dîner, et c’est rare.",
+					"Un notable vous tutoie dès l’apéritif. À la fin du repas, il vous appelle par votre prénom devant le député.",
+					"On vous présente à une personne qui compte. Elle compte vite, et elle compte sur vous.",
+					"Le dîner se prolonge, les langues se délient, et vous repartez avec trois rendez-vous.",
+					"Une association vous invite à son assemblée générale. On vous y élit membre d’honneur sans que vous ayez rien demandé.",
+					"Le banquier se souvient de vous. Le banquier se souvient rarement de quelqu’un.",
+					"Vous êtes {placé|placée} entre deux personnes qui se détestent. Vous devenez leur seul ami commun.",
+					"Un chef d’entreprise vous confie ses soucis. Vous avez l’air d’écouter, c’est ce qu’il voulait.",
+					"Votre carte de visite circule de main en main toute la soirée. Elle finit dans la bonne poche.",
+					"La tombola du gala vous fait gagner un panier garni. On vous trouve sympathique et {chanceux|chanceuse} : un bon début."
 				],
 				"flop": [
 					"Le grand donateur s’est trompé de soirée. Il a passé un excellent moment chez vos adversaires.",
 					"Vous passez la soirée à côté du seul invité sans carnet de chèques ni carnet d’adresses.",
-					"Les petits fours partent plus vite que les promesses de dons."
+					"Les petits fours partent plus vite que les promesses de dons.",
+					"Vous arrivez en tenue de ville à une soirée en smoking. Le vestiaire vous prend pour le traiteur.",
+					"Le carnet d’adresses tant espéré s’avère être un agenda de l’année dernière.",
+					"Votre hôte vous présente à tout le monde sous le nom de votre adversaire.",
+					"La conversation porte toute la soirée sur le golf. Vous ne savez pas tenir un club.",
+					"Vous renversez du vin rouge sur la nappe blanche de la présidente de l’association. Elle sourit beaucoup trop.",
+					"Le mécène promet beaucoup, au dessert. Au café, il a oublié votre prénom.",
+					"Vous parlez finances avec un inconnu qui se révèle être journaliste. Il prend des notes.",
+					"La soirée est annulée, mais personne ne vous a prévenu. Vous dînez {seul|seule} dans une salle décorée.",
+					"On vous demande un service avant de vous en rendre un. Le service est très, très gros."
 				]
 			}
 		},
@@ -87,12 +177,30 @@
 				"lucky": [
 					"Pour une fois, le téléphone ne sonne pas. Vous en oubliez presque qui vous êtes.",
 					"Un moment simple, une vraie discussion, un sommeil réparateur : on dirait la vie d’un autre.",
-					"Quelqu’un vous complimente sans rien vous demander. Vous restez méfiant, mais touché."
+					"Quelqu’un vous complimente sans rien vous demander. Vous restez méfiant, mais touché.",
+					"Vous oubliez votre téléphone à la maison. Le monde ne s’effondre pas, vous non plus.",
+					"Votre enfant vous raconte sa journée sans que vous ayez à le lui demander. Vous écoutez jusqu’au bout.",
+					"Une sieste imprévue, une heure de silence, et vous voilà {neuf|neuve}.",
+					"Un vieil ami vous appelle pour parler de tout sauf de politique. Vous riez comme avant.",
+					"La météo est clémente, le train à l’heure et le dîner réussi. Vous soupçonnez un complot.",
+					"Vous lisez un chapitre entier sans penser aux sondages. Un record personnel.",
+					"Votre conjoint vous trouve bonne mine. Vous décidez de le croire.",
+					"Le voisin promène votre chien sans qu’on le lui demande. Petit bonheur de palier.",
+					"Une soirée sans écran, des cartes à jouer et une victoire écrasante sur votre famille. Vous dormez comme un loir."
 				],
 				"flop": [
 					"Un conseiller appelle « juste deux minutes ». Il est 23 heures et vous êtes toujours au téléphone.",
 					"Vous êtes là sans y être : votre esprit relit déjà les sondages de lundi.",
-					"La pluie, une grève et un parapluie oublié. Le repos attendra."
+					"La pluie, une grève et un parapluie oublié. Le repos attendra.",
+					"Vous vous endormez au cinéma, puis vous ronflez. La salle entière le sait.",
+					"Le dîner de famille tourne au débat de second tour. Le dessert est servi dans un silence pesant.",
+					"Un journaliste local vous reconnaît en maillot de bain. La photo est prise de loin, mais de face.",
+					"Votre courrier personnel contient trois relances et un faire-part. Le faire-part est celui d’un ex.",
+					"La randonnée finit sous l’orage, et la voiture refuse de démarrer.",
+					"Vous oubliez l’anniversaire d’un proche. Votre attachée de presse, elle, s’en souvenait.",
+					"Une notification vous apprend une mauvaise nouvelle en plein repas. Vous ne finissez pas votre assiette.",
+					"Le dimanche est ruiné par une conférence téléphonique « très courte ». Elle dure tout l’après-midi.",
+					"Vous voulez faire une surprise, on vous en fait une : une note de frais à justifier."
 				]
 			}
 		},
@@ -103,12 +211,30 @@
 				"lucky": [
 					"L’équipe se met d’accord en une seule réunion. Un miracle administratif.",
 					"Le stagiaire a une idée brillante, et il vous la laisse. Vous l’en remerciez publiquement, au moins une fois.",
-					"Tout le monde repart motivé, et personne ne démissionne en sortant."
+					"Tout le monde repart motivé, et personne ne démissionne en sortant.",
+					"Votre collaborateur trouve l’erreur dans le budget avant la presse. Il mérite une prime, il aura des remerciements.",
+					"La permanence est rangée, les dossiers classés et le café chaud. Quelqu’un a manifestement pris les choses en main.",
+					"L’équipe a préparé trois réponses à la question qui fâche. La question ne vient pas, mais vous dormez mieux.",
+					"Le nouveau venu connaît tout le monde au conseil régional. Vous ignoriez cet atout en l’embauchant.",
+					"Un collaborateur décline une offre plus généreuse pour rester avec vous. Vous faites semblant de ne pas être {ému|émue}.",
+					"La note de synthèse tient sur une page. Vous la lisez en entier, une première.",
+					"L’équipe organise un pot surprise pour votre anniversaire. Personne n’a oublié, pas même le stagiaire.",
+					"La réunion du lundi dure vingt minutes et produit trois décisions. Vous la faites encadrer.",
+					"Votre directeur de cabinet désamorce une crise avant même que vous en entendiez parler."
 				],
 				"flop": [
 					"La réunion se termine par la création d’un groupe de travail sur l’efficacité des réunions.",
 					"Le café est froid, le tableau blanc est sale, et le moral suit.",
-					"On vous présente un organigramme. Vous n’y figurez pas."
+					"On vous présente un organigramme. Vous n’y figurez pas.",
+					"Le planning partagé n’est partagé avec personne. Trois rendez-vous se chevauchent à 9 heures.",
+					"Votre collaborateur envoie le communiqué à la mauvaise liste : celle de vos adversaires.",
+					"L’imprimante tombe en panne la veille du tractage. Le technicien, lui, est en congé.",
+					"Deux collaborateurs ne se parlent plus. Vous faites l’intermédiaire, au détriment du reste.",
+					"La note de synthèse fait quarante pages. La conclusion est « à approfondir ».",
+					"Le stagiaire publie sur le compte officiel une photo de son déjeuner, avec votre logo.",
+					"Votre attaché de presse est malade le seul jour où trois journalistes appellent.",
+					"Le fichier des sympathisants est effacé par erreur. La dernière sauvegarde date du siècle précédent.",
+					"Une démission tombe le vendredi soir, par courriel, en copie à toute l’équipe."
 				]
 			}
 		}
@@ -3674,6 +3800,21 @@
 			]
 		},
 		{
+			"id": "wealth.charity_ball",
+			"category": "wealth",
+			"card": "rotation",
+			"icon": "gem",
+			"label": "Se montrer à un bal de charité",
+			"description": "Une table achetée à prix d’or, une robe de soirée ou un smoking loué, et une enchère pour une bonne cause. On note qui donne combien ; vous aussi.",
+			"timeCost": 20,
+			"maxPerTurn": 1,
+			"costs": [{ "resource": "personalCashCents", "amount": 50000 }],
+			"effects": [
+				{ "op": "addSupport", "group": "support.wealthy", "value": 1 },
+				{ "op": "addResource", "resource": "influence", "value": 2 }
+			]
+		},
+		{
 			"id": "network.golf_banker",
 			"category": "network",
 			"card": "rotation",
@@ -3709,6 +3850,83 @@
 				},
 				{ "op": "addSupport", "group": "support.business", "value": 1 },
 				{ "op": "addSupport", "group": "support.activists", "value": -1 }
+			]
+		},
+		{
+			"id": "organization.small_donors",
+			"category": "political_finance",
+			"card": "rotation",
+			"icon": "hand-coins",
+			"label": "Lancer un appel aux petits dons",
+			"description": "Une lettre sincère, un coupon-réponse et l’espoir que la sincérité paie. Les chèques de 20 € arrivent, accompagnés de longues lettres de conseils.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "gte", "stat": "resources.influence", "value": 5 },
+			"unavailableReason": "Il faut au moins 5 points d’influence pour qu’on vous réponde.",
+			"effects": [
+				{
+					"op": "addResourceRandom",
+					"resource": "politicalBudgetCents",
+					"min": 10000,
+					"max": 60000
+				}
+			]
+		},
+		{
+			"id": "organization.raffle",
+			"category": "political_finance",
+			"card": "rotation",
+			"icon": "party-popper",
+			"label": "Organiser une tombola militante",
+			"description": "Un panier garni, un week-end à la mer et un robot ménager offert par un sympathisant. Le gros lot est gagné par le trésorier, ce que personne ne commente.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [{ "resource": "politicalBudgetCents", "amount": 10000 }],
+			"requires": {
+				"op": "any",
+				"conditions": [
+					{ "op": "gte", "stat": "resources.influence", "value": 15 },
+					{ "op": "eq", "stat": "player.affiliated", "value": 1 },
+					{ "op": "gte", "stat": "player.mandates", "value": 1 }
+				]
+			},
+			"unavailableReason": "Il faut un premier cercle : un peu de notoriété, une carte de parti ou un mandat.",
+			"effects": [
+				{
+					"op": "addResourceRandom",
+					"resource": "politicalBudgetCents",
+					"min": 20000,
+					"max": 60000
+				}
+			]
+		},
+		{
+			"id": "organization.old_supporter",
+			"category": "political_finance",
+			"card": "opportunity",
+			"icon": "piggy-bank",
+			"label": "Recevoir le chèque d’un vieux sympathisant",
+			"description": "Il vous suit depuis vos débuts et vous écrit à la plume. Le chèque est généreux, la lettre de trois pages l’est encore plus en conseils.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "any",
+				"conditions": [
+					{ "op": "gte", "stat": "resources.influence", "value": 15 },
+					{ "op": "eq", "stat": "player.affiliated", "value": 1 },
+					{ "op": "gte", "stat": "player.mandates", "value": 1 }
+				]
+			},
+			"unavailableReason": "Il faut un premier cercle : un peu de notoriété, une carte de parti ou un mandat.",
+			"effects": [
+				{
+					"op": "addResourceRandom",
+					"resource": "politicalBudgetCents",
+					"min": 50000,
+					"max": 300000
+				}
 			]
 		},
 		{
@@ -3963,6 +4181,240 @@
 			"effects": [
 				{ "op": "addResource", "resource": "influence", "value": 2 },
 				{ "op": "addStat", "stat": "player.stress", "value": -2 }
+			]
+		},
+		{
+			"id": "staff.monday_meeting",
+			"category": "organisation",
+			"card": "rotation",
+			"icon": "clipboard-list",
+			"label": "Tenir la réunion d’équipe du lundi",
+			"description": "Un tour de table, trois priorités et un compte rendu que personne ne relira. Tout le monde repart en sachant à peu près qui fait quoi, ce qui est déjà beaucoup.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "gte", "stat": "player.staff", "value": 1 },
+			"unavailableReason": "Il faut au moins un collaborateur.",
+			"effects": [
+				{ "op": "addResource", "resource": "influence", "value": 1 },
+				{ "op": "addStat", "stat": "player.stress", "value": -1 }
+			]
+		},
+		{
+			"id": "staff.shared_calendar",
+			"category": "organisation",
+			"card": "rotation",
+			"icon": "clock",
+			"label": "Remettre de l’ordre dans l’agenda partagé",
+			"description": "Trois rendez-vous en même temps mardi, un enterrement oublié jeudi. Une heure de tri et votre semaine redevient à peu près humaine.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "gte", "stat": "player.staff", "value": 1 },
+			"unavailableReason": "Il faut au moins un collaborateur.",
+			"effects": [{ "op": "addStat", "stat": "player.stress", "value": -2 }]
+		},
+		{
+			"id": "staff.speech_rehearsal",
+			"category": "organisation",
+			"card": "rotation",
+			"icon": "mic-vocal",
+			"label": "Répéter un discours devant l’équipe",
+			"description": "Debout dans le bureau, face à deux collaborateurs et une plante verte. On coupe les phrases trop longues, on garde la blague, on supprime l’autre.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "gte", "stat": "player.staff", "value": 1 },
+			"unavailableReason": "Il faut au moins un collaborateur.",
+			"effects": [
+				{ "op": "addStat", "stat": "player.exposure", "value": 1 },
+				{ "op": "addResourceRandom", "resource": "influence", "min": 0, "max": 3 }
+			]
+		},
+		{
+			"id": "staff.press_review",
+			"category": "organisation",
+			"card": "rotation",
+			"icon": "newspaper",
+			"label": "Éplucher la revue de presse avec l’équipe",
+			"description": "Quarante articles surlignés, dont deux vous concernent et un seul en bien. Au moins, vous savez ce qu’on dit de vous avant qu’on vous le répète.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "gte", "stat": "player.staff", "value": 1 },
+			"unavailableReason": "Il faut au moins un collaborateur.",
+			"effects": [
+				{ "op": "addResource", "resource": "influence", "value": 1 },
+				{ "op": "addStat", "stat": "player.exposure", "value": 1 }
+			]
+		},
+		{
+			"id": "staff.coffee_machine",
+			"category": "organisation",
+			"card": "rotation",
+			"icon": "coffee",
+			"label": "Offrir une vraie machine à café à la permanence",
+			"description": "Fin de la cafetière qui goutte depuis 1998. L’équipe vous en parle avec plus d’émotion que de votre dernier discours.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [{ "resource": "politicalBudgetCents", "amount": 50000 }],
+			"requires": { "op": "gte", "stat": "player.staff", "value": 1 },
+			"unavailableReason": "Il faut au moins un collaborateur.",
+			"effects": [{ "op": "addStat", "stat": "player.stress", "value": -3 }]
+		},
+		{
+			"id": "staff.team_quarrel",
+			"category": "organisation",
+			"card": "rotation",
+			"icon": "scale",
+			"label": "Désamorcer une brouille dans l’équipe",
+			"description": "Deux collaborateurs ne se parlent plus depuis l’affaire du photocopieur. Un café à trois, beaucoup d’écoute, et l’ambiance redevient respirable.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "gte", "stat": "player.staff", "value": 2 },
+			"unavailableReason": "Il faut au moins deux collaborateurs pour qu’ils se brouillent.",
+			"effects": [
+				{ "op": "addStat", "stat": "player.stress", "value": -2 },
+				{ "op": "addResource", "resource": "influence", "value": 1 }
+			]
+		},
+		{
+			"id": "staff.social_media_lesson",
+			"category": "organisation",
+			"card": "rotation",
+			"icon": "laptop",
+			"fromEra": "era.decade_2010",
+			"label": "Se faire expliquer les réseaux sociaux par l’équipe",
+			"description": "Le plus jeune de l’équipe vous montre comment on « fait une story ». Vous hochez la tête avec l’assurance de quelqu’un qui n’a rien compris.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "gte", "stat": "player.staff", "value": 1 },
+			"unavailableReason": "Il faut au moins un collaborateur.",
+			"effects": [
+				{ "op": "addStat", "stat": "player.exposure", "value": 1 },
+				{ "op": "addResourceRandom", "resource": "influence", "min": -1, "max": 3 }
+			]
+		},
+		{
+			"id": "staff.volunteers_drink",
+			"category": "organisation",
+			"card": "rotation",
+			"icon": "party-popper",
+			"label": "Remercier les bénévoles autour d’un pot",
+			"description": "Jus d’orange, quiches maison et un petit mot pour chacun. Ceux qui tractent sous la pluie aiment qu’on se souvienne de leur prénom.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [{ "resource": "politicalBudgetCents", "amount": 30000 }],
+			"requires": {
+				"op": "any",
+				"conditions": [
+					{ "op": "gte", "stat": "resources.influence", "value": 15 },
+					{ "op": "eq", "stat": "player.affiliated", "value": 1 },
+					{ "op": "gte", "stat": "player.mandates", "value": 1 }
+				]
+			},
+			"unavailableReason": "Il faut un premier cercle : un peu de notoriété, une carte de parti ou un mandat.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.activists", "value": 1 },
+				{ "op": "addStat", "stat": "player.stress", "value": -1 }
+			]
+		},
+		{
+			"id": "staff.mentor",
+			"category": "organisation",
+			"card": "rotation",
+			"icon": "graduation-cap",
+			"label": "Prendre un jeune militant sous son aile",
+			"description": "Il prend des notes quand vous parlez et vous trouve formidable. Dans dix ans, il vous trahira peut-être ; pour l’instant, il colle des affiches.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "any",
+				"conditions": [
+					{ "op": "gte", "stat": "resources.influence", "value": 15 },
+					{ "op": "eq", "stat": "player.affiliated", "value": 1 },
+					{ "op": "gte", "stat": "player.mandates", "value": 1 }
+				]
+			},
+			"unavailableReason": "Il faut un premier cercle : un peu de notoriété, une carte de parti ou un mandat.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.activists", "value": 1 },
+				{ "op": "addResource", "resource": "influence", "value": 1 }
+			]
+		},
+		{
+			"id": "staff.contact_file",
+			"category": "organisation",
+			"card": "rotation",
+			"icon": "folder-open",
+			"label": "Mettre à jour le fichier des sympathisants",
+			"description": "Trois cents fiches, dont quarante déménagés, douze décédés et un qui vote désormais pour l’adversaire. Le fichier est plus mince, mais il est juste.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "any",
+				"conditions": [
+					{ "op": "gte", "stat": "resources.influence", "value": 15 },
+					{ "op": "eq", "stat": "player.affiliated", "value": 1 },
+					{ "op": "gte", "stat": "player.mandates", "value": 1 }
+				]
+			},
+			"unavailableReason": "Il faut un premier cercle : un peu de notoriété, une carte de parti ou un mandat.",
+			"effects": [{ "op": "addResource", "resource": "influence", "value": 2 }]
+		},
+		{
+			"id": "staff.headhunter_tip",
+			"category": "organisation",
+			"card": "opportunity",
+			"icon": "phone",
+			"label": "Recevoir le tuyau d’un chasseur de têtes",
+			"description": "« Entre nous, un très bon profil cherche à bouger. » Vous ne recrutez personne, mais vous savez désormais qui s’ennuie chez qui.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "gte", "stat": "player.staff", "value": 1 },
+			"unavailableReason": "Il faut au moins un collaborateur.",
+			"effects": [
+				{ "op": "addResource", "resource": "influence", "value": 2 },
+				{ "op": "addSupport", "group": "support.apparatus", "value": 1 }
+			]
+		},
+		{
+			"id": "staff.award",
+			"category": "organisation",
+			"card": "opportunity",
+			"icon": "trophy",
+			"label": "Accompagner un collaborateur primé",
+			"description": "Une association d’élus récompense la meilleure communication locale. Votre chargé de presse monte sur scène ; vous applaudissez au premier rang, bien en vue.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "gte", "stat": "player.staff", "value": 1 },
+			"unavailableReason": "Il faut au moins un collaborateur.",
+			"effects": [
+				{ "op": "addResource", "resource": "influence", "value": 2 },
+				{ "op": "addStat", "stat": "player.exposure", "value": 1 }
+			]
+		},
+		{
+			"id": "staff.alumni_evening",
+			"category": "organisation",
+			"card": "opportunity",
+			"icon": "users",
+			"label": "Recevoir d’anciens collaborateurs",
+			"description": "Ils sont partis dans des cabinets, des agences ou chez l’adversaire. Autour d’un verre, ils racontent tout ce qu’ils n’ont pas le droit de raconter.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "gte", "stat": "player.staff", "value": 1 },
+			"unavailableReason": "Il faut au moins un collaborateur.",
+			"effects": [
+				{ "op": "addResource", "resource": "influence", "value": 2 },
+				{ "op": "addStat", "stat": "player.stress", "value": -1 }
 			]
 		},
 		{
@@ -5530,6 +5982,183 @@
 			]
 		},
 		{
+			"id": "media.morning_show",
+			"category": "media",
+			"card": "rotation",
+			"icon": "radio",
+			"label": "Passer dans la matinale d’une radio nationale",
+			"description": "Réveil à 5 h, maquillage à 7 h, question piège à 8 h 22. Huit minutes qui décident de l’humeur de votre journée et de celle des éditorialistes.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "gte", "stat": "resources.influence", "value": 25 },
+			"unavailableReason": "Il faut être une voix connue pour être invité à la matinale.",
+			"effects": [
+				{ "op": "addStat", "stat": "player.exposure", "value": 3 },
+				{ "op": "addResourceRandom", "resource": "influence", "min": -1, "max": 4 }
+			]
+		},
+		{
+			"id": "media.regional_news",
+			"category": "media",
+			"card": "rotation",
+			"icon": "tv",
+			"label": "Répondre au journal télévisé régional",
+			"description": "Un plateau de trois mètres carrés, une présentatrice aimable et deux minutes entre les vendanges et la météo. Votre tante vous a vu ; tout le canton le sait.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"effects": [
+				{ "op": "addStat", "stat": "player.exposure", "value": 2 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 }
+			]
+		},
+		{
+			"id": "media.podcast",
+			"category": "media",
+			"card": "rotation",
+			"icon": "mic",
+			"fromEra": "era.decade_2010",
+			"label": "Enregistrer un podcast politique",
+			"description": "Une heure de conversation « sans filtre » avec deux trentenaires en sweat. Vous dites des choses que vous n’auriez jamais dites à la radio, et c’est très bien.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"effects": [
+				{ "op": "addStat", "stat": "player.exposure", "value": 2 },
+				{ "op": "addResource", "resource": "influence", "value": 1 }
+			]
+		},
+		{
+			"id": "media.press_breakfast",
+			"category": "media",
+			"card": "rotation",
+			"icon": "coffee",
+			"label": "Recevoir les journalistes politiques au petit-déjeuner",
+			"description": "Croissants, café et confidences « off » qui seront en ligne avant midi. On vous cite sans vous nommer ; tout le monde sait que c’est vous.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [{ "resource": "politicalBudgetCents", "amount": 30000 }],
+			"requires": { "op": "gte", "stat": "resources.influence", "value": 15 },
+			"unavailableReason": "Il faut un peu de notoriété pour que les journalistes se lèvent tôt.",
+			"effects": [
+				{ "op": "addResource", "resource": "influence", "value": 2 },
+				{ "op": "addStat", "stat": "player.exposure", "value": 1 }
+			]
+		},
+		{
+			"id": "media.cooking_show",
+			"category": "media",
+			"card": "rotation",
+			"icon": "chef-hat",
+			"label": "Cuisiner dans une émission de télévision",
+			"description": "Une blanquette, un tablier à votre nom et une anecdote sur la cuisine de votre grand-mère. La sauce tourne ; votre cote, elle, monte.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "gte", "stat": "resources.influence", "value": 20 },
+			"unavailableReason": "Il faut être assez connu pour être invité aux fourneaux.",
+			"effects": [
+				{ "op": "addStat", "stat": "player.exposure", "value": 3 },
+				{ "op": "addSupport", "group": "support.working_class", "value": 1 }
+			]
+		},
+		{
+			"id": "media.fact_check",
+			"category": "media",
+			"card": "rotation",
+			"icon": "search",
+			"label": "Répondre à la vérification de vos chiffres",
+			"description": "La rubrique « Vrai ou faux » a épluché votre dernier discours. Vous défendez « l’ordre de grandeur » avec une conviction que les décimales ne partagent pas.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"effects": [
+				{ "op": "addStat", "stat": "player.exposure", "value": 2 },
+				{ "op": "addResourceRandom", "resource": "influence", "min": -2, "max": 3 }
+			]
+		},
+		{
+			"id": "media.weekly_column",
+			"category": "media",
+			"card": "rotation",
+			"icon": "pen-line",
+			"label": "Tenir une chronique dans l’hebdomadaire local",
+			"description": "Trois mille signes sur le stationnement, la fête de la musique ou l’avenir de l’Europe. Les lecteurs y cherchent surtout leur nom dans les remerciements.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"effects": [
+				{ "op": "addResource", "resource": "influence", "value": 1 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 }
+			]
+		},
+		{
+			"id": "media.satire_show",
+			"category": "media",
+			"card": "rotation",
+			"icon": "popcorn",
+			"label": "Affronter une émission satirique",
+			"description": "Votre marionnette a un plus gros nez que vous et des répliques plus drôles. Vous riez de bon cœur à l’antenne ; ça se joue sur ce rire-là.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "gte", "stat": "resources.influence", "value": 20 },
+			"unavailableReason": "Il faut être assez connu pour avoir sa caricature.",
+			"effects": [
+				{ "op": "addStat", "stat": "player.exposure", "value": 3 },
+				{ "op": "addResourceRandom", "resource": "influence", "min": -3, "max": 5 }
+			]
+		},
+		{
+			"id": "media.front_page",
+			"category": "media",
+			"card": "opportunity",
+			"icon": "newspaper",
+			"label": "Faire la une du quotidien régional",
+			"description": "Une photo de vous en grand, un titre en gras et un portrait plutôt flatteur. Le kiosquier de la place en a mis trois exemplaires en vitrine.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"effects": [
+				{ "op": "addStat", "stat": "player.exposure", "value": 3 },
+				{ "op": "addResource", "resource": "influence", "value": 2 }
+			]
+		},
+		{
+			"id": "media.match_commentary",
+			"category": "media",
+			"card": "opportunity",
+			"icon": "trophy",
+			"label": "Commenter un match à la radio locale",
+			"description": "Le consultant habituel a une angine. Vous connaissez mal la règle du hors-jeu, mais très bien les supporters, et vous saluez chacun d’eux à l’antenne.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"effects": [
+				{ "op": "addStat", "stat": "player.exposure", "value": 2 },
+				{ "op": "addSupport", "group": "support.working_class", "value": 1 }
+			]
+		},
+		{
+			"id": "media.prime_time_debate",
+			"category": "media",
+			"card": "opportunity",
+			"icon": "swords",
+			"label": "Débattre en prime time face à un adversaire",
+			"description": "Deux pupitres, un chronomètre et quatre millions de téléspectateurs. Une seule petite phrase en restera ; reste à savoir laquelle, et qui l’aura dite.",
+			"timeCost": 20,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "gte", "stat": "resources.influence", "value": 30 },
+			"unavailableReason": "Il faut être une figure nationale pour être invité au grand débat.",
+			"effects": [
+				{ "op": "addStat", "stat": "player.exposure", "value": 5 },
+				{ "op": "addResourceRandom", "resource": "influence", "min": -4, "max": 8 },
+				{ "op": "addStat", "stat": "player.stress", "value": 2 }
+			]
+		},
+		{
 			"id": "activism.crisis_solidarity",
 			"category": "activism",
 			"card": "context",
@@ -5572,6 +6201,115 @@
 					"stat": "player.stress",
 					"value": 1
 				}
+			]
+		},
+		{
+			"id": "activism.school_gate",
+			"category": "activism",
+			"card": "rotation",
+			"icon": "graduation-cap",
+			"label": "Tracter à la sortie des écoles",
+			"description": "Des parents pressés, des cartables partout et un enfant qui vous demande si vous êtes le maire. Vous ne démentez pas tout de suite.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [{ "resource": "politicalBudgetCents", "amount": 20000 }],
+			"effects": [
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 },
+				{ "op": "addResource", "resource": "influence", "value": 1 }
+			]
+		},
+		{
+			"id": "activism.retirement_home",
+			"category": "activism",
+			"card": "rotation",
+			"icon": "hand-heart",
+			"label": "Rendre visite à une maison de retraite",
+			"description": "Un goûter, une partie de belote et des souvenirs de 1968 racontés avec précision. Ici, on vote, et on se souvient de qui est venu.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"effects": [
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 },
+				{ "op": "addStat", "stat": "player.stress", "value": -1 }
+			]
+		},
+		{
+			"id": "activism.farm_visit",
+			"category": "activism",
+			"card": "rotation",
+			"icon": "wheat",
+			"label": "Visiter une exploitation agricole",
+			"description": "Des bottes, une cour boueuse et un exploitant qui vous montre ses factures avant ses vaches. Vous repartez avec des œufs et une liste de griefs.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"effects": [
+				{ "op": "addSupport", "group": "support.working_class", "value": 1 },
+				{ "op": "addResource", "resource": "influence", "value": 1 }
+			]
+		},
+		{
+			"id": "activism.night_shift",
+			"category": "activism",
+			"card": "rotation",
+			"icon": "heart-pulse",
+			"label": "Rencontrer l’équipe de nuit de l’hôpital",
+			"description": "Trois heures du matin, un café de distributeur et des soignants qui n’ont pas le temps de vous parler. Ils le prennent quand même, et ne mâchent pas leurs mots.",
+			"timeCost": 20,
+			"maxPerTurn": 1,
+			"costs": [],
+			"effects": [
+				{ "op": "addSupport", "group": "support.working_class", "value": 1 },
+				{ "op": "addResource", "resource": "influence", "value": 1 },
+				{ "op": "addStat", "stat": "player.stress", "value": 1 }
+			]
+		},
+		{
+			"id": "activism.bike_tour",
+			"category": "activism",
+			"card": "rotation",
+			"icon": "bike",
+			"label": "Faire la tournée des villages à vélo",
+			"description": "Quarante kilomètres, six villages et une côte que vous montez à pied. Les mollets protestent, les habitants apprécient l’effort.",
+			"timeCost": 20,
+			"maxPerTurn": 1,
+			"costs": [],
+			"effects": [
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 },
+				{ "op": "addResource", "resource": "influence", "value": 1 },
+				{ "op": "addStat", "stat": "player.health", "value": 1 }
+			]
+		},
+		{
+			"id": "activism.village_fete",
+			"category": "activism",
+			"card": "opportunity",
+			"icon": "party-popper",
+			"label": "Aller à la fête du village",
+			"description": "Un méchoui, un concours de pétanque et un orchestre qui joue les mêmes airs depuis trente ans. Vous perdez à la pétanque avec beaucoup de grâce.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"effects": [
+				{ "op": "addSupport", "group": "support.working_class", "value": 1 },
+				{ "op": "addResource", "resource": "influence", "value": 1 },
+				{ "op": "addStat", "stat": "player.stress", "value": -1 }
+			]
+		},
+		{
+			"id": "activism.firefighters_ball",
+			"category": "activism",
+			"card": "opportunity",
+			"icon": "siren",
+			"label": "Ouvrir le bal des pompiers",
+			"description": "Une caserne décorée de lampions, une buvette efficace et une valse pour lancer la soirée. Le lieutenant vous a {prévenu|prévenue} : il faut danser jusqu’au bout.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"effects": [
+				{ "op": "addSupport", "group": "support.working_class", "value": 1 },
+				{ "op": "addStat", "stat": "player.exposure", "value": 1 },
+				{ "op": "addStat", "stat": "player.stress", "value": -1 }
 			]
 		},
 		{
@@ -5635,6 +6373,223 @@
 					"stat": "player.exposure",
 					"value": 3
 				}
+			]
+		},
+		{
+			"id": "party.summer_school",
+			"category": "party",
+			"card": "context",
+			"icon": "sun",
+			"contextNote": "Universités d’été (3ᵉ trimestre)",
+			"label": "Aller à l’université d’été du parti",
+			"description": "Ateliers en plein air, apéros interminables et un discours de clôture que tout le monde décortique. Les alliances de la rentrée se nouent au bar de l’hôtel.",
+			"timeCost": 20,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "all",
+				"conditions": [
+					{ "op": "eq", "stat": "player.affiliated", "value": 1 },
+					{ "op": "eq", "stat": "calendar.quarter", "value": 3 }
+				]
+			},
+			"unavailableReason": "Il faut être membre d’un parti, et les universités d’été se tiennent l’été (troisième trimestre).",
+			"effects": [
+				{ "op": "addSupport", "group": "support.apparatus", "value": 1 },
+				{ "op": "addSupport", "group": "support.activists", "value": 1 },
+				{ "op": "addResource", "resource": "influence", "value": 2 }
+			]
+		},
+		{
+			"id": "party.membership_drive",
+			"category": "party",
+			"card": "rotation",
+			"icon": "users",
+			"label": "Mener une campagne d’adhésion",
+			"description": "Un stand, un formulaire et la promesse que « cette fois, ça va changer ». Trois nouveaux adhérents, dont un qui voulait surtout le stylo.",
+			"timeCost": 20,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "eq", "stat": "player.affiliated", "value": 1 },
+			"unavailableReason": "Il faut être membre d’un parti.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.activists", "value": 1 },
+				{ "op": "addResource", "resource": "influence", "value": 1 }
+			]
+		},
+		{
+			"id": "party.federal_lunch",
+			"category": "party",
+			"card": "rotation",
+			"icon": "utensils",
+			"label": "Déjeuner avec le premier secrétaire fédéral",
+			"description": "Une brasserie près de la préfecture, un plat du jour et une addition que vous réglez. Il vous assure de son soutien, comme à tous les autres convives de la semaine.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [{ "resource": "personalCashCents", "amount": 5000 }],
+			"requires": { "op": "eq", "stat": "player.affiliated", "value": 1 },
+			"unavailableReason": "Il faut être membre d’un parti.",
+			"effects": [{ "op": "addSupport", "group": "support.apparatus", "value": 2 }]
+		},
+		{
+			"id": "party.current_motion",
+			"category": "party",
+			"card": "rotation",
+			"icon": "file-pen-line",
+			"label": "Signer une motion de courant",
+			"description": "Douze pages sur « le sens de notre engagement », signées entre deux réunions. Votre nom figure en bas de la quatrième colonne, ce qui n’est pas rien.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "eq", "stat": "player.affiliated", "value": 1 },
+			"unavailableReason": "Il faut être membre d’un parti.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.apparatus", "value": 1 },
+				{ "op": "addResourceRandom", "resource": "influence", "min": -1, "max": 3 }
+			]
+		},
+		{
+			"id": "party.youth_wing",
+			"category": "party",
+			"card": "rotation",
+			"icon": "graduation-cap",
+			"label": "Passer chez les jeunes du parti",
+			"description": "Ils veulent tout changer, tout de suite, et vous demandent ce que vous avez fait de vos vingt ans. Vous sortez {épuisé|épuisée}, mais {applaudi|applaudie}.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "eq", "stat": "player.affiliated", "value": 1 },
+			"unavailableReason": "Il faut être membre d’un parti.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.activists", "value": 2 },
+				{ "op": "addStat", "stat": "player.stress", "value": 1 }
+			]
+		},
+		{
+			"id": "party.dues",
+			"category": "party",
+			"card": "rotation",
+			"icon": "piggy-bank",
+			"label": "Relancer les cotisations de la section",
+			"description": "Un tableur, une liste de retardataires et des coups de fil gênés. « Oui, oui, je vous fais un chèque » : la phrase la plus prononcée de la vie militante.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "eq", "stat": "player.affiliated", "value": 1 },
+			"unavailableReason": "Il faut être membre d’un parti.",
+			"effects": [
+				{
+					"op": "addResourceRandom",
+					"resource": "politicalBudgetCents",
+					"min": 10000,
+					"max": 40000
+				},
+				{ "op": "addStat", "stat": "player.stress", "value": 1 }
+			]
+		},
+		{
+			"id": "party.policy_note",
+			"category": "party",
+			"card": "rotation",
+			"icon": "file-text",
+			"label": "Rédiger une note pour le bureau national",
+			"description": "Six pages sur la politique du logement, avec des graphiques. Elle sera lue en diagonale, mais votre nom sera en haut à droite de chaque page.",
+			"timeCost": 20,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "all",
+				"conditions": [
+					{ "op": "eq", "stat": "player.affiliated", "value": 1 },
+					{ "op": "gte", "stat": "resources.influence", "value": 10 }
+				]
+			},
+			"unavailableReason": "Il faut être membre d’un parti et un peu connu pour être lu au bureau national.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.apparatus", "value": 1 },
+				{ "op": "addResource", "resource": "influence", "value": 2 }
+			]
+		},
+		{
+			"id": "party.poster_night",
+			"category": "party",
+			"card": "rotation",
+			"icon": "scroll-text",
+			"label": "Coller des affiches avec la section",
+			"description": "Un seau de colle, un escabeau et des panneaux déjà recouverts par l’adversaire. À deux heures du matin, la camaraderie militante n’est pas un vain mot.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "eq", "stat": "player.affiliated", "value": 1 },
+			"unavailableReason": "Il faut être membre d’un parti.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.activists", "value": 2 },
+				{ "op": "addStat", "stat": "player.stress", "value": 1 }
+			]
+		},
+		{
+			"id": "party.stand_in_spokesperson",
+			"category": "party",
+			"card": "opportunity",
+			"icon": "tv",
+			"label": "Remplacer le porte-parole sur un plateau",
+			"description": "Le porte-parole a une extinction de voix. On vous envoie avec trois éléments de langage et la consigne de ne surtout rien improviser.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "all",
+				"conditions": [
+					{ "op": "eq", "stat": "player.affiliated", "value": 1 },
+					{ "op": "gte", "stat": "resources.influence", "value": 15 }
+				]
+			},
+			"unavailableReason": "Il faut être membre d’un parti et un peu connu pour passer à l’antenne en son nom.",
+			"effects": [
+				{ "op": "addStat", "stat": "player.exposure", "value": 3 },
+				{ "op": "addSupport", "group": "support.apparatus", "value": 1 },
+				{ "op": "addResourceRandom", "resource": "influence", "min": -2, "max": 5 }
+			]
+		},
+		{
+			"id": "party.leader_dinner",
+			"category": "party",
+			"card": "opportunity",
+			"icon": "wine",
+			"label": "Dîner à la table du chef du parti",
+			"description": "Huit couverts, un vin choisi avec soin et des silences très calculés. On vous demande votre avis ; vous comprenez qu’on vous jauge.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "all",
+				"conditions": [
+					{ "op": "eq", "stat": "player.affiliated", "value": 1 },
+					{ "op": "lte", "stat": "player.partyRank", "value": 2 }
+				]
+			},
+			"unavailableReason": "Il faut être membre d’un parti, sans le diriger soi-même.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.apparatus", "value": 3 },
+				{ "op": "addResource", "resource": "influence", "value": 2 }
+			]
+		},
+		{
+			"id": "party.sister_party",
+			"category": "party",
+			"card": "opportunity",
+			"icon": "globe",
+			"label": "Représenter le parti chez un parti frère européen",
+			"description": "Un congrès à l’étranger, une traduction simultanée et des camarades qui ont les mêmes problèmes dans une autre langue. Le dépaysement repose.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "eq", "stat": "player.affiliated", "value": 1 },
+			"unavailableReason": "Il faut être membre d’un parti.",
+			"effects": [
+				{ "op": "addResource", "resource": "influence", "value": 2 },
+				{ "op": "addSupport", "group": "support.apparatus", "value": 1 },
+				{ "op": "addStat", "stat": "player.stress", "value": -1 }
 			]
 		},
 		{
@@ -5971,6 +6926,433 @@
 			]
 		},
 		{
+			"id": "mandate.council_press_release",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "file-text",
+			"label": "Publier un communiqué du groupe d’opposition",
+			"description": "Une page, trois points d’exclamation et le mot « scandaleux » deux fois. Le quotidien local en reprend une phrase, la moins méchante.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "all",
+				"conditions": [
+					{ "op": "holdsMandate", "mandate": "mandate.municipal_councillor" },
+					{ "op": "eq", "stat": "player.councilOpposition", "value": 1 }
+				]
+			},
+			"unavailableReason": "Il faut siéger dans l’opposition municipale.",
+			"effects": [
+				{ "op": "addStat", "stat": "player.exposure", "value": 1 },
+				{ "op": "addResource", "resource": "influence", "value": 1 }
+			]
+		},
+		{
+			"id": "mandate.council_site_visit",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "hard-hat",
+			"label": "Visiter un chantier en retard de la majorité",
+			"description": "Une palissade, des grues à l’arrêt et un panneau qui promettait une ouverture l’an dernier. Votre photo devant les gravats fait mouche.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "all",
+				"conditions": [
+					{ "op": "holdsMandate", "mandate": "mandate.municipal_councillor" },
+					{ "op": "eq", "stat": "player.councilOpposition", "value": 1 }
+				]
+			},
+			"unavailableReason": "Il faut siéger dans l’opposition municipale.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 },
+				{ "op": "addStat", "stat": "player.exposure", "value": 1 }
+			]
+		},
+		{
+			"id": "mandate.council_residents",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "users",
+			"label": "Réunir un collectif de riverains mécontents",
+			"description": "Une salle paroissiale, quarante chaises et un projet de parking que personne n’a demandé. Vous promettez de porter leur voix au conseil.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "all",
+				"conditions": [
+					{ "op": "holdsMandate", "mandate": "mandate.municipal_councillor" },
+					{ "op": "eq", "stat": "player.councilOpposition", "value": 1 }
+				]
+			},
+			"unavailableReason": "Il faut siéger dans l’opposition municipale.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.working_class", "value": 1 },
+				{ "op": "addResource", "resource": "influence", "value": 1 },
+				{ "op": "addStat", "stat": "player.stress", "value": 1 }
+			]
+		},
+		{
+			"id": "mandate.council_shadow_meeting",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "presentation",
+			"label": "Tenir un contre-conseil municipal",
+			"description": "La veille de la séance, vous présentez « ce que la ville aurait pu faire ». Vingt personnes, un rétroprojecteur et beaucoup de conviction.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "all",
+				"conditions": [
+					{ "op": "holdsMandate", "mandate": "mandate.municipal_councillor" },
+					{ "op": "eq", "stat": "player.councilOpposition", "value": 1 }
+				]
+			},
+			"unavailableReason": "Il faut siéger dans l’opposition municipale.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.activists", "value": 1 },
+				{ "op": "addResource", "resource": "influence", "value": 1 }
+			]
+		},
+		{
+			"id": "mandate.majority_neighbourhood",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "map-pin",
+			"label": "Animer un conseil de quartier",
+			"description": "Un gymnase, des chaises en plastique et une heure sur les crottes de chien. Vous notez tout dans un carnet que le maire ne lira pas.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "all",
+				"conditions": [
+					{ "op": "holdsMandate", "mandate": "mandate.municipal_councillor" },
+					{ "op": "eq", "stat": "player.councilOpposition", "value": 0 }
+				]
+			},
+			"unavailableReason": "Il faut siéger dans la majorité municipale.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 },
+				{ "op": "addStat", "stat": "player.exposure", "value": 1 }
+			]
+		},
+		{
+			"id": "mandate.majority_ribbon",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "scissors",
+			"label": "Couper un ruban à la place du maire",
+			"description": "Le maire a un empêchement, l’adjoint aussi. Vous inaugurez un rond-point fleuri avec l’écharpe et le sérieux d’un chef d’État.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "all",
+				"conditions": [
+					{ "op": "holdsMandate", "mandate": "mandate.municipal_councillor" },
+					{ "op": "eq", "stat": "player.councilOpposition", "value": 0 }
+				]
+			},
+			"unavailableReason": "Il faut siéger dans la majorité municipale.",
+			"effects": [
+				{ "op": "addStat", "stat": "player.exposure", "value": 2 },
+				{ "op": "addSupport", "group": "support.apparatus", "value": 1 }
+			]
+		},
+		{
+			"id": "mandate.majority_associations",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "hand-heart",
+			"label": "Répartir les subventions aux associations",
+			"description": "Quatre-vingts dossiers, une enveloppe qui ne bouge pas et des présidents d’association qui ont tous votre numéro. Chacun repart un peu déçu, mais pas fâché.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "all",
+				"conditions": [
+					{ "op": "holdsMandate", "mandate": "mandate.municipal_councillor" },
+					{ "op": "eq", "stat": "player.councilOpposition", "value": 0 }
+				]
+			},
+			"unavailableReason": "Il faut siéger dans la majorité municipale.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 },
+				{ "op": "addResource", "resource": "influence", "value": 1 }
+			]
+		},
+		{
+			"id": "mandate.majority_canteen",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "utensils",
+			"label": "Goûter le menu de la cantine scolaire",
+			"description": "Un plateau en inox, du poisson pané et deux cents enfants qui vous regardent manger. Vous finissez tout, par devoir civique.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": {
+				"op": "all",
+				"conditions": [
+					{ "op": "holdsMandate", "mandate": "mandate.municipal_councillor" },
+					{ "op": "eq", "stat": "player.councilOpposition", "value": 0 }
+				]
+			},
+			"unavailableReason": "Il faut siéger dans la majorité municipale.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.working_class", "value": 1 },
+				{ "op": "addStat", "stat": "player.stress", "value": -1 }
+			]
+		},
+		{
+			"id": "mandate.mayor_office_hours",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "door-open",
+			"label": "Tenir la permanence du samedi matin",
+			"description": "Un logement trop petit, un voisin trop bruyant, une haie trop haute. Vous ne réglez pas tout, mais chacun repart avec l’impression d’avoir été entendu.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsMandate", "mandate": "mandate.mayor" },
+			"unavailableReason": "Il faut être maire.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.working_class", "value": 1 },
+				{ "op": "addResource", "resource": "influence", "value": 1 },
+				{ "op": "addStat", "stat": "player.stress", "value": 1 }
+			]
+		},
+		{
+			"id": "mandate.mayor_wedding",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "gem",
+			"label": "Célébrer un mariage en mairie",
+			"description": "L’écharpe, le code civil et un témoin qui pleure plus que la mariée. Deux familles entières se souviendront de votre discours.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsMandate", "mandate": "mandate.mayor" },
+			"unavailableReason": "Il faut être maire.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 },
+				{ "op": "addStat", "stat": "player.exposure", "value": 1 }
+			]
+		},
+		{
+			"id": "mandate.mayor_new_residents",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "party-popper",
+			"label": "Accueillir les nouveaux habitants",
+			"description": "Un pot à la salle des fêtes, un sac de bienvenue et le plan des déchetteries. Ils ne votent pas encore ici, mais ils voteront.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsMandate", "mandate": "mandate.mayor" },
+			"unavailableReason": "Il faut être maire.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 },
+				{ "op": "addResource", "resource": "influence", "value": 1 }
+			]
+		},
+		{
+			"id": "mandate.mayor_flower_town",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "leaf",
+			"label": "Viser une fleur de plus au label des villes fleuries",
+			"description": "Des massifs partout, un jury qui inspecte les ronds-points et un chef jardinier qui ne dort plus. La quatrième fleur ferait la fierté de la ville.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [{ "resource": "politicalBudgetCents", "amount": 150000 }],
+			"requires": { "op": "holdsMandate", "mandate": "mandate.mayor" },
+			"unavailableReason": "Il faut être maire.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.wealthy", "value": 1 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 }
+			]
+		},
+		{
+			"id": "mandate.mayor_staff_meeting",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "building",
+			"label": "Réunir les directeurs des services municipaux",
+			"description": "Dix chefs de service, un ordre du jour chargé et le directeur général qui traduit vos idées en « faisabilité ». Vous apprenez où est vraiment le pouvoir.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsMandate", "mandate": "mandate.mayor" },
+			"unavailableReason": "Il faut être maire.",
+			"effects": [
+				{ "op": "addResource", "resource": "influence", "value": 2 },
+				{ "op": "addStat", "stat": "player.stress", "value": -1 }
+			]
+		},
+		{
+			"id": "mandate.mayor_snow_plan",
+			"category": "mandate",
+			"card": "opportunity",
+			"icon": "cloud-rain",
+			"label": "Gérer un épisode de neige",
+			"description": "Trois centimètres et la ville s’arrête. Vous passez la nuit au centre technique, en bottes, et le saleur passe enfin devant l’école à 7 h.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsMandate", "mandate": "mandate.mayor" },
+			"unavailableReason": "Il faut être maire.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.working_class", "value": 1 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 },
+				{ "op": "addStat", "stat": "player.exposure", "value": 2 },
+				{ "op": "addStat", "stat": "player.stress", "value": 2 }
+			]
+		},
+		{
+			"id": "mandate.deputy_written_question",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "pen-line",
+			"label": "Poser une question écrite au gouvernement",
+			"description": "Une question sur le prix du transport scolaire dans votre circonscription. La réponse arrivera dans huit mois ; le communiqué, lui, part ce soir.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsMandate", "mandate": "mandate.deputy" },
+			"unavailableReason": "Il faut siéger à l’Assemblée.",
+			"effects": [
+				{ "op": "addResource", "resource": "influence", "value": 1 },
+				{ "op": "addSupport", "group": "support.working_class", "value": 1 }
+			]
+		},
+		{
+			"id": "mandate.deputy_bill",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "file-pen-line",
+			"label": "Déposer une proposition de loi",
+			"description": "Trois articles, une signature et l’espoir d’une niche parlementaire. Le texte ne sera jamais discuté, mais il porte votre nom.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsMandate", "mandate": "mandate.deputy" },
+			"unavailableReason": "Il faut siéger à l’Assemblée.",
+			"effects": [
+				{ "op": "addResource", "resource": "influence", "value": 2 },
+				{ "op": "addStat", "stat": "player.exposure", "value": 1 }
+			]
+		},
+		{
+			"id": "mandate.deputy_friendship_group",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "globe",
+			"label": "Présider un groupe d’amitié parlementaire",
+			"description": "Un déjeuner avec l’ambassadeur d’un pays que vous situez approximativement. On vous offre un tapis ; vous promettez une visite.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsMandate", "mandate": "mandate.deputy" },
+			"unavailableReason": "Il faut siéger à l’Assemblée.",
+			"effects": [
+				{ "op": "addResource", "resource": "influence", "value": 1 },
+				{ "op": "addStat", "stat": "player.stress", "value": -1 }
+			]
+		},
+		{
+			"id": "mandate.deputy_market_day",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "shopping-basket",
+			"label": "Revenir au marché de la circonscription",
+			"description": "Vendredi soir, le train ; samedi matin, le marché. « On ne vous voit plus », vous dit-on. Vous êtes là précisément pour qu’on ne le dise plus.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsMandate", "mandate": "mandate.deputy" },
+			"unavailableReason": "Il faut siéger à l’Assemblée.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.working_class", "value": 1 },
+				{ "op": "addSupport", "group": "support.middle_class", "value": 1 },
+				{ "op": "addStat", "stat": "player.stress", "value": 1 }
+			]
+		},
+		{
+			"id": "mandate.region_trade_fair",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "briefcase-business",
+			"label": "Représenter la région à un salon professionnel",
+			"description": "Un stand aux couleurs de la région, des entreprises qui exportent et un discours sur « l’attractivité du territoire ». Les cartes de visite s’échangent vite.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsMandate", "mandate": "mandate.regional_councillor" },
+			"unavailableReason": "Il faut siéger au conseil régional.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.business", "value": 1 },
+				{ "op": "addResource", "resource": "influence", "value": 1 }
+			]
+		},
+		{
+			"id": "mandate.region_station",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "train-front",
+			"label": "Défendre une petite gare menacée",
+			"description": "Deux trains par jour, un guichet fermé et une pétition de six cents noms. Vous promettez de vous battre ; la commission transports promet d’étudier.",
+			"timeCost": 15,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsMandate", "mandate": "mandate.regional_councillor" },
+			"unavailableReason": "Il faut siéger au conseil régional.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.working_class", "value": 1 },
+				{ "op": "addStat", "stat": "player.exposure", "value": 1 }
+			]
+		},
+		{
+			"id": "mandate.senator_rural_tour",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "tractor",
+			"label": "Faire la tournée des maires ruraux",
+			"description": "Douze communes, douze cafés, douze dossiers de voirie. Les grands électeurs n’oublient jamais qui est venu les voir entre deux élections.",
+			"timeCost": 20,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsMandate", "mandate": "mandate.senator" },
+			"unavailableReason": "Il faut siéger au Sénat.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.apparatus", "value": 1 },
+				{ "op": "addResource", "resource": "influence", "value": 2 }
+			]
+		},
+		{
+			"id": "mandate.senator_luxembourg",
+			"category": "mandate",
+			"card": "rotation",
+			"icon": "leaf",
+			"label": "Prendre l’air au jardin du Luxembourg",
+			"description": "Une allée de marronniers, un collègue de commission et une conversation qui commence par les abeilles et finit par un amendement.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "holdsMandate", "mandate": "mandate.senator" },
+			"unavailableReason": "Il faut siéger au Sénat.",
+			"effects": [
+				{ "op": "addResource", "resource": "influence", "value": 1 },
+				{ "op": "addStat", "stat": "player.stress", "value": -2 }
+			]
+		},
+		{
 			"id": "rival.investigate",
 			"category": "network",
 			"label": "Enquêter",
@@ -6117,6 +7499,129 @@
 				}
 			],
 			"target": "rival"
+		},
+		{
+			"id": "network.chamber_of_commerce",
+			"category": "network",
+			"card": "rotation",
+			"icon": "briefcase-business",
+			"label": "Assister aux vœux de la chambre de commerce",
+			"description": "Un discours sur les charges, un buffet sur les tables et deux cents cartes de visite échangées. Vous en gardez trois, les bonnes.",
+			"timeCost": 20,
+			"maxPerTurn": 1,
+			"costs": [],
+			"effects": [
+				{ "op": "addSupport", "group": "support.business", "value": 1 },
+				{ "op": "addResource", "resource": "influence", "value": 1 }
+			]
+		},
+		{
+			"id": "network.union_coffee",
+			"category": "network",
+			"card": "rotation",
+			"icon": "hard-hat",
+			"label": "Prendre un café avec des syndicalistes",
+			"description": "Une salle de la bourse du travail, du café trop fort et des chiffres précis sur les fermetures d’ateliers. Ils ne votent pas pour vous, mais ils vous écoutent.",
+			"timeCost": 20,
+			"maxPerTurn": 1,
+			"costs": [],
+			"effects": [
+				{ "op": "addSupport", "group": "support.working_class", "value": 1 },
+				{ "op": "addResource", "resource": "influence", "value": 1 }
+			]
+		},
+		{
+			"id": "network.mayors_congress",
+			"category": "network",
+			"card": "rotation",
+			"icon": "building",
+			"label": "Passer au congrès départemental des maires",
+			"description": "Des allées de stands, des écharpes partout et des maires ruraux qui ont tous un projet de salle polyvalente. Vous serrez beaucoup de mains qui comptent.",
+			"timeCost": 20,
+			"maxPerTurn": 1,
+			"costs": [],
+			"effects": [
+				{ "op": "addSupport", "group": "support.apparatus", "value": 1 },
+				{ "op": "addResource", "resource": "influence", "value": 2 }
+			]
+		},
+		{
+			"id": "network.service_club",
+			"category": "network",
+			"card": "rotation",
+			"icon": "utensils",
+			"label": "Dîner au club service de la ville",
+			"description": "Un notaire, un pharmacien, un concessionnaire et un toast porté « à l’amitié ». Vous repartez avec un fanion et une invitation à la prochaine tombola.",
+			"timeCost": 20,
+			"maxPerTurn": 1,
+			"costs": [{ "resource": "personalCashCents", "amount": 4000 }],
+			"effects": [
+				{ "op": "addSupport", "group": "support.business", "value": 1 },
+				{ "op": "addResource", "resource": "influence", "value": 2 }
+			]
+		},
+		{
+			"id": "network.address_book",
+			"category": "network",
+			"card": "rotation",
+			"icon": "contact",
+			"label": "Mettre à jour son carnet d’adresses",
+			"description": "Rayer les disgraciés, ajouter les promus, souligner ceux qui montent. Un exercice de géologie politique, à refaire chaque trimestre.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"effects": [{ "op": "addResource", "resource": "influence", "value": 1 }]
+		},
+		{
+			"id": "network.former_minister",
+			"category": "network",
+			"card": "rotation",
+			"icon": "armchair",
+			"label": "Prendre conseil auprès d’un ancien ministre",
+			"description": "Il vous reçoit dans un bureau plein de livres dédicacés et parle beaucoup de lui. Entre deux anecdotes, il vous donne le seul conseil qui vaille.",
+			"timeCost": 20,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "gte", "stat": "resources.influence", "value": 20 },
+			"unavailableReason": "Il faut être assez connu pour qu’un ancien ministre vous reçoive.",
+			"effects": [
+				{ "op": "addResource", "resource": "influence", "value": 2 },
+				{ "op": "addSupport", "group": "support.apparatus", "value": 1 }
+			]
+		},
+		{
+			"id": "network.embassy_reception",
+			"category": "network",
+			"card": "opportunity",
+			"icon": "globe",
+			"label": "Aller à une réception d’ambassade",
+			"description": "Des petits fours, un quatuor à cordes et un conseiller économique qui veut savoir ce que vous pensez du port. Vous en savez plus en partant qu’en arrivant.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "gte", "stat": "resources.influence", "value": 20 },
+			"unavailableReason": "Il faut être assez connu pour figurer sur la liste des invités.",
+			"effects": [
+				{ "op": "addResource", "resource": "influence", "value": 3 },
+				{ "op": "addSupport", "group": "support.business", "value": 1 }
+			]
+		},
+		{
+			"id": "network.ceo_call",
+			"category": "network",
+			"card": "opportunity",
+			"icon": "phone",
+			"label": "Recevoir l’appel d’un grand patron",
+			"description": "Il a « beaucoup apprécié votre intervention » et voudrait « en parler un jour ». Vous ignorez ce qu’il attend ; lui sait déjà ce qu’il vous offrira.",
+			"timeCost": 10,
+			"maxPerTurn": 1,
+			"costs": [],
+			"requires": { "op": "gte", "stat": "resources.influence", "value": 25 },
+			"unavailableReason": "Il faut compter un peu pour qu’un grand patron décroche son téléphone.",
+			"effects": [
+				{ "op": "addSupport", "group": "support.business", "value": 2 },
+				{ "op": "addResource", "resource": "influence", "value": 2 }
+			]
 		}
 	]
 }

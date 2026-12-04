@@ -2098,6 +2098,640 @@
 			"topic": "interview",
 			"tone": "favorable",
 			"text": "Entretien : une ambition assumée, une méthode exposée"
+		},
+		{
+			"id": "headline.interview_neutral_b40_1",
+			"topic": "interview",
+			"tone": "neutral",
+			"text": "Entretien : « Je ne crois pas aux sauveurs, je crois aux équipes »"
+		},
+		{
+			"id": "headline.interview_neutral_b40_2",
+			"topic": "interview",
+			"tone": "neutral",
+			"text": "Entretien : « Mon bilan parle pour moi, et je l’aide un peu »"
+		},
+		{
+			"id": "headline.interview_neutral_b40_3",
+			"topic": "interview",
+			"tone": "neutral",
+			"text": "Entretien : « Je ne regarde pas dans le rétroviseur, sauf pour doubler »"
+		},
+		{
+			"id": "headline.interview_neutral_b40_4",
+			"topic": "interview",
+			"tone": "neutral",
+			"text": "Entretien : « Je ne dois mon parcours à personne, sauf aux électeurs »"
+		},
+		{
+			"id": "headline.interview_neutral_b40_5",
+			"topic": "interview",
+			"tone": "neutral",
+			"text": "Entretien : « L’impatience est une qualité, quand on la partage »"
+		},
+		{
+			"id": "headline.interview_neutral_b40_6",
+			"topic": "interview",
+			"tone": "neutral",
+			"text": "Entretien : « La politique, c’est d’abord des réunions, puis d’autres réunions »"
+		},
+		{
+			"id": "headline.interview_neutral_b40_7",
+			"topic": "interview",
+			"tone": "neutral",
+			"text": "Entretien : « Je ne crois pas aux sondages, mais je les lis tous »"
+		},
+		{
+			"id": "headline.interview_neutral_b40_8",
+			"topic": "interview",
+			"tone": "neutral",
+			"text": "Grand entretien : du marché du dimanche aux couloirs du pouvoir"
+		},
+		{
+			"id": "headline.interview_neutral_b40_9",
+			"topic": "interview",
+			"tone": "neutral",
+			"text": "Entretien : une heure de questions, une seule photo, prise de profil"
+		},
+		{
+			"id": "headline.interview_neutral_b40_10",
+			"topic": "interview",
+			"tone": "neutral",
+			"kinds": ["regional"],
+			"text": "Rencontre : un bureau encombré, un agenda plein, une ambition rangée dans un tiroir"
+		},
+		{
+			"id": "headline.interview_neutral_b40_11",
+			"topic": "interview",
+			"tone": "neutral",
+			"kinds": ["popular"],
+			"text": "Face aux lecteurs : vingt questions, dix-neuf réponses"
+		},
+		{
+			"id": "headline.interview_neutral_b40_12",
+			"topic": "interview",
+			"tone": "neutral",
+			"kinds": ["news_channel"],
+			"text": "Interview express : trois minutes chrono, dont une de publicité"
+		},
+		{
+			"id": "headline.interview_favorable_b40_13",
+			"topic": "interview",
+			"tone": "favorable",
+			"text": "Entretien : une parole rare, et pesée au trébuchet"
+		},
+		{
+			"id": "headline.interview_favorable_b40_14",
+			"topic": "interview",
+			"tone": "favorable",
+			"text": "Grand entretien : la méthode d’une personnalité qui ne s’excuse pas d’avoir des idées"
+		},
+		{
+			"id": "headline.interview_favorable_b40_15",
+			"topic": "interview",
+			"tone": "favorable",
+			"text": "Entretien : un discours de vérité, servi sans langue de bois ni sucre"
+		},
+		{
+			"id": "headline.interview_favorable_b40_16",
+			"topic": "interview",
+			"tone": "favorable",
+			"text": "Entretien : une figure qui compte, et qui le sait sans le dire"
+		},
+		{
+			"id": "headline.interview_favorable_b40_17",
+			"topic": "interview",
+			"tone": "favorable",
+			"kinds": ["reference"],
+			"text": "Portrait : le travail, la constance et un sens certain du timing"
+		},
+		{
+			"id": "headline.interview_favorable_b40_18",
+			"topic": "interview",
+			"tone": "favorable",
+			"kinds": ["regional"],
+			"text": "Rencontre : « Ici, on le connaît depuis toujours », sourit la boulangère"
+		},
+		{
+			"id": "headline.interview_favorable_b40_19",
+			"topic": "interview",
+			"tone": "favorable",
+			"kinds": ["popular"],
+			"text": "Exclusif : une personnalité attachante, qui préfère les frites au caviar"
+		},
+		{
+			"id": "headline.interview_critical_b40_20",
+			"topic": "interview",
+			"tone": "critical",
+			"text": "Entretien : un exercice de communication, rien de plus"
+		},
+		{
+			"id": "headline.interview_critical_b40_21",
+			"topic": "interview",
+			"tone": "critical",
+			"text": "Entretien : trente minutes pour ne rien annoncer, avec talent"
+		},
+		{
+			"id": "headline.interview_critical_b40_22",
+			"topic": "interview",
+			"tone": "critical",
+			"text": "Entretien : un vocabulaire riche, un programme qui l’est moins"
+		},
+		{
+			"id": "headline.interview_critical_b40_23",
+			"topic": "interview",
+			"tone": "critical",
+			"text": "Entretien : l’ambition, oui ; le projet, on cherche encore"
+		},
+		{
+			"id": "headline.interview_critical_b40_24",
+			"topic": "interview",
+			"tone": "critical",
+			"kinds": ["satirical"],
+			"text": "Entretien : « Je vous remercie pour cette question », répété neuf fois"
+		},
+		{
+			"id": "headline.interview_critical_b40_25",
+			"topic": "interview",
+			"tone": "critical",
+			"kinds": ["reference"],
+			"text": "Analyse : derrière les formules, un vide soigneusement meublé"
+		},
+		{
+			"id": "headline.interview_critical_b40_26",
+			"topic": "interview",
+			"tone": "critical",
+			"kinds": ["news_channel"],
+			"text": "Débat : notre invité quitte le plateau, notre chroniqueur aussi, par solidarité"
+		},
+		{
+			"id": "headline.election_neutral_b40_27",
+			"topic": "election",
+			"tone": "neutral",
+			"text": "{subject} : la carte électorale redessinée en une soirée"
+		},
+		{
+			"id": "headline.election_neutral_b40_28",
+			"topic": "election",
+			"tone": "neutral",
+			"text": "{subject} : les bureaux de vote ont fermé, les commentaires ont ouvert"
+		},
+		{
+			"id": "headline.election_neutral_b40_29",
+			"topic": "election",
+			"tone": "neutral",
+			"kinds": ["regional"],
+			"text": "{subject} : la nuit électorale vue depuis la buvette de la mairie"
+		},
+		{
+			"id": "headline.election_favorable_b40_30",
+			"topic": "election",
+			"tone": "favorable",
+			"text": "{subject} : la consécration d’un travail de terrain"
+		},
+		{
+			"id": "headline.election_favorable_b40_31",
+			"topic": "election",
+			"tone": "favorable",
+			"details": ["won"],
+			"text": "{subject} : un succès qui ne doit rien au hasard"
+		},
+		{
+			"id": "headline.election_favorable_b40_32",
+			"topic": "election",
+			"tone": "favorable",
+			"details": ["won"],
+			"text": "{subject} : le pari réussi, les adversaires en quête d’explications"
+		},
+		{
+			"id": "headline.election_favorable_b40_33",
+			"topic": "election",
+			"tone": "favorable",
+			"details": ["won"],
+			"kinds": ["popular"],
+			"text": "{subject} : au QG, champagne tiède et larmes sincères"
+		},
+		{
+			"id": "headline.election_neutral_b40_34",
+			"topic": "election",
+			"tone": "neutral",
+			"details": ["won"],
+			"text": "{subject} : la victoire, et déjà l’heure des comptes"
+		},
+		{
+			"id": "headline.election_neutral_b40_35",
+			"topic": "election",
+			"tone": "neutral",
+			"details": ["won"],
+			"text": "{subject} : la victoire acquise, la question du cumul posée"
+		},
+		{
+			"id": "headline.election_critical_b40_36",
+			"topic": "election",
+			"tone": "critical",
+			"details": ["won"],
+			"text": "{subject} : une victoire à la Pyrrhus, selon l’opposition"
+		},
+		{
+			"id": "headline.election_critical_b40_37",
+			"topic": "election",
+			"tone": "critical",
+			"details": ["won"],
+			"kinds": ["satirical"],
+			"text": "{subject} : une victoire portée par une minorité de la majorité des inscrits"
+		},
+		{
+			"id": "headline.election_critical_b40_38",
+			"topic": "election",
+			"tone": "critical",
+			"details": ["won"],
+			"kinds": ["reference"],
+			"text": "{subject} : la victoire, sans enthousiasme ni affluence"
+		},
+		{
+			"id": "headline.election_neutral_b40_39",
+			"topic": "election",
+			"tone": "neutral",
+			"details": ["lost"],
+			"text": "{subject} : la défaite, et une soirée à refaire les calculs"
+		},
+		{
+			"id": "headline.election_neutral_b40_40",
+			"topic": "election",
+			"tone": "neutral",
+			"details": ["lost"],
+			"text": "{subject} : « Les électeurs ont parlé, nous les avons entendus »"
+		},
+		{
+			"id": "headline.election_favorable_b40_41",
+			"topic": "election",
+			"tone": "favorable",
+			"details": ["lost"],
+			"text": "{subject} : une défaite qui prépare la prochaine"
+		},
+		{
+			"id": "headline.election_favorable_b40_42",
+			"topic": "election",
+			"tone": "favorable",
+			"details": ["lost"],
+			"kinds": ["regional"],
+			"text": "{subject} : la défaite, mais un score record dans la commune natale"
+		},
+		{
+			"id": "headline.election_critical_b40_43",
+			"topic": "election",
+			"tone": "critical",
+			"details": ["lost"],
+			"text": "{subject} : la fin d’un cycle, disent les politologues"
+		},
+		{
+			"id": "headline.election_critical_b40_44",
+			"topic": "election",
+			"tone": "critical",
+			"details": ["lost"],
+			"text": "{subject} : la défaite, les affiches restent"
+		},
+		{
+			"id": "headline.election_critical_b40_45",
+			"topic": "election",
+			"tone": "critical",
+			"details": ["lost"],
+			"kinds": ["satirical"],
+			"text": "{subject} : un score à faire réfléchir, puis à oublier"
+		},
+		{
+			"id": "headline.election_critical_b40_46",
+			"topic": "election",
+			"tone": "critical",
+			"details": ["lost"],
+			"kinds": ["news_channel"],
+			"text": "{subject} : nos experts expliquent la défaite pendant quatre heures"
+		},
+		{
+			"id": "headline.promise_favorable_b40_47",
+			"topic": "promise",
+			"tone": "favorable",
+			"details": ["kept"],
+			"text": "« {subject} » : une promesse tenue, et même en avance"
+		},
+		{
+			"id": "headline.promise_favorable_b40_48",
+			"topic": "promise",
+			"tone": "favorable",
+			"details": ["kept"],
+			"text": "« {subject} » : le chantier livré, la plaque déjà posée"
+		},
+		{
+			"id": "headline.promise_favorable_b40_49",
+			"topic": "promise",
+			"tone": "favorable",
+			"details": ["kept"],
+			"kinds": ["regional"],
+			"text": "« {subject} » : ce que disait le tract, la commune le voit"
+		},
+		{
+			"id": "headline.promise_neutral_b40_50",
+			"topic": "promise",
+			"tone": "neutral",
+			"details": ["kept"],
+			"text": "« {subject} » : mission accomplie, budget à vérifier"
+		},
+		{
+			"id": "headline.promise_critical_b40_51",
+			"topic": "promise",
+			"tone": "critical",
+			"details": ["kept"],
+			"text": "« {subject} » : tenue, mais à quel prix pour les contribuables ?"
+		},
+		{
+			"id": "headline.promise_neutral_b40_52",
+			"topic": "promise",
+			"tone": "neutral",
+			"details": ["partial"],
+			"text": "« {subject} » : à moitié fait, à moitié promis de nouveau"
+		},
+		{
+			"id": "headline.promise_favorable_b40_53",
+			"topic": "promise",
+			"tone": "favorable",
+			"details": ["partial"],
+			"text": "« {subject} » : un premier jalon franchi, et salué"
+		},
+		{
+			"id": "headline.promise_critical_b40_54",
+			"topic": "promise",
+			"tone": "critical",
+			"details": ["partial"],
+			"text": "« {subject} » : le demi-tour, à mi-parcours"
+		},
+		{
+			"id": "headline.promise_critical_b40_55",
+			"topic": "promise",
+			"tone": "critical",
+			"details": ["abandoned"],
+			"text": "« {subject} » : la promesse enterrée sans fleurs ni couronnes"
+		},
+		{
+			"id": "headline.promise_critical_b40_56",
+			"topic": "promise",
+			"tone": "critical",
+			"details": ["abandoned"],
+			"kinds": ["popular"],
+			"text": "« {subject} » : promis, juré, oublié"
+		},
+		{
+			"id": "headline.promise_neutral_b40_57",
+			"topic": "promise",
+			"tone": "neutral",
+			"details": ["abandoned"],
+			"text": "« {subject} » : le projet remisé, « pour l’instant »"
+		},
+		{
+			"id": "headline.promise_favorable_b40_58",
+			"topic": "promise",
+			"tone": "favorable",
+			"details": ["abandoned"],
+			"kinds": ["reference"],
+			"text": "« {subject} » : un renoncement lucide, salué par les comptables"
+		},
+		{
+			"id": "headline.promise_neutral_b40_59",
+			"topic": "promise",
+			"tone": "neutral",
+			"text": "« {subject} » : le dossier suit son cours, à son rythme"
+		},
+		{
+			"id": "headline.promise_critical_b40_60",
+			"topic": "promise",
+			"tone": "critical",
+			"text": "« {subject} » : l’opposition tient le décompte des jours"
+		},
+		{
+			"id": "headline.promise_favorable_b40_61",
+			"topic": "promise",
+			"tone": "favorable",
+			"text": "« {subject} » : les premiers effets se font sentir"
+		},
+		{
+			"id": "headline.justice_critical_b40_62",
+			"topic": "justice",
+			"tone": "critical",
+			"details": ["revealed"],
+			"text": "Affaire de {subject} : le parquet élargit son enquête"
+		},
+		{
+			"id": "headline.justice_neutral_b40_63",
+			"topic": "justice",
+			"tone": "neutral",
+			"details": ["revealed"],
+			"text": "Affaire de {subject} : la défense dénonce des fuites dans la presse"
+		},
+		{
+			"id": "headline.justice_favorable_b40_64",
+			"topic": "justice",
+			"tone": "favorable",
+			"details": ["revealed"],
+			"text": "Affaire de {subject} : « une instrumentalisation grossière », selon les proches"
+		},
+		{
+			"id": "headline.justice_critical_b40_65",
+			"topic": "justice",
+			"tone": "critical",
+			"details": ["indicted"],
+			"text": "Affaire de {subject} : l’entourage se tait, les dossiers parlent"
+		},
+		{
+			"id": "headline.justice_neutral_b40_66",
+			"topic": "justice",
+			"tone": "neutral",
+			"details": ["indicted"],
+			"text": "Affaire de {subject} : le juge d’instruction fixe une nouvelle audition"
+		},
+		{
+			"id": "headline.justice_critical_b40_67",
+			"topic": "justice",
+			"tone": "critical",
+			"details": ["convicted"],
+			"text": "Affaire de {subject} : la sanction tombe, la carrière tremble"
+		},
+		{
+			"id": "headline.justice_favorable_b40_68",
+			"topic": "justice",
+			"tone": "favorable",
+			"details": ["acquitted"],
+			"text": "Affaire de {subject} : la relaxe, et un soupir de soulagement à la mairie"
+		},
+		{
+			"id": "headline.justice_neutral_b40_69",
+			"topic": "justice",
+			"tone": "neutral",
+			"details": ["dismissed"],
+			"text": "Affaire de {subject} : classement sans suite, le dossier rejoint les archives"
+		},
+		{
+			"id": "headline.justice_critical_b40_70",
+			"topic": "justice",
+			"tone": "critical",
+			"details": ["appealed"],
+			"kinds": ["satirical"],
+			"text": "Affaire de {subject} : l’appel, l’art de gagner deux ans de plus"
+		},
+		{
+			"id": "headline.justice_neutral_b40_71",
+			"topic": "justice",
+			"tone": "neutral",
+			"details": ["appealed"],
+			"text": "Affaire de {subject} : rendez-vous devant la cour d’appel au printemps"
+		},
+		{
+			"id": "headline.lifestyle_critical_b40_72",
+			"topic": "lifestyle",
+			"tone": "critical",
+			"text": "Train de vie : un appartement de fonction qui a vue sur la mer"
+		},
+		{
+			"id": "headline.lifestyle_critical_b40_73",
+			"topic": "lifestyle",
+			"tone": "critical",
+			"kinds": ["popular"],
+			"text": "Grands restaurants et petites factures : enquête sur des notes de frais"
+		},
+		{
+			"id": "headline.lifestyle_neutral_b40_74",
+			"topic": "lifestyle",
+			"tone": "neutral",
+			"text": "Train de vie : une maison de campagne, « pour se ressourcer »"
+		},
+		{
+			"id": "headline.lifestyle_neutral_b40_75",
+			"topic": "lifestyle",
+			"tone": "neutral",
+			"text": "Patrimoine : la déclaration publiée, les voisins comparent"
+		},
+		{
+			"id": "headline.lifestyle_favorable_b40_76",
+			"topic": "lifestyle",
+			"tone": "favorable",
+			"text": "Art de vivre : une personnalité politique qui cuisine elle-même"
+		},
+		{
+			"id": "headline.lifestyle_favorable_b40_77",
+			"topic": "lifestyle",
+			"tone": "favorable",
+			"kinds": ["regional"],
+			"text": "Week-end : randonnée, marché et zéro réunion, promet l’entourage"
+		},
+		{
+			"id": "headline.ownership_critical_b40_78",
+			"topic": "ownership",
+			"tone": "critical",
+			"text": "{subject} : la nouvelle ligne éditoriale ressemble à un programme"
+		},
+		{
+			"id": "headline.ownership_neutral_b40_79",
+			"topic": "ownership",
+			"tone": "neutral",
+			"text": "{subject} : nouveau propriétaire, nouveaux bureaux, mêmes mots croisés"
+		},
+		{
+			"id": "headline.ownership_favorable_b40_80",
+			"topic": "ownership",
+			"tone": "favorable",
+			"kinds": ["regional"],
+			"text": "{subject} : le titre sauvé, les abonnés rassurés"
+		},
+		{
+			"id": "headline.ownership_critical_b40_81",
+			"topic": "ownership",
+			"tone": "critical",
+			"kinds": ["reference"],
+			"text": "{subject} : le rachat par un élu, une première qui n’en est pas une"
+		},
+		{
+			"id": "headline.ambient_neutral_b40_82",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "Fête des associations : record de stands, record de flyers jetés à la sortie"
+		},
+		{
+			"id": "headline.ambient_neutral_b40_83",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "La commission des économies se réunit dans un hôtel quatre étoiles"
+		},
+		{
+			"id": "headline.ambient_neutral_b40_84",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "Concours de la meilleure galette des élus : le jury s’abstient"
+		},
+		{
+			"id": "headline.ambient_neutral_b40_85",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "Rentrée politique : trois universités d’été, quatre petites phrases, zéro idée neuve"
+		},
+		{
+			"id": "headline.ambient_neutral_b40_86",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "Un maire inaugure le panneau annonçant l’inauguration d’un gymnase"
+		},
+		{
+			"id": "headline.ambient_neutral_b40_87",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "Sondage : les Français préfèrent les élus qui ressemblent à leurs voisins, sauf à leurs voisins"
+		},
+		{
+			"id": "headline.ambient_neutral_b40_88",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "Congrès des maires : la motion sur la simplification fait dix-huit pages"
+		},
+		{
+			"id": "headline.ambient_neutral_b40_89",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "Vœux à la presse : petits fours, grandes ambitions et micro qui grésille"
+		},
+		{
+			"id": "headline.ambient_neutral_b40_90",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "Commémoration : le discours dure plus longtemps que la minute de silence"
+		},
+		{
+			"id": "headline.ambient_neutral_b40_91",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "Une ville vote une charte du bien-vivre, adoptée après six heures de débats houleux"
+		},
+		{
+			"id": "headline.ambient_neutral_b40_92",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "Le Sénat débat de la sieste au travail, en séance de l’après-midi"
+		},
+		{
+			"id": "headline.ambient_neutral_b40_93",
+			"topic": "ambient",
+			"tone": "neutral",
+			"text": "Remaniement : un ministre apprend sa nomination par la radio de sa voiture"
+		},
+		{
+			"id": "headline.ambient_neutral_b40_94",
+			"topic": "ambient",
+			"tone": "neutral",
+			"fromYear": 2011,
+			"text": "Élus et réseaux sociaux : un conseiller général publie par erreur sa liste de courses"
+		},
+		{
+			"id": "headline.ambient_neutral_b40_95",
+			"topic": "ambient",
+			"tone": "neutral",
+			"fromYear": 2020,
+			"text": "Visioconférence : un conseil municipal entier découvre la fonction « couper le micro »"
 		}
 	],
 	"balance": {

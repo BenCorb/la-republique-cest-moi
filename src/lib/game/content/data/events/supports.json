@@ -101,7 +101,7 @@
 			"text": "À la réunion de section, les militants comptent les affiches qu’ils ont collées pour vous et vos visites. Le second chiffre est nettement plus court.",
 			"blocking": true,
 			"trigger": "random",
-			"weight": 3,
+			"weight": 4,
 			"priority": 5,
 			"cooldownTurns": 16,
 			"unique": false,

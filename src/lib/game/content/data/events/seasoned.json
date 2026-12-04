@@ -1,0 +1,2848 @@
+{
+	"events": [
+		{
+			"id": "seasoned.memoir_offer",
+			"category": "career",
+			"title": "Un éditeur veut votre livre",
+			"text": "Une maison d’édition parisienne vous propose d’écrire « votre vision de la France », en deux cent cinquante pages. L’éditrice a déjà le titre ; il ne manque que le livre.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 16,
+			"unique": true,
+			"when": {
+				"op": "all",
+				"conditions": [
+					{
+						"op": "gte",
+						"stat": "resources.influence",
+						"value": 35
+					},
+					{
+						"op": "gte",
+						"stat": "player.mandatesHeld",
+						"value": 2
+					}
+				]
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "write",
+					"label": "L’écrire vous-même, la nuit",
+					"hints": ["Un livre qui vous ressemble", "Des nuits courtes pendant six mois"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 5
+						},
+						{
+							"op": "addResourceRandom",
+							"resource": "influence",
+							"min": 2,
+							"max": 8
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 3
+						}
+					],
+					"outcome": [
+						"Six mois de nuits blanches et un chapitre entier sur votre grand-père. Les critiques saluent « une plume » ; votre agenda, lui, ne s’en est pas remis."
+					]
+				},
+				{
+					"id": "ghost",
+					"label": "Confier la plume à un nègre littéraire",
+					"hints": ["Un livre sans effort", "Le style sera celui d’un autre"],
+					"costs": [
+						{
+							"resource": "personalCashCents",
+							"amount": 800000
+						}
+					],
+					"effects": [
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": 4
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 2
+						}
+					],
+					"outcome": [
+						"Le livre sort à la date prévue. En dédicace, un lecteur vous cite une phrase que vous découvrez avec intérêt."
+					]
+				},
+				{
+					"id": "decline",
+					"label": "Décliner : vous écrirez plus tard",
+					"hints": ["Rien ne change"],
+					"costs": [],
+					"effects": []
+				}
+			]
+		},
+		{
+			"id": "seasoned.legion_honour",
+			"category": "career",
+			"title": "La Légion d’honneur",
+			"text": "Votre nom figure sur la promotion du 14 juillet, « pour services rendus à la collectivité ». La préfecture propose une cérémonie ; une partie de vos électeurs propose de vous rappeler d’où vous venez.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 16,
+			"unique": true,
+			"when": {
+				"op": "all",
+				"conditions": [
+					{
+						"op": "gte",
+						"stat": "player.mandatesHeld",
+						"value": 3
+					},
+					{
+						"op": "gte",
+						"stat": "player.age",
+						"value": 50
+					}
+				]
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "ceremony",
+					"label": "Accepter, avec une vraie cérémonie",
+					"hints": ["L’appareil apprécie les rubans", "Les classes populaires moins"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": 2
+						},
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": -1
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 2
+						}
+					],
+					"outcome": [
+						"Un salon de la préfecture, un discours ému et une médaille épinglée un peu de travers. La photo fait la une du quotidien local."
+					]
+				},
+				{
+					"id": "refuse",
+					"label": "Refuser publiquement",
+					"hints": ["Un geste qui marque", "Le parti trouvera cela démagogique"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": 2
+						},
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": -2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 3
+						}
+					],
+					"outcome": [
+						"« Les honneurs, je les laisse à ceux qui les cherchent. » La formule plaît au marché, beaucoup moins au siège du parti."
+					]
+				}
+			]
+		},
+		{
+			"id": "seasoned.young_admirer",
+			"category": "career",
+			"title": "Un jeune loup vous cite en exemple",
+			"text": "Un militant de vingt-quatre ans, brillant et pressé, explique à la presse qu’il « veut faire la même carrière que vous, en plus vite ». Il attend manifestement un signe de votre part.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 16,
+			"unique": false,
+			"when": {
+				"op": "gte",
+				"stat": "player.mandatesHeld",
+				"value": 2
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "mentor",
+					"label": "Le prendre sous votre aile",
+					"hints": ["Une relève qui vous doit tout", "Il apprendra aussi vos méthodes"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.activists",
+							"value": 2
+						},
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": 1
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 1
+						}
+					],
+					"outcome": [
+						"Il vous suit partout, prend des notes et commence à finir vos phrases. C’est flatteur, puis un peu inquiétant."
+					]
+				},
+				{
+					"id": "distance",
+					"label": "Garder vos distances",
+					"hints": ["Pas de dauphin, pas de rival"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": -1
+						}
+					],
+					"outcome": [
+						"Vous lui souhaitez « bonne route » avec un sourire poli. Il cite désormais quelqu’un d’autre en exemple."
+					]
+				}
+			]
+		},
+		{
+			"id": "seasoned.cumul_question",
+			"category": "press",
+			"title": "La question du cumul",
+			"text": "Un hebdomadaire publie le palmarès des élus qui cumulent les fonctions. Vous y figurez en bonne place, avec une photo prise à l’aéroport et un calcul de vos indemnités.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 16,
+			"unique": false,
+			"when": {
+				"op": "gte",
+				"stat": "player.mandates",
+				"value": 2
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "defend",
+					"label": "Défendre le cumul : « un ancrage local »",
+					"hints": ["L’appareil vous soutient", "Les classes moyennes grincent"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": 1
+						},
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": -2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 2
+						}
+					],
+					"outcome": [
+						"« Un élu hors-sol ne sert à rien. » L’argument porte au congrès des maires, moins dans le courrier des lecteurs."
+					]
+				},
+				{
+					"id": "promise",
+					"label": "Promettre de « réfléchir à la suite »",
+					"hints": ["Une réponse qui apaise", "Personne n’y croit vraiment"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": 1
+						},
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": -1
+						}
+					],
+					"outcome": [
+						"Vous réfléchirez, c’est promis. La presse note la formule et se promet de vous la rappeler."
+					]
+				}
+			]
+		},
+		{
+			"id": "seasoned.anniversary",
+			"category": "career",
+			"title": "Vingt ans de vie publique",
+			"text": "Votre premier mandat date d’il y a vingt ans, à quelques semaines près. La section propose une grande soirée ; votre famille, un dîner où personne ne parlerait de politique.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 16,
+			"unique": true,
+			"when": {
+				"op": "all",
+				"conditions": [
+					{
+						"op": "gte",
+						"stat": "player.age",
+						"value": 45
+					},
+					{
+						"op": "gte",
+						"stat": "player.mandatesHeld",
+						"value": 3
+					}
+				]
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "party",
+					"label": "Une grande soirée avec les militants",
+					"hints": ["Les fidèles réunis", "Une facture conséquente"],
+					"costs": [
+						{
+							"resource": "politicalBudgetCents",
+							"amount": 300000
+						}
+					],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.activists",
+							"value": 3
+						},
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": 1
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": -2
+						}
+					],
+					"outcome": [
+						"Un diaporama, des photos de vous avec des cheveux, et trois discours qui exagèrent tous un peu. Vous êtes {ému|émue} malgré vous."
+					]
+				},
+				{
+					"id": "family",
+					"label": "Un dîner en famille, téléphone éteint",
+					"hints": ["Une soirée pour soi"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": -4
+						}
+					],
+					"outcome": [
+						"Vous tenez trois heures sans regarder votre téléphone, un record. Personne ne mentionne la politique, sauf vous, deux fois."
+					]
+				}
+			]
+		},
+		{
+			"id": "seasoned.doctor_warning",
+			"category": "personal",
+			"title": "Votre médecin hausse le ton",
+			"text": "Tension, sommeil, café : votre médecin vous montre les chiffres et vous demande si vous comptez « finir la carrière ou la carrière vous finir ». Elle n’attend pas de réponse spirituelle.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 24,
+			"unique": false,
+			"when": {
+				"op": "all",
+				"conditions": [
+					{
+						"op": "gte",
+						"stat": "player.stress",
+						"value": 70
+					},
+					{
+						"op": "gte",
+						"stat": "player.mandatesHeld",
+						"value": 2
+					}
+				]
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "slow",
+					"label": "Alléger l’agenda pendant un trimestre",
+					"hints": ["Le corps vous remercie", "Quelques absences remarquées"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": -8
+						},
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": -2
+						}
+					],
+					"outcome": [
+						"Vous annulez dix déplacements et découvrez que le monde continue de tourner. C’est presque vexant."
+					]
+				},
+				{
+					"id": "ignore",
+					"label": "Promettre et ne rien changer",
+					"hints": ["Rien ne change", "La santé, si"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addStat",
+							"stat": "player.health",
+							"value": -3
+						}
+					],
+					"outcome": [
+						"Vous promettez de vous ménager « après la prochaine échéance ». Il y a toujours une prochaine échéance."
+					]
+				}
+			]
+		},
+		{
+			"id": "seasoned.mentor_funeral",
+			"category": "career",
+			"title": "La disparition de votre mentor",
+			"text": "L’élu qui vous a fait entrer en politique est mort à quatre-vingt-sept ans. La famille vous demande de prononcer l’éloge funèbre ; la moitié de la classe politique locale sera dans l’église.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 16,
+			"unique": true,
+			"when": {
+				"op": "all",
+				"conditions": [
+					{
+						"op": "gte",
+						"stat": "player.mandatesHeld",
+						"value": 2
+					},
+					{
+						"op": "gte",
+						"stat": "player.age",
+						"value": 40
+					}
+				]
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "eulogy",
+					"label": "Prononcer l’éloge funèbre",
+					"hints": ["Un moment qui compte", "Une émotion difficile à tenir"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": 2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 2
+						}
+					],
+					"outcome": [
+						"Vous racontez sa première campagne, sa mauvaise foi légendaire et sa générosité. On rit, on pleure ; on retiendra votre discours."
+					]
+				},
+				{
+					"id": "discreet",
+					"label": "Assister discrètement au fond de l’église",
+					"hints": ["Un adieu sincère, sans calcul"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": -1
+						}
+					],
+					"outcome": [
+						"Vous restez au dernier rang. Sa veuve vient vous serrer la main à la sortie : « Il parlait souvent de vous. »"
+					]
+				}
+			]
+		},
+		{
+			"id": "seasoned.unauthorised_biography",
+			"category": "press",
+			"title": "Une biographie non autorisée",
+			"text": "Un journaliste publie votre biographie, sans vous avoir {rencontré|rencontrée}. Trois chapitres sont exacts, deux sont flatteurs et un seul est vraiment embarrassant ; c’est celui que tout le monde lit.",
+			"blocking": false,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 20,
+			"unique": true,
+			"when": {
+				"op": "gte",
+				"stat": "resources.influence",
+				"value": 45
+			},
+			"actors": [],
+			"effects": [
+				{
+					"op": "addStat",
+					"stat": "player.exposure",
+					"value": 4
+				},
+				{
+					"op": "addResourceRandom",
+					"resource": "influence",
+					"min": -3,
+					"max": 3
+				},
+				{
+					"op": "addStat",
+					"stat": "player.stress",
+					"value": 2
+				}
+			]
+		},
+		{
+			"id": "seasoned.think_tank",
+			"category": "career",
+			"title": "Fonder un cercle de réflexion",
+			"text": "Des universitaires et deux chefs d’entreprise vous proposent de fonder un cercle de réflexion à votre nom. Ils ont déjà le logo, un local et l’idée d’un colloque annuel.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 16,
+			"unique": true,
+			"when": {
+				"op": "gte",
+				"stat": "resources.influence",
+				"value": 40
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "found",
+					"label": "Fonder le cercle et le financer",
+					"hints": ["Des idées et des réseaux", "Un budget à trouver chaque année"],
+					"costs": [
+						{
+							"resource": "politicalBudgetCents",
+							"amount": 500000
+						}
+					],
+					"effects": [
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": 4
+						},
+						{
+							"op": "addSupport",
+							"group": "support.business",
+							"value": 1
+						}
+					],
+					"outcome": [
+						"Le premier colloque réunit cent cinquante personnes et un ancien ministre. Les notes du cercle sont citées, parfois même lues."
+					]
+				},
+				{
+					"id": "name",
+					"label": "Prêter votre nom, sans plus",
+					"hints": ["Peu d’efforts", "Peu d’effet"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": 1
+						}
+					],
+					"outcome": [
+						"Votre nom figure en haut du papier à en-tête. Vous découvrez les positions du cercle en lisant la presse."
+					]
+				},
+				{
+					"id": "decline",
+					"label": "Décliner",
+					"hints": ["Rien ne change"],
+					"costs": [],
+					"effects": []
+				}
+			]
+		},
+		{
+			"id": "seasoned.puppet",
+			"category": "press",
+			"title": "Vous avez votre marionnette",
+			"text": "L’émission satirique du soir vous a fabriqué une marionnette : un gros nez, une voix nasillarde et une obsession pour les ronds-points. C’est un honneur, paraît-il.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 16,
+			"unique": true,
+			"when": {
+				"op": "gte",
+				"stat": "resources.influence",
+				"value": 50
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "laugh",
+					"label": "En rire, et le dire",
+					"hints": ["Un capital sympathie", "La caricature vous colle à la peau"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 3
+						},
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": 1
+						}
+					],
+					"outcome": [
+						"Vous posez à côté de votre double en latex. Les gens trouvent que vous avez de l’humour ; ils trouvent aussi la ressemblance frappante."
+					]
+				},
+				{
+					"id": "complain",
+					"label": "Faire savoir que vous n’appréciez pas",
+					"hints": ["Encore plus de visibilité", "Pas la bonne"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 5
+						},
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": -2
+						}
+					],
+					"outcome": [
+						"Votre lettre de protestation est lue à l’antenne par votre marionnette. Le sketch bat des records."
+					]
+				}
+			]
+		},
+		{
+			"id": "seasoned.presidential_poll",
+			"category": "press",
+			"title": "Un sondage vous place parmi les « présidentiables »",
+			"text": "Un institut a ajouté votre nom à la liste des personnalités testées pour la présidentielle. Vous êtes septième, à égalité avec un animateur de télévision, mais vous y êtes.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 24,
+			"unique": false,
+			"when": {
+				"op": "all",
+				"conditions": [
+					{
+						"op": "gte",
+						"stat": "player.popularity",
+						"value": 60
+					},
+					{
+						"op": "gte",
+						"stat": "resources.influence",
+						"value": 50
+					}
+				]
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "deny",
+					"label": "« Ce n’est pas le sujet »",
+					"hints": ["Le parti apprécie la loyauté"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": 2
+						}
+					],
+					"outcome": [
+						"Vous répétez que « ce n’est pas le sujet » onze fois en une semaine. Personne ne vous croit, ce qui est déjà une forme de réussite."
+					]
+				},
+				{
+					"id": "tease",
+					"label": "Laisser planer le doute",
+					"hints": ["Une attention nouvelle", "Le parti se crispe"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 4
+						},
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": 3
+						},
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": -2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 2
+						}
+					],
+					"outcome": [
+						"« Chaque chose en son temps. » Les rédactions en concluent que le temps est venu ; le chef du parti, qu’il faut vous surveiller."
+					]
+				}
+			]
+		},
+		{
+			"id": "seasoned.mayor_another_term",
+			"category": "career",
+			"title": "Encore un mandat ?",
+			"text": "Au conseil, on commence à se demander si vous vous représenterez. Vos adjoints font semblant de ne pas y penser ; l’un d’eux y pense très fort.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 5,
+			"priority": 0,
+			"cooldownTurns": 24,
+			"unique": false,
+			"when": {
+				"op": "all",
+				"conditions": [
+					{
+						"op": "holdsMandate",
+						"mandate": "mandate.mayor"
+					},
+					{
+						"op": "gte",
+						"stat": "player.age",
+						"value": 50
+					}
+				]
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "run",
+					"label": "Annoncer que vous serez {candidat|candidate}",
+					"hints": ["Les ambitions se rangent", "Certains trouvent que ça suffit"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": 1
+						},
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": -1
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 2
+						}
+					],
+					"outcome": [
+						"« Tant que la santé et les habitants le voudront. » Votre premier adjoint applaudit le premier, un peu trop fort."
+					]
+				},
+				{
+					"id": "heir",
+					"label": "Laisser entendre qu’il faudra préparer la relève",
+					"hints": ["Les militants respirent", "Votre autorité s’érode"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.activists",
+							"value": 2
+						},
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": -1
+						}
+					],
+					"outcome": [
+						"La phrase est prudente, mais tout le monde l’a entendue. Les candidatures à votre succession commencent à se préparer en silence."
+					]
+				}
+			]
+		},
+		{
+			"id": "seasoned.mayor_old_project",
+			"category": "career",
+			"title": "Votre grand projet vieillit mal",
+			"text": "La médiathèque inaugurée lors de votre premier mandat fuit, chauffe mal et ferme à 17 h. L’opposition parle de « monument à l’ego » ; les lecteurs parlent surtout des seaux.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 16,
+			"unique": false,
+			"when": {
+				"op": "all",
+				"conditions": [
+					{
+						"op": "holdsMandate",
+						"mandate": "mandate.mayor"
+					},
+					{
+						"op": "gte",
+						"stat": "player.mandatesHeld",
+						"value": 2
+					}
+				]
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "renovate",
+					"label": "Lancer une rénovation complète",
+					"hints": ["Un équipement sauvé", "Une facture salée"],
+					"costs": [
+						{
+							"resource": "politicalBudgetCents",
+							"amount": 1500000
+						}
+					],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": 2
+						}
+					],
+					"outcome": [
+						"Des échafaudages, un an de travaux et une réouverture en fanfare. Vous coupez le ruban pour la deuxième fois."
+					]
+				},
+				{
+					"id": "blame",
+					"label": "Mettre en cause l’entreprise qui l’a construite",
+					"hints": ["Un coupable désigné", "Une procédure longue"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": 1
+						},
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": -1
+						}
+					],
+					"outcome": [
+						"L’entreprise a fait faillite il y a six ans. L’avocat de la ville parle d’un dossier « intéressant »."
+					]
+				},
+				{
+					"id": "sell",
+					"label": "Vendre le bâtiment à un promoteur",
+					"hints": ["Des recettes immédiates", "Les habitants n’oublieront pas"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addResource",
+							"resource": "politicalBudgetCents",
+							"value": 1000000
+						},
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": -2
+						},
+						{
+							"op": "addSupport",
+							"group": "support.business",
+							"value": 1
+						}
+					],
+					"outcome": [
+						"La médiathèque deviendra des lofts. Les livres partent dans une salle paroissiale ; la colère, dans le courrier des lecteurs."
+					]
+				}
+			]
+		},
+		{
+			"id": "seasoned.mayor_twin_trip",
+			"category": "career",
+			"title": "L’invitation de la ville jumelle",
+			"text": "La ville jumelle fête les trente ans de l’amitié entre vos communes et invite une délégation pour une semaine. Le programme prévoit deux visites d’usine et cinq banquets.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 24,
+			"unique": false,
+			"when": {
+				"op": "holdsMandate",
+				"mandate": "mandate.mayor"
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "go",
+					"label": "Conduire la délégation",
+					"hints": ["Une semaine de répit", "L’opposition parlera de voyage d’agrément"],
+					"costs": [
+						{
+							"resource": "politicalBudgetCents",
+							"amount": 400000
+						}
+					],
+					"effects": [
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": -3
+						},
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": -1
+						}
+					],
+					"outcome": [
+						"Une fanfare à l’aéroport, des discours traduits à moitié et une amitié renouvelée pour trente ans. Vous rentrez avec quatre kilos de plus."
+					]
+				},
+				{
+					"id": "send",
+					"label": "Envoyer votre premier adjoint",
+					"hints": ["Un adjoint reconnaissant"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": 1
+						}
+					],
+					"outcome": [
+						"Votre adjoint revient ravi, avec une photo de lui à côté du maire jumeau. Il l’encadre dans son bureau."
+					]
+				}
+			]
+		},
+		{
+			"id": "seasoned.mayor_heatwave",
+			"category": "career",
+			"title": "Canicule sur la commune",
+			"text": "Trente-neuf degrés à l’ombre, des personnes âgées seules dans les étages et une fontaine publique en panne depuis mai. Le préfet demande aux maires de « prendre leurs responsabilités ».",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 6,
+			"priority": 0,
+			"cooldownTurns": 12,
+			"unique": false,
+			"when": {
+				"op": "all",
+				"conditions": [
+					{
+						"op": "holdsMandate",
+						"mandate": "mandate.mayor"
+					},
+					{
+						"op": "eq",
+						"stat": "calendar.quarter",
+						"value": 3
+					}
+				]
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "rooms",
+					"label": "Ouvrir des salles rafraîchies et des navettes",
+					"hints": ["Les habitants protégés", "Un coût imprévu"],
+					"costs": [
+						{
+							"resource": "politicalBudgetCents",
+							"amount": 300000
+						}
+					],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": 2
+						},
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": 1
+						}
+					],
+					"outcome": [
+						"Le gymnase devient salon climatisé, avec jeux de cartes et orangeade. Une habitante de quatre-vingt-quinze ans vous remercie d’avoir « enfin fait quelque chose d’utile »."
+					]
+				},
+				{
+					"id": "calls",
+					"label": "Appeler vous-même les personnes fragiles",
+					"hints": ["Une attention qui touche", "Des journées épuisantes"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": 2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 3
+						}
+					],
+					"outcome": [
+						"Deux cents appels en trois jours. Vous connaissez désormais tous les chats de la résidence des Glycines."
+					]
+				}
+			]
+		},
+		{
+			"id": "seasoned.mayor_class_closure",
+			"category": "career",
+			"title": "Une classe menacée de fermeture",
+			"text": "L’inspection académique annonce la fermeture d’une classe à l’école du centre. Les parents occupent la cour avec des banderoles et vous attendent au portail.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 16,
+			"unique": false,
+			"when": {
+				"op": "holdsMandate",
+				"mandate": "mandate.mayor"
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "occupy",
+					"label": "Rejoindre les parents avec l’écharpe",
+					"hints": ["Les familles vous suivent", "Le rectorat se braque"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": 2
+						},
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": -1
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 3
+						}
+					],
+					"outcome": [
+						"Vous dormez une nuit dans la classe, sur un matelas de gymnastique. La photo fait le tour du département ; la classe est sauvée pour un an."
+					]
+				},
+				{
+					"id": "negotiate",
+					"label": "Négocier discrètement avec l’inspection",
+					"hints": ["Une solution possible", "Personne ne le saura"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": 1
+						},
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": -1
+						}
+					],
+					"outcome": [
+						"Un regroupement avec l’école voisine, un bus scolaire en plus. Les parents trouvent que vous auriez pu crier un peu."
+					]
+				}
+			]
+		},
+		{
+			"id": "seasoned.mayor_wedding_record",
+			"category": "career",
+			"title": "Record de mariages en mairie",
+			"text": "La commune a célébré cette année son record de mariages, dont trois que vous avez présidés en personne. Les couples vous invitent désormais aux baptêmes.",
+			"blocking": false,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 20,
+			"unique": false,
+			"when": {
+				"op": "holdsMandate",
+				"mandate": "mandate.mayor"
+			},
+			"actors": [],
+			"effects": [
+				{
+					"op": "addSupport",
+					"group": "support.middle_class",
+					"value": 1
+				}
+			]
+		},
+		{
+			"id": "seasoned.mayor_merger",
+			"category": "career",
+			"title": "La commune voisine propose de fusionner",
+			"text": "Le maire de la commune voisine propose une « commune nouvelle » : plus de dotations, un seul conseil et un nom à inventer. Chez vous, on tient beaucoup au nom actuel.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 16,
+			"unique": true,
+			"when": {
+				"op": "all",
+				"conditions": [
+					{
+						"op": "holdsMandate",
+						"mandate": "mandate.mayor"
+					},
+					{
+						"op": "gte",
+						"stat": "player.mandatesHeld",
+						"value": 2
+					}
+				]
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "study",
+					"label": "Accepter d’étudier la fusion",
+					"hints": ["Des économies promises", "Les anciens s’inquiètent"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.business",
+							"value": 1
+						},
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": -1
+						},
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": 2
+						}
+					],
+					"outcome": [
+						"Un cabinet de conseil propose quatre noms ; le plus consensuel ne veut rien dire. L’étude durera deux ans."
+					]
+				},
+				{
+					"id": "refuse",
+					"label": "Refuser : « On ne vend pas un clocher »",
+					"hints": ["Les habitants applaudissent"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": 2
+						}
+					],
+					"outcome": [
+						"Votre formule est peinte sur une banderole au marché. Le maire voisin vous souhaite « bon courage avec vos dotations »."
+					]
+				}
+			]
+		},
+		{
+			"id": "seasoned.mayor_wolf",
+			"category": "career",
+			"title": "Le loup est revenu",
+			"text": "Trois brebis tuées sur les hauteurs de la commune. Les éleveurs réclament des tirs, les associations rappellent que l’espèce est protégée, et tout le monde vous demande de choisir.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 16,
+			"unique": true,
+			"when": {
+				"op": "holdsMandate",
+				"mandate": "mandate.mayor"
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "farmers",
+					"label": "Soutenir les éleveurs",
+					"hints": ["Le monde rural vous suit", "Les écologistes s’indignent"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": 2
+						},
+						{
+							"op": "addSupport",
+							"group": "support.activists",
+							"value": -2
+						}
+					],
+					"outcome": [
+						"Vous montez à la bergerie, en bottes. Les éleveurs vous offrent un fromage et une liste de revendications."
+					]
+				},
+				{
+					"id": "nature",
+					"label": "Défendre la cohabitation",
+					"hints": ["Les militants applaudissent", "Les éleveurs ne vous saluent plus"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.activists",
+							"value": 2
+						},
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": -2
+						}
+					],
+					"outcome": [
+						"Vous financez des chiens de protection et des clôtures. Le loup, lui, ne commente pas."
+					]
+				}
+			]
+		},
+		{
+			"id": "seasoned.mayor_tv_contest",
+			"category": "career",
+			"title": "Votre commune en finale d’un concours télévisé",
+			"text": "La commune est sélectionnée pour le « village préféré des Français ». Les habitants attendent une mobilisation générale ; votre directeur de cabinet évoque déjà des panneaux à l’entrée de ville.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 16,
+			"unique": true,
+			"when": {
+				"op": "holdsMandate",
+				"mandate": "mandate.mayor"
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "campaign",
+					"label": "Lancer une campagne pour les votes",
+					"hints": ["Une fierté partagée", "Un budget de communication"],
+					"costs": [
+						{
+							"resource": "politicalBudgetCents",
+							"amount": 200000
+						}
+					],
+					"effects": [
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 4
+						},
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": 2
+						}
+					],
+					"outcome": [
+						"Banderoles, autocollants et une vidéo où vous montez au clocher. La commune finit troisième, ce qui sera célébré comme une victoire."
+					]
+				},
+				{
+					"id": "ignore",
+					"label": "Laisser faire les habitants",
+					"hints": ["Rien ne change"],
+					"costs": [],
+					"effects": []
+				}
+			]
+		},
+		{
+			"id": "seasoned.deputy_rapporteur",
+			"category": "career",
+			"title": "Rapporteur du budget ?",
+			"text": "Le président de la commission des finances vous propose d’être rapporteur d’une mission du budget. Trois mois d’auditions, des tableaux à n’en plus finir et votre nom dans les débats.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 16,
+			"unique": false,
+			"when": {
+				"op": "holdsMandate",
+				"mandate": "mandate.deputy"
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "accept",
+					"label": "Accepter le rapport",
+					"hints": ["Une expertise reconnue", "Un trimestre de travail"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 4
+						},
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": 4
+						},
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": 1
+						}
+					],
+					"outcome": [
+						"Votre rapport fait deux cent douze pages. Le ministre vous cite en séance, en se trompant sur votre circonscription."
+					]
+				},
+				{
+					"id": "decline",
+					"label": "Décliner poliment",
+					"hints": ["Du temps préservé"],
+					"costs": [],
+					"effects": []
+				}
+			]
+		},
+		{
+			"id": "seasoned.deputy_redistricting",
+			"category": "career",
+			"title": "Votre circonscription redécoupée",
+			"text": "Le nouveau découpage électoral vous retire deux cantons fidèles et vous ajoute un quartier qui ne vous connaît pas. Les géographes du ministère jurent que c’est le hasard.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 16,
+			"unique": true,
+			"when": {
+				"op": "holdsMandate",
+				"mandate": "mandate.deputy"
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "fight",
+					"label": "Contester le découpage",
+					"hints": ["Les fidèles mobilisés", "Le groupe trouve cela inutile"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": 1
+						},
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": -1
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 3
+						}
+					],
+					"outcome": [
+						"Recours, tribune, pétition : le découpage est maintenu, mais vos anciens électeurs vous écrivent qu’ils vous regrettent."
+					]
+				},
+				{
+					"id": "adapt",
+					"label": "Partir à la conquête des nouveaux quartiers",
+					"hints": ["Un nouveau terrain", "Tout est à reconstruire"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": -1
+						},
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": 1
+						}
+					],
+					"outcome": [
+						"Trois samedis de porte-à-porte dans des rues dont vous apprenez les noms. On commence à vous reconnaître à la boulangerie."
+					]
+				}
+			]
+		},
+		{
+			"id": "seasoned.deputy_attendance",
+			"category": "press",
+			"title": "Le palmarès de l’assiduité",
+			"text": "Un site publie le classement des députés les plus présents. Vous figurez dans le dernier quart, entre un ministre démissionnaire et un député en longue maladie.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 6,
+			"priority": 0,
+			"cooldownTurns": 16,
+			"unique": false,
+			"when": {
+				"op": "holdsMandate",
+				"mandate": "mandate.deputy"
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "attend",
+					"label": "Siéger toute la semaine, ostensiblement",
+					"hints": ["Le classement remonte", "La circonscription vous attend"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 4
+						},
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": 1
+						}
+					],
+					"outcome": [
+						"Vous ne quittez plus l’hémicycle, même pour la séance de nuit sur les filières équines. Le classement suivant vous remonte de cent places."
+					]
+				},
+				{
+					"id": "contest",
+					"label": "Contester la méthode du classement",
+					"hints": ["Une défense audible", "Ça ressemble à une excuse"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 2
+						},
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": -1
+						}
+					],
+					"outcome": [
+						"« Le travail d’un député ne se mesure pas au nombre de séances. » C’est vrai, et cela ressemble exactement à ce que dirait un absent."
+					]
+				}
+			]
+		},
+		{
+			"id": "seasoned.deputy_lobby_dinner",
+			"category": "career",
+			"title": "Un dîner offert par un représentant d’intérêts",
+			"text": "Un cabinet de représentation d’intérêts vous invite dans un grand restaurant pour « échanger » sur un texte en commission. Le menu dégustation est déjà réservé.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 6,
+			"priority": 0,
+			"cooldownTurns": 16,
+			"unique": false,
+			"when": {
+				"op": "all",
+				"conditions": [
+					{
+						"op": "holdsMandate",
+						"mandate": "mandate.deputy"
+					},
+					{
+						"op": "capability",
+						"capability": "public_office"
+					}
+				]
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "accept",
+					"label": "Accepter le dîner",
+					"hints": ["Des amis utiles", "Ces dîners ont parfois de la mémoire"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.business",
+							"value": 2
+						},
+						{
+							"op": "recordFact",
+							"offense": "offense.conflict_of_interest",
+							"severity": 1
+						}
+					],
+					"outcome": [
+						"Sept plats, trois vins et une note de synthèse glissée avec le café. L’amendement que vous déposez la semaine suivante lui ressemble beaucoup."
+					]
+				},
+				{
+					"id": "decline",
+					"label": "Proposer plutôt un rendez-vous à l’Assemblée",
+					"hints": ["La transparence avant tout"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": 1
+						}
+					],
+					"outcome": [
+						"Le rendez-vous a lieu dans un bureau, avec un verre d’eau. Votre interlocuteur trouve l’accueil « très républicain »."
+					]
+				}
+			]
+		},
+		{
+			"id": "seasoned.deputy_wrong_vote",
+			"category": "press",
+			"title": "Un vote contre votre propre amendement",
+			"text": "Dans la confusion d’un scrutin public, vous avez voté contre votre propre amendement. La chaîne parlementaire repasse la séquence au ralenti, avec un commentaire amusé.",
+			"blocking": false,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 20,
+			"unique": true,
+			"when": {
+				"op": "holdsMandate",
+				"mandate": "mandate.deputy"
+			},
+			"actors": [],
+			"effects": [
+				{
+					"op": "addStat",
+					"stat": "player.exposure",
+					"value": 2
+				},
+				{
+					"op": "addResource",
+					"resource": "influence",
+					"value": -1
+				}
+			]
+		},
+		{
+			"id": "seasoned.deputy_ministry_rumour",
+			"category": "career",
+			"title": "Votre nom circule pour un ministère",
+			"text": "Un remaniement se prépare et votre nom figure sur les listes qui circulent. Le téléphone ne sonne pas encore, mais les journalistes, eux, appellent déjà.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 16,
+			"unique": false,
+			"when": {
+				"op": "all",
+				"conditions": [
+					{
+						"op": "holdsMandate",
+						"mandate": "mandate.deputy"
+					},
+					{
+						"op": "eq",
+						"stat": "player.partyGoverning",
+						"value": 1
+					}
+				]
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "lobby",
+					"label": "Faire savoir que vous êtes disponible",
+					"hints": ["Une chance de plus", "Les ambitieux trop pressés agacent"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": -1
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 3
+						},
+						{
+							"op": "addResourceRandom",
+							"resource": "influence",
+							"min": -2,
+							"max": 4
+						}
+					],
+					"outcome": [
+						"Trois déjeuners, deux confidences et un message au secrétaire général de l’Élysée. Le remaniement se fera sans vous, ou peut-être la prochaine fois."
+					]
+				},
+				{
+					"id": "wait",
+					"label": "Ne rien dire et attendre",
+					"hints": ["La discrétion paie parfois"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 2
+						},
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": 1
+						}
+					],
+					"outcome": [
+						"Vous gardez votre téléphone à portée de main tout le week-end. Il sonne une fois : votre mère."
+					]
+				}
+			]
+		},
+		{
+			"id": "seasoned.senator_nap",
+			"category": "press",
+			"title": "Une sieste photographiée",
+			"text": "Un photographe vous a {saisi|saisie} les yeux fermés pendant le débat sur la réforme du cadastre. Votre entourage parle d’« écoute active ».",
+			"blocking": false,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 20,
+			"unique": true,
+			"when": {
+				"op": "holdsMandate",
+				"mandate": "mandate.senator"
+			},
+			"actors": [],
+			"effects": [
+				{
+					"op": "addStat",
+					"stat": "player.exposure",
+					"value": 2
+				},
+				{
+					"op": "addResource",
+					"resource": "influence",
+					"value": -1
+				}
+			]
+		},
+		{
+			"id": "seasoned.senator_mayors_file",
+			"category": "career",
+			"title": "Les maires de votre département vous sollicitent",
+			"text": "Les maires ruraux vous confient un dossier : la fermeture annoncée de la dernière trésorerie du canton. Ils attendent un sénateur qui « se bat », et ils votent aux sénatoriales.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 16,
+			"unique": false,
+			"when": {
+				"op": "holdsMandate",
+				"mandate": "mandate.senator"
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "fight",
+					"label": "Porter le dossier jusqu’au ministre",
+					"hints": ["Les grands électeurs reconnaissants", "Du temps et de l’énergie"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": 2
+						},
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": 1
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 2
+						}
+					],
+					"outcome": [
+						"Une question écrite, un courrier, un rendez-vous au ministère. La trésorerie ouvrira deux jours par semaine ; les maires parlent de victoire."
+					]
+				},
+				{
+					"id": "letter",
+					"label": "Envoyer un courrier de soutien",
+					"hints": ["Le minimum syndical"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": -1
+						}
+					],
+					"outcome": [
+						"Votre lettre est lue en réunion des maires. On la trouve « bien tournée », ce qui n’est pas un compliment."
+					]
+				}
+			]
+		},
+		{
+			"id": "seasoned.region_high_speed",
+			"category": "career",
+			"title": "La gare de la ligne nouvelle",
+			"text": "Le tracé de la future ligne à grande vitesse hésite entre votre ville et la préfecture voisine. Le président de région veut une position commune ; vos électeurs veulent la gare.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 16,
+			"unique": true,
+			"when": {
+				"op": "holdsMandate",
+				"mandate": "mandate.regional_councillor"
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "town",
+					"label": "Se battre pour votre ville",
+					"hints": ["Les habitants vous suivent", "La majorité régionale grince"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": 2
+						},
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": -1
+						}
+					],
+					"outcome": [
+						"Une manifestation sur le quai, une banderole et un dossier de soixante pages. La décision est reportée, ce qui est déjà une victoire."
+					]
+				},
+				{
+					"id": "region",
+					"label": "Soutenir le tracé de la région",
+					"hints": ["La majorité vous en sait gré", "Votre ville se sent trahie"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": 2
+						},
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": -1
+						}
+					],
+					"outcome": [
+						"Le président de région vous remercie de votre « sens de l’intérêt général ». À la mairie, on parle d’autre chose."
+					]
+				}
+			]
+		},
+		{
+			"id": "seasoned.party_honorary_role",
+			"category": "party",
+			"title": "La présidence d’honneur d’un courant",
+			"text": "Un courant du parti vous propose sa présidence d’honneur : aucun pouvoir, un fauteuil au premier rang des congrès et votre photo sur les motions.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 16,
+			"unique": true,
+			"when": {
+				"op": "all",
+				"conditions": [
+					{
+						"op": "gte",
+						"stat": "player.partyRank",
+						"value": 2
+					},
+					{
+						"op": "gte",
+						"stat": "player.mandatesHeld",
+						"value": 2
+					}
+				]
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "accept",
+					"label": "Accepter le titre",
+					"hints": [
+						"Un poids symbolique",
+						"Les jeunes militants vous trouvent {installé|installée}"
+					],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": 2
+						},
+						{
+							"op": "addSupport",
+							"group": "support.activists",
+							"value": -1
+						}
+					],
+					"outcome": [
+						"Vous ouvrez le prochain congrès du courant par un discours sur « l’héritage et l’avenir ». Les jeunes applaudissent poliment."
+					]
+				},
+				{
+					"id": "decline",
+					"label": "Décliner",
+					"hints": ["Pas d’étiquette de plus"],
+					"costs": [],
+					"effects": []
+				}
+			]
+		},
+		{
+			"id": "seasoned.party_generation",
+			"category": "party",
+			"title": "Les jeunes réclament le renouvellement",
+			"text": "Une tribune signée par cent jeunes militants réclame « le renouvellement des visages ». Elle ne vous nomme pas, mais la photo d’illustration vous montre au dernier congrès.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 16,
+			"unique": true,
+			"when": {
+				"op": "all",
+				"conditions": [
+					{
+						"op": "gte",
+						"stat": "player.partyRank",
+						"value": 1
+					},
+					{
+						"op": "gte",
+						"stat": "player.age",
+						"value": 50
+					}
+				]
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "embrace",
+					"label": "Saluer la tribune et ouvrir vos réunions",
+					"hints": ["Les militants respirent", "L’appareil s’inquiète"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.activists",
+							"value": 3
+						},
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": -2
+						}
+					],
+					"outcome": [
+						"Vous invitez les signataires à votre prochaine réunion. Ils viennent à quarante, avec des idées et des tableurs."
+					]
+				},
+				{
+					"id": "resist",
+					"label": "Rappeler que l’expérience a du bon",
+					"hints": ["L’appareil vous soutient", "Les jeunes vous classent parmi les anciens"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": 2
+						},
+						{
+							"op": "addSupport",
+							"group": "support.activists",
+							"value": -2
+						}
+					],
+					"outcome": [
+						"« Le renouvellement, oui, mais pas l’amnésie. » La formule plaît aux cadres et circule chez les jeunes avec une autre légende."
+					]
+				}
+			]
+		},
+		{
+			"id": "seasoned.grandchild",
+			"category": "family",
+			"title": "Un petit-enfant est né",
+			"text": "Vous voilà {grand-père|grand-mère} : un bébé de trois kilos deux est né cette nuit. Vous avez un conseil municipal à 18 h, une photo à prendre et un nouveau prénom à retenir.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 16,
+			"unique": true,
+			"when": {
+				"op": "all",
+				"conditions": [
+					{
+						"op": "gte",
+						"stat": "player.age",
+						"value": 55
+					},
+					{
+						"op": "gte",
+						"stat": "player.children",
+						"value": 1
+					}
+				]
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "week",
+					"label": "Prendre une semaine pour la famille",
+					"hints": ["Un bonheur simple", "Quelques rendez-vous manqués"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": -6
+						},
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": -1
+						}
+					],
+					"outcome": [
+						"Une semaine de biberons, de photos floues et de nuits courtes, pour d’autres que vous. Vous revenez {transformé|transformée}, et avec cinquante photos."
+					]
+				},
+				{
+					"id": "post",
+					"label": "Partager la photo avec vos électeurs",
+					"hints": ["L’émotion fait recette", "Votre enfant aurait préféré qu’on lui demande"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 2
+						},
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": 1
+						}
+					],
+					"outcome": [
+						"Trois mille réactions, des félicitations jusqu’au groupe d’opposition. Votre enfant vous fait remarquer qu’il n’était pas consulté."
+					]
+				}
+			]
+		},
+		{
+			"id": "seasoned.cardiologist",
+			"category": "personal",
+			"title": "Le cardiologue est formel",
+			"text": "Électrocardiogramme, prise de sang, mine sérieuse : le cardiologue vous prescrit de la marche, moins de sel et « surtout moins de banquets ». Vous en avez quatre cette semaine.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 16,
+			"unique": true,
+			"when": {
+				"op": "gte",
+				"stat": "player.age",
+				"value": 60
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "follow",
+					"label": "Suivre le régime à la lettre",
+					"hints": ["La santé d’abord", "Les banquets seront tristes"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addStat",
+							"stat": "player.health",
+							"value": 4
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 1
+						}
+					],
+					"outcome": [
+						"Vous découvrez la marche rapide et l’eau gazeuse. Au banquet des anciens, on remarque votre assiette et on s’inquiète."
+					]
+				},
+				{
+					"id": "ignore",
+					"label": "Remettre le régime à plus tard",
+					"hints": ["Rien ne change", "Votre cœur, si"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addStat",
+							"stat": "player.health",
+							"value": -2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": -1
+						}
+					],
+					"outcome": [
+						"Vous reprendrez de la tête de veau, « par politesse ». Le cardiologue vous attend dans six mois."
+					]
+				}
+			]
+		},
+		{
+			"id": "seasoned.reading_glasses",
+			"category": "press",
+			"title": "Des lunettes en direct",
+			"text": "En pleine interview, vous avez dû sortir des lunettes de lecture pour lire vos propres notes. Le journaliste a eu la délicatesse de ne rien dire ; les réseaux, non.",
+			"blocking": false,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 20,
+			"unique": true,
+			"when": {
+				"op": "all",
+				"conditions": [
+					{
+						"op": "gte",
+						"stat": "player.age",
+						"value": 50
+					},
+					{
+						"op": "gte",
+						"stat": "resources.influence",
+						"value": 20
+					}
+				]
+			},
+			"actors": [],
+			"effects": [
+				{
+					"op": "addStat",
+					"stat": "player.exposure",
+					"value": 1
+				}
+			]
+		},
+		{
+			"id": "seasoned.retirement_question",
+			"category": "press",
+			"title": "« Et la retraite ? »",
+			"text": "En fin d’entretien, le journaliste vous demande si vous pensez à la retraite. Il a l’air sincèrement curieux, ce qui est plus vexant que s’il était méchant.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 16,
+			"unique": true,
+			"when": {
+				"op": "all",
+				"conditions": [
+					{
+						"op": "gte",
+						"stat": "player.age",
+						"value": 65
+					},
+					{
+						"op": "gte",
+						"stat": "player.mandatesHeld",
+						"value": 3
+					}
+				]
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "never",
+					"label": "« La retraite ? Je ne connais pas ce mot »",
+					"hints": ["Une énergie affichée", "Certains trouvent que vous vous accrochez"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": 1
+						},
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": -1
+						}
+					],
+					"outcome": [
+						"La formule fait sourire. L’éditorialiste en tire un papier sur « les élus qui ne savent pas partir »."
+					]
+				},
+				{
+					"id": "someday",
+					"label": "« Le moment venu, je le saurai »",
+					"hints": ["Une réponse sage", "Les successeurs dressent l’oreille"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": -1
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": -2
+						}
+					],
+					"outcome": [
+						"Une réponse sage, que tout le monde interprète différemment. Trois personnes commencent à préparer votre succession."
+					]
+				}
+			]
+		},
+		{
+			"id": "seasoned.old_photos",
+			"category": "press",
+			"title": "Des photos de jeunesse refont surface",
+			"text": "Un compte anonyme publie des photos de vous à vingt ans : coupe improbable, chemise à fleurs et pancarte d’une manifestation que vous auriez préféré oublier.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 16,
+			"unique": true,
+			"when": {
+				"op": "all",
+				"conditions": [
+					{
+						"op": "gte",
+						"stat": "resources.influence",
+						"value": 30
+					},
+					{
+						"op": "gte",
+						"stat": "player.age",
+						"value": 45
+					}
+				]
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "laugh",
+					"label": "En rire et en publier d’autres",
+					"hints": ["La sympathie l’emporte"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 3
+						},
+						{
+							"op": "addSupport",
+							"group": "support.working_class",
+							"value": 1
+						}
+					],
+					"outcome": [
+						"Vous ajoutez une photo de vous en pantalon pattes d’éléphant. Les gens adorent ; votre directeur de cabinet beaucoup moins."
+					]
+				},
+				{
+					"id": "remove",
+					"label": "Demander leur retrait",
+					"hints": ["Effet inverse garanti"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 4
+						},
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": -2
+						}
+					],
+					"outcome": [
+						"Votre demande de retrait fait le tour des rédactions. Tout le monde a vu les photos, y compris ceux qui ne s’y intéressaient pas."
+					]
+				}
+			]
+		},
+		{
+			"id": "seasoned.class_reunion",
+			"category": "personal",
+			"title": "Les retrouvailles du lycée",
+			"text": "Vos anciens camarades de terminale organisent un dîner de retrouvailles. Ils votent presque tous pour vos adversaires, mais ils sont très fiers de vous connaître.",
+			"blocking": false,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 20,
+			"unique": true,
+			"when": {
+				"op": "gte",
+				"stat": "player.mandatesHeld",
+				"value": 2
+			},
+			"actors": [],
+			"effects": [
+				{
+					"op": "addStat",
+					"stat": "player.stress",
+					"value": -1
+				}
+			]
+		},
+		{
+			"id": "seasoned.national_profile",
+			"category": "press",
+			"title": "« Les dix qui comptent »",
+			"text": "Un magazine national prépare son dossier annuel sur les dix personnalités qui comptent. Vous êtes sur la liste provisoire ; la journaliste veut vous suivre pendant trois jours.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 24,
+			"unique": false,
+			"when": {
+				"op": "gte",
+				"stat": "resources.influence",
+				"value": 40
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "cooperate",
+					"label": "Lui ouvrir votre agenda",
+					"hints": ["Une belle exposition", "Trois jours sous surveillance"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 4
+						},
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": 3
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 2
+						}
+					],
+					"outcome": [
+						"Elle note tout, y compris vos sandwichs avalés dans la voiture. Le portrait est flatteur, sauf le passage sur les sandwichs."
+					]
+				},
+				{
+					"id": "decline",
+					"label": "Refuser poliment",
+					"hints": ["Rien ne change"],
+					"costs": [],
+					"effects": []
+				}
+			]
+		},
+		{
+			"id": "seasoned.old_quote",
+			"category": "press",
+			"title": "Une vieille citation ressort",
+			"text": "Une chaîne d’information rediffuse un extrait vieux de quinze ans où vous défendez exactement le contraire de votre position actuelle. Le bandeau dit : « Volte-face ? »",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 16,
+			"unique": false,
+			"when": {
+				"op": "all",
+				"conditions": [
+					{
+						"op": "gte",
+						"stat": "resources.influence",
+						"value": 30
+					},
+					{
+						"op": "gte",
+						"stat": "player.mandatesHeld",
+						"value": 2
+					}
+				]
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "evolve",
+					"label": "Assumer d’avoir changé d’avis",
+					"hints": ["Une sincérité appréciée"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.middle_class",
+							"value": 1
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 2
+						}
+					],
+					"outcome": [
+						"« Seuls les imbéciles ne changent pas d’avis. » La formule est usée, mais elle passe ; on salue votre honnêteté."
+					]
+				},
+				{
+					"id": "deny",
+					"label": "Expliquer que l’extrait est sorti de son contexte",
+					"hints": ["Une défense fragile"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addResource",
+							"resource": "influence",
+							"value": -2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 3
+						}
+					],
+					"outcome": ["La chaîne diffuse alors l’extrait complet. Le contexte n’arrange rien."]
+				}
+			]
+		},
+		{
+			"id": "seasoned.nickname",
+			"category": "press",
+			"title": "La presse vous trouve un surnom",
+			"text": "Un éditorialiste vous a trouvé un surnom, mi-moqueur, mi-affectueux. En une semaine, il est repris partout ; même votre équipe l’utilise quand vous n’êtes pas là.",
+			"blocking": false,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 20,
+			"unique": true,
+			"when": {
+				"op": "gte",
+				"stat": "resources.influence",
+				"value": 35
+			},
+			"actors": [],
+			"effects": [
+				{
+					"op": "addStat",
+					"stat": "player.exposure",
+					"value": 2
+				},
+				{
+					"op": "addResource",
+					"resource": "influence",
+					"value": 1
+				}
+			]
+		},
+		{
+			"id": "seasoned.trust_barometer",
+			"category": "press",
+			"title": "Le baromètre de confiance",
+			"text": "Le baromètre mensuel des personnalités politiques vous fait gagner ou perdre deux places, selon l’institut. Votre équipe imprime le meilleur des deux.",
+			"blocking": false,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 16,
+			"unique": false,
+			"when": {
+				"op": "gte",
+				"stat": "resources.influence",
+				"value": 40
+			},
+			"actors": [],
+			"effects": [
+				{
+					"op": "addResourceRandom",
+					"resource": "influence",
+					"min": -2,
+					"max": 3
+				}
+			]
+		},
+		{
+			"id": "seasoned.old_rival_call",
+			"category": "relations",
+			"title": "Un vieil adversaire vous appelle",
+			"text": "L’homme qui vous a {battu|battue} à votre première élection vous téléphone, sans raison apparente. Vous parlez une heure, de tout sauf de politique. C’est étrangement apaisant.",
+			"blocking": false,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 20,
+			"unique": true,
+			"when": {
+				"op": "gte",
+				"stat": "player.mandatesHeld",
+				"value": 3
+			},
+			"actors": [],
+			"effects": [
+				{
+					"op": "addStat",
+					"stat": "player.stress",
+					"value": -2
+				}
+			]
+		},
+		{
+			"id": "seasoned.honorary_citizen",
+			"category": "career",
+			"title": "Citoyenneté d’honneur",
+			"text": "La ville jumelle vous fait {citoyen|citoyenne} d’honneur, avec un diplôme calligraphié et une médaille en étain. Vous l’accrochez dans votre bureau, entre deux cadeaux protocolaires.",
+			"blocking": false,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 20,
+			"unique": true,
+			"when": {
+				"op": "all",
+				"conditions": [
+					{
+						"op": "holdsMandate",
+						"mandate": "mandate.mayor"
+					},
+					{
+						"op": "gte",
+						"stat": "player.mandatesHeld",
+						"value": 2
+					}
+				]
+			},
+			"actors": [],
+			"effects": [
+				{
+					"op": "addResource",
+					"resource": "influence",
+					"value": 1
+				}
+			]
+		},
+		{
+			"id": "seasoned.street_poll",
+			"category": "press",
+			"title": "Un micro-trottoir vous reconnaît",
+			"text": "Un micro-trottoir de la télévision demande aux passants s’ils vous connaissent. Un sur trois répond oui, dont un qui vous confond avec votre adversaire.",
+			"blocking": false,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 20,
+			"unique": true,
+			"when": {
+				"op": "gte",
+				"stat": "resources.influence",
+				"value": 40
+			},
+			"actors": [],
+			"effects": [
+				{
+					"op": "addStat",
+					"stat": "player.exposure",
+					"value": 1
+				}
+			]
+		},
+		{
+			"id": "seasoned.old_donor_favour",
+			"category": "finance",
+			"title": "Un vieux donateur demande un service",
+			"text": "Un donateur de vos premières campagnes, devenu promoteur, sollicite « un petit coup de pouce » pour un permis de construire en souffrance. Il rappelle avec émotion ses chèques d’autrefois.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 16,
+			"unique": true,
+			"when": {
+				"op": "all",
+				"conditions": [
+					{
+						"op": "gte",
+						"stat": "player.mandatesHeld",
+						"value": 2
+					},
+					{
+						"op": "capability",
+						"capability": "local_power"
+					}
+				]
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "help",
+					"label": "Appeler le service instructeur",
+					"hints": ["Un donateur reconnaissant", "Un appel qui laisse des traces"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.business",
+							"value": 2
+						},
+						{
+							"op": "recordFact",
+							"offense": "offense.favoritism",
+							"severity": 1
+						}
+					],
+					"outcome": [
+						"Le permis sort en trois semaines. Votre donateur vous envoie des fleurs et un nouveau chèque."
+					]
+				},
+				{
+					"id": "refuse",
+					"label": "Lui rappeler que la procédure suivra son cours",
+					"hints": ["Les mains propres", "Un donateur perdu"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.business",
+							"value": -2
+						}
+					],
+					"outcome": [
+						"Il raccroche sèchement. Le permis sera refusé, puis accordé sur recours, sans vous."
+					]
+				}
+			]
+		},
+		{
+			"id": "seasoned.child_politics",
+			"category": "family",
+			"title": "Votre enfant veut faire de la politique",
+			"text": "Au dîner, votre enfant annonce qu’il veut se présenter aux prochaines municipales. Il a déjà un slogan, un compte sur les réseaux et votre nom de famille.",
+			"blocking": true,
+			"trigger": "random",
+			"weight": 5,
+			"priority": 0,
+			"cooldownTurns": 16,
+			"unique": true,
+			"when": {
+				"op": "all",
+				"conditions": [
+					{
+						"op": "gte",
+						"stat": "player.age",
+						"value": 50
+					},
+					{
+						"op": "gte",
+						"stat": "player.children",
+						"value": 1
+					}
+				]
+			},
+			"actors": [],
+			"choices": [
+				{
+					"id": "encourage",
+					"label": "L’encourager et lui ouvrir votre carnet d’adresses",
+					"hints": ["Une dynastie en marche", "La presse parlera de népotisme"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addSupport",
+							"group": "support.apparatus",
+							"value": 1
+						},
+						{
+							"op": "addStat",
+							"stat": "player.exposure",
+							"value": 2
+						},
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": 2
+						}
+					],
+					"outcome": [
+						"Vous lui présentez vos réseaux un par un. Un éditorialiste titre sur « la dynastie », ce qui vous flatte plus que vous ne l’admettez."
+					]
+				},
+				{
+					"id": "dissuade",
+					"label": "Lui conseiller de vivre d’abord sa vie",
+					"hints": ["Un conseil de parent", "Il ne vous écoutera peut-être pas"],
+					"costs": [],
+					"effects": [
+						{
+							"op": "addStat",
+							"stat": "player.stress",
+							"value": -1
+						}
+					],
+					"outcome": [
+						"Vous lui racontez vos nuits blanches et vos défaites. Il vous écoute poliment et s’inscrit au parti le lendemain."
+					]
+				}
+			]
+		},
+		{
+			"id": "seasoned.encyclopedia_edit",
+			"category": "press",
+			"title": "Votre page encyclopédique retouchée",
+			"text": "Votre page sur l’encyclopédie en ligne a été modifiée pendant la nuit : votre date de naissance avance de dix ans et votre bilan perd trois paragraphes. L’adresse de connexion mène à la mairie d’en face.",
+			"blocking": false,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 20,
+			"unique": true,
+			"eras": ["era.decade_2010", "era.decade_2020", "era.decade_2030"],
+			"when": {
+				"op": "gte",
+				"stat": "resources.influence",
+				"value": 30
+			},
+			"actors": [],
+			"effects": [
+				{
+					"op": "addStat",
+					"stat": "player.exposure",
+					"value": 1
+				},
+				{
+					"op": "addResource",
+					"resource": "influence",
+					"value": -1
+				}
+			]
+		},
+		{
+			"id": "seasoned.archive_footage",
+			"category": "press",
+			"title": "Les archives ressortent vos débuts",
+			"text": "Une émission consacre un sujet aux « débuts des élus d’aujourd’hui ». On vous y voit, vingt ans plus jeune, hésitant devant un micro. Le montage est cruel, mais tendre.",
+			"blocking": false,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 20,
+			"unique": true,
+			"when": {
+				"op": "all",
+				"conditions": [
+					{
+						"op": "gte",
+						"stat": "player.mandatesHeld",
+						"value": 3
+					},
+					{
+						"op": "gte",
+						"stat": "resources.influence",
+						"value": 25
+					}
+				]
+			},
+			"actors": [],
+			"effects": [
+				{
+					"op": "addStat",
+					"stat": "player.exposure",
+					"value": 2
+				},
+				{
+					"op": "addSupport",
+					"group": "support.middle_class",
+					"value": 1
+				}
+			]
+		},
+		{
+			"id": "seasoned.long_letter",
+			"category": "personal",
+			"title": "Une lettre de douze pages",
+			"text": "Un électeur de quatre-vingt-onze ans vous écrit à la main, sur douze pages, ses conseils pour la commune, le pays et votre coiffure. Vous lui répondez personnellement.",
+			"blocking": false,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 20,
+			"unique": true,
+			"when": {
+				"op": "gte",
+				"stat": "player.mandatesHeld",
+				"value": 2
+			},
+			"actors": [],
+			"effects": [
+				{
+					"op": "addStat",
+					"stat": "player.stress",
+					"value": -1
+				}
+			]
+		},
+		{
+			"id": "seasoned.state_dinner",
+			"category": "career",
+			"title": "Un dîner d’État",
+			"text": "Un carton gravé vous convie à un dîner d’État à l’Élysée. Vous êtes {placé|placée} entre un banquier et l’épouse d’un ambassadeur, loin de la table d’honneur mais dans la salle.",
+			"blocking": false,
+			"trigger": "random",
+			"weight": 3,
+			"priority": 0,
+			"cooldownTurns": 20,
+			"unique": true,
+			"when": {
+				"op": "gte",
+				"stat": "resources.influence",
+				"value": 55
+			},
+			"actors": [],
+			"effects": [
+				{
+					"op": "addSupport",
+					"group": "support.apparatus",
+					"value": 1
+				},
+				{
+					"op": "addResource",
+					"resource": "influence",
+					"value": 2
+				}
+			]
+		}
+	]
+}
